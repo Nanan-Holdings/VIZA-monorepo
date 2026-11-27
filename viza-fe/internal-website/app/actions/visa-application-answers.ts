@@ -63,6 +63,10 @@ import {
 } from "@/lib/applications/qa-safety";
 import { sanitizeCustomerSubmissionResult } from "@/app/api/applications/customer-submission-result";
 import { sanitizeUkPlaceholderAnswers } from "@/lib/uk-placeholder-answers";
+import {
+  clearExampleAnswers,
+  isExampleAnswerValue,
+} from "@/lib/applications/example-answers";
 import { canContinueKoreaArrivalPreflight } from "@/app/client/arrival-cards/south-korea/eligibility";
 import { buildKoreaEArrivalPreflightAnswerPatch } from "@/features/kr-arrival-card/preflight";
 import { CANADA_IRCC_PORTAL_TERMS_CONSENT, isCanadaTrvApplication } from "@/lib/canada-trv-completion";
@@ -365,9 +369,10 @@ async function loadReusableProfileAnswers(
   }
 
   return {
-    answers: ((data ?? []) as UniversalProfileAnswerDbRow[]).map(
-      toUniversalProfileAnswerRecord
-    ),
+    // A saved form sample would otherwise prefill every later application.
+    answers: ((data ?? []) as UniversalProfileAnswerDbRow[])
+      .filter((row) => !isExampleAnswerValue(row.value_text))
+      .map(toUniversalProfileAnswerRecord),
     schemaAvailable: true,
   };
 }
@@ -728,7 +733,7 @@ async function seedNewApplicationFromUniversalProfile(
     schemaFields,
   );
   const answerEntries = Object.entries(answerPatch).filter(
-    ([, value]) => value.trim() !== ""
+    ([, value]) => value.trim() !== "" && !isExampleAnswerValue(value)
   );
   if (answerEntries.length === 0 || !profile.id) return null;
 
@@ -873,7 +878,9 @@ async function saveDynamicAnswersOnce(
     })) {
       return { error: "Application is already submitted and read-only" };
     }
-    answers = sanitizeUkPlaceholderAnswers(answers, app.visa_type);
+    answers = clearExampleAnswers(
+      sanitizeUkPlaceholderAnswers(answers, app.visa_type)
+    );
     resilienceEvent = {
       ...resilienceEvent,
       applicantId: ownedSession.userId,
@@ -1095,7 +1102,8 @@ export async function saveUniversalProfileWithSharedAnswers(input: {
             error: `Synthetic QA data is not allowed in Universal Profile (${field}).`,
           };
         }
-        profilePatch[field] = value;
+        // A form sample is not the applicant's data: clear it instead.
+        profilePatch[field] = isExampleAnswerValue(value) ? null : value;
       } else if (clearedFields.has(field)) {
         profilePatch[field] = null;
       }
@@ -1297,7 +1305,11 @@ export async function saveUniversalProfileAnswerValues(input: {
       );
       const definition = definitions.get(canonicalKey);
       if (!definition && !existingKeys.has(canonicalKey)) continue;
-      const value = cleanOptional(answer.value);
+      const rawAnswerValue = cleanOptional(answer.value);
+      const value =
+        rawAnswerValue && !isExampleAnswerValue(rawAnswerValue)
+          ? rawAnswerValue
+          : null;
       if (!value) {
         upsertsByKey.delete(canonicalKey);
         deletes.add(canonicalKey);
@@ -1448,7 +1460,8 @@ export async function syncApplicationAnswersToUniversalProfile(
       if (
         isSyntheticQaValue(value) ||
         isSyntheticQaValue(valueZh) ||
-        isSyntheticQaValue(valueEn)
+        isSyntheticQaValue(valueEn) ||
+        isExampleAnswerValue(value)
       ) {
         skippedCount += 1;
         continue;
@@ -1788,6 +1801,8 @@ async function loadApplicationAnswersForOwnedSession(
     if (!row.value_text) continue;
     // Reserved double-underscore keys contain form metadata, not answers.
     if (row.field_name.startsWith("__")) continue;
+    // A stored form sample must show as blank and count as missing.
+    if (isExampleAnswerValue(row.value_text)) continue;
     answers[row.field_name] = row.value_text;
   }
 

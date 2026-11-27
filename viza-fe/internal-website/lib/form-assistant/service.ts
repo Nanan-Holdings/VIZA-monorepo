@@ -33,6 +33,7 @@ import {
 import {
   getFormFieldSentinelState,
 } from "@/lib/form-field-sentinels";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 export { isFieldClarificationRequest } from "./constants";
 
@@ -2876,16 +2877,19 @@ export async function runAssistantTurn(params: {
       currentQuestionAnswerKey,
     ) ?? rawPatch;
     const field = fieldForAnswerKey(fieldByName, patch.fieldName);
-    if (!field || !validateProposal(field, patch, existingValues)) continue;
+    // The model sees field placeholders and can echo a sample back.
+    if (!field || isExampleAnswerValue(patch.value) || !validateProposal(field, patch, existingValues)) continue;
     const current = params.answers[patch.fieldName];
     const invalidReusablePrefill = Boolean(
       current?.value &&
-      current.source === "universal_profile" &&
-      !validateProposal(field, {
-        fieldName: patch.fieldName,
-        value: current.value,
-        confidence: "high",
-      }, existingValues),
+      (isExampleAnswerValue(current.value) || (
+        current.source === "universal_profile" &&
+        !validateProposal(field, {
+          fieldName: patch.fieldName,
+          value: current.value,
+          confidence: "high",
+        }, existingValues)
+      )),
     );
     const hasExistingEmptyAnswerRow = Boolean(current && !current.value?.trim());
     if (current?.value && current.source !== "form_assistant" && !invalidReusablePrefill) {

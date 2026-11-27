@@ -28,6 +28,7 @@ import {
   getCachedStaticVisaMetadata,
   PUBLIC_VISA_FORM_SCHEMA_CACHE_TTL_MS,
 } from "@/lib/static-visa-metadata-cache";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 export interface OwnedApplicationContext {
   admin: SupabaseClient;
@@ -292,12 +293,12 @@ export async function loadAssistantAnswers(
   if (!options.applicantId) return answers;
   const profileValues = buildUniversalProfileAnswerPatch(profile);
   for (const [fieldName, value] of Object.entries(profileValues)) {
-    if (!answers[fieldName] && value?.trim()) {
+    if (!answers[fieldName] && value?.trim() && !isExampleAnswerValue(value)) {
       answers[fieldName] = { value: value.trim(), source: "universal_profile" };
     }
   }
   for (const row of reusableRows ?? []) {
-    if (!answers[row.canonical_key] && row.value_text?.trim()) {
+    if (!answers[row.canonical_key] && row.value_text?.trim() && !isExampleAnswerValue(row.value_text)) {
       answers[row.canonical_key] = { value: row.value_text.trim(), source: "universal_profile" };
     }
   }

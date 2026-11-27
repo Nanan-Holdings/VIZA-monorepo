@@ -70,13 +70,13 @@ describe("universal profile prefill", () => {
       birth_city_en: "Changsha",
       gender: "male",
       nationality: "China",
-      passport_number: "E12345678",
+      passport_number: "EH4829157",
       passport_issue_date: "2024-01-01",
       passport_expiry_date: "2034-01-01",
       passport_issuing_country: "China",
       passport_place_of_issue: "Singapore",
-      phone: "+86 13312345678",
-      email: "xiaoming.li@example.com",
+      phone: "+86 13318294756",
+      email: "xiaoming.li@mail.cn",
     });
 
     expect(patch).toMatchObject({
@@ -103,7 +103,7 @@ describe("universal profile prefill", () => {
       nationality_country: "China",
       country_of_citizenship: "China",
       birth_town_city: "Changsha",
-      passport_number: "E12345678",
+      passport_number: "EH4829157",
       passport_issuance_date: "2024-01-01",
       travel_document_issue_date: "2024-01-01",
       passport_expiration_date: "2034-01-01",
@@ -113,11 +113,11 @@ describe("universal profile prefill", () => {
       travel_document_country: "China",
       passport_place_of_issue: "Singapore",
       passport_issue_place: "Singapore",
-      phone: "+86 13312345678",
-      phone_outside_uae: "+86 13312345678",
-      primary_phone: "+86 13312345678",
-      email: "xiaoming.li@example.com",
-      visa_email: "xiaoming.li@example.com",
+      phone: "+86 13318294756",
+      phone_outside_uae: "+86 13318294756",
+      primary_phone: "+86 13318294756",
+      email: "xiaoming.li@mail.cn",
+      visa_email: "xiaoming.li@mail.cn",
     });
   });
 

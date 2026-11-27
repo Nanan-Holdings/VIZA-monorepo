@@ -1,4 +1,5 @@
 import { evaluateShowIf, isRequiredUnlessSatisfied, isRequiredWhenSatisfied } from "@/lib/form-utils";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 import { normalizeBilingualFormField, resolveLocalizedFieldLabel } from "@/lib/bilingual-schema-contract";
 import { getTaiwanEntryPermitExtraRequirements } from "@/lib/taiwan-entry-permit-document-requirements";
 import { resolveVisaFormSchemaVisaType } from "@/lib/visa-form-schema-aliases";
@@ -108,7 +109,8 @@ function normalizeText(value: unknown): string {
 
 function hasAnswerValue(value: unknown): boolean {
   const text = normalizeText(value);
-  return text.length > 0 && text !== "[]" && text !== "{}";
+  // A saved form sample (e.g. +62 812 3456 7890) is not an answer.
+  return text.length > 0 && text !== "[]" && text !== "{}" && !isExampleAnswerValue(text);
 }
 
 function hasCompleteFieldAnswer(field: VisaFormFieldRow, answers: Record<string, string>): boolean {

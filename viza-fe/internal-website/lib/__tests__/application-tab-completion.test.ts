@@ -265,7 +265,7 @@ describe("computeAllTabCompletion", () => {
       ...input,
       answers: {
         planned_stay_days: "91",
-        accommodation_phone: "03-1234-5678",
+        accommodation_phone: "03-3214-5890",
         accommodation_postal_code: "100",
       },
     });
@@ -284,7 +284,7 @@ describe("computeAllTabCompletion", () => {
       ...input,
       answers: {
         planned_stay_days: "90",
-        accommodation_phone: "0312345678",
+        accommodation_phone: "0332145890",
         accommodation_postal_code: "100-0001",
       },
     });

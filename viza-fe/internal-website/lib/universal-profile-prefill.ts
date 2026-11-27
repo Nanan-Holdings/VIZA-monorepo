@@ -2,6 +2,7 @@ import { countries } from "country-data-list";
 import { toChineseSourceValue, toOfficialEnglishValue } from "@/lib/ds160-translations";
 import { buildReusableAnswerPatch, type UniversalProfileAnswerRecord } from "@/lib/universal-profile-fields";
 import { omitSyntheticQaValues } from "@/lib/applications/qa-safety";
+import { omitExampleAnswers } from "@/lib/applications/example-answers";
 import type { VisaFormFieldOption, VisaFormFieldRow } from "@/types/visa-form-fields";
 
 interface CountryRecord {
@@ -571,8 +572,9 @@ export function buildUniversalProfileAnswerPatch(profile: UniversalProfileSnapsh
   Object.assign(out, buildReusableAnswerPatch(profile.reusable_answers ?? []));
 
   // A reusable profile is copied into every future application. Never spread
-  // synthetic QA sentinels from a test profile into a real customer draft.
-  return omitSyntheticQaValues(out);
+  // synthetic QA sentinels from a test profile into a real customer draft,
+  // nor a saved form sample (e.g. +62 812 3456 7890) that looks filled in.
+  return omitExampleAnswers(omitSyntheticQaValues(out));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

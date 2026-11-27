@@ -75,6 +75,7 @@ import {
   isQaDryRunPurpose,
   isSyntheticQaValue,
 } from "@/lib/applications/qa-safety";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 import {
   evaluateSubmissionAccess,
 } from "@/lib/payments/submission-access";
@@ -1940,7 +1941,7 @@ export async function POST(
     requestedSubmission.answerSnapshot
   ) {
     const unsafeSnapshotField = Object.entries(requestedSubmission.answerSnapshot).find(
-      ([, value]) => isSyntheticQaValue(value),
+      ([, value]) => isSyntheticQaValue(value) || isExampleAnswerValue(value),
     );
     if (unsafeSnapshotField) {
       return NextResponse.json(
@@ -1987,6 +1988,18 @@ export async function POST(
       return NextResponse.json(
         {
           error: `Application contains synthetic QA data in ${unsafeAnswer.field_name}. Clear it and enter the applicant's real information before submission.`,
+        },
+        { status: 409 },
+      );
+    }
+    const sampleAnswer = persistedAnswerRows.find((answer) =>
+      isExampleAnswerValue(answer.value_text),
+    );
+    if (sampleAnswer) {
+      return NextResponse.json(
+        {
+          error: `Application contains a form sample value in ${sampleAnswer.field_name}. Enter the applicant's real information before submission.`,
+          code: "example_submission_answer",
         },
         { status: 409 },
       );

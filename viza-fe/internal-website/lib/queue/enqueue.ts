@@ -22,6 +22,7 @@ import {
   isQaDryRunPurpose,
   isSyntheticQaValue,
 } from "@/lib/applications/qa-safety";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 /**
  * Producers for shared-pool and sticky submission runners.
@@ -244,6 +245,14 @@ async function assertApplicationHasNoSyntheticQaData(
     if (unsafe) {
       throw new Error(
         `Application contains synthetic QA data in ${unsafe.field_name}; live submission is blocked.`
+      );
+    }
+    const sample = (answers ?? []).find((answer) =>
+      isExampleAnswerValue(answer.value_text)
+    );
+    if (sample) {
+      throw new Error(
+        `Application contains a form sample value in ${sample.field_name}; live submission is blocked.`
       );
     }
   });
