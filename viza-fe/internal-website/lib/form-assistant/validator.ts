@@ -43,6 +43,7 @@ import type {
   FormAssistantValidationIssue,
 } from "@/types/form-assistant";
 import { SGAC_ICA_SOURCES } from "./constants";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 function optionValue(option: VisaFormFieldOption): string {
   return typeof option === "string" ? option : option.value;
@@ -129,7 +130,7 @@ function fieldAnswerKeys(
 
 function hasMeaningfulAnswer(value: string | null | undefined): boolean {
   const normalized = value?.trim() ?? "";
-  return normalized.length > 0 && normalized !== "[]" && normalized !== "{}";
+  return normalized.length > 0 && normalized !== "[]" && normalized !== "{}" && !isExampleAnswerValue(normalized);
 }
 
 function relatedAnswer(

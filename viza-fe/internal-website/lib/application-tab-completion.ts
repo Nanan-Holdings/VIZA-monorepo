@@ -33,6 +33,7 @@ import { isLegacyCompatibilityOnlyField } from "@/lib/legacy-compatibility-field
 import { getDs160OfficialOptionSource, resolveDs160OfficialOptionValue } from "@/lib/ds160-official-options";
 import { getFormFieldSentinelState } from "@/lib/form-field-sentinels";
 import type { VisaFormFieldRow, WizardStep } from "@/types/visa-form-fields";
+import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 export interface ApplicationStepRef {
   id: number;
@@ -105,7 +106,8 @@ function text(value: string | null | undefined): string {
 
 function hasValue(value: string | null | undefined): boolean {
   const v = text(value);
-  return v.length > 0 && v !== "[]" && v !== "{}";
+  // A saved form sample (e.g. +62 812 3456 7890) still counts as missing.
+  return v.length > 0 && v !== "[]" && v !== "{}" && !isExampleAnswerValue(v);
 }
 
 function isAcceptedCheckboxValue(value: string | null | undefined): boolean {
