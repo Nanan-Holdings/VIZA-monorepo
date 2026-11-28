@@ -245,3 +245,43 @@ test("a hotel stay fills the host organisation with the reception as contact", a
   assert.equal(s5.hostOrgContactEmail, "H0382@accor.com");
   assert.deepEqual(s5.autoFundings, ["ARG"]);
 });
+
+test("a city with digits is reported before France-Visas rejects it", () => {
+  const answers = validAnswers();
+  answers.step5 = { ...answers.step5, cbxHasHostPerson: false, cbxHasHostOrganization: true, ...HOTEL, hostOrgPlace: "22" };
+  assert.deepEqual(findFranceAnswerIssues(answers).map((issue) => [issue.answerFields[0], issue.reason]), [
+    ["accommodation_city", "invalid_format"],
+  ]);
+});
+
+test("an 'Other' means of support needs a Latin description", () => {
+  const answers = validAnswers();
+  answers.step5 = { ...answers.step5, autoFundings: ["ARG", "AUT"], autoFundingOther: "奖学金" };
+  assert.deepEqual(findFranceAnswerIssues(answers).map((issue) => [issue.answerFields[0], issue.reason]), [
+    ["self_means_other_explain", "contains_non_latin"],
+  ]);
+});
+
+test("a sponsored trip is stopped instead of being sent as self-funded", async () => {
+  const { franceAnswerIssuesMessageZh } = await import("../fallbacks");
+  const { toFvCostCoveredBy } = await import("../normalize");
+  assert.equal(toFvCostCoveredBy("sponsor"), "sponsor");
+  assert.equal(toFvCostCoveredBy(" Both "), "both");
+  assert.equal(toFvCostCoveredBy(undefined), "self");
+  for (const who of ["sponsor", "both"] as const) {
+    const answers = validAnswers();
+    answers.step5 = { ...answers.step5, costCoveredBy: who };
+    const issues = findFranceAnswerIssues(answers);
+    assert.deepEqual(issues.map((issue) => [issue.answerFields[0], issue.reason]), [["cost_covered_by", "not_supported"]]);
+    assert.match(franceAnswerIssuesMessageZh(issues), /暂不支持自动提交：由担保人承担费用/);
+  }
+  const self = validAnswers();
+  self.step5 = { ...self.step5, costCoveredBy: "self" };
+  assert.deepEqual(findFranceAnswerIssues(self), []);
+});
+
+test("a step France-Visas rejects is its own non-navigation error", async () => {
+  const { StepRejectedError, serializeError } = await import("../errors");
+  const error = new StepRejectedError("France-Visas step5 rejected advance: x", {});
+  assert.equal(serializeError(error)?.code, "STEP_REJECTED");
+});

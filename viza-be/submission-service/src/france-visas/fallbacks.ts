@@ -12,7 +12,7 @@ export interface FranceAnswerIssue {
   field: string;
   /** VIZA answer field(s) the value comes from, for the fix-it message. */
   answerFields: string[];
-  reason: "missing" | "contains_non_latin" | "invalid_format";
+  reason: "missing" | "contains_non_latin" | "invalid_format" | "not_supported";
   labelZh: string;
   labelEn: string;
 }
@@ -63,6 +63,8 @@ interface Rule {
   latinOnly?: boolean;
   email?: boolean;
   phone?: boolean;
+  /** City-type field: France-Visas rejects digits ("non-permitted characters"). */
+  noDigits?: boolean;
 }
 
 function check(
@@ -77,6 +79,7 @@ function check(
   else if (rule.latinOnly && containsNonLatinText(trimmed)) reason = "contains_non_latin";
   else if (rule.email && !EMAIL_RE.test(trimmed)) reason = "invalid_format";
   else if (rule.phone && !PHONE_RE.test(trimmed)) reason = "invalid_format";
+  else if (rule.noDigits && /\d/.test(trimmed)) reason = "invalid_format";
   if (!reason) return;
   issues.push({
     step,
@@ -104,7 +107,7 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
 
   check("step2", s2.placeOfBirth, { field: "placeOfBirth", answerFields: ["place_of_birth"], labelZh: "出生地", labelEn: "Place of birth", latinOnly: true }, issues);
   check("step2", s2.street, { field: "street", answerFields: ["home_address_line_1"], labelZh: "现居住址", labelEn: "Home address", latinOnly: true }, issues);
-  check("step2", s2.place, { field: "place", answerFields: ["home_address_city"], labelZh: "现居城市", labelEn: "Home city", latinOnly: true }, issues);
+  check("step2", s2.place, { field: "place", answerFields: ["home_address_city"], labelZh: "现居城市", labelEn: "Home city", latinOnly: true, noDigits: true }, issues);
   check("step2", s2.phoneNumber, { field: "phoneNumber", answerFields: ["phone_number"], labelZh: "电话号码", labelEn: "Phone number", phone: true }, issues);
   check("step2", s2.email, { field: "email", answerFields: ["email_address"], labelZh: "电子邮箱", labelEn: "Email address", email: true }, issues);
 
@@ -119,7 +122,7 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
     const f = isStudent ? SCHOOL_FIELDS : EMPLOYER_FIELDS;
     check("step2", s2.employerName, { field: "employerName", answerFields: [f.name[0]], labelZh: f.name[1], labelEn: "Employer or school name", latinOnly: true }, issues);
     check("step2", s2.employerStreet, { field: "employerStreet", answerFields: [f.street[0]], labelZh: f.street[1], labelEn: "Employer or school address", latinOnly: true }, issues);
-    check("step2", s2.employerPlace, { field: "employerPlace", answerFields: [f.city[0]], labelZh: f.city[1], labelEn: "Employer or school city", latinOnly: true }, issues);
+    check("step2", s2.employerPlace, { field: "employerPlace", answerFields: [f.city[0]], labelZh: f.city[1], labelEn: "Employer or school city", latinOnly: true, noDigits: true }, issues);
     check("step2", s2.employerCountry, { field: "employerCountry", answerFields: [f.country[0]], labelZh: f.country[1], labelEn: "Employer or school country" }, issues);
     check("step2", s2.employerPhone, { field: "employerPhone", answerFields: [f.phone[0]], labelZh: f.phone[1], labelEn: "Employer or school phone", phone: true }, issues);
     check("step2", s2.employerEmail, { field: "employerEmail", answerFields: [f.email[0]], labelZh: f.email[1], labelEn: "Employer or school email", email: true }, issues);
@@ -130,7 +133,7 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
     check("step5", s5.hostPersonFirstnames, { field: "hostPersonFirstnames", answerFields: ["host_given_names"], labelZh: "邀请人名", labelEn: "Host first name(s)", latinOnly: true }, issues);
     check("step5", s5.hostPersonAddress, { field: "hostPersonAddress", answerFields: ["host_address_line_1"], labelZh: "邀请人地址", labelEn: "Host address", latinOnly: true }, issues);
     check("step5", s5.hostPersonZipcode, { field: "hostPersonZipcode", answerFields: ["host_postcode"], labelZh: "邀请人地址邮编", labelEn: "Host postcode", latinOnly: true }, issues);
-    check("step5", s5.hostPersonPlace, { field: "hostPersonPlace", answerFields: ["host_city"], labelZh: "邀请人所在城市", labelEn: "Host city", latinOnly: true }, issues);
+    check("step5", s5.hostPersonPlace, { field: "hostPersonPlace", answerFields: ["host_city"], labelZh: "邀请人所在城市", labelEn: "Host city", latinOnly: true, noDigits: true }, issues);
     check("step5", s5.hostPersonCountry, { field: "hostPersonCountry", answerFields: ["host_country"], labelZh: "邀请人所在国家", labelEn: "Host country" }, issues);
     check("step5", s5.hostPersonPhone, { field: "hostPersonPhone", answerFields: ["host_phone"], labelZh: "邀请人电话", labelEn: "Host phone", phone: true }, issues);
     check("step5", s5.hostPersonEmail, { field: "hostPersonEmail", answerFields: ["host_email"], labelZh: "邀请人邮箱", labelEn: "Host email", email: true }, issues);
@@ -142,10 +145,27 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
     check("step5", s5.hostOrgName, { field: "hostOrgName", answerFields: ["accommodation_name"], labelZh: "酒店名称或住宿名称", labelEn: "Hotel or accommodation name", latinOnly: true }, issues);
     check("step5", s5.hostOrgStreet, { field: "hostOrgStreet", answerFields: ["accommodation_address_line_1"], labelZh: "住宿地址", labelEn: "Accommodation address", latinOnly: true }, issues);
     check("step5", s5.hostOrgZipcode, { field: "hostOrgZipcode", answerFields: ["accommodation_postcode"], labelZh: "住宿地址邮编", labelEn: "Accommodation postcode", latinOnly: true }, issues);
-    check("step5", s5.hostOrgPlace, { field: "hostOrgPlace", answerFields: ["accommodation_city"], labelZh: "住宿城市", labelEn: "Accommodation city", latinOnly: true }, issues);
+    check("step5", s5.hostOrgPlace, { field: "hostOrgPlace", answerFields: ["accommodation_city"], labelZh: "住宿城市", labelEn: "Accommodation city", latinOnly: true, noDigits: true }, issues);
     check("step5", s5.hostOrgCountry, { field: "hostOrgCountry", answerFields: ["accommodation_country"], labelZh: "住宿所在申根国", labelEn: "Accommodation country" }, issues);
     check("step5", s5.hostOrgPhone, { field: "hostOrgPhone", answerFields: ["accommodation_phone"], labelZh: "住宿电话", labelEn: "Accommodation phone", phone: true }, issues);
     check("step5", s5.hostOrgEmail, { field: "hostOrgEmail", answerFields: ["accommodation_email"], labelZh: "住宿电子邮箱", labelEn: "Accommodation email", email: true }, issues);
+  }
+
+  if (s5.autoFundings?.includes("AUT")) {
+    check("step5", s5.autoFundingOther, { field: "autoFundingOther", answerFields: ["self_means_other_explain"], labelZh: "其他资金来源说明", labelEn: "Other means of support", latinOnly: true }, issues);
+  }
+
+  // France-Visas' guarantor block is not automated: never send a sponsored
+  // trip as self-funded.
+  if (s5.costCoveredBy === "sponsor" || s5.costCoveredBy === "both") {
+    issues.push({
+      step: "step5",
+      field: "cbxHasGuarantor",
+      answerFields: ["cost_covered_by"],
+      reason: "not_supported",
+      labelZh: "由担保人承担费用",
+      labelEn: "Costs covered by a sponsor",
+    });
   }
 
   return issues;
@@ -198,5 +218,12 @@ export function franceAnswerIssuesMessageZh(issues: FranceAnswerIssue[]): string
   if (nonLatin.length) parts.push(`请用英文或拼音填写：${nonLatin.join("、")}`);
   if (invalid.length) parts.push(`格式不正确：${invalid.join("、")}`);
   if (missing.length) parts.push(`请补充：${missing.join("、")}`);
-  return `${parts.join("；")}。France-Visas 官网只接受这些信息的英文（拉丁字母）版本，修改后重新提交即可。`;
+  const unsupported = byReason("not_supported");
+  const fixable = parts.length
+    ? `${parts.join("；")}。France-Visas 官网只接受这些信息的英文（拉丁字母）版本，城市名不能包含数字，修改后重新提交即可。`
+    : "";
+  const manual = unsupported.length
+    ? `暂不支持自动提交：${unsupported.join("、")}。请联系 VIZA 客服人工办理。`
+    : "";
+  return [fixable, manual].filter(Boolean).join("");
 }

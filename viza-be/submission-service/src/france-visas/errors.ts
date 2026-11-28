@@ -12,6 +12,7 @@ export type FvErrorCode =
   | "SESSION_EXPIRED"
   | "NAVIGATION_FAILED"
   | "VALIDATION_FAILED"
+  | "STEP_REJECTED"
   | "SESSION_BOOTSTRAP_FAILED"
   | "REGISTRATION_FAILED"
   | "INBOX_TIMEOUT"
@@ -71,6 +72,18 @@ export class ValidationFailedError extends FvError {
   constructor(message: string, context: FvErrorContext) {
     super("VALIDATION_FAILED", message, context);
     this.name = "FvValidationFailedError";
+  }
+}
+
+/**
+ * France-Visas showed a validation message and kept the applicant on the
+ * same step. The same answers would be rejected again, and every retry files
+ * a new France-Visas draft, so the job is not retried automatically.
+ */
+export class StepRejectedError extends FvError {
+  constructor(message: string, context: FvErrorContext) {
+    super("STEP_REJECTED", message, context);
+    this.name = "FvStepRejectedError";
   }
 }
 

@@ -71,7 +71,7 @@ test("step 5 fills the description box that ticking Other funding reveals", asyn
         <input type="checkbox" name="formStep5:autoFundings" value="ARG">
         <input type="checkbox" name="formStep5:autoFundings" value="AUT">
         <input name="formStep5:visas-input-application-representative-surname">
-        <textarea name="formStep5:otherMeans" style="display:none"></textarea>
+        <textarea name="formStep5:visas-input-funding-auto-other" style="display:none"></textarea>
       </form>
       <script>
         // Like the live portal: the box shows at once, then the postback that
@@ -81,7 +81,7 @@ test("step 5 fills the description box that ticking Other funding reveals", asyn
           window.jQuery.active = 1;
           setTimeout(() => { document.querySelector("textarea").style.display = ""; }, 200);
           setTimeout(() => {
-            document.querySelector("textarea").outerHTML = '<textarea name="formStep5:otherMeans"></textarea>';
+            document.querySelector("textarea").outerHTML = '<textarea name="formStep5:visas-input-funding-auto-other"></textarea>';
             window.jQuery.active = 0;
           }, 700);
         });
@@ -129,6 +129,48 @@ test("selectPrimeFacesOption selects a widget that registers late", async (t) =>
       selectPrimeFacesOption(page, "never", "FR", { postbackTimeoutMs: 200, widgetWaitMs: 300 }),
       /widget not found/,
     );
+  } finally {
+    await browser.close();
+  }
+});
+
+const STEP5_FUNDING_ONLY = {
+  cbxHasHostPerson: false,
+  cbxHasHostOrganization: false,
+  cbxHasPlaceOfApplication: false,
+  cbxHasAutoFunding: true,
+  cbxHasGuarantor: false,
+  autoFundings: ["AUT"],
+  autoFundingOther: "Scholarship",
+} as const;
+
+test("step 5 fills the Other description when its box is already showing", async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <form id="formStep5">
+        <input type="checkbox" name="formStep5:autoFundings" value="AUT">
+        <input name="formStep5:visas-input-funding-auto-other">
+      </form>`);
+    const { fillStep5 } = await import("../fill-steps");
+    await fillStep5(page, { ...STEP5_FUNDING_ONLY, autoFundings: ["AUT"] });
+    assert.equal(await page.inputValue('input[name="formStep5:visas-input-funding-auto-other"]'), "Scholarship");
+  } finally {
+    await browser.close();
+  }
+});
+
+test("step 5 stops when the Other description box never appears", async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <form id="formStep5"><input type="checkbox" name="formStep5:autoFundings" value="AUT"></form>`);
+    const { fillStep5 } = await import("../fill-steps");
+    await assert.rejects(fillStep5(page, { ...STEP5_FUNDING_ONLY, autoFundings: ["AUT"] }), /did not appear/);
   } finally {
     await browser.close();
   }

@@ -35,7 +35,7 @@ import { fillStep1, fillStep2, fillStep3, fillStep4, fillStep5 } from "./fill-st
 import { waitForPage, detectPage, type FvPageId } from "./pages";
 import { readEmptyRequiredFieldNames, readInvalidFieldNames, readValidationMessages } from "./navigator";
 import { listEmptyVisibleTextFields, waitForJsfIdle } from "./primefaces-ajax";
-import { NavigationError, serializeError } from "./errors";
+import { NavigationError, StepRejectedError, serializeError } from "./errors";
 import type { FvApplicationAnswers } from "./field-mappings";
 import {
   describeFranceAnswerIssues,
@@ -425,7 +425,7 @@ async function advanceStep(
         const emptyVisible = invalidFields.length || emptyRequired.length
           ? []
           : await listEmptyVisibleTextFields(page).catch(() => [] as string[]);
-        throw new NavigationError(
+        throw new StepRejectedError(
           `France-Visas ${from} rejected advance: ${validation.all.join(" | ")}` +
             `${invalidFields.length ? ` [fields=${invalidFields.join(",")}]` : ""}` +
             `${emptyRequired.length ? ` [empty_required=${emptyRequired.join(",")}]` : ""}` +
