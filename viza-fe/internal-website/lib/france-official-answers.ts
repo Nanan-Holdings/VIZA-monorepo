@@ -93,6 +93,7 @@ function problemFor(value: string, kind: Kind): FranceAnswerProblem["reason"] | 
  */
 export function validateFranceOfficialAnswers(
   answers: Record<string, string | null | undefined>,
+  options: { allowSponsorCapture?: boolean } = {},
 ): FranceAnswerProblem[] {
   const problems: FranceAnswerProblem[] = [];
   const text = (field: string) => answers[field]?.trim() ?? "";
@@ -144,8 +145,9 @@ export function validateFranceOfficialAnswers(
     else if (containsNonLatinText(value)) problems.push({ field, labelZh: "其他资金来源说明", reason: "contains_non_latin" });
   }
   // VIZA cannot fill France-Visas' guarantor section yet; a sponsored trip
-  // must not be sent as self-funded.
-  if (costCoveredBy === "sponsor" || costCoveredBy === "both") {
+  // must not be sent as self-funded. `allowSponsorCapture` lets one run through
+  // while the worker's guarantor field capture is on (it stops on step 5).
+  if ((costCoveredBy === "sponsor" || costCoveredBy === "both") && !options.allowSponsorCapture) {
     problems.push({ field: "cost_covered_by", labelZh: "由担保人承担费用", reason: "not_supported" });
   }
   return problems;

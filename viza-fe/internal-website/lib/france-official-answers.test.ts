@@ -121,3 +121,11 @@ describe("France-Visas checks found in live runs", () => {
     }
   });
 });
+
+describe("guarantor field capture", () => {
+  it("lets a sponsored trip through only while capture is on", () => {
+    const sponsored = { ...validHotelStay, cost_covered_by: "sponsor" };
+    expect(validateFranceOfficialAnswers(sponsored, { allowSponsorCapture: true })).toEqual([]);
+    expect(validateFranceOfficialAnswers(sponsored)).toHaveLength(1);
+  });
+});

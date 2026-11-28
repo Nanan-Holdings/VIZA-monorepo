@@ -2258,6 +2258,8 @@ export async function POST(
       // values; list what to fix instead of queueing a run that would fail.
       const franceProblems = validateFranceOfficialAnswers(
         Object.fromEntries(persistedAnswerRows.map((row) => [row.field_name, answerValueToText(row)])),
+        // Matches the France worker's one-off guarantor field capture flag.
+        { allowSponsorCapture: process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS?.trim() === "1" },
       );
       if (franceProblems.length > 0) {
         return NextResponse.json(
