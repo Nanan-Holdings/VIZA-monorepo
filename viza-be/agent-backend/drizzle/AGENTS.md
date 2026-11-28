@@ -760,3 +760,11 @@ entries, accommodation, sponsor, EU family, host status) and repairs the
 mis-encoded `fv_business_segment` J / M / OTH labels. Only option `label_zh`
 changes. Idempotent. Keep `20261125090000_france_option_labels_zh.sql`
 byte-identical.
+
+`0228_france_queue_result_columns.sql` adds `fv_result_payload`,
+`fv_application_reference` and `appointment_status` to `submission_queue`.
+0013 and 0095 declared them, but production never received them, so the
+France worker silently dropped its run results (failure details, captured
+field lists), the draft reference and the appointment status. Additive,
+idempotent; RLS is unchanged. Keep
+`20261128200000_france_queue_result_columns.sql` byte-identical.
