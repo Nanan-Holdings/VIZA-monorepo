@@ -34,7 +34,7 @@ import {
 import { fillStep1, fillStep2, fillStep3, fillStep4, fillStep5 } from "./fill-steps";
 import { waitForPage, detectPage, type FvPageId } from "./pages";
 import { readEmptyRequiredFieldNames, readInvalidFieldNames, readValidationMessages } from "./navigator";
-import { listEmptyVisibleTextFields, waitForJsfIdle } from "./primefaces-ajax";
+import { listEmptyVisibleTextFields, setJsfCheckbox, waitForJsfIdle } from "./primefaces-ajax";
 import { NavigationError, StepRejectedError, serializeError } from "./errors";
 import type { FvApplicationAnswers } from "./field-mappings";
 import {
@@ -169,9 +169,16 @@ export async function fillFranceVisasApplication(
   };
   const closeTimings = () => [...stepTimings, { phase: currentPhase, ms: Date.now() - phaseStartedAt }];
 
+  // One-off field capture for the guarantor block (never automated yet): a
+  // sponsored run ticks it on step 5, records its fields and stops there, so
+  // only an unsubmitted draft is left. Off unless the env flag is set.
+  const captureGuarantor = guarantorCaptureEnabled() &&
+    (answers.step5.costCoveredBy === "sponsor" || answers.step5.costCoveredBy === "both");
+
   // Never send placeholder or invalid data to the official form: stop before
   // signing in so no France-Visas draft is created for answers that need fixing.
-  const answerIssues = findFranceAnswerIssues(answers);
+  const answerIssues = findFranceAnswerIssues(answers)
+    .filter((issue) => !(captureGuarantor && issue.reason === "not_supported" && issue.field === "cbxHasGuarantor"));
   if (answerIssues.length > 0) {
     logRun(runId, `answers need fixing before France-Visas: ${describeFranceAnswerIssues(answerIssues)}`);
     return {
@@ -247,6 +254,22 @@ export async function fillFranceVisasApplication(
     // ── Step 5 — Your contacts ───────────────────────────────────────────
     logRun(runId, "filling step5");
     await fillStep5(session.page, answers.step5);
+    if (captureGuarantor) {
+      await setJsfCheckbox(session.page, "formStep5:cbxHasGuarantor_input", true);
+      await waitForJsfIdle(session.page);
+      const guarantorFields = await captureStep5Fields(session.page, /guarant|garant/i);
+      logRun(runId, `guarantor capture: ${guarantorFields.length} fields; stopping before step 6`);
+      return {
+        status: "failed",
+        runId,
+        failedStep: "step5",
+        validationMessages: [],
+        diagnostics: null,
+        error: { code: "france_guarantor_capture", guarantorFields },
+        url: redactOfficialUrl(session.page.url()),
+        stepTimings: closeTimings(),
+      };
+    }
     logRun(runId, "advancing step5 to step6");
     await advanceStep(session.page, "step5", "step6", stepTimeoutMs);
     stepsCompleted.push("step5");
@@ -624,22 +647,32 @@ async function captureLatestApplicationReference(page: Page): Promise<string | n
   })()`);
 }
 
-/** Visible controls in France-Visas step 5 that belong to the host-organisation block. */
-async function captureHostOrganizationFields(page: Page): Promise<Array<{
+/** Set by the `FRANCE_CAPTURE_GUARANTOR_FIELDS=1` env flag (Fly config). */
+export function guarantorCaptureEnabled(): boolean {
+  return process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS?.trim() === "1";
+}
+
+/**
+ * Controls in France-Visas step 5 whose name or id matches `pattern`: name,
+ * type, label, required flag and length limit — never a value — so an
+ * unmapped block can be mapped from one live run.
+ */
+export async function captureStep5Fields(page: Page, pattern: RegExp): Promise<Array<{
   name: string;
   type: string;
   label: string;
   required: boolean;
   maxLength: number | null;
 }>> {
-  return page.evaluate(() => {
+  return page.evaluate(({ source, flags }) => {
+    const matches = new RegExp(source, flags);
     const controls = Array.from(
       document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
         "form[id^='formStep5'] input, form[id^='formStep5'] select, form[id^='formStep5'] textarea",
       ),
     );
     return controls
-      .filter((control) => /organi[sz]ation|organisme|hostOrga/i.test(control.name || control.id))
+      .filter((control) => matches.test(control.name || control.id))
       .filter((control) => control.type !== "hidden" || /_input$/.test(control.name))
       .map((control) => {
         const id = control.id;
@@ -652,5 +685,5 @@ async function captureHostOrganizationFields(page: Page): Promise<Array<{
           maxLength: "maxLength" in control && control.maxLength > 0 ? control.maxLength : null,
         };
       });
-  });
+  }, { source: pattern.source, flags: pattern.flags });
 }

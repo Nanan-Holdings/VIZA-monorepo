@@ -175,3 +175,36 @@ test("step 5 stops when the Other description box never appears", async (t) => {
     await browser.close();
   }
 });
+
+test("the guarantor capture records field names and labels, never values", async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`
+      <form id="formStep5">
+        <label for="g1">Guarantor surname</label>
+        <input id="g1" name="formStep5:visas-input-guarantor-surname" maxlength="40" value="secret">
+        <input name="formStep5:visas-input-applicant-hostPerson-surname" value="x">
+      </form>`);
+    const { captureStep5Fields, guarantorCaptureEnabled } = await import("../run");
+    const fields = await captureStep5Fields(page, /guarant|garant/i);
+    assert.deepEqual(fields, [{
+      name: "formStep5:visas-input-guarantor-surname",
+      type: "text",
+      label: "Guarantor surname",
+      required: false,
+      maxLength: 40,
+    }]);
+    assert.doesNotMatch(JSON.stringify(fields), /secret/);
+    const previous = process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
+    delete process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
+    assert.equal(guarantorCaptureEnabled(), false);
+    process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS = "1";
+    assert.equal(guarantorCaptureEnabled(), true);
+    if (previous === undefined) delete process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
+    else process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS = previous;
+  } finally {
+    await browser.close();
+  }
+});
