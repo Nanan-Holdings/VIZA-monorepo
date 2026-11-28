@@ -218,6 +218,25 @@ describe("normalizeUkAnswers — key + value translation", () => {
     assert.equal(out.contact_call_only_reason, "SMS is not available on this number.");
     assert.equal(out.has_alternative_phone, "no");
   });
+
+  it("normalizes the additional-email branch before the official page filler", () => {
+    const noEmail = normalizeUkAnswers({
+      answers: { given_names: "Wei", surname: "Zhang", has_alternative_email: "No" },
+    });
+    assert.equal(noEmail.has_alternative_email, "no");
+    assert.equal(noEmail.alternative_email_address, undefined);
+
+    const alternateEmail = normalizeUkAnswers({
+      answers: {
+        given_names: "Wei",
+        surname: "Zhang",
+        has_alternative_email: "true",
+        alternative_email_address: "second@example.test",
+      },
+    });
+    assert.equal(alternateEmail.has_alternative_email, "yes");
+    assert.equal(alternateEmail.alternative_email_address, "second@example.test");
+  });
 });
 
 describe("normalizeUkAnswers — guards", () => {
