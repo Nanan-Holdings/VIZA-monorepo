@@ -322,10 +322,15 @@ export async function continueConfirmedApplication(
     });
   }
   const visaCenterText = await readTextAround(page, [/Your visa center/i, /Center\s+/i, /centre de visas/i]);
+  // The final PDF is a nice-to-have: without it the in-progress CERFA is kept,
+  // and the Complete click below must still happen.
   const finalPdfPath = await downloadFinalApplicationPdf(page, {
     applicationReference: options.applicationReference ?? "france-visas",
     outputDir: undefined,
     timeoutMs: handoffTimeoutMs,
+  }).catch((err: unknown) => {
+    console.warn(`[france-visas] final PDF not saved: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
   });
   const clickedFinalComplete = await clickVisibleControlByText(page, [/^complete$/i, /^terminer$/i], handoffTimeoutMs);
   if (!clickedFinalComplete) {
@@ -596,12 +601,19 @@ export async function retryAfterNavigation<T>(page: Page, read: () => Promise<T>
  * Save a browser download to `targetPath`. With the remote (Browserbase)
  * browser Playwright's saveAs/stream can point at a file that only exists on
  * the remote machine, so fall back to fetching the download URL with the
- * page's own session. Returns the saved path, or null if nothing worked.
+ * page's own session. Only a real PDF is kept: re-fetching a download that
+ * came from a form post returns the France-Visas page instead. Returns the
+ * saved path, or null if nothing produced a PDF.
  */
-async function saveDownload(page: Page, download: Download, targetPath: string): Promise<string | null> {
+export async function saveDownload(page: Page, download: Download, targetPath: string): Promise<string | null> {
+  const keepIfPdf = (): string | null => {
+    if (isPdfFile(targetPath)) return targetPath;
+    fs.rmSync(targetPath, { force: true });
+    return null;
+  };
   try {
     await download.saveAs(targetPath);
-    return targetPath;
+    if (keepIfPdf()) return targetPath;
   } catch {
     // Remote browser: try the stream, then a fetch with the session cookies.
   }
@@ -614,7 +626,7 @@ async function saveDownload(page: Page, download: Download, targetPath: string):
       out.on("finish", () => resolve());
       stream.pipe(out);
     });
-    if (fs.statSync(targetPath).size > 0) return targetPath;
+    if (keepIfPdf()) return targetPath;
   } catch {
     // fall through
   }
@@ -624,13 +636,30 @@ async function saveDownload(page: Page, download: Download, targetPath: string):
       const response = await page.context().request.get(url, { timeout: 60_000 });
       if (response.ok()) {
         fs.writeFileSync(targetPath, await response.body());
-        return targetPath;
+        if (keepIfPdf()) return targetPath;
       }
     }
   } catch {
     // fall through
   }
+  console.warn("[france-visas] download did not produce a PDF; nothing saved");
   return null;
+}
+
+/** True when the file exists and starts with the PDF signature. */
+export function isPdfFile(filePath: string): boolean {
+  try {
+    const fd = fs.openSync(filePath, "r");
+    try {
+      const head = Buffer.alloc(5);
+      const read = fs.readSync(fd, head, 0, 5, 0);
+      return read === 5 && head.toString("latin1") === "%PDF-";
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return false;
+  }
 }
 
 async function readTextAround(page: Page, patterns: RegExp[]): Promise<string | null> {
