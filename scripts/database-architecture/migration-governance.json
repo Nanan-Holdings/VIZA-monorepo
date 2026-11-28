@@ -320,6 +320,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0227_uk_spending_currency_gbp.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261126170000_uk_spending_currency_gbp.sql",
       "sha256": "df55eed878b1cc5ea38ce40339d6d2877c2606609f260cf5cf1bf5cc66cdc256"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0228_france_queue_result_columns.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261128200000_france_queue_result_columns.sql",
+      "sha256": "5e211e48343c2b619b53796d9373be649f0e3d7f6e38da99eaeeb9688000fe13"
     }
   ],
   "no_mirror": [
