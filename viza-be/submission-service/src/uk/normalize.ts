@@ -283,6 +283,11 @@ export function normalizeUkAnswers(input: UkNormalizeInput): Record<string, stri
 
   // ── Contact + home address ───────────────────────────────────────────────
   put(out, "email_address", clean(a.email_address) || clean(profile?.email));
+  // These fields were added to the UK form after the original seed. Normalize
+  // the yes/no choice explicitly so the page filler does not depend on the
+  // exact casing/representation stored in value_text.
+  put(out, "has_alternative_email", toYesNo(a.has_alternative_email));
+  put(out, "alternative_email_address", clean(a.alternative_email_address));
   const rawPhone =
     clean(a.phone_number) || clean(a.telephone_number) || clean(profile?.phone);
   if (rawPhone) put(out, "phone_number", normalizePhoneForGovUk(rawPhone));
