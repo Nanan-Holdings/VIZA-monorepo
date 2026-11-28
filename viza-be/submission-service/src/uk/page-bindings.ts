@@ -35,8 +35,9 @@ import {
 export type UkPageFiller = (page: Page, answers: Record<string, string>) => Promise<void>;
 
 const yn = (v: string | undefined): "Yes" | "No" | undefined => {
-  if (v === "yes") return "Yes";
-  if (v === "no") return "No";
+  const normalized = v?.trim().toLowerCase();
+  if (normalized === "yes" || normalized === "true" || normalized === "1") return "Yes";
+  if (normalized === "no" || normalized === "false" || normalized === "0") return "No";
   return undefined;
 };
 
@@ -145,9 +146,16 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
 
   hasAdditionalEmailEV: async (page, a) => {
     const has = yn(a["has_alternative_email"]);
-    if (has) await ukPickRadio(page, "value", has);
-    if (has === "Yes" && a["alternative_email_address"]) {
-      await ukFillText(page, "additionalEmail", a["alternative_email_address"]);
+    if (!has) {
+      throw new Error("UK additional-email choice is required before saving the official page");
+    }
+    await ukPickRadio(page, "value", has);
+    if (has === "Yes") {
+      const alternativeEmail = a["alternative_email_address"]?.trim();
+      if (!alternativeEmail) {
+        throw new Error("UK additional email address is required when the applicant selects Yes");
+      }
+      await ukFillText(page, "additionalEmail", alternativeEmail);
     }
   },
 

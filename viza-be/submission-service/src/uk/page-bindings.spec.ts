@@ -82,6 +82,10 @@ class EmailLabel {
     return this;
   }
 
+  public async count(): Promise<number> {
+    return 1;
+  }
+
   public async textContent(): Promise<string> {
     return this.label;
   }
@@ -141,6 +145,87 @@ test("UKVI email page fails closed for someone else when its conditional input i
       email_address: "contact@example.test",
     }),
     /#emailAddress.*not found/,
+  );
+});
+
+class YesNoRadio {
+  public constructor(
+    private readonly page: AdditionalEmailPage,
+    public readonly label: "Yes" | "No",
+  ) {}
+
+  public async getAttribute(name: string): Promise<string | null> {
+    if (name !== "id") return null;
+    return this.label === "Yes" ? "value_true" : "value_false";
+  }
+
+  public async isChecked(): Promise<boolean> {
+    return this.page.selected === this.label;
+  }
+
+  public async isDisabled(): Promise<boolean> {
+    return false;
+  }
+
+  public async check(): Promise<void> {
+    this.page.selected = this.label;
+  }
+}
+
+class YesNoRadioGroup {
+  public constructor(private readonly page: AdditionalEmailPage) {}
+
+  public async count(): Promise<number> {
+    return 2;
+  }
+
+  public first(): YesNoRadio {
+    return new YesNoRadio(this.page, "Yes");
+  }
+
+  public nth(index: number): YesNoRadio {
+    return new YesNoRadio(this.page, index === 0 ? "Yes" : "No");
+  }
+}
+
+class YesNoLabel {
+  public constructor(private readonly label: "Yes" | "No") {}
+
+  public first(): YesNoLabel {
+    return this;
+  }
+
+  public async count(): Promise<number> {
+    return 1;
+  }
+
+  public async textContent(): Promise<string> {
+    return this.label;
+  }
+}
+
+class AdditionalEmailPage {
+  public selected: "Yes" | "No" | null = null;
+
+  public locator(selector: string): YesNoRadioGroup | YesNoLabel | MissingControl {
+    if (selector === 'input[type="radio"][name="value"]') return new YesNoRadioGroup(this);
+    if (selector.startsWith('label[for="value_')) {
+      return new YesNoLabel(selector.includes("true") ? "Yes" : "No");
+    }
+    return new MissingControl();
+  }
+}
+
+const asAdditionalEmailPage = (page: AdditionalEmailPage): Page => page as unknown as Page;
+
+test("UKVI additional-email page applies explicit No and fails closed when unanswered", async () => {
+  const page = new AdditionalEmailPage();
+  await UK_PAGE_FILLERS.hasAdditionalEmailEV!(asAdditionalEmailPage(page), { has_alternative_email: "No" });
+  assert.equal(page.selected, "No");
+
+  await assert.rejects(
+    UK_PAGE_FILLERS.hasAdditionalEmailEV!(asAdditionalEmailPage(new AdditionalEmailPage()), {}),
+    /additional-email choice is required/,
   );
 });
 
