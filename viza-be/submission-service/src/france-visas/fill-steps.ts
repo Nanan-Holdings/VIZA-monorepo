@@ -24,8 +24,6 @@ import {
   selectPrimeFacesOption,
   selectPrimeFacesRadio,
   setJsfCheckbox,
-  listEmptyVisibleTextFields,
-  listVisibleTextFields,
   setJsfCheckboxGroup,
   setJsfTextInputs,
   waitForJsfIdle,
@@ -35,6 +33,7 @@ import {
 function optional(value: string | null | undefined): string | undefined {
   return value ? value : undefined;
 }
+import { NavigationError } from "./errors";
 import { resolveOptionFromPage } from "./option-match";
 import type {
   FvStep1Answers,
@@ -321,28 +320,11 @@ export async function fillStep5(page: Page, a: FvStep5Answers): Promise<void> {
 
   // Auto-funding methods (multi-select checkbox group)
   if (a.cbxHasAutoFunding && a.autoFundings && a.autoFundings.length > 0) {
-    const shownBefore = new Set(await listVisibleTextFields(page, "formStep5"));
     await setJsfCheckboxGroup(page, "formStep5:autoFundings", a.autoFundings);
     const otherDetail = a.autoFundingOther;
     if (a.autoFundings.includes("AUT") && otherDetail) {
-      // "Other" reveals a required box saying what the means are. Its name was
-      // never captured live, so fill whichever box the tick revealed.
       await waitForJsfIdle(page);
-      let revealed: string[] = [];
-      for (let waited = 0; revealed.length === 0 && waited <= 5_000; waited += 250) {
-        if (waited > 0) await page.waitForTimeout(250);
-        revealed = (await listVisibleTextFields(page, "formStep5"))
-          .filter((name) => !shownBefore.has(name));
-      }
-      console.log(`[france-visas] step5 "Other" funding revealed ${JSON.stringify(revealed)}`);
-      // A late postback can re-render the box empty after it was filled:
-      // refill until it holds the value once the page is idle.
-      for (let tries = 0; tries < 3 && revealed.length > 0; tries += 1) {
-        await setJsfTextInputs(page, revealed.map((name) => [name, otherDetail] as const));
-        await waitForJsfIdle(page);
-        const empty = new Set(await listEmptyVisibleTextFields(page));
-        revealed = revealed.filter((name) => empty.has(name));
-      }
+      await fillAutoFundingOther(page, otherDetail);
     }
   }
 
@@ -361,4 +343,36 @@ export async function fillStep5(page: Page, a: FvStep5Answers): Promise<void> {
     [`${rep}-phoneNumber`, optional(a.representativePhone)],
     [`${rep}-email`, optional(a.representativeEmail)],
   ]);
+}
+
+/** The required "what are the other means" box ticking "Other" (AUT) reveals. */
+export const FV_AUTO_FUNDING_OTHER_FIELD = "formStep5:visas-input-funding-auto-other";
+
+/**
+ * Fill the "Other" means-of-support description once its box is shown, and
+ * refill it if a late postback re-renders it empty. Throws when the box never
+ * appears or will not hold the value, so the applicant's answer is never
+ * silently left out of the official form.
+ */
+async function fillAutoFundingOther(page: Page, detail: string): Promise<void> {
+  const box = page.locator(
+    `input[name="${FV_AUTO_FUNDING_OTHER_FIELD}"], textarea[name="${FV_AUTO_FUNDING_OTHER_FIELD}"]`,
+  );
+  try {
+    await box.first().waitFor({ state: "visible", timeout: 10_000 });
+  } catch {
+    throw new NavigationError(`France-Visas step5 "Other" means-of-support box did not appear`, {
+      url: page.url(),
+      details: { fieldName: FV_AUTO_FUNDING_OTHER_FIELD },
+    });
+  }
+  for (let tries = 0; tries < 3; tries += 1) {
+    await setJsfTextInputs(page, [[FV_AUTO_FUNDING_OTHER_FIELD, detail]]);
+    await waitForJsfIdle(page);
+    if ((await box.first().inputValue().catch(() => "")).trim() === detail.trim()) return;
+  }
+  throw new NavigationError(`France-Visas step5 "Other" means-of-support box would not keep its value`, {
+    url: page.url(),
+    details: { fieldName: FV_AUTO_FUNDING_OTHER_FIELD },
+  });
 }

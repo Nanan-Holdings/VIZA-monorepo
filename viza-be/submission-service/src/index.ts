@@ -121,6 +121,7 @@ import {
   FranceAccountRequiredError,
   findFranceAnswerIssues,
   franceAnswerIssuesMessageZh,
+  type FranceAnswerIssue,
 } from "./france-visas/fallbacks";
 import {
   ensureApplicantInboxAlias,
@@ -4139,11 +4140,22 @@ async function processFvItem(
       const resultErrorCode = typeof result.error?.code === "string"
         ? result.error.code
         : "";
-      // Data problems and the hotel-field capture stop are not fixed by retrying.
+      // Data problems, a step France-Visas rejected, and the hotel-field
+      // capture stop are not fixed by retrying (each retry files a new draft).
+      const stepRejected = resultErrorCode === "STEP_REJECTED";
       const nonRetryableResult =
+        stepRejected ||
         resultErrorCode === "france_answers_invalid" ||
         resultErrorCode === "france_option_unmatched" ||
         resultErrorCode === "france_host_organization_capture";
+      const answerIssues = resultErrorCode === "france_answers_invalid"
+        ? (result.error as { issues?: FranceAnswerIssue[] }).issues ?? []
+        : [];
+      const applicantMessage = answerIssues.length > 0
+        ? franceAnswerIssuesMessageZh(answerIssues)
+        : stepRejected
+          ? `France-Visas 官网拒绝了申请中的一项内容（${errorMsg}）。请检查相关答案后重新提交；如无法确定，请联系 VIZA 客服。`
+          : errorMsg;
       const isManualGateFailure =
         liveAssisted &&
         (resultErrorCode === "GATE_DETECTED" ||
@@ -4185,8 +4197,10 @@ async function processFvItem(
                 official_status: isManualGateFailure ? "manual_action_required" : "official_portal_error",
                 error_code: isManualGateFailure
                   ? "france_visas_manual_gate"
-                  : nonRetryableResult ? resultErrorCode : "france_visas_prefill_failed",
-                error_message: errorMsg,
+                  : stepRejected
+                    ? "france_step_rejected"
+                    : nonRetryableResult ? resultErrorCode : "france_visas_prefill_failed",
+                error_message: applicantMessage,
                 // submission_queue has no France payload column: keep the
                 // captured hotel-block field list (names, types, labels and
                 // limits — no answers) where it can be read to map step 5.

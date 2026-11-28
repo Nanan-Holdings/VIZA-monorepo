@@ -148,6 +148,8 @@ export interface FvStep5Answers {
   autoFundings?: FvAutoFunding[];
   /** What the "Other" (AUT) means are; the portal requires it once AUT is ticked. */
   autoFundingOther?: string;
+  /** Who pays (VIZA `cost_covered_by`). The guarantor block is not automated yet. */
+  costCoveredBy?: "self" | "sponsor" | "both";
 
   // Optional representative info (if someone else is filling the form)
   representativeSurname?: string;

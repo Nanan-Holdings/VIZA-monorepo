@@ -642,6 +642,7 @@ export function normalizeFvAnswers(input: NormalizeInput): FvApplicationAnswers 
     autoFundings: (fvOverrides.step5?.autoFundings as readonly FvAutoFunding[] | undefined)?.slice()
       ?? toFvAutoFundings(a),
     autoFundingOther: toFvPlainText(a.self_means_other_explain),
+    costCoveredBy: toFvCostCoveredBy(a.cost_covered_by),
     representativeSurname: fvOverrides.step5?.representativeSurname,
     representativeFirstnames: fvOverrides.step5?.representativeFirstnames,
     representativeStreet: fvOverrides.step5?.representativeStreet,
@@ -660,4 +661,10 @@ function requireStr(v: string | null | undefined, field: string): string {
     throw new NormalizationError(field, "missing required value");
   }
   return v.trim();
+}
+
+/** VIZA `cost_covered_by` → who pays; anything unrecognised counts as self. */
+export function toFvCostCoveredBy(value: string | null | undefined): "self" | "sponsor" | "both" {
+  const v = value?.trim().toLowerCase();
+  return v === "sponsor" || v === "both" ? v : "self";
 }
