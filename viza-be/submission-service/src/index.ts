@@ -4147,7 +4147,8 @@ async function processFvItem(
         stepRejected ||
         resultErrorCode === "france_answers_invalid" ||
         resultErrorCode === "france_option_unmatched" ||
-        resultErrorCode === "france_host_organization_capture";
+        resultErrorCode === "france_host_organization_capture" ||
+        resultErrorCode === "france_guarantor_capture";
       const answerIssues = resultErrorCode === "france_answers_invalid"
         ? (result.error as { issues?: FranceAnswerIssue[] }).issues ?? []
         : [];
@@ -4210,7 +4211,13 @@ async function processFvItem(
                         (result.error as { hostOrganizationFields?: unknown }).hostOrganizationFields ?? [],
                       ).slice(0, 8_000),
                     }
-                  : {}),
+                  : resultErrorCode === "france_guarantor_capture"
+                    ? {
+                        official_error_message: JSON.stringify(
+                          (result.error as { guarantorFields?: unknown }).guarantorFields ?? [],
+                        ).slice(0, 8_000),
+                      }
+                    : {}),
               }
             : {}),
           fv_result_payload: result as unknown as Record<string, unknown>,
