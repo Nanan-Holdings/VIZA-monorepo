@@ -9,7 +9,7 @@
 export interface FranceAnswerProblem {
   field: string;
   labelZh: string;
-  reason: "missing" | "contains_non_latin" | "invalid_format";
+  reason: "missing" | "contains_non_latin" | "invalid_format" | "not_supported";
 }
 
 /** Any letter that is not Latin script (Han, kana, Hangul, Cyrillic, Arabic…). */
@@ -29,17 +29,18 @@ export function containsNonLatinText(value: string): boolean {
   return NON_LATIN_LETTER_RE.test(value) || hasFullWidthText(value);
 }
 
-type Kind = "latin" | "phone" | "email" | "any";
+/** "city": Latin script and no digits (France-Visas rejects "non-permitted characters"). */
+type Kind = "latin" | "city" | "phone" | "email" | "any";
 
 const APPLICANT_FIELDS: Array<[string, string, Kind]> = [
   ["place_of_birth", "出生地", "latin"],
   ["home_address_line_1", "现居住址", "latin"],
-  ["home_address_city", "现居城市", "latin"],
+  ["home_address_city", "现居城市", "city"],
   ["phone_number", "电话号码", "phone"],
   ["email_address", "电子邮箱", "email"],
   ["employer_name", "雇主或学校名称", "latin"],
   ["employer_address_line_1", "雇主或学校地址", "latin"],
-  ["employer_city", "雇主或学校所在城市", "latin"],
+  ["employer_city", "雇主或学校所在城市", "city"],
   ["employer_phone", "雇主或学校电话", "phone"],
   ["employer_email", "雇主或学校邮箱", "email"],
 ];
@@ -51,7 +52,7 @@ const APPLICANT_FIELDS: Array<[string, string, Kind]> = [
 const SCHOOL_FIELDS: Array<[string, string, Kind]> = [
   ["school_name", "学校名称", "latin"],
   ["school_address", "学校地址", "latin"],
-  ["school_city", "学校所在城市", "latin"],
+  ["school_city", "学校所在城市", "city"],
   ["school_country", "学校所在国家", "any"],
   ["school_phone", "学校电话", "phone"],
   ["school_email", "学校电子邮箱", "email"],
@@ -62,7 +63,7 @@ const HOST_FIELDS: Array<[string, string, Kind]> = [
   ["host_given_names", "邀请人名", "latin"],
   ["host_address_line_1", "邀请人地址", "latin"],
   ["host_postcode", "邀请人地址邮编", "latin"],
-  ["host_city", "邀请人所在城市", "latin"],
+  ["host_city", "邀请人所在城市", "city"],
   ["host_phone", "邀请人电话", "phone"],
   ["host_email", "邀请人邮箱", "email"],
 ];
@@ -71,13 +72,14 @@ const ACCOMMODATION_FIELDS: Array<[string, string, Kind]> = [
   ["accommodation_name", "酒店或住处名称", "latin"],
   ["accommodation_address_line_1", "住宿地址", "latin"],
   ["accommodation_postcode", "住宿地址邮编", "latin"],
-  ["accommodation_city", "住宿城市", "latin"],
+  ["accommodation_city", "住宿城市", "city"],
   ["accommodation_phone", "住宿电话", "phone"],
   ["accommodation_email", "住宿邮箱", "email"],
 ];
 
 function problemFor(value: string, kind: Kind): FranceAnswerProblem["reason"] | null {
-  if (kind === "latin" && containsNonLatinText(value)) return "contains_non_latin";
+  if ((kind === "latin" || kind === "city") && containsNonLatinText(value)) return "contains_non_latin";
+  if (kind === "city" && /\d/.test(value)) return "invalid_format";
   if (kind === "phone" && !PHONE_RE.test(value)) return "invalid_format";
   if (kind === "email" && !EMAIL_RE.test(value)) return "invalid_format";
   return null;
@@ -132,6 +134,20 @@ export function validateFranceOfficialAnswers(
       if (!text(field)) problems.push({ field, labelZh, reason: "missing" });
     }
   }
+
+  // France-Visas requires a description once "Other" means of support is ticked.
+  const costCoveredBy = text("cost_covered_by").toLowerCase();
+  if (costCoveredBy !== "sponsor" && text("self_means_other").toLowerCase() === "yes") {
+    const field = "self_means_other_explain";
+    const value = text(field);
+    if (!value) problems.push({ field, labelZh: "其他资金来源说明", reason: "missing" });
+    else if (containsNonLatinText(value)) problems.push({ field, labelZh: "其他资金来源说明", reason: "contains_non_latin" });
+  }
+  // VIZA cannot fill France-Visas' guarantor section yet; a sponsored trip
+  // must not be sent as self-funded.
+  if (costCoveredBy === "sponsor" || costCoveredBy === "both") {
+    problems.push({ field: "cost_covered_by", labelZh: "由担保人承担费用", reason: "not_supported" });
+  }
   return problems;
 }
 
@@ -144,5 +160,12 @@ export function franceAnswerProblemsMessage(problems: FranceAnswerProblem[]): st
   if (nonLatin.length) parts.push(`请用英文或拼音填写：${nonLatin.map((p) => p.labelZh).join("、")}`);
   if (invalid.length) parts.push(`格式不正确：${invalid.map((p) => p.labelZh).join("、")}`);
   if (missing.length) parts.push(`请补充：${missing.map((p) => p.labelZh).join("、")}`);
-  return `${parts.join("；")}。France-Visas 官网只接受这些信息的英文（拉丁字母）版本。`;
+  const unsupported = problems.filter((problem) => problem.reason === "not_supported");
+  const fixable = parts.length
+    ? `${parts.join("；")}。France-Visas 官网只接受这些信息的英文（拉丁字母）版本，城市名不能包含数字。`
+    : "";
+  const manual = unsupported.length
+    ? `暂不支持自动提交：${unsupported.map((p) => p.labelZh).join("、")}。请联系 VIZA 客服人工办理。`
+    : "";
+  return [fixable, manual].filter(Boolean).join("");
 }

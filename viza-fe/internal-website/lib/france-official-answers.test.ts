@@ -94,3 +94,30 @@ describe("validateFranceOfficialAnswers", () => {
     ]);
   });
 });
+
+describe("France-Visas checks found in live runs", () => {
+  it("rejects digits in a city France-Visas would call non-permitted characters", () => {
+    expect(validateFranceOfficialAnswers({ ...validHotelStay, accommodation_city: "22" })).toEqual([
+      { field: "accommodation_city", labelZh: "住宿城市", reason: "invalid_format" },
+    ]);
+  });
+
+  it("needs a Latin description when 'Other' means of support is ticked", () => {
+    const base = { ...validHotelStay, cost_covered_by: "self", self_means_other: "yes" };
+    expect(validateFranceOfficialAnswers(base)).toEqual([
+      { field: "self_means_other_explain", labelZh: "其他资金来源说明", reason: "missing" },
+    ]);
+    expect(validateFranceOfficialAnswers({ ...base, self_means_other_explain: "奖学金" })).toEqual([
+      { field: "self_means_other_explain", labelZh: "其他资金来源说明", reason: "contains_non_latin" },
+    ]);
+    expect(validateFranceOfficialAnswers({ ...base, self_means_other_explain: "Scholarship" })).toEqual([]);
+  });
+
+  it("stops a sponsored trip instead of sending it as self-funded", () => {
+    for (const who of ["sponsor", "both"]) {
+      const problems = validateFranceOfficialAnswers({ ...validHotelStay, cost_covered_by: who });
+      expect(problems).toEqual([{ field: "cost_covered_by", labelZh: "由担保人承担费用", reason: "not_supported" }]);
+      expect(franceAnswerProblemsMessage(problems)).toBe("暂不支持自动提交：由担保人承担费用。请联系 VIZA 客服人工办理。");
+    }
+  });
+});
