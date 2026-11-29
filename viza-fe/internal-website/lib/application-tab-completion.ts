@@ -32,6 +32,12 @@ import {
 import { isLegacyCompatibilityOnlyField } from "@/lib/legacy-compatibility-fields";
 import { getDs160OfficialOptionSource, resolveDs160OfficialOptionValue } from "@/lib/ds160-official-options";
 import { getFormFieldSentinelState } from "@/lib/form-field-sentinels";
+import { isFranceVisasVisaType } from "@/lib/submission-queue";
+import {
+  franceAnswerProblemFieldMessage,
+  validateFranceAnswersForForm,
+  type FranceAnswerProblem,
+} from "@/lib/france-official-answers";
 import type { VisaFormFieldRow, WizardStep } from "@/types/visa-form-fields";
 import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
@@ -48,6 +54,8 @@ export interface MissingApplicationField {
   label: string;
   labelZh?: string;
   reason: "required" | "invalid" | "external_gate" | "ceac_required";
+  /** Country rule behind an "invalid" or "required" item, for a specific message. */
+  issue?: FranceAnswerProblem["reason"];
 }
 
 export interface TabCompletionResult {
@@ -135,6 +143,32 @@ function isJapanVisitJapanWebApplication(
   );
 }
 
+/** France-Visas applications (not the other Schengen countries sharing the visa type). */
+export function isFranceVisasApplication(country?: string | null, visaType?: string | null): boolean {
+  return ["france", "fr", "法国"].includes(normalizeAnswer(country)) && isFranceVisasVisaType(visaType);
+}
+
+/**
+ * France-Visas rules from `lib/france-official-answers.ts`, placed on the
+ * schema field that holds each answer. Problems on fields the schema does not
+ * show are left to the submit route, which runs the same rules.
+ */
+function getFranceOfficialAnswerIssues(
+  dbSteps: WizardStep[],
+  answers: Record<string, string>,
+): Array<{ stepIndex: number; field: VisaFormFieldRow; issue: FranceAnswerProblem["reason"] }> {
+  const locations = new Map<string, { stepIndex: number; field: VisaFormFieldRow }>();
+  dbSteps.forEach((step, stepIndex) => {
+    for (const field of step.fields) {
+      if (!locations.has(field.fieldName)) locations.set(field.fieldName, { stepIndex, field });
+    }
+  });
+  return validateFranceAnswersForForm(answers).flatMap((problem) => {
+    const location = locations.get(problem.field);
+    return location ? [{ ...location, issue: problem.reason }] : [];
+  });
+}
+
 const JP_VJW_MINIMUM_TEXT_LENGTHS = {
   residence_country: 2,
   accommodation_name: 2,
@@ -179,6 +213,11 @@ export function getApplicationFieldErrorMessage(
         };
     const japanMessage = japanMessages[field.fieldName as keyof typeof japanMessages];
     if (japanMessage) return japanMessage;
+  }
+
+  if (field.issue && isFranceVisasApplication(options.country, options.visaType)) {
+    const label = options.isZh ? field.labelZh ?? field.label : field.label;
+    return franceAnswerProblemFieldMessage(field.issue, field.fieldName, label, options.isZh);
   }
 
   if (field.fieldName === FORMER_SPOUSE_COUNT_FIELD && field.reason === "invalid") {
@@ -910,6 +949,25 @@ export function computeAllTabCompletion(input: ComputeAllTabCompletionInput): Ta
       });
     missingFields.push(...invalidFields);
     for (const item of invalidFields) completed.delete(item.stepId);
+  }
+
+  if (isFranceVisasApplication(input.country, input.visaType)) {
+    const franceIssues = getFranceOfficialAnswerIssues(input.dbSteps, completionAnswers)
+      .map(({ stepIndex, field, issue }) => {
+        const stepId = dynamicStepIds[stepIndex] ?? stepIndex;
+        return {
+          stepId,
+          stepName: input.effectiveSteps.find((candidate) => candidate.id === stepId)?.name ??
+            input.dbSteps[stepIndex]?.stepName ?? `Step ${stepIndex + 1}`,
+          fieldName: field.fieldName,
+          label: field.label || field.fieldName,
+          labelZh: getChineseFieldLabel(field),
+          reason: issue === "missing" ? ("required" as const) : ("invalid" as const),
+          issue,
+        };
+      });
+    missingFields.push(...franceIssues);
+    for (const item of franceIssues) completed.delete(item.stepId);
   }
 
   const ds160Missing = isUsDs160(input.country, input.visaType)

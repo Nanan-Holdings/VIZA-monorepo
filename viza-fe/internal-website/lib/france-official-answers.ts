@@ -153,6 +153,48 @@ export function validateFranceOfficialAnswers(
   return problems;
 }
 
+/**
+ * Problems the applicant can fix in the form, for the review screen before
+ * Submit. The sponsor block (`not_supported`) is left to the submit route,
+ * which alone knows whether the worker's guarantor capture flag is on.
+ */
+export function validateFranceAnswersForForm(
+  answers: Record<string, string | null | undefined>,
+): FranceAnswerProblem[] {
+  return validateFranceOfficialAnswers(answers, { allowSponsorCapture: true });
+}
+
+/** One field's fix-it message, in the applicant's interface language. */
+export function franceAnswerProblemFieldMessage(
+  reason: FranceAnswerProblem["reason"],
+  field: string,
+  label: string,
+  isZh: boolean,
+): string {
+  const isCity = /(^|_)city$/u.test(field);
+  if (reason === "contains_non_latin") {
+    return isZh
+      ? `“${label}”请用英文或拼音填写，France-Visas 官网只接受拉丁字母。`
+      : `Enter “${label}” in English or pinyin. France-Visas only accepts Latin letters.`;
+  }
+  if (reason === "invalid_format") {
+    if (isCity) {
+      return isZh
+        ? `“${label}”只填写城市名称，不能包含数字。`
+        : `Enter only the city name in “${label}”, without digits.`;
+    }
+    return isZh
+      ? `请检查“${label}”的格式（电话只含数字、空格、+、括号或连字符；邮箱需为 name@example.com 格式）。`
+      : `Check the format of “${label}” (phone: digits, spaces, +, brackets or hyphens; e-mail: name@example.com).`;
+  }
+  if (reason === "not_supported") {
+    return isZh
+      ? `暂不支持自动提交：${label}。请联系 VIZA 客服人工办理。`
+      : `Automated submission does not support this yet: ${label}. Contact VIZA support to file it by hand.`;
+  }
+  return isZh ? `请填写“${label}”，France-Visas 官网要求此项。` : `Complete “${label}”. France-Visas requires it.`;
+}
+
 /** Chinese fix-it message for a 422 response. */
 export function franceAnswerProblemsMessage(problems: FranceAnswerProblem[]): string {
   const nonLatin = problems.filter((problem) => problem.reason === "contains_non_latin");
