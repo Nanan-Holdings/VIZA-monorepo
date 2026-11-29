@@ -76,7 +76,8 @@ class FakeLocator {
 
   public async selectOption(value: unknown): Promise<string[]> {
     if (this.mode === "check_failure") throw new Error("synthetic select failure");
-    this.value = typeof value === "string" ? value : "selected";
+    const label = (value as { label?: unknown } | null)?.label;
+    this.value = typeof value === "string" ? value : typeof label === "string" ? label : "selected";
     return [this.value];
   }
 
@@ -119,6 +120,7 @@ class FakePage {
 class RecordingPage extends FakePage {
   public readonly selectors: string[] = [];
   private currentLabel = "";
+  private readonly controls = new Map<string, FakeLocator>();
 
   public constructor(private readonly labelsByGroup: Record<string, string>) {
     super("working");
@@ -134,7 +136,16 @@ class RecordingPage extends FakePage {
     }
     // Country selects are absent, so reaching one surfaces as "not found".
     if (selector === "#parent_nationalityAtApplicantsBirthRef") return new FakeLocator("missing");
-    return super.locator(selector);
+    // Keep one control per id so a selected value can be read back.
+    const existing = this.controls.get(selector);
+    if (existing) return existing;
+    const control = super.locator(selector);
+    this.controls.set(selector, control);
+    return control;
+  }
+
+  public valueOf(selector: string): Promise<string> | undefined {
+    return this.controls.get(selector)?.inputValue();
   }
 }
 
@@ -165,6 +176,28 @@ test("UK parent page leaves the nationality at birth alone when it never changed
     mother_nationality_at_birth: "HKG",
   });
   assert.ok(!page.selectors.includes("#parent_nationalityAtApplicantsBirthRef"));
+});
+
+const COMPANION_SELECT = "#travellingWithOtherPeopleRelationshipStatusRef";
+
+test("UK companion page selects the official relationship label for the stored code", async () => {
+  const page = new RecordingPage({ isTravellingWithSomeOneNotPartnerOrSpouse: "Yes" });
+  await UK_PAGE_FILLERS.travellingWithOtherPeopleDetails(asPage(page), {
+    travelling_with_non_partner: "yes",
+    companion_given_names: "Li",
+    companion_surname: "Wang",
+    companion_relationship: "friend",
+  });
+  assert.equal(await page.valueOf(COMPANION_SELECT), "Friend");
+});
+
+test("UK companion page touches no companion control when travelling alone", async () => {
+  const page = new RecordingPage({ isTravellingWithSomeOneNotPartnerOrSpouse: "No" });
+  await UK_PAGE_FILLERS.travellingWithOtherPeopleDetails(asPage(page), {
+    travelling_with_non_partner: "no",
+    companion_relationship: "friend",
+  });
+  assert.ok(!page.selectors.some((selector) => selector === COMPANION_SELECT || selector === "#givenName"));
 });
 
 test("radio matching falls back to the option value when the label was reworded", async () => {

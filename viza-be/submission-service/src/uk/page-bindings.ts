@@ -124,6 +124,17 @@ async function fillUkParentDetails(
   }
 }
 
+/** `companion_relationship` codes (migration 0230) to the official option labels. */
+const UK_COMPANION_RELATIONSHIP_LABELS: Record<string, string> = {
+  parent: "Parent",
+  fiance: "Fiance or Fiancee",
+  child: "Son or Daughter",
+  friend: "Friend",
+  colleague: "Work colleague",
+  employer: "Employer",
+  other: "Other",
+};
+
 export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
   // ── Personal information ────────────────────────────────────────────
   standardApplicantsEmail: async (page, a) => {
@@ -574,8 +585,10 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
       if (a["companion_nationality_label"] ?? a["companion_nationality"]) {
         await ukSelectCountry(page, "nationalityRef", a["companion_nationality_label"] ?? a["companion_nationality"]);
       }
-      if (a["companion_relationship_label"]) {
-        await ukSelectOption(page, "travellingWithOtherPeopleRelationshipStatusRef", a["companion_relationship_label"]);
+      const relationship =
+        a["companion_relationship_label"] ?? UK_COMPANION_RELATIONSHIP_LABELS[a["companion_relationship"] ?? ""];
+      if (relationship) {
+        await ukSelectOption(page, "travellingWithOtherPeopleRelationshipStatusRef", relationship);
       }
       if (a["companion_relationship_other"]) {
         await ukFillTextarea(page, "otherRelationshipDescription", a["companion_relationship_other"]);

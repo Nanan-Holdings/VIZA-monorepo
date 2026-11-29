@@ -330,6 +330,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0229_uk_parent_nationality_history.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261129220000_uk_parent_nationality_history.sql",
       "sha256": "7ae32f924005b77ba2668f39fe3e92db5cb79e55f0afddd5367a8a06747a3b60"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0230_uk_family_and_travel_companions.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261129233000_uk_family_and_travel_companions.sql",
+      "sha256": "660fa7de922fc0597370f0cd12f248ccedd5d3ad4eb36f8f5d7d0baa80a9a226"
     }
   ],
   "no_mirror": [
