@@ -2770,19 +2770,11 @@ export function SubmissionStatusStep({
     );
   }
 
+  // No resubmit while a run is queued or in flight (same as DS-160): a second
+  // France-Visas run would file a duplicate official application. Failed and
+  // stalled runs offer the retry through FailureCard above.
   return (
     <div className="space-y-4">
-      {isFranceSubmissionCurrent && (
-        <FranceResubmitPanel
-          isZh={isZh}
-          busy={resubmitting}
-          disabled={!applicationId}
-          error={retryError}
-          onSubmitAgain={() => {
-            void handleRetry("live_assisted").catch(() => undefined);
-          }}
-        />
-      )}
       <WaitingCard
         status={vietnamPrearrivalAwaitingQr ? "running" : effectiveStatus}
         stage={vietnamPrearrivalAwaitingQr ? "confirming_result" : effectiveStage}
