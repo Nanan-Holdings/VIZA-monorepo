@@ -777,3 +777,13 @@ require `parent.hadAlwaysSameNationality`, which the form never asked, so live
 runs stopped on the mother's page. Step 4 parent rows become father 10-15 and
 mother 16-21 through a guarded shift. No answers change; idempotent. Keep
 `20261129220000_uk_parent_nationality_history.sql` byte-identical.
+
+`0230_uk_family_and_travel_companions.sql` adds UK Standard Visitor step 7
+questions at display orders 20-28: `has_family_in_uk`,
+`travelling_in_organised_group` + `organised_group_name`, and
+`travelling_with_non_partner` + `companion_given_names` / `companion_surname`
+/ `companion_nationality` / `companion_relationship` (codes for the seven
+official options) / `companion_relationship_other`. Access UK's familyInUk,
+travellingWithOtherPeople and travellingWithOtherPeopleDetails pages require
+them; run 40441c2e stopped on familyInUk. No answers change; idempotent. Keep
+`20261129233000_uk_family_and_travel_companions.sql` byte-identical.
