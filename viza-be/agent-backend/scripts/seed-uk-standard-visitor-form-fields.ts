@@ -188,10 +188,16 @@ const FIELDS: FieldDef[] = [
   { field_name: "father_surname", label: "Father's family name / surname", field_type: "text", required: true, step_number: 4, step_name: "Your Family", display_order: 11, validation_rules: { maxLength: 50, block_group: "parents" } },
   { field_name: "father_date_of_birth", label: "Father's date of birth", field_type: "date", required: true, step_number: 4, step_name: "Your Family", display_order: 12, validation_rules: { format: "DD/MM/YYYY", block_group: "parents" } },
   { field_name: "father_nationality", label: "Father's nationality", field_type: "country", required: true, step_number: 4, step_name: "Your Family", display_order: 13, validation_rules: { source: "ISO3166-1", block_group: "parents" } },
-  { field_name: "mother_given_names", label: "Mother's given names", field_type: "text", required: true, step_number: 4, step_name: "Your Family", display_order: 14, validation_rules: { maxLength: 50, block_group: "parents" } },
-  { field_name: "mother_surname", label: "Mother's family name / surname", field_type: "text", required: true, step_number: 4, step_name: "Your Family", display_order: 15, validation_rules: { maxLength: 50, block_group: "parents" } },
-  { field_name: "mother_date_of_birth", label: "Mother's date of birth", field_type: "date", required: true, step_number: 4, step_name: "Your Family", display_order: 16, validation_rules: { format: "DD/MM/YYYY", block_group: "parents" } },
-  { field_name: "mother_nationality", label: "Mother's nationality", field_type: "country", required: true, step_number: 4, step_name: "Your Family", display_order: 17, validation_rules: { source: "ISO3166-1", block_group: "parents" } },
+  // parentTwoDetails / parentOneDetails require parent.hadAlwaysSameNationality
+  // and, on No, parent_nationalityAtApplicantsBirthRef (migration 0229).
+  { field_name: "father_had_always_same_nationality", label: "Has your father always had the same nationality?", field_type: "radio", required: true, step_number: 4, step_name: "Your Family", display_order: 14, options: YES_NO, validation_rules: { block_group: "parents" } },
+  { field_name: "father_nationality_at_birth", label: "Father's nationality at the time of your birth", field_type: "country", required: true, step_number: 4, step_name: "Your Family", display_order: 15, conditional_logic: { showIf: "father_had_always_same_nationality === no" }, validation_rules: { source: "ISO3166-1", block_group: "parents" } },
+  { field_name: "mother_given_names", label: "Mother's given names", field_type: "text", required: true, step_number: 4, step_name: "Your Family", display_order: 16, validation_rules: { maxLength: 50, block_group: "parents" } },
+  { field_name: "mother_surname", label: "Mother's family name / surname", field_type: "text", required: true, step_number: 4, step_name: "Your Family", display_order: 17, validation_rules: { maxLength: 50, block_group: "parents" } },
+  { field_name: "mother_date_of_birth", label: "Mother's date of birth", field_type: "date", required: true, step_number: 4, step_name: "Your Family", display_order: 18, validation_rules: { format: "DD/MM/YYYY", block_group: "parents" } },
+  { field_name: "mother_nationality", label: "Mother's nationality", field_type: "country", required: true, step_number: 4, step_name: "Your Family", display_order: 19, validation_rules: { source: "ISO3166-1", block_group: "parents" } },
+  { field_name: "mother_had_always_same_nationality", label: "Has your mother always had the same nationality?", field_type: "radio", required: true, step_number: 4, step_name: "Your Family", display_order: 20, options: YES_NO, validation_rules: { block_group: "parents" } },
+  { field_name: "mother_nationality_at_birth", label: "Mother's nationality at the time of your birth", field_type: "country", required: true, step_number: 4, step_name: "Your Family", display_order: 21, conditional_logic: { showIf: "mother_had_always_same_nationality === no" }, validation_rules: { source: "ISO3166-1", block_group: "parents" } },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 5: Your Accommodation in the UK

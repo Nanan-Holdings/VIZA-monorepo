@@ -115,7 +115,57 @@ class FakePage {
   }
 }
 
+/** Records selectors and answers each radio group with its own label. */
+class RecordingPage extends FakePage {
+  public readonly selectors: string[] = [];
+  private currentLabel = "";
+
+  public constructor(private readonly labelsByGroup: Record<string, string>) {
+    super("working");
+  }
+
+  public override locator(selector: string): FakeLocator {
+    this.selectors.push(selector);
+    const unescaped = selector.split("\\").join("");
+    const group = Object.keys(this.labelsByGroup).find((name) => unescaped.includes(`name="${name}"`));
+    if (group) this.currentLabel = this.labelsByGroup[group];
+    if (group || selector.startsWith("label[for=")) {
+      return new FakeLocator("working", "control-1", this.currentLabel);
+    }
+    // Country selects are absent, so reaching one surfaces as "not found".
+    if (selector === "#parent_nationalityAtApplicantsBirthRef") return new FakeLocator("missing");
+    return super.locator(selector);
+  }
+}
+
 const asPage = (page: FakePage): Page => page as unknown as Page;
+
+const UK_PARENT_ANSWERS = {
+  mother_given_names: "Xiao Nuan",
+  mother_surname: "Chen",
+};
+
+test("UK parent page selects the nationality at birth when it changed", async () => {
+  const page = new RecordingPage({ "parent.relationshipRef": "Mother", "parent.hadAlwaysSameNationality": "No" });
+  await assert.rejects(
+    UK_PAGE_FILLERS.parentOneDetails(asPage(page), {
+      ...UK_PARENT_ANSWERS,
+      mother_had_always_same_nationality: "no",
+      mother_nationality_at_birth: "HKG",
+    }),
+    /Country select "#parent_nationalityAtApplicantsBirthRef" was not found/,
+  );
+});
+
+test("UK parent page leaves the nationality at birth alone when it never changed", async () => {
+  const page = new RecordingPage({ "parent.relationshipRef": "Mother", "parent.hadAlwaysSameNationality": "Yes" });
+  await UK_PAGE_FILLERS.parentOneDetails(asPage(page), {
+    ...UK_PARENT_ANSWERS,
+    mother_had_always_same_nationality: "yes",
+    mother_nationality_at_birth: "HKG",
+  });
+  assert.ok(!page.selectors.includes("#parent_nationalityAtApplicantsBirthRef"));
+});
 
 test("radio matching falls back to the option value when the label was reworded", async () => {
   await ukPickRadio(
