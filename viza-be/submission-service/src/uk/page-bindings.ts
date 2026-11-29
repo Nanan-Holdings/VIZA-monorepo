@@ -116,7 +116,11 @@ async function fillUkParentDetails(
   if (nat) await ukSelectCountry(page, "parent_nationalityRef", nat);
   const sameNationality = a[`${parent}_had_always_same_nationality`];
   if (sameNationality) {
-    await pickYn(page, "parent.hadAlwaysSameNationality", sameNationality);
+    const always = await pickYn(page, "parent.hadAlwaysSameNationality", sameNationality);
+    const atBirth = a[`${parent}_nationality_at_birth`];
+    if (always === "No" && atBirth) {
+      await ukSelectCountry(page, "parent_nationalityAtApplicantsBirthRef", atBirth);
+    }
   }
 }
 

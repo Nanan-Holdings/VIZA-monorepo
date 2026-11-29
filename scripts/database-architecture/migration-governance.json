@@ -325,6 +325,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0228_france_queue_result_columns.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261128200000_france_queue_result_columns.sql",
       "sha256": "5e211e48343c2b619b53796d9373be649f0e3d7f6e38da99eaeeb9688000fe13"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0229_uk_parent_nationality_history.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261129220000_uk_parent_nationality_history.sql",
+      "sha256": "7ae32f924005b77ba2668f39fe3e92db5cb79e55f0afddd5367a8a06747a3b60"
     }
   ],
   "no_mirror": [

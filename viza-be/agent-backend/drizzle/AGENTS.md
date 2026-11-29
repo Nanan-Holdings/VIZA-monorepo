@@ -768,3 +768,12 @@ France worker silently dropped its run results (failure details, captured
 field lists), the draft reference and the appointment status. Additive,
 idempotent; RLS is unchanged. Keep
 `20261128200000_france_queue_result_columns.sql` byte-identical.
+
+`0229_uk_parent_nationality_history.sql` adds the UK Standard Visitor
+questions `father_had_always_same_nationality` / `mother_had_always_same_nationality`
+(yes/no) and `father_nationality_at_birth` / `mother_nationality_at_birth`
+(country, shown on No). Access UK's parentOneDetails / parentTwoDetails pages
+require `parent.hadAlwaysSameNationality`, which the form never asked, so live
+runs stopped on the mother's page. Step 4 parent rows become father 10-15 and
+mother 16-21 through a guarded shift. No answers change; idempotent. Keep
+`20261129220000_uk_parent_nationality_history.sql` byte-identical.
