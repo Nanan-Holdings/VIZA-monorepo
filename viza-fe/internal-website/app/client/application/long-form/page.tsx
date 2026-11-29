@@ -4854,7 +4854,9 @@ export default function ApplicationPage() {
         !queueAccepted &&
         submissionRequestStarted &&
         applicationId &&
-        isDs160VisaType(resolvedVisaType) &&
+        // Official-portal runs (DS-160, France-Visas) must never be queued
+        // twice, so a lost response is confirmed against the status endpoint.
+        (isDs160VisaType(resolvedVisaType) || isFranceSchengenApplication) &&
         isSubmissionTransportError(err)
       ) {
         const reconciliation = await reconcileSubmissionStatus(applicationId);

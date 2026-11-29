@@ -83,7 +83,7 @@ describe("application submit navigation", () => {
     ).toHaveLength(2);
   });
 
-  it("reconciles an ambiguous DS-160 enqueue response without posting twice", () => {
+  it("reconciles an ambiguous DS-160 or France-Visas enqueue response without posting twice", () => {
     const pageSource = readFileSync(
       join(process.cwd(), "app/client/application/long-form/page.tsx"),
       "utf8",
@@ -95,7 +95,7 @@ describe("application submit navigation", () => {
     );
 
     expect(dynamicSubmit).toContain("submissionRequestStarted = true;");
-    expect(dynamicSubmit).toContain("isDs160VisaType(resolvedVisaType)");
+    expect(dynamicSubmit).toContain("(isDs160VisaType(resolvedVisaType) || isFranceSchengenApplication)");
     expect(dynamicSubmit).toContain("reconcileSubmissionStatus(applicationId)");
     expect(dynamicSubmit).toContain("isSubmissionTransportError(err)");
     expect(dynamicSubmit).toContain("request was not resubmitted automatically");
