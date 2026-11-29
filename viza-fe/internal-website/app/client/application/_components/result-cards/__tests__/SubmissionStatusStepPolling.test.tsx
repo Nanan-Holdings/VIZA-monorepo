@@ -637,3 +637,33 @@ describe("SubmissionStatusStep status polling", () => {
     expect(screen.queryByTestId("uk-result-card")).not.toBeInTheDocument();
   });
 });
+
+describe("SubmissionStatusStep France resubmit", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("offers no resubmit while a France-Visas run is in flight", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      createResponse(createSnapshot({ visaType: "EU_SCHENGEN_C_SHORT_STAY", queue: createQueue({ currentStage: "fv_stage:step2" }) })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <SubmissionStatusStep
+        applicationId="application-id"
+        country="france"
+        visaType="EU_SCHENGEN_C_SHORT_STAY"
+        status="waiting"
+        result={null}
+      />,
+    );
+    await flushEffects();
+
+    expect(screen.getByTestId("waiting-card")).toBeTruthy();
+    expect(screen.queryByText("再次提交申请")).toBeNull();
+    expect(screen.queryByText("重新提交 France-Visas 申请")).toBeNull();
+  });
+});
