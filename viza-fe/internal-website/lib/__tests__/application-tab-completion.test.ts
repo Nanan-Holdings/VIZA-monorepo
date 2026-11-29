@@ -1155,3 +1155,80 @@ describe("computeAllTabCompletion", () => {
     }, { visaType: "DS160" })).toEqual([]);
   });
 });
+
+describe("France-Visas answer checks", () => {
+  const franceSteps: WizardStep[] = [
+    {
+      stepNumber: 1,
+      stepName: "Contact Details & Residence",
+      fields: [
+        field("home_address_city", { label: "City", validationRules: { label_zh: "城市" } }),
+        field("phone_number", { label: "Phone", required: false }),
+      ],
+    },
+    {
+      stepNumber: 2,
+      stepName: "Funding",
+      fields: [field("cost_covered_by", { label: "Costs covered by", required: false })],
+    },
+  ];
+  const baseInput = {
+    dbSteps: franceSteps,
+    effectiveSteps: [{ id: 0, name: "Contact" }, { id: 1, name: "Funding" }],
+    documentCenterData: null,
+    visaType: "EU_SCHENGEN_C_SHORT_STAY",
+    documentStepId: 2,
+    reviewStepId: 2,
+    teamStepId: 3,
+    confirmationStepId: 3,
+    showDocumentStep: false,
+    showTeamStep: false,
+  };
+
+  test("flags France-Visas format problems on their step before submit", () => {
+    const result = computeAllTabCompletion({
+      ...baseInput,
+      country: "france",
+      answers: { home_address_city: "北京", phone_number: "abc", cost_covered_by: "self", submission_centre: "1PE" },
+    });
+    expect(result.missingFields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ stepId: 0, fieldName: "home_address_city", reason: "invalid", issue: "contains_non_latin" }),
+        expect.objectContaining({ stepId: 0, fieldName: "phone_number", reason: "invalid", issue: "invalid_format" }),
+      ]),
+    );
+    expect(result.completedStepIds).not.toContain(0);
+    expect(result.completedStepIds).toContain(1);
+  });
+
+  test("gives the applicant a specific bilingual message", () => {
+    const [cityIssue] = computeAllTabCompletion({
+      ...baseInput,
+      country: "FR",
+      answers: { home_address_city: "Beijing 100000", cost_covered_by: "self", submission_centre: "1PE" },
+    }).missingFields;
+    expect(cityIssue).toMatchObject({ fieldName: "home_address_city", issue: "invalid_format" });
+    expect(getApplicationFieldErrorMessage(cityIssue, { country: "france", visaType: "EU_SCHENGEN_C_SHORT_STAY", isZh: true }))
+      .toContain("不能包含数字");
+    expect(getApplicationFieldErrorMessage(cityIssue, { country: "france", visaType: "EU_SCHENGEN_C_SHORT_STAY", isZh: false }))
+      .toContain("without digits");
+  });
+
+  test("leaves the sponsor block to the submit route", () => {
+    const result = computeAllTabCompletion({
+      ...baseInput,
+      country: "france",
+      answers: { home_address_city: "Beijing", cost_covered_by: "sponsor", submission_centre: "1PE" },
+    });
+    expect(result.missingFields).toEqual([]);
+  });
+
+  test("does not apply France rules to other Schengen countries", () => {
+    const result = computeAllTabCompletion({
+      ...baseInput,
+      country: "italy",
+      answers: { home_address_city: "北京", cost_covered_by: "self" },
+    });
+    expect(result.missingFields).toEqual([]);
+  });
+});
