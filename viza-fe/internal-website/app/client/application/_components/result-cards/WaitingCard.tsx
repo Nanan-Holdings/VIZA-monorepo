@@ -14,6 +14,7 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import type { SubmissionResultStatus } from "@/lib/submission-result";
 import { ds160ProgressForStage, type Ds160ProgressPhase } from "@/lib/ds160-progress";
+import { franceProgressForStage } from "@/lib/france-progress";
 import { isDs160VisaType } from "@/lib/submission-queue";
 
 export type SubmissionVisualStatus =
@@ -76,7 +77,7 @@ function phaseIndexForProgress(progress: number): number {
   return 2;
 }
 
-const DS160_PHASE_INDEX: Record<Ds160ProgressPhase, number> = {
+const CHECKPOINT_PHASE_INDEX: Record<Ds160ProgressPhase, number> = {
   preparing: 0,
   filling: 1,
   confirming: 2,
@@ -306,22 +307,31 @@ function WaitingCardBody({
         ? 1
         : 0);
   const reportedPhaseProgress = PHASE_PROGRESS[reportedPhaseIdx] ?? PHASE_PROGRESS[0];
-  // DS-160 runs report the CEAC page they reached: show that checkpoint, and
-  // creep slowly toward (never past) the next one while the page is filled.
+  // DS-160 and France-Visas runs report the official page they reached: show
+  // that checkpoint, and creep slowly toward (never past) the next one while
+  // the page is filled.
   const isDs160Run = isDs160VisaType(visaType);
-  const ds160Checkpoint =
-    isDs160Run && normalizedStatus === "running" ? ds160ProgressForStage(queueStage) : null;
-  const ds160CreepProgress = useCheckpointCreep(
-    ds160Checkpoint?.progress ?? null,
-    ds160Checkpoint?.ceiling ?? null,
+  const isCheckpointRun = isDs160Run || isFrance;
+  const runCheckpoint =
+    normalizedStatus !== "running"
+      ? null
+      : isDs160Run
+        ? ds160ProgressForStage(queueStage)
+        : isFrance
+          ? franceProgressForStage(queueStage)
+          : null;
+  const checkpointCreepProgress = useCheckpointCreep(
+    runCheckpoint?.progress ?? null,
+    runCheckpoint?.ceiling ?? null,
   );
-  const showDs160RunNotes =
-    isDs160Run && (normalizedStatus === "running" || normalizedStatus === "queued");
+  const showRunNotes =
+    isCheckpointRun && (normalizedStatus === "running" || normalizedStatus === "queued");
+  const typicalRunRange = isDs160Run ? "5–10" : "2–5";
   const visualServerProgress =
     completeStatus
       ? 100
-      : ds160Checkpoint && ds160CreepProgress !== null
-        ? ds160CreepProgress
+      : runCheckpoint && checkpointCreepProgress !== null
+        ? checkpointCreepProgress
         : typeof serverProgress === "number"
           ? Math.max(serverProgress, reportedPhaseProgress)
           : reportedPhaseProgress;
@@ -345,8 +355,8 @@ function WaitingCardBody({
     syncToServerProgress: false,
     onVisualComplete,
   });
-  const activePhaseIdx = ds160Checkpoint
-    ? DS160_PHASE_INDEX[ds160Checkpoint.phase]
+  const activePhaseIdx = runCheckpoint
+    ? CHECKPOINT_PHASE_INDEX[runCheckpoint.phase]
     : phaseIndexForProgress(displayedProgress);
   const activePhase = PHASES[activePhaseIdx] ?? PHASES[0];
 
@@ -415,12 +425,12 @@ function WaitingCardBody({
   }, [applicationId, isFrance, officialAccount]);
 
   const progressMessage = (() => {
-    if (ds160Checkpoint) {
-      const label = isZh ? ds160Checkpoint.labelZh : ds160Checkpoint.labelEn;
-      if (ds160Checkpoint.phase !== "filling") return isZh ? `${label}。` : `${label}.`;
+    if (runCheckpoint) {
+      const label = isZh ? runCheckpoint.labelZh : runCheckpoint.labelEn;
+      if (runCheckpoint.phase !== "filling") return isZh ? `${label}。` : `${label}.`;
       return isZh
-        ? `正在填写：${label}（第 ${ds160Checkpoint.step}/${ds160Checkpoint.totalSteps} 步）`
-        : `Filling: ${label} (step ${ds160Checkpoint.step} of ${ds160Checkpoint.totalSteps})`;
+        ? `正在填写：${label}（第 ${runCheckpoint.step}/${runCheckpoint.totalSteps} 步）`
+        : `Filling: ${label} (step ${runCheckpoint.step} of ${runCheckpoint.totalSteps})`;
     }
     const localizedError = localizeProgressMessage(error, isZh);
     const localizedMessage = localizeProgressMessage(message, isZh);
@@ -557,18 +567,18 @@ function WaitingCardBody({
           </p>
         </div>
 
-        {showDs160RunNotes ? (
+        {showRunNotes ? (
           <div className="space-y-1.5 rounded-lg border border-input bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-start gap-2">
               <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
               <span>
-                {ds160Checkpoint
+                {runCheckpoint
                   ? isZh
-                    ? `预计还需约 ${ds160Checkpoint.minutesLeft} 分钟（整个流程通常需要 5–10 分钟）。`
-                    : `About ${ds160Checkpoint.minutesLeft} min left (the whole run usually takes 5–10 minutes).`
+                    ? `预计还需约 ${runCheckpoint.minutesLeft} 分钟（整个流程通常需要 ${typicalRunRange} 分钟）。`
+                    : `About ${runCheckpoint.minutesLeft} min left (the whole run usually takes ${typicalRunRange} minutes).`
                   : isZh
-                    ? "整个流程通常需要 5–10 分钟。"
-                    : "The whole run usually takes 5–10 minutes."}
+                    ? `整个流程通常需要 ${typicalRunRange} 分钟。`
+                    : `The whole run usually takes ${typicalRunRange} minutes.`}
               </span>
             </p>
             <p className="flex items-start gap-2">

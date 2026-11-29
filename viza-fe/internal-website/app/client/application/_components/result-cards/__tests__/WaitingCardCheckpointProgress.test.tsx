@@ -50,3 +50,46 @@ describe("WaitingCard DS-160 checkpoints", () => {
     expect(screen.queryByText(/You can close or leave this page/)).toBeNull();
   });
 });
+
+describe("WaitingCard France-Visas checkpoints", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    smoothProgress.serverProgress = [];
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("names the France-Visas step and estimates the shorter France run", () => {
+    render(
+      <WaitingCard
+        status="running"
+        stage="filling_form"
+        serverProgress={10}
+        country="france"
+        visaType="EU_SCHENGEN_C_SHORT_STAY"
+        queueStage="fv_stage:step2"
+      />,
+    );
+    expect(screen.getByText(/Filling: Your information \(step \d+ of \d+\)/)).toBeTruthy();
+    expect(screen.getByText(/the whole run usually takes 2–5 minutes/)).toBeTruthy();
+    expect(smoothProgress.serverProgress.at(-1)).toBe(44);
+  });
+
+  it("falls back to the phase bar for France stages it does not know", () => {
+    render(
+      <WaitingCard
+        status="running"
+        stage="filling_form"
+        serverProgress={50}
+        country="france"
+        visaType="EU_SCHENGEN_C_SHORT_STAY"
+        queueStage="normalizing_answers"
+      />,
+    );
+    expect(screen.queryByText(/Filling:/)).toBeNull();
+    expect(screen.getByText(/The whole run usually takes 2–5 minutes/)).toBeTruthy();
+  });
+});
