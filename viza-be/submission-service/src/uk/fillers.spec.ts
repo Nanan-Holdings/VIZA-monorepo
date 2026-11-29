@@ -117,6 +117,22 @@ class FakePage {
 
 const asPage = (page: FakePage): Page => page as unknown as Page;
 
+test("radio matching falls back to the option value when the label was reworded", async () => {
+  await ukPickRadio(
+    asPage(new FakePage("label_mismatch")),
+    "purposeRef",
+    "Tourism (including visiting family and friends)",
+    { fallbackValue: "tourism" },
+  );
+});
+
+test("an unmatched radio error lists the labels on the page", async () => {
+  await assert.rejects(
+    ukPickRadio(asPage(new FakePage("label_mismatch")), "choice", "Yes"),
+    /options on the page: "Other"/,
+  );
+});
+
 test("radio widgets fail when the requested label is missing", async () => {
   await assert.rejects(
     ukPickRadio(asPage(new FakePage("label_mismatch")), "choice", "Yes"),

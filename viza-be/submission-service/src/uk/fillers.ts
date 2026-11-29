@@ -10,7 +10,7 @@
  * Universal submit selector: input#submit[name="submit"][value="Save and continue"]
  */
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { resolveCountryIso3 } from "./country-iso3";
 import type { UkTimingDiagnosticCode } from "./timing.js";
 
@@ -158,14 +158,52 @@ export async function ukFillAddressBlock(
   }
 }
 
+/** Check one radio and confirm it stuck. */
+async function checkUkRadio(
+  page: Page,
+  radio: Locator,
+  groupName: string,
+  description: string,
+): Promise<void> {
+  if (await radio.isChecked().catch(() => false)) return;
+  if (await radio.isDisabled().catch(() => true)) {
+    throw new UkRadioFillError(
+      "radio_disabled",
+      `Radio "${description}" is disabled in group "${groupName}"`,
+    );
+  }
+  try {
+    await radio.check({ force: true, timeout: SHORT_TIMEOUT });
+  } catch {
+    throw new UkRadioFillError(
+      "radio_check_failed",
+      `Radio "${description}" could not be checked in group "${groupName}"`,
+    );
+  }
+  if (!(await radio.isChecked())) {
+    throw new UkRadioFillError(
+      "radio_check_failed",
+      `Radio "${description}" did not become checked in group "${groupName}"`,
+    );
+  }
+  await settle(page);
+}
+
 /**
  * Pick a radio in a single-choice group. The runner provides the
  * VISIBLE label and we look up the matching radio by label-text.
+ *
+ * `fallbackValue` is the option's stable code (gov.uk renders
+ * `value="tourism"` / `id="purposeRef_tourism"`). It is tried only when no
+ * label matches, because UKVI rewords option labels without notice. The
+ * error lists the labels seen on the page, so a wording change can be mapped
+ * from the run result alone (option labels are form text, not answers).
  */
 export async function ukPickRadio(
   page: Page,
   groupName: string,
   visibleLabel: string,
+  options: { fallbackValue?: string } = {},
 ): Promise<void> {
   if (!visibleLabel) return;
   const groupLocator = page.locator(`input[type="radio"][name="${cssEscape(groupName)}"]`);
@@ -177,7 +215,7 @@ export async function ukPickRadio(
   if (n === 0) {
     throw new UkRadioFillError("radio_group_missing", `Radio group "${groupName}" was not found`);
   }
-  let sawUsableLabel = false;
+  const seenLabels = new Set<string>();
   let labelPolls = 0;
   while (true) {
     for (let i = 0; i < n; i++) {
@@ -195,30 +233,9 @@ export async function ukPickRadio(
           .catch(() => null);
       }
       if (!labelText?.trim()) continue;
-      sawUsableLabel = true;
+      seenLabels.add(labelText.replace(/\s+/gu, " ").trim());
       if (normalizeVisibleLabel(labelText) === normalizeVisibleLabel(visibleLabel)) {
-        if (await radio.isChecked().catch(() => false)) return;
-        if (await radio.isDisabled().catch(() => true)) {
-          throw new UkRadioFillError(
-            "radio_disabled",
-            `Radio "${visibleLabel}" is disabled in group "${groupName}"`,
-          );
-        }
-        try {
-          await radio.check({ force: true, timeout: SHORT_TIMEOUT });
-        } catch {
-          throw new UkRadioFillError(
-            "radio_check_failed",
-            `Radio "${visibleLabel}" could not be checked in group "${groupName}"`,
-          );
-        }
-        if (!(await radio.isChecked())) {
-          throw new UkRadioFillError(
-            "radio_check_failed",
-            `Radio "${visibleLabel}" did not become checked in group "${groupName}"`,
-          );
-        }
-        await settle(page);
+        await checkUkRadio(page, radio, groupName, visibleLabel);
         return;
       }
     }
@@ -228,9 +245,25 @@ export async function ukPickRadio(
     await page.waitForTimeout(100);
     n = await groupLocator.count();
   }
+  if (options.fallbackValue) {
+    const name = cssEscape(groupName);
+    const code = options.fallbackValue;
+    for (const selector of [
+      `input[type="radio"][name="${name}"][value="${cssEscape(code)}"]`,
+      `input[type="radio"][name="${name}"][id="${cssEscape(`${groupName}_${code}`)}"]`,
+    ]) {
+      const radio = page.locator(selector).first();
+      if ((await radio.count()) > 0) {
+        await checkUkRadio(page, radio, groupName, `${visibleLabel} (value ${code})`);
+        return;
+      }
+    }
+  }
+  const seen = [...seenLabels].map((label) => `"${label.slice(0, 120)}"`).join(", ");
   throw new UkRadioFillError(
-    sawUsableLabel ? "radio_option_unmatched" : "radio_label_missing",
-    `Radio label "${visibleLabel}" was not found in group "${groupName}"`,
+    seenLabels.size > 0 ? "radio_option_unmatched" : "radio_label_missing",
+    `Radio label "${visibleLabel}" was not found in group "${groupName}"` +
+      (seen ? `; options on the page: ${seen.slice(0, 900)}` : ""),
   );
 }
 

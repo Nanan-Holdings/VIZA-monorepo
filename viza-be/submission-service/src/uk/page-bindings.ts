@@ -514,7 +514,8 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
     const value = a["purpose_of_visit"];
     if (!value) return;
     const label = map[value];
-    if (label) await ukPickRadio(page, "purposeRef", label);
+    // The option codes (`purposeRef_tourism`) outlive UKVI's label rewording.
+    if (label) await ukPickRadio(page, "purposeRef", label, { fallbackValue: value });
   },
 
   // Tourism sub-purpose: Tourist / Visiting family / Visiting friends.
