@@ -290,13 +290,17 @@ export async function resumeUkApplication(
             validationSpan.end("failed");
             throw err;
           }
+          // Record the page's questions (no values) so a missing answer can be
+          // added to the form with UKVI's exact wording.
+          const controls = await describeUkFormControls(page);
           return complete(incompleteResult(
             page,
             input,
             runId,
             pagesFilled,
             pagesSkipped,
-            `Save and continue did not navigate on ${slug}${validation}`,
+            `Save and continue did not navigate on ${slug}${validation}` +
+              (controls ? `; page controls: ${controls}` : ""),
             "form_incomplete",
           ));
         }
