@@ -810,3 +810,9 @@ textarea (`extremist_org_details`, `extremist_views_details`), worded as live
 run 2b5f03a1 recorded them on Access UK's standardExtremistActivities page.
 No answers change; idempotent. Keep `20261130030000_uk_extremism_questions.sql`
 byte-identical.
+
+`0234_uk_espionage_question.sql` adds the UK step 12 radio
+`espionage_involvement` and its Yes-only `espionage_details`, worded as live
+run ce46b3db recorded them on Access UK's standardEspionage page ("Espionage
+or sabotage"), which the runner now binds. No answers change; idempotent.
+Keep `20261130040000_uk_espionage_question.sql` byte-identical.

@@ -761,6 +761,18 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
     ]);
   },
 
+  // espionageInvolvement Yes/No + details textarea + readAllInfo[0] ack.
+  // Recorded live by run ce46b3db (migration 0234 asks the question).
+  standardEspionage: async (page, a) => {
+    const has = await pickYn(page, "espionageInvolvement", a["espionage_involvement"]);
+    if (has === "Yes" && a["espionage_details"]) {
+      await ukFillTextarea(page, "espionageDetails", a["espionage_details"]);
+    }
+    await ukPickCheckboxes(page, "readAllInfo", [
+      "I have read all of the information about espionage and sabotage, including the guidance",
+    ]);
+  },
+
   // personOfGoodCharacter / otherActivities / anyOtherInfo trio,
   // each with its own details textarea.
   standardPersonOfGoodCharacter: async (page, a) => {

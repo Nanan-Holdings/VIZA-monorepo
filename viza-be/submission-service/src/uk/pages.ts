@@ -76,6 +76,7 @@ export type UkPageId =
   | "war_crimes"                     // standardWarCrimes
   | "terrorist_activities"           // standardTerroristActivities
   | "extremist_activities"           // standardExtremistActivities
+  | "espionage"                      // standardEspionage
   | "person_of_good_character"       // standardPersonOfGoodCharacter
   | "employment_history"             // standardEmploymentHistory
   | "other_information"              // otherInformation
@@ -196,6 +197,7 @@ const PAGE_SIGNATURES: ReadonlyArray<PageSignature> = [
   { id: "war_crimes",                     actionPattern: /\.standardWarCrimes$/i },
   { id: "terrorist_activities",           actionPattern: /\.standardTerroristActivities$/i },
   { id: "extremist_activities",           actionPattern: /\.standardExtremistActivities$/i },
+  { id: "espionage",                      actionPattern: /\.standardEspionage$/i },
   { id: "person_of_good_character",       actionPattern: /\.standardPersonOfGoodCharacter$/i },
   { id: "employment_history",             actionPattern: /\.standardEmploymentHistory$/i },
   { id: "other_information",              actionPattern: /\.otherInformation$/i },
