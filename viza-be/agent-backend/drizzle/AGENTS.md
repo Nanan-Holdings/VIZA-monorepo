@@ -824,3 +824,11 @@ textarea, worded as live run b0684f2c recorded them on Access UK's
 standardPersonOfGoodCharacter page. The page's middle question is the
 existing `bad_character`. No answers change; idempotent. Keep
 `20261130050000_uk_good_character_questions.sql` byte-identical.
+
+`0236_uk_employment_history.sql` adds UK step 12 `has_relevant_employment`
+(yes/no; No ticks "I have not worked in any of the jobs listed above"), the
+Yes-only multi-select `employment_history_categories` (codes for the seven
+official categories live run 77571602 recorded on standardEmploymentHistory)
+and `employment_history_details`, which the filler uses for every ticked
+category. No answers change; idempotent. Keep
+`20261130060000_uk_employment_history.sql` byte-identical.
