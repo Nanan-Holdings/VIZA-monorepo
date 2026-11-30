@@ -340,6 +340,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0231_uk_times_travelled_other_countries.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261130010000_uk_times_travelled_other_countries.sql",
       "sha256": "9b141b893de71a384b9edf24975ac0c50f6fb594fd6d1fe6b4752fab758d59b7"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0232_uk_terrorist_views.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261130020000_uk_terrorist_views.sql",
+      "sha256": "63b131bd2157c7d7a46555dd90a9a2fea1961134f4de070fbda57b34dee85be0"
     }
   ],
   "no_mirror": [
