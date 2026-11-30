@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Page } from "@playwright/test";
 import {
+  describeUkFormControls,
   ukFillDateSplit,
   ukFillText,
   ukPickBooleanRadio,
@@ -176,6 +177,19 @@ test("UK parent page leaves the nationality at birth alone when it never changed
     mother_nationality_at_birth: "HKG",
   });
   assert.ok(!page.selectors.includes("#parent_nationalityAtApplicantsBirthRef"));
+});
+
+test("unknown-page control description lists controls without values", async () => {
+  const page = {
+    evaluate: async () => ['textarea:textarea #accommodationPlan "Where will you stay"', "input:radio #a_true [name=a] \"Yes\""],
+  } as unknown as Page;
+  assert.equal(
+    await describeUkFormControls(page),
+    'textarea:textarea #accommodationPlan "Where will you stay"; input:radio #a_true [name=a] "Yes"',
+  );
+  assert.equal((await describeUkFormControls(page, 20)).length, 20);
+  const broken = { evaluate: async () => { throw new Error("detached"); } } as unknown as Page;
+  assert.equal(await describeUkFormControls(broken), "");
 });
 
 const COMPANION_SELECT = "#travellingWithOtherPeopleRelationshipStatusRef";

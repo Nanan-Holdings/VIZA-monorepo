@@ -404,6 +404,7 @@ test("fails closed on an unknown official next page", async () => {
     assert.equal(result.checkpoint, "form_incomplete");
     assert.deepEqual(result.pagesFilled, ["standardApplicantsEmail"]);
     assert.match(result.reason, /unknown next application page/);
+    assert.match(result.reason, /titled "Application"/);
   }
   assert.equal(context.closed, true);
   assert.equal(browser.closed, true);
