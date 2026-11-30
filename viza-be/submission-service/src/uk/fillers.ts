@@ -534,27 +534,48 @@ export async function probeUkFormState(page: Page): Promise<UkFormProbe> {
 
 /**
  * Compact description of the visible form controls on the current page, for
- * pages the runner has no binding for: tag/type, id, name, label and up to 8
- * option labels. Never includes entered values. Returns "" if the page
- * cannot be read.
+ * pages that stop or have no binding. Each question (fieldset legend, with its
+ * hint) is listed once, then its controls: radio and checkbox groups as
+ * `radio[name=x] {Yes|No}`, other controls as tag/type, id, name and label,
+ * selects with up to 8 option labels. Never includes entered values. Returns
+ * "" if the page cannot be read.
  */
-export async function describeUkFormControls(page: Page, maxLength = 900): Promise<string> {
+export async function describeUkFormControls(page: Page, maxLength = 1500): Promise<string> {
   const controls = await page
     .evaluate(() => {
+      const clean = (text: string | null | undefined, max: number): string =>
+        (text ?? "").replace(/\s+/g, " ").trim().slice(0, max);
       const labelFor = (el: Element): string => {
         const id = el.getAttribute("id");
         const byFor = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
-        const text = (byFor ?? el.closest("label"))?.textContent ?? "";
-        return text.replace(/\s+/g, " ").trim().slice(0, 80);
+        return clean((byFor ?? el.closest("label"))?.textContent, 120);
       };
       const out: string[] = [];
+      const seenQuestions = new Set<Element>();
+      const seenGroups = new Set<string>();
       const form = document.querySelector("form") ?? document.body;
       for (const el of Array.from(form.querySelectorAll("input, select, textarea"))) {
         const type = el.getAttribute("type") ?? el.tagName.toLowerCase();
         if (["hidden", "submit", "button"].includes(type)) continue;
+        const fieldset = el.closest("fieldset");
+        if (fieldset && !seenQuestions.has(fieldset)) {
+          seenQuestions.add(fieldset);
+          const legend = clean(fieldset.querySelector("legend")?.textContent, 300);
+          const hint = clean(fieldset.querySelector(".govuk-hint")?.textContent, 200);
+          if (legend) out.push(`Q "${legend}"${hint ? ` (hint "${hint}")` : ""}`);
+        }
+        const name = el.getAttribute("name");
+        if ((type === "radio" || type === "checkbox") && name) {
+          if (seenGroups.has(name)) continue;
+          seenGroups.add(name);
+          const options = Array.from(
+            form.querySelectorAll(`input[type="${type}"][name="${CSS.escape(name)}"]`),
+          ).map(labelFor);
+          out.push(`${type}[name=${name}] {${options.join("|")}}`);
+          continue;
+        }
         const parts = [`${el.tagName.toLowerCase()}:${type}`];
         const id = el.getAttribute("id");
-        const name = el.getAttribute("name");
         if (id) parts.push(`#${id}`);
         if (name && name !== id) parts.push(`[name=${name}]`);
         const label = labelFor(el);
