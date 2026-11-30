@@ -420,6 +420,11 @@ const FIELDS: FieldDef[] = [
   // standardEspionage, official wording (migration 0234).
   { field_name: "espionage_involvement", label: "Have you ever been involved in, suspected or convicted of sabotage or espionage?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 36, options: YES_NO },
   { field_name: "espionage_details", label: "Give more information about your involvement", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 37, conditional_logic: { showIf: "espionage_involvement === yes" }, validation_rules: { maxLength: 500 } },
+  // standardPersonOfGoodCharacter personOfGoodCharacter + anyOtherInfo, official wording (migration 0235).
+  { field_name: "non_uk_government_activities", label: "Have you, as a part of your employment or otherwise, undertaken paid or unpaid activity on behalf of a non-UK government which you know to be dangerous to the interests or national security of the UK or its allies?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 38, options: YES_NO },
+  { field_name: "non_uk_government_activities_details", label: "Give further details", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 39, conditional_logic: { showIf: "non_uk_government_activities === yes" }, validation_rules: { maxLength: 500 } },
+  { field_name: "other_character_information", label: "Is there any other information about your character or behaviour which you would like to make us aware of?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 40, options: YES_NO },
+  { field_name: "other_character_information_details", label: "Give further details", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 41, conditional_logic: { showIf: "other_character_information === yes" }, validation_rules: { maxLength: 500 } },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RECON PATCH 2026-04-25 — fields surfaced by walking the live UKVI form.
