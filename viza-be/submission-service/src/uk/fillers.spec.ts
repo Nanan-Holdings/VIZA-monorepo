@@ -192,6 +192,19 @@ test("unknown-page control description lists controls without values", async () 
   assert.equal(await describeUkFormControls(broken), "");
 });
 
+test("UK accommodation plans page fills #plans from the accommodation plan answer", async () => {
+  const page = new RecordingPage({});
+  await UK_PAGE_FILLERS.accommodationPlans(asPage(page), { uk_accommodation_plan: "Hotel in London" });
+  assert.equal(await page.valueOf("#plans"), "Hotel in London");
+});
+
+test("UK accommodation plans page fails without a plan", async () => {
+  await assert.rejects(
+    UK_PAGE_FILLERS.accommodationPlans(asPage(new RecordingPage({})), {}),
+    /accommodation plan is required/,
+  );
+});
+
 const COMPANION_SELECT = "#travellingWithOtherPeopleRelationshipStatusRef";
 
 test("UK companion page selects the official relationship label for the stored code", async () => {

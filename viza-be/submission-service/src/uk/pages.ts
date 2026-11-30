@@ -63,6 +63,7 @@ export type UkPageId =
   | "travelling_with_others"         // travellingWithOtherPeople
   | "travelling_with_others_details" // travellingWithOtherPeopleDetails
   | "accommodation_arrangements"     // accommodationArrangements
+  | "accommodation_plans"            // accommodationPlans
   | "other_accommodation"            // otherAccommodationDetailsList.N
   // ── Travel & immigration history ────────────────────────────────
   | "uk_travel_history"              // standardTimesTravelledToUK
@@ -184,6 +185,7 @@ const PAGE_SIGNATURES: ReadonlyArray<PageSignature> = [
   { id: "travelling_with_others_details", actionPattern: /\.travellingWithOtherPeopleDetails$/i },
   { id: "travelling_with_others",         actionPattern: /\.travellingWithOtherPeople$/i },
   { id: "accommodation_arrangements",     actionPattern: /\.accommodationArrangements$/i },
+  { id: "accommodation_plans",            actionPattern: /\.accommodationPlans$/i },
   { id: "other_accommodation",            actionPattern: /\.otherAccommodationDetailsList(\.\d+)?$/i },
   { id: "uk_travel_history",              actionPattern: /\.standardTimesTravelledToUK$/i },
   { id: "other_country_travel",           actionPattern: /\.timesTravelledToOtherCountries$/i },

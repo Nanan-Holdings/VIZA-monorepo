@@ -602,6 +602,14 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
     await pickYn(page, "value", yes);
   },
 
+  // Shown after accommodationArrangements = No. Live run 57fc874b recorded a
+  // single textarea #plans "Where do you plan to stay in the UK?".
+  accommodationPlans: async (page, a) => {
+    const plans = a["uk_accommodation_plan"]?.trim();
+    if (!plans) throw new Error("UK accommodation plan is required on accommodationPlans");
+    await ukFillTextarea(page, "plans", plans);
+  },
+
   // Follow-up gate after otherAccommodationDetailsList.0: "Will you be
   // staying anywhere else in the UK?" — same repeatable-list "add another"
   // component as identityNameForLeaveToEnterList/standardCriminalConvictions.
