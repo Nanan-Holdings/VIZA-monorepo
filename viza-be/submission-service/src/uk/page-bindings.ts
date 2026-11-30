@@ -801,7 +801,8 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
       return;
     }
     if (!a["employment_history_categories"]) return;
-    const cats = new Set(a["employment_history_categories"].split("|"));
+    // The portal stores multi-selects comma-separated; older data used "|".
+    const cats = new Set(a["employment_history_categories"].split(/[|,]/).map((c) => c.trim()));
     const def: Array<[string, string, string]> = [
       ["armed_forces_career", "armedForcesCareer", "armedForcesCareerDetails"],
       ["armed_forces_compulsory", "armedForcesCompulsory", "armedForcesCompulsoryDetails"],
@@ -816,7 +817,9 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
       // Ticking by visible label of the only checkbox in the group.
       const label = labelForEmploymentHistory(key);
       await ukPickCheckboxes(page, prefix, [label]);
-      const details = a[`${key}_details`];
+      // Per-category details win; the form's single employment_history_details
+      // (migration 0236) covers every ticked category otherwise.
+      const details = a[`${key}_details`] ?? a["employment_history_details"];
       if (details) await ukFillTextarea(page, detailsId, details);
     }
   },

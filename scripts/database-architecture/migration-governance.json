@@ -360,6 +360,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0235_uk_good_character_questions.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261130050000_uk_good_character_questions.sql",
       "sha256": "54ea7e6abfb7b03f7324e1e72be92360b96463ae298be57766ebd6ae4059e4b3"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0236_uk_employment_history.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261130060000_uk_employment_history.sql",
+      "sha256": "7dbcacb4ea1acd73f69f3d688de2954584269fcbad0e010c6341933920263789"
     }
   ],
   "no_mirror": [

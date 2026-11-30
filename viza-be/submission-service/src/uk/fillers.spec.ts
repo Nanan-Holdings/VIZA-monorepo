@@ -212,6 +212,27 @@ test("UK espionage page answers No and acknowledges the guidance", async () => {
   assert.ok(!page.selectors.includes("#espionageDetails"));
 });
 
+test("UK employment history ticks 'none' when the applicant has not worked in those jobs", async () => {
+  const page = new RecordingPage({ none: "I have not worked in any of the jobs listed above" });
+  await UK_PAGE_FILLERS.standardEmploymentHistory(asPage(page), { has_relevant_employment: "no" });
+  const unescaped = page.selectors.map((selector) => selector.split("\\").join(""));
+  assert.ok(unescaped.some((selector) => selector.includes('name^="none"')));
+});
+
+test("UK employment history reads comma-separated categories and the shared details", async () => {
+  const page = new RecordingPage({
+    media: "Media organisations",
+    judiciary: "Judiciary (including work as a judge or magistrate)",
+  });
+  await UK_PAGE_FILLERS.standardEmploymentHistory(asPage(page), {
+    has_relevant_employment: "yes",
+    employment_history_categories: "media,judiciary",
+    employment_history_details: "Reporter 2015-2018",
+  });
+  assert.equal(await page.valueOf("#mediaDetails"), "Reporter 2015-2018");
+  assert.equal(await page.valueOf("#judiciaryDetails"), "Reporter 2015-2018");
+});
+
 test("UK accommodation plans page fails without a plan", async () => {
   await assert.rejects(
     UK_PAGE_FILLERS.accommodationPlans(asPage(new RecordingPage({})), {}),
