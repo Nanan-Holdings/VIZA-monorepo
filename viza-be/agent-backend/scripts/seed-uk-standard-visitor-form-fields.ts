@@ -412,6 +412,11 @@ const FIELDS: FieldDef[] = [
   // standardTerroristActivities terroristViewsExpressed, official wording (migration 0232).
   { field_name: "terrorist_views", label: "Have you, by any means or medium, expressed views that justify or glorify terrorist violence or that may encourage others to commit terrorist or other serious criminal acts?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 30, options: YES_NO },
   { field_name: "terrorist_views_details", label: "Give more information about your terrorist views", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 31, conditional_logic: { showIf: "terrorist_views === yes" }, validation_rules: { maxLength: 500 } },
+  // standardExtremistActivities, official wording (migration 0233).
+  { field_name: "extremist_org_member", label: "Have you ever been a member of, or given support to, an organisation which is or has been concerned with extremism?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 32, options: YES_NO },
+  { field_name: "extremist_org_details", label: "Give more information about the extremist organisation(s)", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 33, conditional_logic: { showIf: "extremist_org_member === yes" }, validation_rules: { maxLength: 500 } },
+  { field_name: "extremist_views", label: "Have you, by any means or medium, expressed any extremist views?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 34, options: YES_NO },
+  { field_name: "extremist_views_details", label: "Give more information about your extremist views", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 35, conditional_logic: { showIf: "extremist_views === yes" }, validation_rules: { maxLength: 500 } },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RECON PATCH 2026-04-25 — fields surfaced by walking the live UKVI form.

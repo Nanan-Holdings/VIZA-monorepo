@@ -803,3 +803,10 @@ run 975bc843 recorded on Access UK's standardTerroristActivities page
 (terroristViewsExpressed). The other two questions on that page were already
 asked. No answers change; idempotent. Keep
 `20261130020000_uk_terrorist_views.sql` byte-identical.
+
+`0233_uk_extremism_questions.sql` adds the UK step 12 radios
+`extremist_org_member` and `extremist_views`, each with a Yes-only details
+textarea (`extremist_org_details`, `extremist_views_details`), worded as live
+run 2b5f03a1 recorded them on Access UK's standardExtremistActivities page.
+No answers change; idempotent. Keep `20261130030000_uk_extremism_questions.sql`
+byte-identical.
