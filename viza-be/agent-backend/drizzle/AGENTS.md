@@ -787,3 +787,12 @@ official options) / `companion_relationship_other`. Access UK's familyInUk,
 travellingWithOtherPeople and travellingWithOtherPeopleDetails pages require
 them; run 40441c2e stopped on familyInUk. No answers change; idempotent. Keep
 `20261129233000_uk_family_and_travel_companions.sql` byte-identical.
+
+`0231_uk_times_travelled_other_countries.sql` adds the UK Standard Visitor
+step 6 radio `times_other_country` (codes `zero` / `once` / `2_to_5` /
+`6_or_more`) with Access UK's own wording, recorded by live run f462cad5:
+"Travel to Australia, Canada, New Zealand, USA, Switzerland or the European
+Economic Area", Zero / Once / 2 to 5 times / 6 or more times. The
+timesTravelledToOtherCountries page requires it. No answers change;
+idempotent. Keep `20261130010000_uk_times_travelled_other_countries.sql`
+byte-identical.

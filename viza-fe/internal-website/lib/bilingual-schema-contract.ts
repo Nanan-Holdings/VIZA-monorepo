@@ -207,6 +207,7 @@ const UK_FIELD_NAME_ZH: Record<string, string> = {
   us_canada_anz_visit_departure: "离开日期",
   us_canada_anz_visit_purpose: "访问目的",
   has_other_country_visits: "过去10年内，您是否到访过其他国家？",
+  times_other_country: "前往澳大利亚、加拿大、新西兰、美国、瑞士或欧洲经济区的次数",
   other_country_visit_country: "到访的国家",
   other_country_visit_arrival: "抵达日期",
   other_country_visit_departure: "离开日期",
