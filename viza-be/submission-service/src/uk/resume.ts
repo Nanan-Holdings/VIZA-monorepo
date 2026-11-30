@@ -237,7 +237,7 @@ export async function resumeUkApplication(
           page,
           input,
           runId,
-          `UKVI returned an unknown application page${slug ? ` "${slug}"` : ""}`,
+          await unknownPageReason(page, probe, `UKVI returned an unknown application page${slug ? ` "${slug}"` : ""}`),
           pagesFilled,
           pagesSkipped,
         ));
@@ -331,15 +331,15 @@ export async function resumeUkApplication(
       if (await isReviewPage(page)) break;
       const nextSlug = resolveUkPageSlug(probe);
       if (!nextSlug || !UK_PAGE_SLUGS.has(nextSlug)) {
-        // Record the page's controls (no values) so it can be bound from one run.
-        const controls = await describeUkFormControls(page);
         return complete(navigationFailure(
           page,
           input,
           runId,
-          `UKVI returned an unknown next application page${nextSlug ? ` "${nextSlug}"` : ""}` +
-            (probe.heading ? ` titled "${probe.heading.slice(0, 120)}"` : "") +
-            (controls ? `; page controls: ${controls}` : ""),
+          await unknownPageReason(
+            page,
+            probe,
+            `UKVI returned an unknown next application page${nextSlug ? ` "${nextSlug}"` : ""}`,
+          ),
           pagesFilled,
           pagesSkipped,
         ));
@@ -674,6 +674,19 @@ async function isDocumentsPage(page: Page): Promise<boolean> {
   if (/documents/i.test(title)) return true;
   const heading = ((await page.locator("h1").textContent().catch(() => "")) ?? "").trim();
   return /documents/i.test(heading);
+}
+
+/**
+ * Reason for a page with no binding: the title and its controls (no values),
+ * so the page can be bound from one run's result.
+ */
+async function unknownPageReason(page: Page, probe: UkFormProbe, prefix: string): Promise<string> {
+  const controls = await describeUkFormControls(page);
+  return (
+    prefix +
+    (probe.heading ? ` titled "${probe.heading.slice(0, 120)}"` : "") +
+    (controls ? `; page controls: ${controls}` : "")
+  );
 }
 
 function navigationFailure(
