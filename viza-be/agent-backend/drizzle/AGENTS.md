@@ -816,3 +816,11 @@ byte-identical.
 run ce46b3db recorded them on Access UK's standardEspionage page ("Espionage
 or sabotage"), which the runner now binds. No answers change; idempotent.
 Keep `20261130040000_uk_espionage_question.sql` byte-identical.
+
+`0235_uk_good_character_questions.sql` adds the UK step 12 radios
+`non_uk_government_activities` (personOfGoodCharacter) and
+`other_character_information` (anyOtherInfo), each with a Yes-only details
+textarea, worded as live run b0684f2c recorded them on Access UK's
+standardPersonOfGoodCharacter page. The page's middle question is the
+existing `bad_character`. No answers change; idempotent. Keep
+`20261130050000_uk_good_character_questions.sql` byte-identical.

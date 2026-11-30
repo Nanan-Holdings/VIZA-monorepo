@@ -355,6 +355,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0234_uk_espionage_question.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261130040000_uk_espionage_question.sql",
       "sha256": "18a74011474ef598bc5e57306ac32bc4ce647aa7bd20e9d648612fa44f981543"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0235_uk_good_character_questions.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261130050000_uk_good_character_questions.sql",
+      "sha256": "54ea7e6abfb7b03f7324e1e72be92360b96463ae298be57766ebd6ae4059e4b3"
     }
   ],
   "no_mirror": [
