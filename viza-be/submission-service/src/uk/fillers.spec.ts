@@ -130,7 +130,9 @@ class RecordingPage extends FakePage {
   public override locator(selector: string): FakeLocator {
     this.selectors.push(selector);
     const unescaped = selector.split("\\").join("");
-    const group = Object.keys(this.labelsByGroup).find((name) => unescaped.includes(`name="${name}"`));
+    const group = Object.keys(this.labelsByGroup).find(
+      (name) => unescaped.includes(`name="${name}"`) || unescaped.includes(`name^="${name}"`),
+    );
     if (group) this.currentLabel = this.labelsByGroup[group];
     if (group || selector.startsWith("label[for=")) {
       return new FakeLocator("working", "control-1", this.currentLabel);
@@ -196,6 +198,18 @@ test("UK accommodation plans page fills #plans from the accommodation plan answe
   const page = new RecordingPage({});
   await UK_PAGE_FILLERS.accommodationPlans(asPage(page), { uk_accommodation_plan: "Hotel in London" });
   assert.equal(await page.valueOf("#plans"), "Hotel in London");
+});
+
+test("UK espionage page answers No and acknowledges the guidance", async () => {
+  const page = new RecordingPage({
+    espionageInvolvement: "No",
+    readAllInfo: "I have read all of the information about espionage and sabotage, including the guidance",
+  });
+  await UK_PAGE_FILLERS.standardEspionage(asPage(page), { espionage_involvement: "no", espionage_details: "x" });
+  const unescaped = page.selectors.map((selector) => selector.split("\\").join(""));
+  assert.ok(unescaped.some((selector) => selector.includes('name="espionageInvolvement"')));
+  assert.ok(unescaped.some((selector) => selector.includes('name^="readAllInfo"')));
+  assert.ok(!page.selectors.includes("#espionageDetails"));
 });
 
 test("UK accommodation plans page fails without a plan", async () => {

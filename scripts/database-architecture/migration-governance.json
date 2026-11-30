@@ -350,6 +350,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0233_uk_extremism_questions.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261130030000_uk_extremism_questions.sql",
       "sha256": "5f74c0988afd54f089e4c5c70ae44b2d4d1b01040ef305020335b63b3ef6bb72"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0234_uk_espionage_question.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261130040000_uk_espionage_question.sql",
+      "sha256": "18a74011474ef598bc5e57306ac32bc4ce647aa7bd20e9d648612fa44f981543"
     }
   ],
   "no_mirror": [

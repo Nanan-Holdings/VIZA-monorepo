@@ -417,6 +417,9 @@ const FIELDS: FieldDef[] = [
   { field_name: "extremist_org_details", label: "Give more information about the extremist organisation(s)", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 33, conditional_logic: { showIf: "extremist_org_member === yes" }, validation_rules: { maxLength: 500 } },
   { field_name: "extremist_views", label: "Have you, by any means or medium, expressed any extremist views?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 34, options: YES_NO },
   { field_name: "extremist_views_details", label: "Give more information about your extremist views", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 35, conditional_logic: { showIf: "extremist_views === yes" }, validation_rules: { maxLength: 500 } },
+  // standardEspionage, official wording (migration 0234).
+  { field_name: "espionage_involvement", label: "Have you ever been involved in, suspected or convicted of sabotage or espionage?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 36, options: YES_NO },
+  { field_name: "espionage_details", label: "Give more information about your involvement", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 37, conditional_logic: { showIf: "espionage_involvement === yes" }, validation_rules: { maxLength: 500 } },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RECON PATCH 2026-04-25 — fields surfaced by walking the live UKVI form.

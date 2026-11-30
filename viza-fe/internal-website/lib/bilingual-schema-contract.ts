@@ -331,6 +331,8 @@ const UK_FIELD_NAME_ZH: Record<string, string> = {
   extremist_org_details: "请提供有关该极端组织的更多信息",
   extremist_views: "您是否曾以任何方式或媒介发表过极端主义言论？",
   extremist_views_details: "请提供有关上述极端主义言论的更多信息",
+  espionage_involvement: "您是否曾参与、涉嫌或被判犯有破坏或间谍活动？",
+  espionage_details: "请提供有关您参与情况的更多信息",
   bad_character: "您是否曾从事任何可能表明您不属于品行良好人士的其他活动？",
   bad_character_details: "请说明具体情况",
   additional_information: "关于本次申请，您还有其他需要告知我们的信息吗？",
