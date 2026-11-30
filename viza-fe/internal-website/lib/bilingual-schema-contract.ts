@@ -325,6 +325,8 @@ const UK_FIELD_NAME_ZH: Record<string, string> = {
   war_crimes_details: "请说明具体情况",
   organisations_concern: "您是否曾是涉及恐怖主义的组织成员，或曾向其提供支持？",
   organisations_concern_details: "请说明具体情况",
+  terrorist_views: "您是否曾以任何方式或媒介，发表为恐怖暴力辩护或美化恐怖暴力、或可能鼓励他人实施恐怖行为或其他严重犯罪行为的言论？",
+  terrorist_views_details: "请提供有关上述言论的更多信息",
   bad_character: "您是否曾从事任何可能表明您不属于品行良好人士的其他活动？",
   bad_character_details: "请说明具体情况",
   additional_information: "关于本次申请，您还有其他需要告知我们的信息吗？",

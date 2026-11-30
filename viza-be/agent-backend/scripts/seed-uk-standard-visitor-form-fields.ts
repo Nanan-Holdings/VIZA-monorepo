@@ -409,6 +409,9 @@ const FIELDS: FieldDef[] = [
   { field_name: "bad_character", label: "Have you engaged in any other activities that might indicate you may not be considered a person of good character?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 20, options: YES_NO },
   { field_name: "bad_character_details", label: "Please give details", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 21, conditional_logic: { showIf: "bad_character === yes" }, validation_rules: { maxLength: 1000 } },
   { field_name: "additional_information", label: "Is there anything else you would like to tell us about your application?", field_type: "textarea", required: false, step_number: 12, step_name: "Additional Information", display_order: 22, validation_rules: { maxLength: 2000 } },
+  // standardTerroristActivities terroristViewsExpressed, official wording (migration 0232).
+  { field_name: "terrorist_views", label: "Have you, by any means or medium, expressed views that justify or glorify terrorist violence or that may encourage others to commit terrorist or other serious criminal acts?", field_type: "radio", required: true, step_number: 12, step_name: "Additional Information", display_order: 30, options: YES_NO },
+  { field_name: "terrorist_views_details", label: "Give more information about your terrorist views", field_type: "textarea", required: true, step_number: 12, step_name: "Additional Information", display_order: 31, conditional_logic: { showIf: "terrorist_views === yes" }, validation_rules: { maxLength: 500 } },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // RECON PATCH 2026-04-25 — fields surfaced by walking the live UKVI form.

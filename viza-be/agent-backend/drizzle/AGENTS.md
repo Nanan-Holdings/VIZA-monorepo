@@ -796,3 +796,10 @@ Economic Area", Zero / Once / 2 to 5 times / 6 or more times. The
 timesTravelledToOtherCountries page requires it. No answers change;
 idempotent. Keep `20261130010000_uk_times_travelled_other_countries.sql`
 byte-identical.
+
+`0232_uk_terrorist_views.sql` adds the UK step 12 radio `terrorist_views` and
+its Yes-only details textarea `terrorist_views_details`, with the wording live
+run 975bc843 recorded on Access UK's standardTerroristActivities page
+(terroristViewsExpressed). The other two questions on that page were already
+asked. No answers change; idempotent. Keep
+`20261130020000_uk_terrorist_views.sql` byte-identical.
