@@ -532,6 +532,46 @@ export async function probeUkFormState(page: Page): Promise<UkFormProbe> {
   });
 }
 
+/**
+ * Compact description of the visible form controls on the current page, for
+ * pages the runner has no binding for: tag/type, id, name, label and up to 8
+ * option labels. Never includes entered values. Returns "" if the page
+ * cannot be read.
+ */
+export async function describeUkFormControls(page: Page, maxLength = 900): Promise<string> {
+  const controls = await page
+    .evaluate(() => {
+      const labelFor = (el: Element): string => {
+        const id = el.getAttribute("id");
+        const byFor = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
+        const text = (byFor ?? el.closest("label"))?.textContent ?? "";
+        return text.replace(/\s+/g, " ").trim().slice(0, 80);
+      };
+      const out: string[] = [];
+      const form = document.querySelector("form") ?? document.body;
+      for (const el of Array.from(form.querySelectorAll("input, select, textarea"))) {
+        const type = el.getAttribute("type") ?? el.tagName.toLowerCase();
+        if (["hidden", "submit", "button"].includes(type)) continue;
+        const parts = [`${el.tagName.toLowerCase()}:${type}`];
+        const id = el.getAttribute("id");
+        const name = el.getAttribute("name");
+        if (id) parts.push(`#${id}`);
+        if (name && name !== id) parts.push(`[name=${name}]`);
+        const label = labelFor(el);
+        if (label) parts.push(`"${label}"`);
+        if (el instanceof HTMLSelectElement) {
+          const options = Array.from(el.options).map((o) => o.text.trim()).filter(Boolean);
+          parts.push(`{${options.slice(0, 8).join("|")}${options.length > 8 ? `|…${options.length}` : ""}}`);
+        }
+        out.push(parts.join(" "));
+      }
+      return out;
+    })
+    .catch(() => [] as string[]);
+  if (!Array.isArray(controls)) return "";
+  return controls.join("; ").slice(0, maxLength);
+}
+
 export function extractSlugFromFormAction(action: string | null): string | null {
   if (!action) return null;
   const match = action.match(/application\.0\.([^/?#]+)/i);

@@ -15,6 +15,7 @@ import {
   UK_PAGE_ORDER,
 } from "./page-bindings";
 import {
+  describeUkFormControls,
   ukClickSaveContinue,
   probeUkFormState,
   resolveUkPageSlug,
@@ -330,11 +331,15 @@ export async function resumeUkApplication(
       if (await isReviewPage(page)) break;
       const nextSlug = resolveUkPageSlug(probe);
       if (!nextSlug || !UK_PAGE_SLUGS.has(nextSlug)) {
+        // Record the page's controls (no values) so it can be bound from one run.
+        const controls = await describeUkFormControls(page);
         return complete(navigationFailure(
           page,
           input,
           runId,
-          `UKVI returned an unknown next application page${nextSlug ? ` "${nextSlug}"` : ""}`,
+          `UKVI returned an unknown next application page${nextSlug ? ` "${nextSlug}"` : ""}` +
+            (probe.heading ? ` titled "${probe.heading.slice(0, 120)}"` : "") +
+            (controls ? `; page controls: ${controls}` : ""),
           pagesFilled,
           pagesSkipped,
         ));
