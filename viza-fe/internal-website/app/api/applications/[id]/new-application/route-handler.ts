@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { isUsDs160 } from "@/lib/application-tab-completion";
-import { isFranceVisasVisaType } from "@/lib/submission-queue";
+import {
+  ACTIVE_SUBMISSION_QUEUE_STATUSES,
+  isFranceVisasVisaType,
+  isUkStandardVisitorApplication,
+} from "@/lib/submission-queue";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isVietnamEVisaApplication } from "@/lib/submission-queue";
@@ -318,6 +322,27 @@ function isFranceSource(country: string | null, visaType: string | null): boolea
   return (normalized === "france" || normalized === "european_union") && isFranceVisasVisaType(visaType);
 }
 
+/**
+ * A UK result the applicant can walk away from: VIZA stopped (form filled,
+ * or a problem) and nothing shows the UK fee as paid or being paid.
+ */
+const UK_RESTARTABLE_RESULT_STATUSES = new Set(["registered", "needs_attention", "stopped_at_pay", "funding_required"]);
+
+/** True while a submission job for this application is queued or running. */
+async function hasActiveSubmissionJob(
+  admin: ReturnType<typeof createAdminClient>,
+  applicationId: string,
+): Promise<boolean | null> {
+  const { data, error } = await admin
+    .from("submission_queue")
+    .select("id")
+    .eq("application_id", applicationId)
+    .in("status", ACTIVE_SUBMISSION_QUEUE_STATUSES)
+    .limit(1);
+  if (error) return null;
+  return (data ?? []).length > 0;
+}
+
 function answersForNewApplication(
   sourceAnswers: SavedAnswer[],
   intent: NewUsApplicationIntent | undefined,
@@ -491,10 +516,11 @@ export async function createNewUsApplication(
     });
   }
   const isFrance = isFranceSource(source.country, source.visa_type);
-  if (!isUsDs160(source.country, source.visa_type) && !isFrance) {
-    return { error: "This action is only available for U.S. DS-160 and France-Visas applications", status: 400 } as const;
+  const isUk = isUkStandardVisitorApplication(source.country, source.visa_type);
+  if (!isUsDs160(source.country, source.visa_type) && !isFrance && !isUk) {
+    return { error: "This action is only available for U.S. DS-160, France-Visas and UK visitor applications", status: 400 } as const;
   }
-  if (isFrance && intent === "restart_unsigned") {
+  if ((isFrance || isUk) && intent === "restart_unsigned") {
     return { error: "Restarting an unsigned application is only available for U.S. DS-160", status: 400 } as const;
   }
   const sourceApplication = source as SourceApplication;
@@ -521,7 +547,26 @@ export async function createNewUsApplication(
   const hasFinishedFranceResult = isFrance
     && confirmedResult?.country === "FR"
     && (source.submission_result_status === "completed" || source.submission_result_status === "submitted");
-  if (intent !== "restart_unsigned" && source.status !== "submitted" && !hasSubmittedResult && !hasFinishedFranceResult) {
+  // A UK application VIZA has stopped on (filled up to the declaration, or
+  // stuck) can be abandoned for a fresh one; the unpaid UKVI form is never
+  // declared or paid. Never while a run is still going.
+  const hasStoppedUkResult = isUk
+    && confirmedResult?.country === "UK"
+    && UK_RESTARTABLE_RESULT_STATUSES.has(normalized(confirmedResult.status));
+  if (hasStoppedUkResult) {
+    const active = await hasActiveSubmissionJob(admin, source.id);
+    if (active === null) return { error: "Could not check the current UK submission", status: 500 } as const;
+    if (active) {
+      return { error: "VIZA is still working on this UK application; wait until it stops", status: 409 } as const;
+    }
+  }
+  if (
+    intent !== "restart_unsigned" &&
+    source.status !== "submitted" &&
+    !hasSubmittedResult &&
+    !hasFinishedFranceResult &&
+    !hasStoppedUkResult
+  ) {
     return { error: "Only a submitted application can be used to start a new application", status: 409 } as const;
   }
 
@@ -550,220 +595,247 @@ export async function createNewUsApplication(
   }
   const sourceDocuments: SavedApplicationDocument[] = loadedDocuments.documents;
 
-  const existing = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
-  if (existing.error) return { error: "Could not load the existing application", status: 500 } as const;
-  if (existing.draft) {
-    const packageError = await ensureDraftVisaPackage(
-      admin,
-      profile.id,
-      existing.draft,
-      source.visa_package_id,
-    );
-    if (packageError) return { error: packageError, status: 500 } as const;
-  }
-  if (intent === "restart_unsigned" && existing.draft) {
-    if (existing.answers.length > 0 && !hasCopiedAnswers(existing.answers, sourceAnswers as SavedAnswer[], intent)) {
-      return {
-        error: "An existing DS-160 draft has different answers; refusing to overwrite it",
-        status: 409,
-      } as const;
-    }
-    const existingDocuments = await loadApplicationDocuments(admin, existing.draft.id);
-    if (existingDocuments.error) {
-      return { error: "Could not verify the existing DS-160 draft documents", status: 500 } as const;
-    }
-    const documentsMatch = hasCopiedDocumentReferences(existingDocuments.documents, sourceDocuments);
-    if (
-      !documentsMatch &&
-      (existing.answers.length > 0 || existingDocuments.documents.length > 0)
-    ) {
-      return {
-        error: "An existing DS-160 draft is incomplete or has different documents; refusing to overwrite it",
-        status: 409,
-      } as const;
-    }
-  }
-  if (existing.draft && existing.answers.length > 0) {
-    // Reopen an existing draft without overwriting any saved answer.
-    return {
-      applicationId: existing.draft.id,
-      country: source.country || "united_states",
-      visaType: source.visa_type || "B1_B2",
-      status: 200,
-    } as const;
-  }
-
-  let created: { readonly id: string } | null = existing.draft;
-  let createdNew = false;
-  if (!created) {
-    const { data: inserted, error: createError } = await admin
-    .from("applications")
-    .insert({
-      applicant_id: profile.id,
-      country: source.country || "united_states",
-      visa_type: source.visa_type || "B1_B2",
-      visa_package_id: source.visa_package_id,
-      status: "draft",
-    })
-    .select("id")
-    .single();
-    if (isUniqueViolation(createError)) {
-      // The unique ongoing-application index closes the race between the
-      // lookup above and this insert. Re-read the owner-scoped row so a
-      // concurrent request reuses it instead of surfacing a false 500.
-      const concurrent = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
-      if (concurrent.error || !concurrent.draft) {
-        return { error: "Could not create a new application", status: 500 } as const;
-      }
+  const copyIntoNewDraft = async () => {
+    const existing = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
+    if (existing.error) return { error: "Could not load the existing application", status: 500 } as const;
+    if (existing.draft) {
       const packageError = await ensureDraftVisaPackage(
         admin,
         profile.id,
-        concurrent.draft,
+        existing.draft,
         source.visa_package_id,
       );
       if (packageError) return { error: packageError, status: 500 } as const;
-      if (intent === "restart_unsigned") {
-        if (concurrent.answers.length > 0 && !hasCopiedAnswers(concurrent.answers, sourceAnswers as SavedAnswer[], intent)) {
-          return {
-            error: "A concurrent DS-160 draft has different answers; refusing to overwrite it",
-            status: 409,
-          } as const;
-        }
-        const concurrentDocuments = await loadApplicationDocuments(admin, concurrent.draft.id);
-        if (concurrentDocuments.error) {
-          return { error: "Could not verify the concurrent DS-160 draft documents", status: 500 } as const;
-        }
-        const documentsMatch = hasCopiedDocumentReferences(concurrentDocuments.documents, sourceDocuments);
-        if (
-          !documentsMatch &&
-          (concurrent.answers.length > 0 || concurrentDocuments.documents.length > 0)
-        ) {
-          return {
-            error: "A concurrent DS-160 draft is incomplete or has different documents; refusing to overwrite it",
-            status: 409,
-          } as const;
-        }
-      }
-      if (concurrent.answers.length > 0) {
+    }
+    if (intent === "restart_unsigned" && existing.draft) {
+      if (existing.answers.length > 0 && !hasCopiedAnswers(existing.answers, sourceAnswers as SavedAnswer[], intent)) {
         return {
-          applicationId: concurrent.draft.id,
-          country: source.country || "united_states",
-          visaType: source.visa_type || "B1_B2",
-          status: 200,
+          error: "An existing DS-160 draft has different answers; refusing to overwrite it",
+          status: 409,
         } as const;
       }
-      created = concurrent.draft;
-    } else if (createError || !inserted) {
-      return { error: createError?.message || "Could not create a new application", status: 500 } as const;
-    } else {
-      created = inserted;
-      createdNew = true;
-    }
-  }
-
-  if (!created) return { error: "Could not create a new application", status: 500 } as const;
-
-  const { error: copyError } = await admin.from("visa_application_answers").insert(
-    answersForNewApplication(sourceAnswers as SavedAnswer[], intent, isFrance).map((answer) => ({
-      application_id: created.id,
-      field_name: answer.field_name,
-      value_text: answer.value_text,
-      value_json: answer.value_json,
-    })),
-  );
-  if (copyError) {
-    if (isUniqueViolation(copyError)) {
-      // Another request may have copied the same source into this reused
-      // draft between the empty check and the insert. Treat that as a
-      // successful reuse only after confirming the target now has answers.
-      const afterCopy = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
-      const packageError = afterCopy.draft
-        ? await ensureDraftVisaPackage(admin, profile.id, afterCopy.draft, source.visa_package_id)
-        : null;
-      const afterCopyDocuments = intent === "restart_unsigned" && afterCopy.draft
-        ? await loadApplicationDocuments(admin, afterCopy.draft.id)
-        : null;
-      if (!afterCopy.error && !packageError && afterCopy.draft?.id === created.id && afterCopy.answers.length > 0) {
-        if (intent === "restart_unsigned" && !hasCopiedAnswers(afterCopy.answers, sourceAnswers as SavedAnswer[], intent)) {
-          return {
-            error: "The concurrent DS-160 draft has different answers; refusing to overwrite it",
-            status: 409,
-          } as const;
-        }
-        if (
-          afterCopyDocuments?.error ||
-          !hasCopiedDocumentReferences(afterCopyDocuments?.documents ?? [], sourceDocuments)
-        ) {
-          return {
-            error: "The concurrent DS-160 draft is incomplete or has different documents; refusing to overwrite it",
-            status: 409,
-          } as const;
-        }
+      const existingDocuments = await loadApplicationDocuments(admin, existing.draft.id);
+      if (existingDocuments.error) {
+        return { error: "Could not verify the existing DS-160 draft documents", status: 500 } as const;
+      }
+      const documentsMatch = hasCopiedDocumentReferences(existingDocuments.documents, sourceDocuments);
+      if (
+        !documentsMatch &&
+        (existing.answers.length > 0 || existingDocuments.documents.length > 0)
+      ) {
         return {
-          applicationId: created.id,
-          country: source.country || "united_states",
-          visaType: source.visa_type || "B1_B2",
-          status: 200,
+          error: "An existing DS-160 draft is incomplete or has different documents; refusing to overwrite it",
+          status: 409,
         } as const;
       }
     }
-    if (createdNew) await admin.from("applications").delete().eq("id", created.id);
-    return { error: copyError.message, status: 500 } as const;
-  }
+    if (existing.draft && existing.answers.length > 0) {
+      // Reopen an existing draft without overwriting any saved answer.
+      return {
+        applicationId: existing.draft.id,
+        country: source.country || "united_states",
+        visaType: source.visa_type || "B1_B2",
+        status: 200,
+      } as const;
+    }
 
-  if (sourceDocuments.length > 0) {
-    const { error: documentCopyError } = await admin.from("application_documents").insert(
-      sourceDocuments.map((document) => {
-        const copy: Record<string, unknown> = {
-          application_id: created.id,
-          document_type: document.document_type,
-          storage_path: document.storage_path,
-          filename: document.filename,
-          status: document.status,
-          rejection_reason: document.rejection_reason,
-        };
-        if (document.requirement_key !== undefined) copy.requirement_key = document.requirement_key;
-        if (document.required !== undefined) copy.required = document.required;
-        return copy;
-      }),
+    let created: { readonly id: string } | null = existing.draft;
+    let createdNew = false;
+    if (!created) {
+      const { data: inserted, error: createError } = await admin
+      .from("applications")
+      .insert({
+        applicant_id: profile.id,
+        country: source.country || "united_states",
+        visa_type: source.visa_type || "B1_B2",
+        visa_package_id: source.visa_package_id,
+        status: "draft",
+      })
+      .select("id")
+      .single();
+      if (isUniqueViolation(createError)) {
+        // The unique ongoing-application index closes the race between the
+        // lookup above and this insert. Re-read the owner-scoped row so a
+        // concurrent request reuses it instead of surfacing a false 500.
+        const concurrent = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
+        if (concurrent.error || !concurrent.draft) {
+          return { error: "Could not create a new application", status: 500 } as const;
+        }
+        const packageError = await ensureDraftVisaPackage(
+          admin,
+          profile.id,
+          concurrent.draft,
+          source.visa_package_id,
+        );
+        if (packageError) return { error: packageError, status: 500 } as const;
+        if (intent === "restart_unsigned") {
+          if (concurrent.answers.length > 0 && !hasCopiedAnswers(concurrent.answers, sourceAnswers as SavedAnswer[], intent)) {
+            return {
+              error: "A concurrent DS-160 draft has different answers; refusing to overwrite it",
+              status: 409,
+            } as const;
+          }
+          const concurrentDocuments = await loadApplicationDocuments(admin, concurrent.draft.id);
+          if (concurrentDocuments.error) {
+            return { error: "Could not verify the concurrent DS-160 draft documents", status: 500 } as const;
+          }
+          const documentsMatch = hasCopiedDocumentReferences(concurrentDocuments.documents, sourceDocuments);
+          if (
+            !documentsMatch &&
+            (concurrent.answers.length > 0 || concurrentDocuments.documents.length > 0)
+          ) {
+            return {
+              error: "A concurrent DS-160 draft is incomplete or has different documents; refusing to overwrite it",
+              status: 409,
+            } as const;
+          }
+        }
+        if (concurrent.answers.length > 0) {
+          return {
+            applicationId: concurrent.draft.id,
+            country: source.country || "united_states",
+            visaType: source.visa_type || "B1_B2",
+            status: 200,
+          } as const;
+        }
+        created = concurrent.draft;
+      } else if (createError || !inserted) {
+        return { error: createError?.message || "Could not create a new application", status: 500 } as const;
+      } else {
+        created = inserted;
+        createdNew = true;
+      }
+    }
+
+    if (!created) return { error: "Could not create a new application", status: 500 } as const;
+
+    const { error: copyError } = await admin.from("visa_application_answers").insert(
+      answersForNewApplication(sourceAnswers as SavedAnswer[], intent, isFrance || isUk).map((answer) => ({
+        application_id: created.id,
+        field_name: answer.field_name,
+        value_text: answer.value_text,
+        value_json: answer.value_json,
+      })),
     );
-    if (documentCopyError) {
-      // A reused empty draft may already contain one of the same document
-      // references from an earlier interrupted copy. Preserve that draft and
-      // its documents, but never leave a newly-created child half-copied.
-      if (isUniqueViolation(documentCopyError) && !createdNew) {
-        const existingDocuments = await loadApplicationDocuments(admin, created.id);
-        if (existingDocuments.error) {
-          return { error: "Could not verify the copied DS-160 documents", status: 500 } as const;
-        }
-        if (!hasCopiedDocumentReferences(existingDocuments.documents, sourceDocuments)) {
+    if (copyError) {
+      if (isUniqueViolation(copyError)) {
+        // Another request may have copied the same source into this reused
+        // draft between the empty check and the insert. Treat that as a
+        // successful reuse only after confirming the target now has answers.
+        const afterCopy = await loadExistingDraft(admin, profile.id, source, intent === "restart_unsigned");
+        const packageError = afterCopy.draft
+          ? await ensureDraftVisaPackage(admin, profile.id, afterCopy.draft, source.visa_package_id)
+          : null;
+        const afterCopyDocuments = intent === "restart_unsigned" && afterCopy.draft
+          ? await loadApplicationDocuments(admin, afterCopy.draft.id)
+          : null;
+        if (!afterCopy.error && !packageError && afterCopy.draft?.id === created.id && afterCopy.answers.length > 0) {
+          if (intent === "restart_unsigned" && !hasCopiedAnswers(afterCopy.answers, sourceAnswers as SavedAnswer[], intent)) {
+            return {
+              error: "The concurrent DS-160 draft has different answers; refusing to overwrite it",
+              status: 409,
+            } as const;
+          }
+          if (
+            afterCopyDocuments?.error ||
+            !hasCopiedDocumentReferences(afterCopyDocuments?.documents ?? [], sourceDocuments)
+          ) {
+            return {
+              error: "The concurrent DS-160 draft is incomplete or has different documents; refusing to overwrite it",
+              status: 409,
+            } as const;
+          }
           return {
-            error: "The existing DS-160 draft has different documents; refusing to overwrite it",
-            status: 409,
+            applicationId: created.id,
+            country: source.country || "united_states",
+            visaType: source.visa_type || "B1_B2",
+            status: 200,
           } as const;
         }
-        return {
-          applicationId: created.id,
-          country: source.country || "united_states",
-          visaType: source.visa_type || "B1_B2",
-          status: 201,
-        } as const;
       }
       if (createdNew) await admin.from("applications").delete().eq("id", created.id);
-      return { error: documentCopyError.message, status: 500 } as const;
+      return { error: copyError.message, status: 500 } as const;
     }
-  }
 
-  return {
-    applicationId: created.id,
-    country: source.country || "united_states",
-    visaType: source.visa_type || "B1_B2",
-    // Keep the existing client contract: a successful source-copy response
-    // is treated as creation of the next application flow, even when an
-    // owner-scoped empty draft was reused. A draft that already had answers
-    // returned above with 200 and is never overwritten.
-    status: 201,
-  } as const;
+    if (sourceDocuments.length > 0) {
+      const { error: documentCopyError } = await admin.from("application_documents").insert(
+        sourceDocuments.map((document) => {
+          const copy: Record<string, unknown> = {
+            application_id: created.id,
+            document_type: document.document_type,
+            storage_path: document.storage_path,
+            filename: document.filename,
+            status: document.status,
+            rejection_reason: document.rejection_reason,
+          };
+          if (document.requirement_key !== undefined) copy.requirement_key = document.requirement_key;
+          if (document.required !== undefined) copy.required = document.required;
+          return copy;
+        }),
+      );
+      if (documentCopyError) {
+        // A reused empty draft may already contain one of the same document
+        // references from an earlier interrupted copy. Preserve that draft and
+        // its documents, but never leave a newly-created child half-copied.
+        if (isUniqueViolation(documentCopyError) && !createdNew) {
+          const existingDocuments = await loadApplicationDocuments(admin, created.id);
+          if (existingDocuments.error) {
+            return { error: "Could not verify the copied DS-160 documents", status: 500 } as const;
+          }
+          if (!hasCopiedDocumentReferences(existingDocuments.documents, sourceDocuments)) {
+            return {
+              error: "The existing DS-160 draft has different documents; refusing to overwrite it",
+              status: 409,
+            } as const;
+          }
+          return {
+            applicationId: created.id,
+            country: source.country || "united_states",
+            visaType: source.visa_type || "B1_B2",
+            status: 201,
+          } as const;
+        }
+        if (createdNew) await admin.from("applications").delete().eq("id", created.id);
+        return { error: documentCopyError.message, status: 500 } as const;
+      }
+    }
+
+    return {
+      applicationId: created.id,
+      country: source.country || "united_states",
+      visaType: source.visa_type || "B1_B2",
+      // Keep the existing client contract: a successful source-copy response
+      // is treated as creation of the next application flow, even when an
+      // owner-scoped empty draft was reused. A draft that already had answers
+      // returned above with 200 and is never overwritten.
+      status: 201,
+    } as const;
+  };
+
+  if (hasStoppedUkResult) {
+    // Only one ongoing UK application is allowed per applicant, so the old
+    // one is marked cancelled first (kept as a record, with its UKVI login).
+    const previousStatus = source.status;
+    const { data: abandoned, error: abandonError } = await admin
+      .from("applications")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", source.id)
+      .eq("status", previousStatus)
+      .select("id");
+    if (abandonError || !abandoned || abandoned.length !== 1) {
+      return { error: "Could not close the current UK application", status: 409 } as const;
+    }
+    const copied = await copyIntoNewDraft();
+    if ("error" in copied) {
+      await admin
+        .from("applications")
+        .update({ status: previousStatus, updated_at: new Date().toISOString() })
+        .eq("id", source.id)
+        .eq("status", "cancelled");
+    }
+    return copied;
+  }
+  return copyIntoNewDraft();
 }
 
 export async function POST(

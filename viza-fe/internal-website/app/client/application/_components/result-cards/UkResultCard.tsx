@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import {
   ArrowSquareOut as ExternalLink,
   CalendarCheck,
@@ -11,6 +12,7 @@ import {
   Eye,
   EyeSlash,
   ArrowClockwise as RotateCw,
+  ArrowCounterClockwise as RotateCcw,
   ShieldCheck,
 } from "@phosphor-icons/react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +50,14 @@ interface UkResultCardProps {
 }
 
 const UK_CREDENTIAL_REQUEST_TIMEOUT_MS = 12_000;
+
+/** Results VIZA has stopped on, which the applicant may abandon for a new application. */
+const UK_RESTARTABLE_STATUSES = new Set<CustomerUkSubmissionResult["status"]>([
+  "registered",
+  "needs_attention",
+  "stopped_at_pay",
+  "funding_required",
+]);
 
 function getCheckpoint(result: CustomerUkSubmissionResult): UkCheckpoint {
   if (result.checkpoint && ["registration", "form_incomplete", "review", "declaration", "payment"].includes(result.checkpoint)) {
@@ -158,6 +168,10 @@ export function UkResultCard({
   const t = useTranslations("ukVisaResult");
   const locale = useLocale();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
+  const router = useRouter();
+  const [startingNew, setStartingNew] = useState(false);
+  const [startNewError, setStartNewError] = useState<string | null>(null);
+  const canStartNew = UK_RESTARTABLE_STATUSES.has(result.status);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<UkPortalCredentials | null>(null);
@@ -276,6 +290,36 @@ export function UkResultCard({
       setCopiedCredential(null);
       copyResetTimerRef.current = null;
     }, 1500);
+  };
+
+  // Abandon this application and copy its answers and documents into a new
+  // one (the old one is kept as a record; its UKVI form is never submitted).
+  const startNewApplication = async () => {
+    if (startingNew) return;
+    const confirmed = await confirm({
+      title: t("newApplication.confirmTitle"),
+      description: t("newApplication.confirmBody"),
+      confirmLabel: t("newApplication.confirm"),
+      cancelLabel: t("newApplication.cancel"),
+    });
+    if (!confirmed) return;
+    setStartingNew(true);
+    setStartNewError(null);
+    try {
+      const response = await fetch(`/api/applications/${applicationId}/new-application`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const payload = (await response.json().catch(() => null)) as { href?: unknown; error?: unknown } | null;
+      if (!response.ok || typeof payload?.href !== "string") {
+        throw new Error(typeof payload?.error === "string" ? payload.error : t("newApplication.error"));
+      }
+      router.push(payload.href);
+    } catch (error) {
+      setStartNewError(error instanceof Error ? error.message : t("newApplication.error"));
+      setStartingNew(false);
+    }
   };
 
   const retryPrefill = async () => {
@@ -498,6 +542,28 @@ export function UkResultCard({
             />
           </div>
         </div>
+        {canStartNew && (
+          <div className="space-y-2 rounded-md border border-input bg-background p-4" data-testid="uk-new-application">
+            <p className="text-sm font-semibold text-foreground">{t("newApplication.title")}</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">{t("newApplication.body")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => void startNewApplication()}
+              disabled={startingNew}
+            >
+              {startingNew ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+              )}
+              {startingNew ? t("newApplication.loading") : t("newApplication.button")}
+            </Button>
+            {startNewError ? <ClientErrorAlert message={startNewError} /> : null}
+          </div>
+        )}
+
         {confirmDialog}
       </CardContent>
     </Card>

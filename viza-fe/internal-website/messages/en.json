@@ -5902,6 +5902,17 @@
       "viewDescription": "Open the official service to view your eVisa status or generate a share code.",
       "update": "Update UKVI account details",
       "updateDescription": "Use the official service to update passport or personal details on your UKVI account."
+    },
+    "newApplication": {
+      "title": "Abandon this application and start again",
+      "body": "If you no longer want this UK application, copy its answers and documents into a new one, change what you need, then submit. Submitting the new one creates a new UKVI account and official form.",
+      "button": "Abandon and start new",
+      "loading": "Creating the new application…",
+      "confirmTitle": "Abandon this UK application?",
+      "confirmBody": "This application will be marked abandoned; you can still view it and its UKVI account. Its official form has no declaration and no payment, so it is never submitted. If you have already made the declaration and paid on UKVI, do not start a new application.",
+      "confirm": "Abandon and start new",
+      "cancel": "Cancel",
+      "error": "Could not start a new UK application. Try again later."
     }
   },
   "subscriptionReturn": {
