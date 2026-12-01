@@ -159,6 +159,7 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
   // Its "Other" option was never recorded (it may need a description box),
   // so it is stopped rather than guessed.
   if (s5.cbxHasGuarantor) {
+    check("step5", s5.guarantorName, { field: "guarantorName", answerFields: ["sponsor_name"], labelZh: "资助人姓名", labelEn: "Sponsor's name", latinOnly: true }, issues);
     const means = s5.guarantorFundings ?? [];
     if (means.length === 0) {
       issues.push({

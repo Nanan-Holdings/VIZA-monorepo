@@ -147,6 +147,13 @@ export function validateFranceOfficialAnswers(
   // one means. Its "Other" option was never recorded (it may need a description
   // box), so the worker stops it rather than guess.
   if (costCoveredBy === "sponsor" || costCoveredBy === "both") {
+    // France-Visas' "Specify which" box: the sponsor's surname and first names.
+    const sponsorName = text("sponsor_name_en") || text("sponsor_name");
+    if (!sponsorName) {
+      problems.push({ field: "sponsor_name", labelZh: "资助人姓名", reason: "missing" });
+    } else if (containsNonLatinText(sponsorName)) {
+      problems.push({ field: "sponsor_name", labelZh: "资助人姓名", reason: "contains_non_latin" });
+    }
     const chosen = SPONSOR_MEANS_FIELDS.filter((field) => text(field).toLowerCase() === "yes");
     if (chosen.length === 0) {
       problems.push({ field: "sponsor_means_cash", labelZh: "资助人提供的资金方式", reason: "missing" });

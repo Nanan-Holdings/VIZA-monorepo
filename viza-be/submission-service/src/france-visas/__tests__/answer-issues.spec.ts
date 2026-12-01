@@ -276,7 +276,7 @@ test("a sponsored trip needs at least one sponsor means, and Other is not automa
 
   const sponsored = (guarantorFundings: Array<"ALL" | "HEB" | "TRA" | "ARG" | "AUT">) => {
     const answers = validAnswers();
-    answers.step5 = { ...answers.step5, costCoveredBy: "sponsor", cbxHasGuarantor: true, guarantorFundings };
+    answers.step5 = { ...answers.step5, costCoveredBy: "sponsor", cbxHasGuarantor: true, guarantorFundings, guarantorName: "CHEN Jijun" };
     return findFranceAnswerIssues(answers);
   };
   assert.deepEqual(sponsored(["ALL", "HEB", "TRA", "ARG"]), []);
@@ -284,6 +284,13 @@ test("a sponsored trip needs at least one sponsor means, and Other is not automa
   const other = sponsored(["ARG", "AUT"]);
   assert.deepEqual(other.map((issue) => [issue.answerFields[0], issue.reason]), [["sponsor_means_other", "not_supported"]]);
   assert.match(franceAnswerIssuesMessageZh(other), /资助人提供：其他方式/);
+
+  // France-Visas requires the guarantor's name ("Specify which"), in Latin script.
+  for (const [guarantorName, reason] of [[undefined, "missing"], ["陈继军", "contains_non_latin"]] as const) {
+    const answers = validAnswers();
+    answers.step5 = { ...answers.step5, costCoveredBy: "sponsor", cbxHasGuarantor: true, guarantorFundings: ["ARG"], guarantorName };
+    assert.deepEqual(findFranceAnswerIssues(answers).map((issue) => [issue.answerFields[0], issue.reason]), [["sponsor_name", reason]]);
+  }
 
   const self = validAnswers();
   self.step5 = { ...self.step5, costCoveredBy: "self" };
@@ -310,7 +317,10 @@ test("who pays decides the self-funding and guarantor boxes", async () => {
     fvOverrides: {},
   }).step5;
 
-  const sponsorOnly = step5For({ cost_covered_by: "sponsor", sponsor_means_cash: "yes", sponsor_means_accommodation_provided: "yes" });
+  const sponsorOnly = step5For({
+    cost_covered_by: "sponsor", sponsor_name: "CHEN Jijun", sponsor_means_cash: "yes", sponsor_means_accommodation_provided: "yes",
+  });
+  assert.equal(sponsorOnly.guarantorName, "CHEN Jijun");
   assert.equal(sponsorOnly.cbxHasAutoFunding, false);
   assert.equal(sponsorOnly.cbxHasGuarantor, true);
   assert.deepEqual(sponsorOnly.guarantorFundings, ["HEB", "ARG"]);

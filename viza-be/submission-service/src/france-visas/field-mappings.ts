@@ -150,8 +150,10 @@ export interface FvStep5Answers {
   autoFundingOther?: string;
   /** Who pays (VIZA `cost_covered_by`); "sponsor" and "both" tick the guarantor block. */
   costCoveredBy?: "self" | "sponsor" | "both";
-  // Required iff cbxHasGuarantor — what the sponsor provides (at least one).
+  // Required iff cbxHasGuarantor — what the sponsor provides (at least one)
+  // and who the sponsor is ("Specify which": surname and first names).
   guarantorFundings?: FvGuarantorFunding[];
+  guarantorName?: string;
 
   // Optional representative info (if someone else is filling the form)
   representativeSurname?: string;
