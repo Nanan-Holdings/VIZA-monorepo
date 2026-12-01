@@ -425,6 +425,11 @@ async function advanceStep(
         const emptyVisible = invalidFields.length || emptyRequired.length
           ? []
           : await listEmptyVisibleTextFields(page).catch(() => [] as string[]);
+        // Step 5 funding/guarantor controls (names, labels, ticked state; never
+        // typed values), so an unmapped funding box is identified from one run.
+        const fundingControls = from === "step5"
+          ? await captureStep5Fields(page, /funding|guarant/i).catch(() => [])
+          : [];
         throw new StepRejectedError(
           `France-Visas ${from} rejected advance: ${validation.all.join(" | ")}` +
             `${invalidFields.length ? ` [fields=${invalidFields.join(",")}]` : ""}` +
@@ -440,6 +445,7 @@ async function advanceStep(
               to,
               heading: afterClick.heading,
               visibleButtons: buttons,
+              ...(fundingControls.length ? { fundingControls } : {}),
               bodyPreview,
             },
           },
@@ -635,6 +641,8 @@ export async function captureStep5Fields(page: Page, pattern: RegExp): Promise<A
   label: string;
   required: boolean;
   maxLength: number | null;
+  /** Ticked state for checkboxes and radios; null for other controls. */
+  checked: boolean | null;
 }>> {
   return page.evaluate(({ source, flags }) => {
     const matches = new RegExp(source, flags);
@@ -655,6 +663,9 @@ export async function captureStep5Fields(page: Page, pattern: RegExp): Promise<A
           label: label.replace(/\s+/g, " ").trim(),
           required: control.required || control.getAttribute("aria-required") === "true",
           maxLength: "maxLength" in control && control.maxLength > 0 ? control.maxLength : null,
+          checked: control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "radio")
+            ? control.checked
+            : null,
         };
       });
   }, { source: pattern.source, flags: pattern.flags });

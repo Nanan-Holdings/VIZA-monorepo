@@ -234,6 +234,7 @@ test("the step 5 field recorder keeps field names and labels, never values", asy
       label: "Guarantor surname",
       required: false,
       maxLength: 40,
+      checked: null,
     }]);
     assert.doesNotMatch(JSON.stringify(fields), /secret/);
   } finally {
