@@ -9,6 +9,9 @@
  */
 
 export const EVENT = {
+  signup_started: "signup_started",
+  signup_email_verified: "signup_email_verified",
+  signup_completed: "signup_completed",
   application_started: "application_started",
   documents_uploaded: "documents_uploaded",
   application_submitted: "application_submitted",
@@ -20,7 +23,21 @@ export type EventName = (typeof EVENT)[keyof typeof EVENT];
 
 type Code = string | null;
 
+interface SignupProperties {
+  /** Whether a referral code was entered; never the code itself. */
+  has_referral: boolean;
+  /** Portal UI locale code, e.g. "en" or "zh-cn". */
+  locale: Code;
+  source: string;
+}
+
 export interface EventProperties {
+  /** Sign-up step 1: the verification code was sent. Never the email address. */
+  signup_started: SignupProperties;
+  /** Sign-up step 2: the emailed code was accepted. */
+  signup_email_verified: SignupProperties;
+  /** Sign-up step 3: the password was set, so the account is ready. Captured server-side. */
+  signup_completed: SignupProperties;
   /** An applicant created a new application. */
   application_started: {
     destination_country: Code;
