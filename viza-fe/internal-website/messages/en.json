@@ -5852,7 +5852,7 @@
         "registration_ready": "Your UKVI application account is ready. The saved application has not crossed the next official form checkpoint yet.",
         "form_incomplete": "The official form still needs information or materials before it can move to review. Check the application and correct the missing items in VIZA.",
         "review": "The official application is waiting for a review step. Check the saved answers, then continue through the official UK portal when instructed.",
-        "declaration": "The official application is waiting for its declaration or final review. Confirm the content on the official site before any final action.",
+        "declaration": "VIZA filled in every page of the official UK form and stopped at the final declaration. You make the declaration and pay yourself; follow the steps below.",
         "payment": "The application has reached an official fee checkpoint. VIZA does not collect or process the UK government fee. Continue only through the official UK portal and follow the instructions shown there."
       }
     },

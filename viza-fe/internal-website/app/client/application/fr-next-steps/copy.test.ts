@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FR_OFFICIAL_LINKS, TLS_CENTRES, centreForDepositTown, getFrNextStepsCopy } from "./copy";
+import { FR_OFFICIAL_LINKS, TLS_CENTRES, centreForDepositTown, getFrHandoverCopy, getFrNextStepsCopy } from "./copy";
 
 function allText(locale: string, options?: Parameters<typeof getFrNextStepsCopy>[1]): string {
   const copy = getFrNextStepsCopy(locale, options);
@@ -70,6 +70,19 @@ describe("France next-steps guide", () => {
   it("only links to official French, TLScontact or EU sites", () => {
     for (const href of Object.values(FR_OFFICIAL_LINKS)) {
       expect(new URL(href).hostname).toMatch(/(^|\.)(france-visas\.gouv\.fr|tlscontact\.com|europa\.eu)$/);
+    }
+  });
+});
+
+describe("France result card checklist", () => {
+  it("lists the five applicant steps with the guide fees in every locale", () => {
+    for (const locale of ["zh-CN", "en", "vi"]) {
+      const copy = getFrHandoverCopy(locale);
+      expect(copy.steps).toHaveLength(5);
+      const text = copy.steps.map((step) => `${step.title} ${step.body}`).join(" ");
+      expect(text).toMatch(/90/);
+      expect(text).toMatch(/250/);
+      expect(text).toContain("visas-fr.tlscontact.com");
     }
   });
 });
