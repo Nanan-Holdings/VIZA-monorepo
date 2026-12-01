@@ -228,8 +228,9 @@ export async function GET(
 
   const allActions: Array<RawManualActionRow & { sourceTable: string }> = [];
   const missingTables: string[] = [];
+  const tables = manualActionTables(authorized.queue, authorized.application);
 
-  for (const table of manualActionTables(authorized.queue, authorized.application)) {
+  for (const table of tables) {
     const countrySelect = table.hasCountryColumn ? ", country" : "";
     const selectColumns =
       table.queueColumn === "submission_queue_id"
@@ -258,7 +259,10 @@ export async function GET(
     );
   }
 
-  if (allActions.length === 0 && missingTables.length > 0) {
+  // Country-specific tables are older fallbacks that may never have been
+  // created (France's was not). Only when no table could be read at all is
+  // there nothing to answer with; an empty readable table means no actions.
+  if (missingTables.length === tables.length) {
     return NextResponse.json(
       {
         error:
