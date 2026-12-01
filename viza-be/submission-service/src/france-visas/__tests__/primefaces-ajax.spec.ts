@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium, type Browser } from "@playwright/test";
+import type { FvStep5Answers } from "../field-mappings";
 import { selectPrimeFacesOption, setJsfTextInputs } from "../primefaces-ajax";
 
 async function launch(t: test.TestContext): Promise<Browser | null> {
@@ -176,7 +177,45 @@ test("step 5 stops when the Other description box never appears", async (t) => {
   }
 });
 
-test("the guarantor capture records field names and labels, never values", async (t) => {
+test("step 5 ticks the guarantor options by label and stops on a missing one", async (t) => {
+  const browser = await launch(t);
+  if (!browser) return;
+  try {
+    const page = await browser.newPage();
+    const group = (labels: string[]) => `
+      <form id="formStep5">
+        ${labels.map((label, i) => `
+          <input type="checkbox" id="g${i}" name="formStep5:otherGuarantorFundings" value="${i}">
+          <label for="g${i}">  ${label} </label>`).join("")}
+      </form>`;
+    const guarantor: FvStep5Answers = {
+      cbxHasHostPerson: false,
+      cbxHasHostOrganization: false,
+      cbxHasPlaceOfApplication: false,
+      cbxHasAutoFunding: false,
+      cbxHasGuarantor: true,
+      guarantorFundings: ["ALL", "ARG"],
+    };
+    const { fillStep5 } = await import("../fill-steps");
+
+    await page.setContent(group(["All expenses covered during stay", "Accommodation provided", "Transport costs paid", "Cash", "Other"]));
+    await fillStep5(page, guarantor);
+    const checked = await page.evaluate(() => Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[name="formStep5:otherGuarantorFundings"]'),
+    ).map((input) => input.checked));
+    assert.deepEqual(checked, [true, false, false, true, false]);
+
+    await page.setContent(group(["Cash"]));
+    await assert.rejects(
+      fillStep5(page, guarantor),
+      /guarantor options not found: All expenses covered during stay/,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
+test("the step 5 field recorder keeps field names and labels, never values", async (t) => {
   const browser = await launch(t);
   if (!browser) return;
   try {
@@ -187,7 +226,7 @@ test("the guarantor capture records field names and labels, never values", async
         <input id="g1" name="formStep5:visas-input-guarantor-surname" maxlength="40" value="secret">
         <input name="formStep5:visas-input-applicant-hostPerson-surname" value="x">
       </form>`);
-    const { captureStep5Fields, guarantorCaptureEnabled } = await import("../run");
+    const { captureStep5Fields } = await import("../run");
     const fields = await captureStep5Fields(page, /guarant|garant/i);
     assert.deepEqual(fields, [{
       name: "formStep5:visas-input-guarantor-surname",
@@ -197,13 +236,6 @@ test("the guarantor capture records field names and labels, never values", async
       maxLength: 40,
     }]);
     assert.doesNotMatch(JSON.stringify(fields), /secret/);
-    const previous = process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
-    delete process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
-    assert.equal(guarantorCaptureEnabled(), false);
-    process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS = "1";
-    assert.equal(guarantorCaptureEnabled(), true);
-    if (previous === undefined) delete process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS;
-    else process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS = previous;
   } finally {
     await browser.close();
   }

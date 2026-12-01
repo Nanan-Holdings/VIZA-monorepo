@@ -26,7 +26,7 @@ import type {
   FvStep4Answers,
   FvStep5Answers,
 } from "./field-mappings";
-import type { FvAutoFunding } from "./selectors";
+import type { FvAutoFunding, FvGuarantorFunding } from "./selectors";
 
 export class NormalizationError extends Error {
   readonly code = "FV_NORMALIZATION_ERROR" as const;
@@ -386,6 +386,22 @@ const SELF_MEANS_TO_FV: ReadonlyArray<[string, FvAutoFunding]> = [
   ["self_means_other", "AUT"],
 ];
 
+// What the sponsor provides → France-Visas' guarantor options.
+const SPONSOR_MEANS_TO_FV: ReadonlyArray<[string, FvGuarantorFunding]> = [
+  ["sponsor_means_all_expenses_covered", "ALL"],
+  ["sponsor_means_accommodation_provided", "HEB"],
+  ["sponsor_means_prepaid_transport", "TRA"],
+  ["sponsor_means_cash", "ARG"],
+  ["sponsor_means_other", "AUT"],
+];
+
+/** The sponsor means answered "yes", with no default: none chosen is an answer issue. */
+export function toFvGuarantorFundings(a: AnswerMap): FvGuarantorFunding[] {
+  return SPONSOR_MEANS_TO_FV
+    .filter(([field]) => (a[field] ?? "").trim().toLowerCase() === "yes")
+    .map(([, code]) => code);
+}
+
 export function toFvAutoFundings(a: AnswerMap): FvAutoFunding[] {
   const chosen = SELF_MEANS_TO_FV
     .filter(([field]) => (a[field] ?? "").trim().toLowerCase() === "yes")
@@ -604,12 +620,14 @@ export function normalizeFvAnswers(input: NormalizeInput): FvApplicationAnswers 
     ? toFvCountryCode(a.accommodation_country, "accommodation_country")
     : undefined;
   const orgPhone = toFvPhone(a.accommodation_phone);
+  const costCoveredBy = toFvCostCoveredBy(a.cost_covered_by);
   const step5: FvStep5Answers = {
     cbxHasHostPerson: fvOverrides.step5?.cbxHasHostPerson ?? stayWithPrivateHost,
     cbxHasHostOrganization: fvOverrides.step5?.cbxHasHostOrganization ?? !stayWithPrivateHost,
     cbxHasPlaceOfApplication: fvOverrides.step5?.cbxHasPlaceOfApplication ?? false,
-    cbxHasAutoFunding: fvOverrides.step5?.cbxHasAutoFunding ?? true,
-    cbxHasGuarantor: fvOverrides.step5?.cbxHasGuarantor ?? false,
+    // A sponsor-only trip is not also declared as self-funded.
+    cbxHasAutoFunding: fvOverrides.step5?.cbxHasAutoFunding ?? costCoveredBy !== "sponsor",
+    cbxHasGuarantor: fvOverrides.step5?.cbxHasGuarantor ?? costCoveredBy !== "self",
     hostPersonSurname: fvOverrides.step5?.hostPersonSurname ?? a.host_surname ?? undefined,
     hostPersonAddress: fvOverrides.step5?.hostPersonAddress ?? a.host_address_line_1 ?? undefined,
     hostPersonCountry: fvOverrides.step5?.hostPersonCountry
@@ -642,7 +660,8 @@ export function normalizeFvAnswers(input: NormalizeInput): FvApplicationAnswers 
     autoFundings: (fvOverrides.step5?.autoFundings as readonly FvAutoFunding[] | undefined)?.slice()
       ?? toFvAutoFundings(a),
     autoFundingOther: toFvPlainText(a.self_means_other_explain),
-    costCoveredBy: toFvCostCoveredBy(a.cost_covered_by),
+    costCoveredBy,
+    guarantorFundings: toFvGuarantorFundings(a),
     representativeSurname: fvOverrides.step5?.representativeSurname,
     representativeFirstnames: fvOverrides.step5?.representativeFirstnames,
     representativeStreet: fvOverrides.step5?.representativeStreet,

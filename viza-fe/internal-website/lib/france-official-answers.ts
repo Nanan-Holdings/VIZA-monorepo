@@ -93,7 +93,6 @@ function problemFor(value: string, kind: Kind): FranceAnswerProblem["reason"] | 
  */
 export function validateFranceOfficialAnswers(
   answers: Record<string, string | null | undefined>,
-  options: { allowSponsorCapture?: boolean } = {},
 ): FranceAnswerProblem[] {
   const problems: FranceAnswerProblem[] = [];
   const text = (field: string) => answers[field]?.trim() ?? "";
@@ -144,24 +143,35 @@ export function validateFranceOfficialAnswers(
     if (!value) problems.push({ field, labelZh: "其他资金来源说明", reason: "missing" });
     else if (containsNonLatinText(value)) problems.push({ field, labelZh: "其他资金来源说明", reason: "contains_non_latin" });
   }
-  // VIZA cannot fill France-Visas' guarantor section yet; a sponsored trip
-  // must not be sent as self-funded. `allowSponsorCapture` lets one run through
-  // while the worker's guarantor field capture is on (it stops on step 5).
-  if ((costCoveredBy === "sponsor" || costCoveredBy === "both") && !options.allowSponsorCapture) {
-    problems.push({ field: "cost_covered_by", labelZh: "由担保人承担费用", reason: "not_supported" });
+  // A sponsored trip ticks France-Visas' guarantor block, which needs at least
+  // one means. Its "Other" option was never recorded (it may need a description
+  // box), so the worker stops it rather than guess.
+  if (costCoveredBy === "sponsor" || costCoveredBy === "both") {
+    const chosen = SPONSOR_MEANS_FIELDS.filter((field) => text(field).toLowerCase() === "yes");
+    if (chosen.length === 0) {
+      problems.push({ field: "sponsor_means_cash", labelZh: "资助人提供的资金方式", reason: "missing" });
+    }
+    if (chosen.includes("sponsor_means_other")) {
+      problems.push({ field: "sponsor_means_other", labelZh: "资助人提供：其他方式", reason: "not_supported" });
+    }
   }
   return problems;
 }
 
-/**
- * Problems the applicant can fix in the form, for the review screen before
- * Submit. The sponsor block (`not_supported`) is left to the submit route,
- * which alone knows whether the worker's guarantor capture flag is on.
- */
+/** The sponsor means France-Visas' guarantor block offers. */
+const SPONSOR_MEANS_FIELDS = [
+  "sponsor_means_all_expenses_covered",
+  "sponsor_means_accommodation_provided",
+  "sponsor_means_prepaid_transport",
+  "sponsor_means_cash",
+  "sponsor_means_other",
+] as const;
+
+/** Problems the applicant can fix in the form, for the review screen before Submit. */
 export function validateFranceAnswersForForm(
   answers: Record<string, string | null | undefined>,
 ): FranceAnswerProblem[] {
-  return validateFranceOfficialAnswers(answers, { allowSponsorCapture: true });
+  return validateFranceOfficialAnswers(answers);
 }
 
 /** One field's fix-it message, in the applicant's interface language. */

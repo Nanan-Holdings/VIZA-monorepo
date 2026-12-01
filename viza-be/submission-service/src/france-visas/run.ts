@@ -34,7 +34,7 @@ import {
 import { fillStep1, fillStep2, fillStep3, fillStep4, fillStep5 } from "./fill-steps";
 import { waitForPage, detectPage, type FvPageId } from "./pages";
 import { readEmptyRequiredFieldNames, readInvalidFieldNames, readValidationMessages } from "./navigator";
-import { listEmptyVisibleTextFields, setJsfCheckbox, waitForJsfIdle } from "./primefaces-ajax";
+import { listEmptyVisibleTextFields, waitForJsfIdle } from "./primefaces-ajax";
 import { NavigationError, StepRejectedError, serializeError } from "./errors";
 import type { FvApplicationAnswers } from "./field-mappings";
 import {
@@ -169,15 +169,9 @@ export async function fillFranceVisasApplication(
   };
   const closeTimings = () => [...stepTimings, { phase: currentPhase, ms: Date.now() - phaseStartedAt }];
 
-  // One-off field capture for the guarantor block (never automated yet): a
-  // sponsored run ticks it on step 5, records its fields and stops there, so
-  // only an unsubmitted draft is left. Off unless the env flag is set.
-  const captureGuarantor = guarantorCaptureEnabled() &&
-    (answers.step5.costCoveredBy === "sponsor" || answers.step5.costCoveredBy === "both");
-
   // Never send placeholder or invalid data to the official form: stop before
   // signing in so no France-Visas draft is created for answers that need fixing.
-  const answerIssues = findFranceAnswerIssues(answers, { allowSponsorCapture: captureGuarantor });
+  const answerIssues = findFranceAnswerIssues(answers);
   if (answerIssues.length > 0) {
     logRun(runId, `answers need fixing before France-Visas: ${describeFranceAnswerIssues(answerIssues)}`);
     return {
@@ -253,22 +247,6 @@ export async function fillFranceVisasApplication(
     // ── Step 5 — Your contacts ───────────────────────────────────────────
     logRun(runId, "filling step5");
     await fillStep5(session.page, answers.step5);
-    if (captureGuarantor) {
-      await setJsfCheckbox(session.page, "formStep5:cbxHasGuarantor_input", true);
-      await waitForJsfIdle(session.page);
-      const guarantorFields = await captureStep5Fields(session.page, /guarant|garant/i);
-      logRun(runId, `guarantor capture: ${guarantorFields.length} fields; stopping before step 6`);
-      return {
-        status: "failed",
-        runId,
-        failedStep: "step5",
-        validationMessages: [],
-        diagnostics: null,
-        error: { code: "france_guarantor_capture", guarantorFields },
-        url: redactOfficialUrl(session.page.url()),
-        stepTimings: closeTimings(),
-      };
-    }
     logRun(runId, "advancing step5 to step6");
     await advanceStep(session.page, "step5", "step6", stepTimeoutMs);
     stepsCompleted.push("step5");
@@ -644,11 +622,6 @@ async function captureLatestApplicationReference(page: Page): Promise<string | n
     const match = text.match(/\b(202\d{10,12})\b/);
     return match ? match[1] : null;
   })()`);
-}
-
-/** Set by the `FRANCE_CAPTURE_GUARANTOR_FIELDS=1` env flag (Fly config). */
-export function guarantorCaptureEnabled(): boolean {
-  return process.env.FRANCE_CAPTURE_GUARANTOR_FIELDS?.trim() === "1";
 }
 
 /**

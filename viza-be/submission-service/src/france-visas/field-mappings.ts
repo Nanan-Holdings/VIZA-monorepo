@@ -10,7 +10,7 @@
  * an explicit normalizer). This file defines only the wire contract.
  */
 
-import type { FvAutoFunding } from "./selectors";
+import type { FvAutoFunding, FvGuarantorFunding } from "./selectors";
 
 /**
  * Fields relevant to France-Visas step 1. Values must already be in the
@@ -148,8 +148,10 @@ export interface FvStep5Answers {
   autoFundings?: FvAutoFunding[];
   /** What the "Other" (AUT) means are; the portal requires it once AUT is ticked. */
   autoFundingOther?: string;
-  /** Who pays (VIZA `cost_covered_by`). The guarantor block is not automated yet. */
+  /** Who pays (VIZA `cost_covered_by`); "sponsor" and "both" tick the guarantor block. */
   costCoveredBy?: "self" | "sponsor" | "both";
+  // Required iff cbxHasGuarantor — what the sponsor provides (at least one).
+  guarantorFundings?: FvGuarantorFunding[];
 
   // Optional representative info (if someone else is filling the form)
   representativeSurname?: string;
