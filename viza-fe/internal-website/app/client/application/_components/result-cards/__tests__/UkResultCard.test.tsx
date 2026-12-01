@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UkSubmissionResult } from "@/lib/submission-result";
 import { UkResultCard } from "../UkResultCard";
@@ -193,8 +193,6 @@ describe("UkResultCard", () => {
     const fetchMock = vi.fn();
     const onContinue = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("fetch", fetchMock);
-    vi.stubGlobal("confirm", vi.fn(() => true));
-
     render(
       <UkResultCard
         applicationId="application-id"
@@ -204,6 +202,7 @@ describe("UkResultCard", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "继续英国签证申请" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "继续英国签证申请" }));
     await waitFor(() => expect(onContinue).toHaveBeenCalledTimes(1));
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -235,6 +234,29 @@ describe("UkResultCard", () => {
       />,
     );
     expect(screen.queryByTestId("uk-handover")).not.toBeInTheDocument();
+  });
+
+  it("asks in the page before continuing and does nothing when cancelled", async () => {
+    const onContinue = vi.fn();
+    const confirmSpy = vi.fn(() => true);
+    vi.stubGlobal("confirm", confirmSpy);
+
+    render(
+      <UkResultCard
+        applicationId="application-id"
+        onContinue={onContinue}
+        result={{ country: "UK", status: "needs_attention", checkpoint: "form_incomplete" }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "继续英国签证申请" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("现在通过官网继续这份已保存的英国申请吗？");
+    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(confirmSpy).not.toHaveBeenCalled();
   });
 
   it("falls back safely when a stored checkpoint is no longer recognized", () => {
@@ -341,8 +363,6 @@ describe("UkResultCard", () => {
   it("keeps ordinary gov.uk continuation retry available", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
     vi.stubGlobal("fetch", fetchMock);
-    vi.stubGlobal("confirm", vi.fn(() => true));
-
     render(
       <UkResultCard
         applicationId="application-id"
@@ -353,6 +373,7 @@ describe("UkResultCard", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "继续英国签证申请" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "继续英国签证申请" }));
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
         "/api/applications/application-id/retry-submission",

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
+import { useConfirmDialog } from "@/components/client/use-confirm-dialog";
 import {
   Warning as AlertTriangle,
   Clock,
@@ -996,6 +997,7 @@ export function GenericResultCard({
   ) => Promise<void> | void;
 }) {
   const isZh = isChineseLocale(useLocale());
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [startingLive, setStartingLive] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [resumingDs160, setResumingDs160] = useState(false);
@@ -1226,11 +1228,14 @@ export function GenericResultCard({
     if (!applicationId || startingLive || !liveTarget) return;
 
     if (liveTarget !== "ds160" && liveTarget !== "indonesia") {
-      const confirmed = window.confirm(
-        isZh
-          ? "这会创建 live_assisted 队列任务，并可用 VIZA 邮箱 alias 注册 France-Visas 账号；注册页图片验证码会使用 2captcha 处理。确认继续？"
-          : "This will create a live_assisted queue job and may register a France-Visas account with a VIZA email alias; the registration image CAPTCHA may be solved with 2captcha. Continue?",
-      );
+      const confirmed = await confirm({
+        title: isZh ? "开始在 France-Visas 官网自动提交？" : "Start the France-Visas submission?",
+        description: isZh
+          ? "VIZA 会在 France-Visas 官网为这份申请注册账号，用你的英文答案自动填写并提交在线申请表。需要你处理的步骤会显示在本页。"
+          : "VIZA registers a France-Visas account for this application, then fills in and submits the online form with your English answers. Any step that needs you is shown on this page.",
+        confirmLabel: isZh ? "开始提交" : "Start submission",
+        cancelLabel: isZh ? "取消" : "Cancel",
+      });
       if (!confirmed) return;
     }
 
@@ -1261,11 +1266,14 @@ export function GenericResultCard({
   const startUkPrefill = async () => {
     if (!applicationId || startingLive || !canStartUkPrefill) return;
 
-    const confirmed = window.confirm(
-      isZh
-        ? "这会在 apply-uk-visa.service.gov.uk 创建真实 UKVI 账号并自动填写申请表。官网需要进一步操作时，页面会提示你。确认继续？"
-        : "This will create a real UKVI account on apply-uk-visa.service.gov.uk and pre-fill the application. This page will show any further official-portal step that needs attention. Continue?",
-    );
+    const confirmed = await confirm({
+      title: isZh ? "开始在英国官网自动填表？" : "Start filling in the UK form?",
+      description: isZh
+        ? "VIZA 会在英国官网为你创建 UKVI 账号并自动填写申请表，停在声明页前。声明和付款由你本人完成，官网需要你处理的步骤会显示在本页。"
+        : "VIZA creates a UKVI account on the official UK site and fills in your application, stopping before the declaration. You make the declaration and pay yourself; any step that needs you is shown on this page.",
+      confirmLabel: isZh ? "开始填表" : "Start",
+      cancelLabel: isZh ? "取消" : "Cancel",
+    });
     if (!confirmed) return;
 
     setStartingLive(true);
@@ -1601,6 +1609,7 @@ export function GenericResultCard({
             {result.message}
           </p>
         )}
+        {confirmDialog}
       </CardContent>
     </Card>
   );
