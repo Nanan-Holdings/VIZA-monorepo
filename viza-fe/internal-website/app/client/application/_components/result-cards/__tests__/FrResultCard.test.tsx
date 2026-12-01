@@ -51,7 +51,7 @@ describe("FrResultCard next-steps guide link", () => {
 
   it("links a submitted France-Visas application to the next-steps guide", () => {
     render(<FrResultCard applicationId="viza-application-id" result={submittedResult} />);
-    expect(screen.getByTestId("fr-next-steps-link")).toHaveAttribute(
+    expect(screen.getByTestId("fr-handover-guide")).toHaveAttribute(
       "href",
       "/client/application/fr-next-steps?applicationId=viza-application-id",
     );
@@ -64,12 +64,15 @@ describe("FrResultCard next-steps guide link", () => {
 
   it("shows the guide once the application is saved on France-Visas", () => {
     render(<FrResultCard applicationId="viza-application-id" result={savedResult} />);
-    expect(screen.getByTestId("fr-next-steps-link")).toBeInTheDocument();
+    const checklist = screen.getByTestId("fr-handover");
+    expect(checklist).toHaveTextContent("你现在需要做的");
+    expect(checklist).toHaveTextContent("在 TLScontact 预约递交时间");
+    expect(checklist.querySelectorAll("ol > li")).toHaveLength(5);
   });
 
   it("hides the guide before anything exists on France-Visas", () => {
     render(<FrResultCard applicationId="viza-application-id" result={dryRunResult} />);
-    expect(screen.queryByTestId("fr-next-steps-link")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("fr-handover")).not.toBeInTheDocument();
   });
 });
 

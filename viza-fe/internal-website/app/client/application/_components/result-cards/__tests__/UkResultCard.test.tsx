@@ -118,6 +118,7 @@ vi.mock("next-intl", () => {
   } as const;
 
   return {
+    useLocale: () => i18n.locale,
     useTranslations: () => (key: string, values?: Record<string, string | number>) => {
       const template = translations[i18n.locale][key as keyof (typeof translations)["en"]] ?? key;
       return Object.entries(values ?? {}).reduce<string>(
@@ -205,6 +206,35 @@ describe("UkResultCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "继续英国签证申请" }));
     await waitFor(() => expect(onContinue).toHaveBeenCalledTimes(1));
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("hands the filled-in application over with the applicant steps and the guide", () => {
+    render(
+      <UkResultCard
+        applicationId="application-id"
+        result={{ country: "UK", status: "stopped_at_pay", checkpoint: "declaration" }}
+      />,
+    );
+
+    const checklist = screen.getByTestId("uk-handover");
+    expect(checklist).toHaveTextContent("你现在需要做的");
+    expect(checklist).toHaveTextContent("核对答案，本人确认声明");
+    expect(checklist).toHaveTextContent("在 GOV.UK 支付签证费");
+    expect(checklist.querySelectorAll("ol > li")).toHaveLength(5);
+    expect(screen.getByTestId("uk-handover-guide")).toHaveAttribute(
+      "href",
+      "/client/application/uk-next-steps?applicationId=application-id",
+    );
+  });
+
+  it("does not hand over while the official form is still being filled", () => {
+    render(
+      <UkResultCard
+        applicationId="application-id"
+        result={{ country: "UK", status: "needs_attention", checkpoint: "form_incomplete" }}
+      />,
+    );
+    expect(screen.queryByTestId("uk-handover")).not.toBeInTheDocument();
   });
 
   it("falls back safely when a stored checkpoint is no longer recognized", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowSquareOut as ExternalLink,
   CalendarCheck,
@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import type { UkSubmissionResult } from "@/lib/submission-result";
 import { isAllowedUkResumeUrl, UK_VISA_LINKS } from "@/lib/client/uk-visa-links";
+import { getUkHandoverCopy } from "../../uk-next-steps/copy";
+import { HandoverChecklist } from "./HandoverChecklist";
 
 type CustomerUkSubmissionResult = Omit<
   UkSubmissionResult,
@@ -152,6 +154,7 @@ export function UkResultCard({
   onContinue,
 }: UkResultCardProps) {
   const t = useTranslations("ukVisaResult");
+  const locale = useLocale();
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<UkPortalCredentials | null>(null);
@@ -170,6 +173,8 @@ export function UkResultCard({
     result.status === "registered" ||
     (result.status === "needs_attention" && checkpoint === "form_incomplete");
   const progress = result.prefillProgress;
+  // The official form is filled in; only the applicant can declare and pay.
+  const handedOver = checkpoint === "review" || checkpoint === "declaration" || checkpoint === "payment";
 
   useEffect(() => {
     const clearCredentialState = () => {
@@ -321,6 +326,14 @@ export function UkResultCard({
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t(`status.description.${checkpointMessageKey}`)}
         </p>
+
+        {handedOver && (
+          <HandoverChecklist
+            copy={getUkHandoverCopy(locale)}
+            guideHref={`/client/application/uk-next-steps?applicationId=${encodeURIComponent(applicationId)}`}
+            testId="uk-handover"
+          />
+        )}
 
         {needsPrefillRetry && (
           <div className="rounded-md border border-brand-100 bg-brand-50 p-3">

@@ -1,4 +1,5 @@
 import type { HelpArticleSection } from "@/components/client/help-article";
+import type { HandoverChecklistCopy } from "../_components/result-cards/HandoverChecklist";
 
 /**
  * "What to do after submitting on France-Visas" guide for short-stay
@@ -635,4 +636,38 @@ function en(options: FrNextStepsOptions): FrNextStepsCopy {
 
 export function getFrNextStepsCopy(locale: string, options: FrNextStepsOptions = {}): FrNextStepsCopy {
   return locale.toLowerCase().startsWith("zh") ? zh(options) : en(options);
+}
+
+/** The short checklist on the France result card, from the same checked facts. */
+export function getFrHandoverCopy(locale: string): HandoverChecklistCopy {
+  if (locale.toLowerCase().startsWith("zh")) {
+    return {
+      title: "你现在需要做的",
+      intro: "VIZA 已在 France-Visas 官网提交了你的在线申请表。接下来要到 TLScontact 签证中心递交，这些步骤由你本人完成：",
+      steps: [
+        { title: "打印并签署申请表", body: "下载下方的申请表 PDF，打印后用黑色墨水笔签名。只能由申请人本人签名。" },
+        { title: "在 TLScontact 预约递交时间", body: "在 visas-fr.tlscontact.com 注册并预约你所选城市的签证中心，打印预约确认函（convocation）。" },
+        { title: "准备材料", body: "护照（签发不超过 10 年、至少 2 页空白页、离开申根区后至少还有 3 个月有效期）、两张符合标准的照片，以及按材料清单排好的全部材料。" },
+        { title: "递交当天缴费并采集生物信息", body: "签证费成人 90 欧元；TLScontact 服务费每份约 250 元人民币，当天在签证中心用现金或银联卡支付。" },
+        { title: "查询进度，取回护照", body: "递交后可以在 France-Visas 官网查询进度。取回护照的三种方式见完整说明。" },
+      ],
+      guideTitle: "查看完整步骤说明",
+      guideBody: "TLScontact 预约、费用、要带的材料、全部签证中心地址与开放时间、进度查询和取回护照。",
+      guideLoading: "正在打开",
+    };
+  }
+  return {
+    title: "What you do now",
+    intro: "VIZA has submitted your online form on France-Visas. Next you file it at a TLScontact visa centre, and these steps are yours:",
+    steps: [
+      { title: "Print and sign the form", body: "Download the form PDF below, print it and sign it in black ink. Only the applicant can sign." },
+      { title: "Book a TLScontact appointment", body: "Register on visas-fr.tlscontact.com, book the centre in the city you chose, and print the appointment letter (convocation)." },
+      { title: "Prepare your file", body: "Your passport (issued within 10 years, at least 2 blank pages, valid 3 months after you leave the Schengen area), two compliant photos, and every document in checklist order." },
+      { title: "Pay and give biometrics on filing day", body: "Visa fee: EUR 90 for adults. TLScontact service fee: about RMB 250 per application, paid at the centre in cash or by UnionPay card." },
+      { title: "Track it and get your passport back", body: "Track the application on France-Visas after filing. The three ways to get your passport back are in the full guide." },
+    ],
+    guideTitle: "Read the full guide",
+    guideBody: "TLScontact booking, fees, what to bring, every visa centre and its hours, tracking and passport return.",
+    guideLoading: "Opening",
+  };
 }
