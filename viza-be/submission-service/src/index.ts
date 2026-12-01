@@ -3983,6 +3983,9 @@ async function processFvItem(
     }
 
     await writeFvStage("running_official_portal");
+    // FRANCE_SKIP_FINALIZE=1 (Fly secret) stops on the France-Visas dashboard
+    // with an unfinalized draft, to test the form fill without filing it.
+    const skipFinalize = process.env.FRANCE_SKIP_FINALIZE?.trim() === "1";
     const result = await fillFranceVisasApplication(
       {
         credentials: {
@@ -3994,9 +3997,7 @@ async function processFvItem(
       {
         headless: liveAssisted ? config.playwrightHeadless : true,
         runId,
-        // FRANCE_SKIP_FINALIZE=1 (Fly secret) stops on the France-Visas dashboard
-        // with an unfinalized draft, to test the form fill without filing it.
-        finalize: process.env.FRANCE_SKIP_FINALIZE?.trim() !== "1",
+        finalize: !skipFinalize,
         continueAfterConfirmation:
           liveAssisted && process.env.FRANCE_CONTINUE_AFTER_CONFIRMATION_ENABLED !== "false",
         stepTimeoutMs: Math.min(config.liveMaxDurationSeconds * 1000, 30 * 60 * 1000),
@@ -4042,7 +4043,10 @@ async function processFvItem(
     }
 
     if (result.status === "prefilled") {
-      await writeFvStage("official_record_confirmed");
+      // A test run that stopped before finalizing filed nothing: record it as
+      // a draft so it is neither shown as submitted nor blocks a real submit.
+      const draftOnly = skipFinalize && !result.applicationReference;
+      await writeFvStage(draftOnly ? "draft_prefilled" : "official_record_confirmed");
       // Upload the downloaded CERFA PDF (if present) to the
       // submission-artifacts bucket. The autofiller saves to a temp path
       // locally; we move it to durable storage so the applicant can fetch
@@ -4080,7 +4084,7 @@ async function processFvItem(
 
       await updateSubmissionQueueCompat(item.id, {
           status: "fv_prefilled",
-          current_stage: lodgedAtVisaCentre ? "submitted_to_visa_center" : liveAssisted ? "submitted" : "prefilled",
+          current_stage: lodgedAtVisaCentre ? "submitted_to_visa_center" : liveAssisted && !draftOnly ? "submitted" : "prefilled",
           heartbeat_at: new Date().toISOString(),
           last_error: null,
           error_code: null,
@@ -4096,7 +4100,7 @@ async function processFvItem(
           appointment_status: lodgedAtVisaCentre ? "booked" : "manual_required",
           official_status: lodgedAtVisaCentre
             ? "lodged_at_visa_centre"
-            : liveAssisted ? "official_record_confirmed" : "draft_prefilled",
+            : liveAssisted && !draftOnly ? "official_record_confirmed" : "draft_prefilled",
           fv_application_reference: liveAssisted ? null : result.applicationReference,
           fv_pdf_storage_path: pdfStoragePath,
           updated_at: new Date().toISOString(),
@@ -4119,14 +4123,14 @@ async function processFvItem(
         appointmentStatus: lodgedAtVisaCentre ? "booked" : "manual_required",
         officialStatus: lodgedAtVisaCentre
           ? "lodged_at_visa_centre"
-          : liveAssisted ? "official_record_confirmed" : "draft_prefilled",
+          : liveAssisted && !draftOnly ? "official_record_confirmed" : "draft_prefilled",
         postConfirmationContinue: result.postConfirmationContinue,
         ...(pdfStoragePath ? { printablePdfStoragePath: pdfStoragePath } : {}),
       };
       await writeSubmissionResult(
         item.application_id,
         frPayload,
-        liveAssisted ? "completed" : "stopped_at_pay",
+        liveAssisted && !draftOnly ? "completed" : "stopped_at_pay",
       );
       const logReference = liveAssisted && officialReference
         ? redactOfficialReference(officialReference)
