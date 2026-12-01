@@ -250,32 +250,46 @@ export async function setJsfCheckboxGroup(
 /**
  * Tick exactly the options of a checkbox group whose `<label for=…>` text
  * matches one of `labels` (case and spacing ignored), for groups whose
- * option values were never recorded. Returns the labels with no matching
- * option, so the caller can fail instead of silently dropping an answer.
+ * option values were never recorded. Each click posts back and re-renders the
+ * group, which can undo a click made before it finished, so options are
+ * changed one at a time with a JSF wait in between, then checked again.
+ * Returns the wanted labels that are not ticked at the end (no such option,
+ * or it would not stay ticked), so the caller can fail instead of silently
+ * dropping an answer.
  */
 export async function setJsfCheckboxGroupByLabel(
   page: Page,
   groupName: string,
   labels: readonly string[],
 ): Promise<string[]> {
-  return (await page.evaluate(`(() => {
+  const readOrClick = (clickIndex: number | null) => page.evaluate(`(() => {
       const groupName = ${pageLiteral(groupName)};
       const wanted = ${pageLiteral(labels)};
+      const clickIndex = ${clickIndex === null ? "null" : String(clickIndex)};
       const norm = (text) => String(text || "").split(/\\s+/).join(" ").trim().toLowerCase();
       const escaped = groupName.replace(/"/g, '\\"');
       const inputs = Array.from(
         document.querySelectorAll('input[type="checkbox"][name="' + escaped + '"]'),
       );
-      const found = new Set();
-      for (const input of inputs) {
+      if (clickIndex !== null && inputs[clickIndex]) inputs[clickIndex].click();
+      return inputs.map((input) => {
         const label = input.id ? document.querySelector('label[for="' + CSS.escape(input.id) + '"]') : null;
         const text = norm(label ? label.textContent : "");
-        const match = wanted.find((w) => norm(w) === text);
-        if (match) found.add(match);
-        if (input.checked !== Boolean(match)) input.click();
-      }
-      return wanted.filter((w) => !found.has(w));
-    })()`)) as string[];
+        return { match: wanted.find((w) => norm(w) === text) ?? null, checked: input.checked };
+      });
+    })()`) as Promise<Array<{ match: string | null; checked: boolean }>>;
+
+  let options = await readOrClick(null);
+  // At most one pass per option, plus one retry each for a click that was undone.
+  for (let attempt = 0; attempt < options.length * 2; attempt += 1) {
+    const next = options.findIndex((option) => option.checked !== (option.match !== null));
+    if (next < 0) break;
+    await readOrClick(next);
+    await waitForJsfIdle(page);
+    options = await readOrClick(null);
+  }
+  const ticked = new Set(options.filter((option) => option.checked && option.match).map((option) => option.match));
+  return labels.filter((label) => !ticked.has(label));
 }
 
 /** Names of the visible, editable text boxes in a JSF form, in page order. */

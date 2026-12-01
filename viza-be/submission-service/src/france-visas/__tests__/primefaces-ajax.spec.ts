@@ -187,6 +187,7 @@ test("step 5 ticks the guarantor options by label and stops on a missing one", a
         ${labels.map((label, i) => `
           <input type="checkbox" id="g${i}" name="formStep5:otherGuarantorFundings" value="${i}">
           <label for="g${i}">  ${label} </label>`).join("")}
+        <input name="formStep5:visas-input-funding-other-detail">
       </form>`;
     const guarantor: FvStep5Answers = {
       cbxHasHostPerson: false,
@@ -195,6 +196,7 @@ test("step 5 ticks the guarantor options by label and stops on a missing one", a
       cbxHasAutoFunding: false,
       cbxHasGuarantor: true,
       guarantorFundings: ["ALL", "ARG"],
+      guarantorName: "CHEN Jijun",
     };
     const { fillStep5 } = await import("../fill-steps");
 
@@ -204,11 +206,27 @@ test("step 5 ticks the guarantor options by label and stops on a missing one", a
       document.querySelectorAll<HTMLInputElement>('input[name="formStep5:otherGuarantorFundings"]'),
     ).map((input) => input.checked));
     assert.deepEqual(checked, [true, false, false, true, false]);
+    assert.equal(await page.inputValue('input[name="formStep5:visas-input-funding-other-detail"]'), "CHEN Jijun");
+
+    // A postback that re-renders the group undoes the earlier tick: it is redone.
+    await page.setContent(group(["All expenses covered during stay", "Accommodation provided", "Transport costs paid", "Cash", "Other"]));
+    await page.evaluate(() => {
+      const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="formStep5:otherGuarantorFundings"]'));
+      let undone = false;
+      boxes[3].addEventListener("click", () => {
+        if (!undone) { undone = true; boxes[0].checked = false; }
+      });
+    });
+    await fillStep5(page, guarantor);
+    const redone = await page.evaluate(() => Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[name="formStep5:otherGuarantorFundings"]'),
+    ).map((input) => input.checked));
+    assert.deepEqual(redone, [true, false, false, true, false]);
 
     await page.setContent(group(["Cash"]));
     await assert.rejects(
       fillStep5(page, guarantor),
-      /guarantor options not found: All expenses covered during stay/,
+      /guarantor options not ticked: All expenses covered during stay/,
     );
   } finally {
     await browser.close();

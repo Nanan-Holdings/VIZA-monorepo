@@ -336,11 +336,13 @@ export async function fillStep5(page: Page, a: FvStep5Answers): Promise<void> {
     const labels = (a.guarantorFundings ?? []).map((code) => FV_GUARANTOR_FUNDING_LABELS[code]);
     const missing = await setJsfCheckboxGroupByLabel(page, "formStep5:otherGuarantorFundings", labels);
     if (missing.length > 0) {
-      throw new NavigationError(`France-Visas step5 guarantor options not found: ${missing.join(", ")}`, {
+      throw new NavigationError(`France-Visas step5 guarantor options not ticked: ${missing.join(", ")}`, {
         url: page.url(),
         details: { fieldName: "formStep5:otherGuarantorFundings", missing },
       });
     }
+    await waitForJsfIdle(page);
+    await setJsfTextInputs(page, [["formStep5:visas-input-funding-other-detail", optional(a.guarantorName)]]);
   }
 
   // Optional representative

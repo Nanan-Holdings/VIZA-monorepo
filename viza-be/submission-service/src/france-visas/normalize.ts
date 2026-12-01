@@ -662,6 +662,8 @@ export function normalizeFvAnswers(input: NormalizeInput): FvApplicationAnswers 
     autoFundingOther: toFvPlainText(a.self_means_other_explain),
     costCoveredBy,
     guarantorFundings: toFvGuarantorFundings(a),
+    // Kept as entered so a Chinese-only name is reported, not stripped to nothing.
+    guarantorName: a.sponsor_name_en?.trim() || a.sponsor_name?.trim() || undefined,
     representativeSurname: fvOverrides.step5?.representativeSurname,
     representativeFirstnames: fvOverrides.step5?.representativeFirstnames,
     representativeStreet: fvOverrides.step5?.representativeStreet,

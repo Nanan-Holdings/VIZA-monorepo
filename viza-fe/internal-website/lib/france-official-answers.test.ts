@@ -115,7 +115,7 @@ describe("France-Visas checks found in live runs", () => {
 
   it("lets a sponsored trip through once the sponsor provides at least one means", () => {
     for (const who of ["sponsor", "both"]) {
-      const sponsored = { ...validHotelStay, cost_covered_by: who };
+      const sponsored = { ...validHotelStay, cost_covered_by: who, sponsor_name: "CHEN Jijun" };
       expect(validateFranceOfficialAnswers({ ...sponsored, sponsor_means_cash: "yes" })).toEqual([]);
       const none = validateFranceOfficialAnswers(sponsored);
       expect(none).toEqual([{ field: "sponsor_means_cash", labelZh: "资助人提供的资金方式", reason: "missing" }]);
@@ -127,10 +127,22 @@ describe("France-Visas checks found in live runs", () => {
     const problems = validateFranceOfficialAnswers({
       ...validHotelStay,
       cost_covered_by: "sponsor",
+      sponsor_name: "CHEN Jijun",
       sponsor_means_cash: "yes",
       sponsor_means_other: "Yes",
     });
     expect(problems).toEqual([{ field: "sponsor_means_other", labelZh: "资助人提供：其他方式", reason: "not_supported" }]);
     expect(franceAnswerProblemsMessage(problems)).toBe("暂不支持自动提交：资助人提供：其他方式。请联系 VIZA 客服人工办理。");
+  });
+
+  it("needs the sponsor's name in Latin script, which France-Visas asks for", () => {
+    const sponsored = { ...validHotelStay, cost_covered_by: "sponsor", sponsor_means_cash: "yes" };
+    expect(validateFranceOfficialAnswers(sponsored)).toEqual([
+      { field: "sponsor_name", labelZh: "资助人姓名", reason: "missing" },
+    ]);
+    expect(validateFranceOfficialAnswers({ ...sponsored, sponsor_name: "陈继军" })).toEqual([
+      { field: "sponsor_name", labelZh: "资助人姓名", reason: "contains_non_latin" },
+    ]);
+    expect(validateFranceOfficialAnswers({ ...sponsored, sponsor_name: "陈继军", sponsor_name_en: "CHEN Jijun" })).toEqual([]);
   });
 });

@@ -340,6 +340,8 @@ export const FV_STEP5_FIELDS = {
   autoFundings: { name: "formStep5:autoFundings", type: "checkbox-group", conditional: true },
   // Revealed by cbxHasGuarantor (options matched by label)
   otherGuarantorFundings: { name: "formStep5:otherGuarantorFundings", type: "checkbox-group", conditional: true },
+  // "Specify which *" — the guarantor's surname and first names (live run 2026-12-01).
+  guarantorName: { name: "formStep5:visas-input-funding-other-detail", type: "text", maxLength: 255, conditional: true },
   // Always visible — representative (optional)
   representativeSurname: { name: "formStep5:visas-input-application-representative-surname", type: "text", maxLength: 40 },
   representativeFirstnames: { name: "formStep5:visas-input-application-representative-firstnames", type: "text", maxLength: 40 },
