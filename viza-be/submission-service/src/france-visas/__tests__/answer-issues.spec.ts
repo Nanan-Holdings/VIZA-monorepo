@@ -262,25 +262,67 @@ test("an 'Other' means of support needs a Latin description", () => {
   ]);
 });
 
-test("a sponsored trip is stopped instead of being sent as self-funded", async () => {
+test("a sponsored trip needs at least one sponsor means, and Other is not automated", async () => {
   const { franceAnswerIssuesMessageZh } = await import("../fallbacks");
-  const { toFvCostCoveredBy } = await import("../normalize");
+  const { toFvCostCoveredBy, toFvGuarantorFundings } = await import("../normalize");
   assert.equal(toFvCostCoveredBy("sponsor"), "sponsor");
   assert.equal(toFvCostCoveredBy(" Both "), "both");
   assert.equal(toFvCostCoveredBy(undefined), "self");
-  for (const who of ["sponsor", "both"] as const) {
+  assert.deepEqual(
+    toFvGuarantorFundings({ sponsor_means_cash: "yes", sponsor_means_all_expenses_covered: "Yes", sponsor_means_other: "no" }),
+    ["ALL", "ARG"],
+  );
+  assert.deepEqual(toFvGuarantorFundings({}), []);
+
+  const sponsored = (guarantorFundings: Array<"ALL" | "HEB" | "TRA" | "ARG" | "AUT">) => {
     const answers = validAnswers();
-    answers.step5 = { ...answers.step5, costCoveredBy: who };
-    const issues = findFranceAnswerIssues(answers);
-    assert.deepEqual(issues.map((issue) => [issue.answerFields[0], issue.reason]), [["cost_covered_by", "not_supported"]]);
-    assert.match(franceAnswerIssuesMessageZh(issues), /暂不支持自动提交：由担保人承担费用/);
-  }
+    answers.step5 = { ...answers.step5, costCoveredBy: "sponsor", cbxHasGuarantor: true, guarantorFundings };
+    return findFranceAnswerIssues(answers);
+  };
+  assert.deepEqual(sponsored(["ALL", "HEB", "TRA", "ARG"]), []);
+  assert.deepEqual(sponsored([]).map((issue) => [issue.answerFields[0], issue.reason]), [["sponsor_means_cash", "missing"]]);
+  const other = sponsored(["ARG", "AUT"]);
+  assert.deepEqual(other.map((issue) => [issue.answerFields[0], issue.reason]), [["sponsor_means_other", "not_supported"]]);
+  assert.match(franceAnswerIssuesMessageZh(other), /资助人提供：其他方式/);
+
   const self = validAnswers();
   self.step5 = { ...self.step5, costCoveredBy: "self" };
   assert.deepEqual(findFranceAnswerIssues(self), []);
-  const captured = validAnswers();
-  captured.step5 = { ...captured.step5, costCoveredBy: "sponsor" };
-  assert.deepEqual(findFranceAnswerIssues(captured, { allowSponsorCapture: true }), []);
+});
+
+test("who pays decides the self-funding and guarantor boxes", async () => {
+  const { normalizeFvAnswers } = await import("../normalize");
+  const step5For = (extra: Record<string, string>) => normalizeFvAnswers({
+    answers: {
+      current_nationality: "CHN", has_eu_family_member: "no", travel_document_type: "ordinary",
+      travel_document_number: "EA1234567", travel_document_issue_date: "2024-06-25",
+      travel_document_expiry_date: "2034-06-24", purpose_of_journey: "tourism", submission_centre: "changsha",
+      sex: "male", civil_status: "single", surname: "CHEN", given_names: "HONGYU", date_of_birth: "2006-07-01",
+      place_of_birth: "Changsha", country_of_birth: "China", home_address_line_1: "1 Main St",
+      home_address_city: "Changsha", home_address_country: "China", phone_number: "+86 138 0013 8000",
+      email_address: "a@viza.test", is_student: "no", current_occupation: "Engineer",
+      intended_arrival_date: "2027-01-16", intended_departure_date: "2027-01-31", intended_duration_days: "16",
+      number_of_entries_requested: "single", accommodation_type: "hotel",
+      ...extra,
+    },
+    profile: {} as never,
+    application: {} as never,
+    fvOverrides: {},
+  }).step5;
+
+  const sponsorOnly = step5For({ cost_covered_by: "sponsor", sponsor_means_cash: "yes", sponsor_means_accommodation_provided: "yes" });
+  assert.equal(sponsorOnly.cbxHasAutoFunding, false);
+  assert.equal(sponsorOnly.cbxHasGuarantor, true);
+  assert.deepEqual(sponsorOnly.guarantorFundings, ["HEB", "ARG"]);
+
+  const both = step5For({ cost_covered_by: "both", self_means_cash: "yes", sponsor_means_all_expenses_covered: "yes" });
+  assert.equal(both.cbxHasAutoFunding, true);
+  assert.equal(both.cbxHasGuarantor, true);
+  assert.deepEqual(both.autoFundings, ["ARG"]);
+
+  const self = step5For({ cost_covered_by: "self", self_means_cash: "yes" });
+  assert.equal(self.cbxHasAutoFunding, true);
+  assert.equal(self.cbxHasGuarantor, false);
 });
 
 test("a step France-Visas rejects is its own non-navigation error", async () => {

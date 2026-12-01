@@ -109,7 +109,6 @@ import type {
 } from "./submission-result";
 import {
   fillFranceVisasApplication,
-  guarantorCaptureEnabled,
   registerFvAccount,
   normalizeFvAnswers,
   buildAnswerMap,
@@ -3912,9 +3911,7 @@ async function processFvItem(
     const answers = normalizeFvAnswers(normalizeInput);
     // Fail before the France-Visas account or browser is touched: the
     // official form must only receive the applicant's own valid answers.
-    // The guarantor capture run (env flag) is let through here too; run.ts
-    // stops it on step 5 before anything is submitted.
-    const answerIssues = findFranceAnswerIssues(answers, { allowSponsorCapture: guarantorCaptureEnabled() });
+    const answerIssues = findFranceAnswerIssues(answers);
     if (answerIssues.length > 0) throw new FranceAnswersInvalidError(answerIssues);
 
     await writeFvStage("loading_official_account");
@@ -4150,8 +4147,7 @@ async function processFvItem(
         stepRejected ||
         resultErrorCode === "france_answers_invalid" ||
         resultErrorCode === "france_option_unmatched" ||
-        resultErrorCode === "france_host_organization_capture" ||
-        resultErrorCode === "france_guarantor_capture";
+        resultErrorCode === "france_host_organization_capture";
       const answerIssues = resultErrorCode === "france_answers_invalid"
         ? (result.error as { issues?: FranceAnswerIssue[] }).issues ?? []
         : [];
@@ -4214,13 +4210,7 @@ async function processFvItem(
                         (result.error as { hostOrganizationFields?: unknown }).hostOrganizationFields ?? [],
                       ).slice(0, 8_000),
                     }
-                  : resultErrorCode === "france_guarantor_capture"
-                    ? {
-                        official_error_message: JSON.stringify(
-                          (result.error as { guarantorFields?: unknown }).guarantorFields ?? [],
-                        ).slice(0, 8_000),
-                      }
-                    : {}),
+                  : {}),
               }
             : {}),
           fv_result_payload: result as unknown as Record<string, unknown>,

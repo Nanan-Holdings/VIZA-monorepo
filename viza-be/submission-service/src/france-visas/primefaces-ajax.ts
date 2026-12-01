@@ -247,6 +247,37 @@ export async function setJsfCheckboxGroup(
     })()`);
 }
 
+/**
+ * Tick exactly the options of a checkbox group whose `<label for=…>` text
+ * matches one of `labels` (case and spacing ignored), for groups whose
+ * option values were never recorded. Returns the labels with no matching
+ * option, so the caller can fail instead of silently dropping an answer.
+ */
+export async function setJsfCheckboxGroupByLabel(
+  page: Page,
+  groupName: string,
+  labels: readonly string[],
+): Promise<string[]> {
+  return (await page.evaluate(`(() => {
+      const groupName = ${pageLiteral(groupName)};
+      const wanted = ${pageLiteral(labels)};
+      const norm = (text) => String(text || "").split(/\\s+/).join(" ").trim().toLowerCase();
+      const escaped = groupName.replace(/"/g, '\\"');
+      const inputs = Array.from(
+        document.querySelectorAll('input[type="checkbox"][name="' + escaped + '"]'),
+      );
+      const found = new Set();
+      for (const input of inputs) {
+        const label = input.id ? document.querySelector('label[for="' + CSS.escape(input.id) + '"]') : null;
+        const text = norm(label ? label.textContent : "");
+        const match = wanted.find((w) => norm(w) === text);
+        if (match) found.add(match);
+        if (input.checked !== Boolean(match)) input.click();
+      }
+      return wanted.filter((w) => !found.has(w));
+    })()`)) as string[];
+}
+
 /** Names of the visible, editable text boxes in a JSF form, in page order. */
 export async function listVisibleTextFields(page: Page, formId: string): Promise<string[]> {
   return (await page.evaluate(`(() => {

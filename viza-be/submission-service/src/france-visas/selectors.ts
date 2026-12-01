@@ -301,6 +301,21 @@ export const FV_AUTO_FUNDING_VALUES = {
 export type FvAutoFunding = keyof typeof FV_AUTO_FUNDING_VALUES;
 
 /**
+ * Options of step 5's guarantor group (`formStep5:otherGuarantorFundings`),
+ * revealed by cbxHasGuarantor. Recorded from a live run on 2026-12-01 as
+ * English UI labels (the input values were not recorded), so they are ticked
+ * by label. The keys are VIZA's own codes.
+ */
+export const FV_GUARANTOR_FUNDING_LABELS = {
+  ALL: "All expenses covered during stay",
+  HEB: "Accommodation provided",
+  TRA: "Transport costs paid",
+  ARG: "Cash",
+  AUT: "Other",
+} as const;
+export type FvGuarantorFunding = keyof typeof FV_GUARANTOR_FUNDING_LABELS;
+
+/**
  * Step 5 "Your contacts". Heavy conditional reveals via checkboxes.
  * At least one of cbxHasHostPerson / cbxHasHostOrganization /
  * cbxHasPlaceOfApplication must be checked to pass validation.
@@ -323,6 +338,8 @@ export const FV_STEP5_FIELDS = {
   hostPersonEmail: { name: "formStep5:visas-input-applicant-hostPerson-email", type: "text", maxLength: 70, conditional: true },
   // Revealed by cbxHasAutoFunding
   autoFundings: { name: "formStep5:autoFundings", type: "checkbox-group", conditional: true },
+  // Revealed by cbxHasGuarantor (options matched by label)
+  otherGuarantorFundings: { name: "formStep5:otherGuarantorFundings", type: "checkbox-group", conditional: true },
   // Always visible — representative (optional)
   representativeSurname: { name: "formStep5:visas-input-application-representative-surname", type: "text", maxLength: 40 },
   representativeFirstnames: { name: "formStep5:visas-input-application-representative-firstnames", type: "text", maxLength: 40 },

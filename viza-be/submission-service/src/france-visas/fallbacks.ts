@@ -97,10 +97,7 @@ function check(
  * are missing. Returns every problem; an empty list means the answers can be
  * sent as they are. Nothing is changed.
  */
-export function findFranceAnswerIssues(
-  answers: FvApplicationAnswers,
-  options: { allowSponsorCapture?: boolean } = {},
-): FranceAnswerIssue[] {
+export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAnswerIssue[] {
   const issues: FranceAnswerIssue[] = [];
   const s1 = answers.step1;
   const s2 = answers.step2;
@@ -158,18 +155,31 @@ export function findFranceAnswerIssues(
     check("step5", s5.autoFundingOther, { field: "autoFundingOther", answerFields: ["self_means_other_explain"], labelZh: "其他资金来源说明", labelEn: "Other means of support", latinOnly: true }, issues);
   }
 
-  // France-Visas' guarantor block is not automated: never send a sponsored
-  // trip as self-funded. `allowSponsorCapture` lets the one-off guarantor
-  // capture run through; it stops on step 5 without submitting.
-  if ((s5.costCoveredBy === "sponsor" || s5.costCoveredBy === "both") && !options.allowSponsorCapture) {
-    issues.push({
-      step: "step5",
-      field: "cbxHasGuarantor",
-      answerFields: ["cost_covered_by"],
-      reason: "not_supported",
-      labelZh: "由担保人承担费用",
-      labelEn: "Costs covered by a sponsor",
-    });
+  // Sponsored trips tick the guarantor block, which needs at least one means.
+  // Its "Other" option was never recorded (it may need a description box),
+  // so it is stopped rather than guessed.
+  if (s5.cbxHasGuarantor) {
+    const means = s5.guarantorFundings ?? [];
+    if (means.length === 0) {
+      issues.push({
+        step: "step5",
+        field: "otherGuarantorFundings",
+        answerFields: ["sponsor_means_cash"],
+        reason: "missing",
+        labelZh: "资助人提供的资金方式",
+        labelEn: "Means of support provided by the sponsor",
+      });
+    }
+    if (means.includes("AUT")) {
+      issues.push({
+        step: "step5",
+        field: "otherGuarantorFundings",
+        answerFields: ["sponsor_means_other"],
+        reason: "not_supported",
+        labelZh: "资助人提供：其他方式",
+        labelEn: "Sponsor provides: other means",
+      });
+    }
   }
 
   return issues;

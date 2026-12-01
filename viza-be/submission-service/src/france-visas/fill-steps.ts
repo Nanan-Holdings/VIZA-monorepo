@@ -25,6 +25,7 @@ import {
   selectPrimeFacesRadio,
   setJsfCheckbox,
   setJsfCheckboxGroup,
+  setJsfCheckboxGroupByLabel,
   setJsfTextInputs,
   waitForJsfIdle,
 } from "./primefaces-ajax";
@@ -35,6 +36,7 @@ function optional(value: string | null | undefined): string | undefined {
 }
 import { NavigationError } from "./errors";
 import { resolveOptionFromPage } from "./option-match";
+import { FV_GUARANTOR_FUNDING_LABELS } from "./selectors";
 import type {
   FvStep1Answers,
   FvStep2Answers,
@@ -325,6 +327,19 @@ export async function fillStep5(page: Page, a: FvStep5Answers): Promise<void> {
     if (a.autoFundings.includes("AUT") && otherDetail) {
       await waitForJsfIdle(page);
       await fillAutoFundingOther(page, otherDetail);
+    }
+  }
+
+  // Guarantor (sponsor) means, ticked by their recorded labels.
+  if (a.cbxHasGuarantor) {
+    await waitForJsfIdle(page);
+    const labels = (a.guarantorFundings ?? []).map((code) => FV_GUARANTOR_FUNDING_LABELS[code]);
+    const missing = await setJsfCheckboxGroupByLabel(page, "formStep5:otherGuarantorFundings", labels);
+    if (missing.length > 0) {
+      throw new NavigationError(`France-Visas step5 guarantor options not found: ${missing.join(", ")}`, {
+        url: page.url(),
+        details: { fieldName: "formStep5:otherGuarantorFundings", missing },
+      });
     }
   }
 
