@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/client/copy-text";
 import { useCallback, useState } from "react";
 import {
   ArrowSquareOut as ExternalLink,
@@ -176,10 +177,9 @@ export function AutomatedOnlineResultCard({ result }: { result: AutomatedOnlineR
     field: "email" | "password",
   ) => {
     setActionError(null);
-    try {
-      await navigator.clipboard.writeText(value);
+    if (await copyText(value)) {
       setCopiedCredential(field);
-    } catch {
+    } else {
       setActionError(isZh ? "复制失败，请手动选择并复制。" : "Copy failed. Select and copy the value manually.");
     }
   }, [isZh]);

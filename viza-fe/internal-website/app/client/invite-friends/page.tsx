@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/client/copy-text";
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CircleNotch as Loader2, Copy, Envelope as Mail, Gift, Minus, Plus, UserCircle as UserRound } from '@phosphor-icons/react';
@@ -41,9 +42,9 @@ function ReferralSection() {
     loadCode();
   }, []);
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     if (!referralCode) return;
-    navigator.clipboard.writeText(referralCode);
+    if (!(await copyText(referralCode))) return;
     setCopied(true);
     toast.success(t("codeCopiedToast"));
     setTimeout(() => setCopied(false), 2000);

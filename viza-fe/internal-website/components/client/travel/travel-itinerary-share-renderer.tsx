@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/client/copy-text";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -556,8 +557,7 @@ export function TravelItineraryShareRenderer() {
     exportLanguage === "zh" ? "" : `-${exportLanguage}`;
 
   const handleCopyLink = async () => {
-    if (!navigator.clipboard?.writeText) return;
-    await navigator.clipboard.writeText(window.location.href);
+    if (!(await copyText(window.location.href))) return;
     toast.success(isZh ? "分享链接已复制。" : "Share link copied.");
   };
 
