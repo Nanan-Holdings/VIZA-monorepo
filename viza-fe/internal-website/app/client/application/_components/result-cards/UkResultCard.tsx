@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
+import { useConfirmDialog } from "@/components/client/use-confirm-dialog";
 import type { UkSubmissionResult } from "@/lib/submission-result";
 import { isAllowedUkResumeUrl, UK_VISA_LINKS } from "@/lib/client/uk-visa-links";
 import { getUkHandoverCopy } from "../../uk-next-steps/copy";
@@ -155,6 +156,7 @@ export function UkResultCard({
 }: UkResultCardProps) {
   const t = useTranslations("ukVisaResult");
   const locale = useLocale();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [credentials, setCredentials] = useState<UkPortalCredentials | null>(null);
@@ -281,7 +283,12 @@ export function UkResultCard({
 
   const retryPrefill = async () => {
     if (retrying) return;
-    const confirmed = window.confirm(t("retry.confirm"));
+    const confirmed = await confirm({
+      title: t("retry.button"),
+      description: t("retry.confirm"),
+      confirmLabel: t("retry.button"),
+      cancelLabel: locale.toLowerCase().startsWith("zh") ? "取消" : "Cancel",
+    });
     if (!confirmed) return;
 
     setRetrying(true);
@@ -494,6 +501,7 @@ export function UkResultCard({
             />
           </div>
         </div>
+        {confirmDialog}
       </CardContent>
     </Card>
   );
