@@ -3994,7 +3994,9 @@ async function processFvItem(
       {
         headless: liveAssisted ? config.playwrightHeadless : true,
         runId,
-        finalize: true,
+        // FRANCE_SKIP_FINALIZE=1 (Fly secret) stops on the France-Visas dashboard
+        // with an unfinalized draft, to test the form fill without filing it.
+        finalize: process.env.FRANCE_SKIP_FINALIZE?.trim() !== "1",
         continueAfterConfirmation:
           liveAssisted && process.env.FRANCE_CONTINUE_AFTER_CONFIRMATION_ENABLED !== "false",
         stepTimeoutMs: Math.min(config.liveMaxDurationSeconds * 1000, 30 * 60 * 1000),
