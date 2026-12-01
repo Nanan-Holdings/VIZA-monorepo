@@ -20,6 +20,8 @@ import { PageBackButton } from '@/components/ui/page-back-button'
 import { normalizeAuthEmailLocale } from '@/lib/i18n/locale'
 import { useLocale, useTranslations } from 'next-intl'
 import { getPostLoginPath } from '@/lib/auth/post-login-path'
+import { EVENT, eventCode, track } from '@/lib/analytics/events'
+import { recordSignupCompleted } from '@/app/actions/signup-analytics'
 
 function isValidEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
@@ -167,6 +169,13 @@ export default function ClientSignupPage() {
     if (code) setReferralCode(code.toUpperCase())
   }, [])
 
+  // Funnel properties only: never the email address or the referral code itself.
+  const signupEventProperties = () => ({
+    has_referral: referralCode.trim().length > 0,
+    locale: eventCode(locale),
+    source: '/client/signup',
+  })
+
   const sendSignupCode = async (targetEmail: string) => {
     const supabase = createClient()
     const emailLocale = normalizeAuthEmailLocale(locale)
@@ -208,6 +217,7 @@ export default function ClientSignupPage() {
     try {
       const ok = await sendSignupCode(email)
       if (ok) {
+        track(EVENT.signup_started, signupEventProperties())
         setStep('otp')
         setOtpCode('')
         setResendCooldown(60)
@@ -251,6 +261,7 @@ export default function ClientSignupPage() {
         return
       }
 
+      track(EVENT.signup_email_verified, signupEventProperties())
       setStep('password')
       setOtpCode('')
     } catch (err) {
@@ -317,6 +328,11 @@ export default function ClientSignupPage() {
         setIsSubmitting(false)
         return
       }
+      // Server-side capture: the sign-out and redirect below can drop a queued browser event.
+      await recordSignupCompleted({
+        hasReferral: referralCode.trim().length > 0,
+        locale,
+      }).catch(() => undefined)
       try {
         const { recordSignupConsent } = await import('@/app/actions/consent')
         await recordSignupConsent({ email: normalizedEmail })
