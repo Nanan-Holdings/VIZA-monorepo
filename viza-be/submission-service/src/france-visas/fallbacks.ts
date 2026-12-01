@@ -97,7 +97,10 @@ function check(
  * are missing. Returns every problem; an empty list means the answers can be
  * sent as they are. Nothing is changed.
  */
-export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAnswerIssue[] {
+export function findFranceAnswerIssues(
+  answers: FvApplicationAnswers,
+  options: { allowSponsorCapture?: boolean } = {},
+): FranceAnswerIssue[] {
   const issues: FranceAnswerIssue[] = [];
   const s1 = answers.step1;
   const s2 = answers.step2;
@@ -156,8 +159,9 @@ export function findFranceAnswerIssues(answers: FvApplicationAnswers): FranceAns
   }
 
   // France-Visas' guarantor block is not automated: never send a sponsored
-  // trip as self-funded.
-  if (s5.costCoveredBy === "sponsor" || s5.costCoveredBy === "both") {
+  // trip as self-funded. `allowSponsorCapture` lets the one-off guarantor
+  // capture run through; it stops on step 5 without submitting.
+  if ((s5.costCoveredBy === "sponsor" || s5.costCoveredBy === "both") && !options.allowSponsorCapture) {
     issues.push({
       step: "step5",
       field: "cbxHasGuarantor",

@@ -177,8 +177,7 @@ export async function fillFranceVisasApplication(
 
   // Never send placeholder or invalid data to the official form: stop before
   // signing in so no France-Visas draft is created for answers that need fixing.
-  const answerIssues = findFranceAnswerIssues(answers)
-    .filter((issue) => !(captureGuarantor && issue.reason === "not_supported" && issue.field === "cbxHasGuarantor"));
+  const answerIssues = findFranceAnswerIssues(answers, { allowSponsorCapture: captureGuarantor });
   if (answerIssues.length > 0) {
     logRun(runId, `answers need fixing before France-Visas: ${describeFranceAnswerIssues(answerIssues)}`);
     return {
