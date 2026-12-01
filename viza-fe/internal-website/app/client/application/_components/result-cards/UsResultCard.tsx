@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { UsSubmissionResult } from "@/lib/submission-result";
+import { copyText } from "@/lib/client/copy-text";
 import type { Ds160ProofKind } from "@/lib/ds160-proof";
 import { SUBMISSION_PROGRESS_HASH } from "./WaitingCard";
 
@@ -40,12 +41,11 @@ function CopyValue({ label, value }: { label: string; value: string }) {
         className="shrink-0"
         aria-label={t(copied ? "copiedValue" : "copyValue", { label })}
         onClick={() => {
-          const clipboard = navigator.clipboard;
-          if (!clipboard) return;
-          void clipboard.writeText(value).then(() => {
+          void copyText(value).then((copiedOk) => {
+            if (!copiedOk) return;
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
-          }).catch(() => undefined);
+          });
         }}
       >
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}

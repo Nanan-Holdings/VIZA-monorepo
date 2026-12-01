@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/client/copy-text";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -5241,8 +5242,7 @@ export function TravelItineraryExperience({
       );
       url.hash = "";
 
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url.toString());
+      if (await copyText(url.toString())) {
         toast.success(isZh ? "分享链接已复制。" : "Share link copied.");
       } else {
         window.prompt(

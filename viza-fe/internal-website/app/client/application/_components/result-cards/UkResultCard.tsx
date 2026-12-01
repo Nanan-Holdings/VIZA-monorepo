@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
+import { copyText } from "@/lib/client/copy-text";
 import { useConfirmDialog } from "@/components/client/use-confirm-dialog";
 import type { UkSubmissionResult } from "@/lib/submission-result";
 import { isAllowedUkResumeUrl, UK_VISA_LINKS } from "@/lib/client/uk-visa-links";
@@ -264,21 +265,17 @@ export function UkResultCard({
   };
 
   const copyCredential = async (field: "email" | "password" | "resumeUrl", value: string) => {
-    if (!navigator.clipboard) {
-      setCredentialError(t("credentials.copyUnavailable"));
+    if (!(await copyText(value))) {
+      setCredentialError(t("credentials.copyError"));
       return;
     }
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedCredential(field);
-      if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current);
-      copyResetTimerRef.current = setTimeout(() => {
-        setCopiedCredential(null);
-        copyResetTimerRef.current = null;
-      }, 1500);
-    } catch {
-      setCredentialError(t("credentials.copyError"));
-    }
+    setCredentialError(null);
+    setCopiedCredential(field);
+    if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current);
+    copyResetTimerRef.current = setTimeout(() => {
+      setCopiedCredential(null);
+      copyResetTimerRef.current = null;
+    }, 1500);
   };
 
   const retryPrefill = async () => {

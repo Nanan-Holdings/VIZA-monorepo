@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/client/copy-text";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
@@ -123,11 +124,8 @@ export default function AccountSecurityPage() {
   };
 
   const copyToClipboard = async (text: string): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // ignore — fallback is user-driven copy
-    }
+    // A failed copy leaves the value on screen for the user to copy by hand.
+    await copyText(text);
   };
 
   const verifiedFactor = factors.find((f) => f.status === "verified");
