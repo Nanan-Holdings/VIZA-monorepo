@@ -278,6 +278,9 @@ test("a sponsored trip is stopped instead of being sent as self-funded", async (
   const self = validAnswers();
   self.step5 = { ...self.step5, costCoveredBy: "self" };
   assert.deepEqual(findFranceAnswerIssues(self), []);
+  const captured = validAnswers();
+  captured.step5 = { ...captured.step5, costCoveredBy: "sponsor" };
+  assert.deepEqual(findFranceAnswerIssues(captured, { allowSponsorCapture: true }), []);
 });
 
 test("a step France-Visas rejects is its own non-navigation error", async () => {

@@ -153,6 +153,7 @@ export {
 
 export {
   fillFranceVisasApplication,
+  guarantorCaptureEnabled,
   type FillFranceVisasInput,
   type FillFranceVisasOptions,
   type FillFranceVisasResult,

@@ -109,6 +109,7 @@ import type {
 } from "./submission-result";
 import {
   fillFranceVisasApplication,
+  guarantorCaptureEnabled,
   registerFvAccount,
   normalizeFvAnswers,
   buildAnswerMap,
@@ -3911,7 +3912,9 @@ async function processFvItem(
     const answers = normalizeFvAnswers(normalizeInput);
     // Fail before the France-Visas account or browser is touched: the
     // official form must only receive the applicant's own valid answers.
-    const answerIssues = findFranceAnswerIssues(answers);
+    // The guarantor capture run (env flag) is let through here too; run.ts
+    // stops it on step 5 before anything is submitted.
+    const answerIssues = findFranceAnswerIssues(answers, { allowSponsorCapture: guarantorCaptureEnabled() });
     if (answerIssues.length > 0) throw new FranceAnswersInvalidError(answerIssues);
 
     await writeFvStage("loading_official_account");
