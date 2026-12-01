@@ -5902,6 +5902,17 @@
       "viewDescription": "打开官方服务查看 eVisa 状态或生成分享代码。",
       "update": "更新 UKVI 账户信息",
       "updateDescription": "使用官方服务更新 UKVI 账户中的护照或个人信息。"
+    },
+    "newApplication": {
+      "title": "放弃这份申请，重新开始",
+      "body": "如果你不想继续这份英国申请，可以把答案和材料复制到一份新申请，修改后再提交。新申请提交时会创建新的 UKVI 账户和官网申请表。",
+      "button": "放弃并开始新申请",
+      "loading": "正在创建新申请…",
+      "confirmTitle": "放弃这份英国申请？",
+      "confirmBody": "这份申请会标记为已放弃，你仍然可以查看它和它的 UKVI 账户。它在官网上的申请表没有确认声明、也没有付款，不会被提交。如果你已经在 UKVI 官网确认声明并付款，请不要开始新申请。",
+      "confirm": "放弃并开始新申请",
+      "cancel": "取消",
+      "error": "无法开始新的英国申请，请稍后重试。"
     }
   },
   "subscriptionReturn": {

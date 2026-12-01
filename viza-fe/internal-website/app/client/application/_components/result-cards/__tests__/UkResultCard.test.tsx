@@ -4,6 +4,9 @@ import type { UkSubmissionResult } from "@/lib/submission-result";
 import { UkResultCard } from "../UkResultCard";
 
 const i18n = vi.hoisted(() => ({ locale: "zh" as "en" | "zh" }));
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 vi.mock("next-intl", () => {
   const translations = {
@@ -131,6 +134,7 @@ vi.mock("next-intl", () => {
 
 afterEach(() => {
   i18n.locale = "zh";
+  push.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -257,6 +261,44 @@ describe("UkResultCard", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(onContinue).not.toHaveBeenCalled();
     expect(confirmSpy).not.toHaveBeenCalled();
+  });
+
+  it("lets the applicant abandon a stopped application and opens the new copy", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ applicationId: "new-id", href: "/client/application/long-form?applicationId=new-id" }), { status: 201 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <UkResultCard
+        applicationId="application-id"
+        result={{ country: "UK", status: "needs_attention", checkpoint: "declaration" }}
+      />,
+    );
+
+    const block = screen.getByTestId("uk-new-application");
+    fireEvent.click(within(block).getByRole("button", { name: "newApplication.button" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("newApplication.confirmBody");
+    fireEvent.click(within(dialog).getByRole("button", { name: "newApplication.confirm" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/client/application/long-form?applicationId=new-id"));
+    expect(fetchMock).toHaveBeenCalledWith("/api/applications/application-id/new-application", expect.objectContaining({ method: "POST" }));
+  });
+
+  it("does nothing when abandoning is cancelled, and is not offered once paid", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = render(
+      <UkResultCard applicationId="application-id" result={{ country: "UK", status: "stopped_at_pay", checkpoint: "declaration" }} />,
+    );
+    fireEvent.click(within(screen.getByTestId("uk-new-application")).getByRole("button", { name: "newApplication.button" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "newApplication.cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(fetchMock).not.toHaveBeenCalled();
+    unmount();
+
+    render(<UkResultCard applicationId="application-id" result={{ country: "UK", status: "paid", checkpoint: "payment" }} />);
+    expect(screen.queryByTestId("uk-new-application")).not.toBeInTheDocument();
   });
 
   it("falls back safely when a stored checkpoint is no longer recognized", () => {

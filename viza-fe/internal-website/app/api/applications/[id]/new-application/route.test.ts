@@ -25,6 +25,7 @@ function query(result: unknown) {
     is: vi.fn(() => builder),
     or: vi.fn(() => builder),
     limit: vi.fn(() => builder),
+    in: vi.fn(() => builder),
     delete: vi.fn(() => builder),
     maybeSingle: vi.fn(async () => result),
     single: vi.fn(async () => result),
@@ -814,5 +815,108 @@ describe("createNewUsApplication", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "Unsupported new-application intent" });
     expect(createAdminClient).not.toHaveBeenCalled();
+  });
+});
+
+describe("createNewUsApplication for a UK visitor application", () => {
+  beforeEach(() => {
+    createAdminClient.mockReset();
+    createClient.mockReset();
+  });
+
+  function ukSource(resultStatus: string) {
+    return query({
+      data: {
+        id: "uk-id",
+        applicant_id: "profile-id",
+        country: "united_kingdom",
+        visa_type: "UK_STANDARD_VISITOR",
+        visa_package_id: null,
+        status: "processing",
+        submission_result_status: "needs_attention",
+        submission_result: { country: "UK", status: resultStatus, checkpoint: "declaration" },
+      },
+      error: null,
+    });
+  }
+
+  /** Hands out queued query results per table, in call order. */
+  function tables(queues: Record<string, ReturnType<typeof query>[]>) {
+    const from = vi.fn((table: string) => {
+      const next = queues[table]?.shift();
+      if (!next) throw new Error(`unexpected query on ${table}`);
+      return next;
+    });
+    createAdminClient.mockReturnValue({ from });
+    return from;
+  }
+
+  it("marks the stopped application abandoned and copies its answers into a new draft", async () => {
+    const abandon = query({ data: [{ id: "uk-id" }], error: null });
+    const create = query({ data: { id: "new-uk-id" }, error: null });
+    const copyAnswers = query({ data: null, error: null });
+    tables({
+      applicant_profiles: [query({ data: { id: "profile-id" }, error: null })],
+      applications: [ukSource("needs_attention"), abandon, query({ data: null, error: null }), create],
+      submission_queue: [query({ data: [], error: null })],
+      visa_application_answers: [
+        query({ data: [{ field_name: "father_given_names_zh", value_text: "继军", value_json: null }], error: null }),
+        copyAnswers,
+      ],
+      application_documents: [query({ data: [], error: null })],
+    });
+
+    const result = await createNewUsApplication("user-id", "uk-id");
+
+    expect(result).toEqual({ applicationId: "new-uk-id", country: "united_kingdom", visaType: "UK_STANDARD_VISITOR", status: 201 });
+    expect(abandon.update).toHaveBeenCalledWith(expect.objectContaining({ status: "cancelled" }));
+    expect(abandon.eq).toHaveBeenCalledWith("status", "processing");
+    expect(create.insert).toHaveBeenCalledWith(expect.objectContaining({ country: "united_kingdom", status: "draft" }));
+    expect(copyAnswers.insert).toHaveBeenCalledWith([
+      { application_id: "new-uk-id", field_name: "father_given_names_zh", value_text: "继军", value_json: null },
+    ]);
+  });
+
+  it("refuses while VIZA is still working on the application", async () => {
+    tables({
+      applicant_profiles: [query({ data: { id: "profile-id" }, error: null })],
+      applications: [ukSource("needs_attention")],
+      submission_queue: [query({ data: [{ id: "job-1" }], error: null })],
+    });
+    const result = await createNewUsApplication("user-id", "uk-id");
+    expect(result).toMatchObject({ status: 409 });
+  });
+
+  it("refuses once the UK fee shows as paid", async () => {
+    tables({
+      applicant_profiles: [query({ data: { id: "profile-id" }, error: null })],
+      applications: [ukSource("paid")],
+    });
+    const result = await createNewUsApplication("user-id", "uk-id");
+    expect(result).toMatchObject({ status: 409, error: "Only a submitted application can be used to start a new application" });
+  });
+
+  it("restores the old application when the new draft cannot be created", async () => {
+    const abandon = query({ data: [{ id: "uk-id" }], error: null });
+    const restore = query({ data: null, error: null });
+    tables({
+      applicant_profiles: [query({ data: { id: "profile-id" }, error: null })],
+      applications: [
+        ukSource("stopped_at_pay"),
+        abandon,
+        query({ data: null, error: null }),
+        query({ data: null, error: { message: "insert failed" } }),
+        restore,
+      ],
+      submission_queue: [query({ data: [], error: null })],
+      visa_application_answers: [query({ data: [{ field_name: "surname", value_text: "CHEN", value_json: null }], error: null })],
+      application_documents: [query({ data: [], error: null })],
+    });
+
+    const result = await createNewUsApplication("user-id", "uk-id");
+
+    expect(result).toMatchObject({ status: 500 });
+    expect(restore.update).toHaveBeenCalledWith(expect.objectContaining({ status: "processing" }));
+    expect(restore.eq).toHaveBeenCalledWith("status", "cancelled");
   });
 });
