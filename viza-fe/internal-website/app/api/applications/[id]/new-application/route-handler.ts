@@ -328,6 +328,13 @@ function isFranceSource(country: string | null, visaType: string | null): boolea
  */
 const UK_RESTARTABLE_RESULT_STATUSES = new Set(["registered", "needs_attention", "stopped_at_pay", "funding_required"]);
 
+/**
+ * A France run VIZA stopped on before anything was filed: it failed, needs
+ * attention, or stopped before finalizing. (A finished run is copied
+ * without abandoning, see hasFinishedFranceResult.)
+ */
+const FRANCE_RESTARTABLE_RESULT_STATUSES = new Set(["failed", "needs_attention", "stopped_at_pay", "stalled"]);
+
 /** True while a submission job for this application is queued or running. */
 async function hasActiveSubmissionJob(
   admin: ReturnType<typeof createAdminClient>,
@@ -547,17 +554,22 @@ export async function createNewUsApplication(
   const hasFinishedFranceResult = isFrance
     && confirmedResult?.country === "FR"
     && (source.submission_result_status === "completed" || source.submission_result_status === "submitted");
-  // A UK application VIZA has stopped on (filled up to the declaration, or
-  // stuck) can be abandoned for a fresh one; the unpaid UKVI form is never
-  // declared or paid. Never while a run is still going.
+  // A UK or France application VIZA has stopped on (the UK filled up to the
+  // declaration, or either one stuck or failed) can be abandoned for a fresh
+  // one; nothing on it was declared, paid or filed. Never while a run is
+  // still going.
   const hasStoppedUkResult = isUk
     && confirmedResult?.country === "UK"
     && UK_RESTARTABLE_RESULT_STATUSES.has(normalized(confirmedResult.status));
-  if (hasStoppedUkResult) {
+  const hasStoppedFranceResult = isFrance
+    && !hasFinishedFranceResult
+    && FRANCE_RESTARTABLE_RESULT_STATUSES.has(normalized(source.submission_result_status));
+  const abandonsSource = hasStoppedUkResult || hasStoppedFranceResult;
+  if (abandonsSource) {
     const active = await hasActiveSubmissionJob(admin, source.id);
-    if (active === null) return { error: "Could not check the current UK submission", status: 500 } as const;
+    if (active === null) return { error: "Could not check the current submission", status: 500 } as const;
     if (active) {
-      return { error: "VIZA is still working on this UK application; wait until it stops", status: 409 } as const;
+      return { error: "VIZA is still working on this application; wait until it stops", status: 409 } as const;
     }
   }
   if (
@@ -565,7 +577,7 @@ export async function createNewUsApplication(
     source.status !== "submitted" &&
     !hasSubmittedResult &&
     !hasFinishedFranceResult &&
-    !hasStoppedUkResult
+    !abandonsSource
   ) {
     return { error: "Only a submitted application can be used to start a new application", status: 409 } as const;
   }
@@ -812,9 +824,10 @@ export async function createNewUsApplication(
     } as const;
   };
 
-  if (hasStoppedUkResult) {
-    // Only one ongoing UK application is allowed per applicant, so the old
-    // one is marked cancelled first (kept as a record, with its UKVI login).
+  if (abandonsSource) {
+    // Only one ongoing application per country and visa is allowed, so the
+    // old one is marked cancelled first (kept as a record, with its official
+    // login).
     const previousStatus = source.status;
     const { data: abandoned, error: abandonError } = await admin
       .from("applications")
@@ -823,7 +836,7 @@ export async function createNewUsApplication(
       .eq("status", previousStatus)
       .select("id");
     if (abandonError || !abandoned || abandoned.length !== 1) {
-      return { error: "Could not close the current UK application", status: 409 } as const;
+      return { error: "Could not close the current application", status: 409 } as const;
     }
     const copied = await copyIntoNewDraft();
     if ("error" in copied) {

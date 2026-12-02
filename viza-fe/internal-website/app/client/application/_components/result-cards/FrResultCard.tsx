@@ -25,6 +25,7 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import type { FrSubmissionResult } from "@/lib/submission-result";
 import { getFrHandoverCopy } from "../../fr-next-steps/copy";
 import { HandoverChecklist } from "./HandoverChecklist";
+import { RestartApplicationBlock, franceRestartCopy } from "./RestartApplicationBlock";
 
 interface FrResultCardProps {
   applicationId: string;
@@ -474,6 +475,14 @@ export function FrResultCard({ applicationId, result }: FrResultCardProps) {
             </Button>
             {newApplicationError ? <ClientErrorAlert message={newApplicationError} /> : null}
           </div>
+        )}
+
+        {liveAssisted && !savedOnFranceVisas && (
+          <RestartApplicationBlock
+            applicationId={applicationId}
+            copy={franceRestartCopy(isZh)}
+            testId="fr-restart-application"
+          />
         )}
 
         {liveAssisted && !officialConfirmed && (manualAction || manualActionError) && (
