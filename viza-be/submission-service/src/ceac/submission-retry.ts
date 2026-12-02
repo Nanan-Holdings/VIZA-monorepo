@@ -21,19 +21,36 @@ const CEAC_CAPTURE_RECOVERY_STATUSES = new Set([
   "proof_pending",
 ]);
 
+const DS160_RETRY_RECOVERY_REASONS = [
+  "application_read_failed",
+  "final_fence_read_failed",
+  "queue_history_read_failed",
+  "current_queue_application_mismatch",
+  "final_submission_fence_present",
+  "official_submission_already_recorded",
+  "historical_official_submission_detected",
+  "application_id_invalid",
+  "checkpoint_missing",
+  "checkpoint_incomplete",
+  "checkpoint_decryption_failed",
+  "application_id_mismatch",
+] as const;
+
 export type Ds160RetryRecoveryReason =
-  | "application_read_failed"
-  | "final_fence_read_failed"
-  | "queue_history_read_failed"
-  | "current_queue_application_mismatch"
-  | "final_submission_fence_present"
-  | "official_submission_already_recorded"
-  | "historical_official_submission_detected"
-  | "application_id_invalid"
-  | "checkpoint_missing"
-  | "checkpoint_incomplete"
-  | "checkpoint_decryption_failed"
-  | "application_id_mismatch";
+  (typeof DS160_RETRY_RECOVERY_REASONS)[number];
+
+/**
+ * Recovery-marker states that carry no CEAC evidence of their own: the worker
+ * writes them for applicant-input stops and for this planner's own `recover`
+ * decisions. Any CEAC evidence behind such a decision (Application ID,
+ * checkpoint, fence row, success marker) is stored elsewhere and is still
+ * checked, so a derived marker alone must not block a later fresh attempt —
+ * otherwise one input error blocks every retry forever.
+ */
+const DERIVED_RECOVERY_STATES = new Set<string>([
+  "input_review_required",
+  ...DS160_RETRY_RECOVERY_REASONS,
+]);
 
 export type Ds160RetryPlan =
   | {
@@ -328,6 +345,20 @@ function queueHasFinalRecoveryMetadata(row: Ds160RetryQueueSnapshot): boolean {
   return CEAC_CAPTURE_RECOVERY_STATUSES.has(recoveryStatus);
 }
 
+function queueRecoveryMarkerIsDerived(row: Ds160RetryQueueSnapshot): boolean {
+  const recovery = record(record(row.ceac_result_payload)?.recovery);
+  return (
+    normalizeStatus(recovery?.status) === "final_submission_recovery_required" &&
+    DERIVED_RECOVERY_STATES.has(normalizeStatus(recovery?.state))
+  );
+}
+
+function queueHasEvidentialRecoveryMetadata(
+  row: Ds160RetryQueueSnapshot,
+): boolean {
+  return queueHasFinalRecoveryMetadata(row) && !queueRecoveryMarkerIsDerived(row);
+}
+
 function queuePayloadHasOfficialIdentity(
   row: Ds160RetryQueueSnapshot,
 ): boolean {
@@ -337,7 +368,7 @@ function queuePayloadHasOfficialIdentity(
 
 function queueHasPriorMetadata(row: Ds160RetryQueueSnapshot): boolean {
   return (
-    queueHasFinalRecoveryMetadata(row) ||
+    queueHasEvidentialRecoveryMetadata(row) ||
     queuePayloadHasOfficialIdentity(row) ||
     checkpointFieldsPresent(row)
   );
@@ -557,11 +588,18 @@ export async function loadDs160RetryPlan(
   }
   const normalizedOfficialApplicationId =
     normalizedApplicationIdFromRow ?? normalizedResultApplicationId;
+  // The application-level marker records no state. When every queue row that
+  // carries a marker shows a derived state, the application marker is just
+  // their copy and is not separate CEAC evidence.
+  const markerRows = rows.filter(queueHasFinalRecoveryMetadata);
+  const applicationMarkerIsDerived =
+    markerRows.length > 0 && markerRows.every(queueRecoveryMarkerIsDerived);
   const hasPriorIdentity =
     Boolean(applicationIdFromRow) ||
     Boolean(resultApplicationId) ||
     Boolean(text(application.ds160_dat_storage_path)) ||
-    applicationHasFinalRecoveryMetadata(application) ||
+    (applicationHasFinalRecoveryMetadata(application) &&
+      !applicationMarkerIsDerived) ||
     rows.some(
       (row) => checkpointFieldsPresent(row) || queueHasPriorMetadata(row),
     );

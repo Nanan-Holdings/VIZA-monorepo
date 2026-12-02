@@ -3140,6 +3140,14 @@ async function processDs160Item(
       return;
     }
 
+    // Checked before the input-review branch: an unsaved CEAC Application ID
+    // must leave the "recovery_checkpoint_failed" marker, because the retry
+    // planner does not treat "input_review_required" as CEAC evidence.
+    if (recoveryCheckpointAttempted && !recoveryCheckpointPersisted) {
+      await routeDs160ExistingFinalSubmission(item, "recovery_checkpoint_failed");
+      return;
+    }
+
     if (err instanceof Ds160PlaceholderAnswersError ||
         err instanceof Ds160RequiredAnswersError ||
         err instanceof Ds160DuplicatePurposeError ||
@@ -3148,11 +3156,6 @@ async function processDs160Item(
       // Applicant input cannot be repaired by retrying the browser. Preserve
       // any captured official result/checkpoint and stop before another job.
       await markDs160FinalSubmissionActionRequired(item, "input_review_required", errorMsg, true);
-      return;
-    }
-
-    if (recoveryCheckpointAttempted && !recoveryCheckpointPersisted) {
-      await routeDs160ExistingFinalSubmission(item, "recovery_checkpoint_failed");
       return;
     }
 
