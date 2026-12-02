@@ -18,7 +18,7 @@ describe("DS-160 checked-in field contract", () => {
   it("contains the complete seed field shape without executing the seed", () => {
     const seedPath = path.resolve(__dirname, "../../../agent-backend/scripts/seed-ds160-form-fields.ts");
     const fields = readDs160SeedFields(readFileSync(seedPath, "utf8"));
-    assert.equal(fields.length, 337);
+    assert.equal(fields.length, 336);
     assert.equal(DS160_FIELD_CONTRACT_COUNT, fields.length);
     assert.deepEqual(Object.keys(DS160_FIELD_CONTRACTS).sort(), fields.map((field) => field.name).sort());
 

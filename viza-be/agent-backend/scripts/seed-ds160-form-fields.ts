@@ -44,6 +44,9 @@ interface FieldDef {
   conditional_logic?: Record<string, unknown>;
 }
 
+/** The consular posts VIZA can submit a DS-160 for (mainland China). */
+const DS160_SUBMITTABLE_POSTS = new Set(["BEJ", "GUZ", "SHG", "SNY", "WUH"]);
+
 const DS160_SIGN_SUBMIT_OFFICIAL_SOURCE =
   "CEAC DS-160 Sign and Submit live DOM capture 2026-09-21 (field labels, NA controls and max lengths; server requiredness not independently verified)";
 
@@ -60,7 +63,8 @@ const FIELDS: FieldDef[] = [
       label_zh: "您计划在哪个美国使领馆申请签证？",
       official_source: "CEAC DS-160 start-page location selector",
     },
-    options: DS160_CONSULAR_POSTS.map(({ code, official, labelZh }) => ({
+    // Only the mainland posts submission accepts (retry-submission validateDs160ConsularPost).
+    options: DS160_CONSULAR_POSTS.filter(({ code }) => DS160_SUBMITTABLE_POSTS.has(code)).map(({ code, official, labelZh }) => ({
       value: code,
       text: official,
       label_zh: labelZh,
@@ -1167,17 +1171,13 @@ const FIELDS: FieldDef[] = [
     step_name: "Previous U.S. Travel",
     display_order: 12,
     conditional_logic: { showIf: "has_us_visa === yes" },
-    validation_rules: { maxLength: 12, has_does_not_apply: true, does_not_apply_label: "Do Not Know" },
-  },
-  {
-    field_name: "visa_number_unknown",
-    label: "Do Not Know",
-    field_type: "checkbox",
-    required: false,
-    step_number: 5,
-    step_name: "Previous U.S. Travel",
-    display_order: 13,
-    conditional_logic: { showIf: "has_us_visa === yes" },
+    validation_rules: {
+      maxLength: 12,
+      has_does_not_apply: true,
+      does_not_apply_label: "Do Not Know",
+      helper_zh: "不记得签证号码时，勾选右边的“不知道”。上一张签证的签发日期和下面的问题仍然需要回答，可以查看旧护照上的美国签证页。",
+      helper_en: "If you do not know the visa number, tick \"Do not know\". The issue date of your last visa and the questions below still need answers; check the U.S. visa page in your old passport.",
+    },
   },
   {
     field_name: "applying_same_visa_type",
@@ -2428,7 +2428,12 @@ const FIELDS: FieldDef[] = [
     display_order: 1,
     placeholder: "e.g., FERNANDEZ GARCIA",
     conditional_logic: { showIf: "has_specific_plans !== no || intended_length_of_stay_unit !== H" },
-    validation_rules: { allow_do_not_know: true, maxLength: 33 },
+    validation_rules: {
+      allow_do_not_know: true,
+      maxLength: 33,
+      helper_zh: "旅游没有美国联系人时：姓名勾选“不知道”，机构名称填写你预订的酒店名称，关系选择“其他”，地址、电话和邮箱填写酒店的。",
+      helper_en: "Tourists with no U.S. contact: tick \"Do not know\" for the name, enter your hotel as the organization, choose \"Other\" as the relationship, and give the hotel's address, phone and email.",
+    },
   },
   {
     field_name: "us_contact_given_names",

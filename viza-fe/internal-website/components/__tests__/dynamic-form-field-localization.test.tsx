@@ -40,6 +40,30 @@ function field(overrides: Partial<VisaFormFieldRow>): VisaFormFieldRow {
 }
 
 describe("DynamicFormField localization", () => {
+  it("labels the not-applicable checkbox 不知道 when the official control is Do Not Know", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormField
+        field={field({
+          id: "visa-number",
+          visaType: "DS160",
+          fieldName: "visa_number",
+          label: "Visa Number",
+          fieldType: "text",
+          validationRules: { has_does_not_apply: true, does_not_apply_label: "Do Not Know" },
+        })}
+        value=""
+        onChange={onChange}
+        displayLocale="zh"
+      />,
+    );
+
+    // The test translation mock returns keys: the Do Not Know key, not Does Not Apply.
+    fireEvent.click(screen.getByText("dynamicField.doNotKnow"));
+    expect(screen.queryByText("dynamicField.doesNotApply")).not.toBeInTheDocument();
+    expect(onChange).toHaveBeenCalledWith("DOES_NOT_APPLY");
+  });
+
   it("gives number controls their localized field label as an accessible name", () => {
     render(
       <DynamicFormField

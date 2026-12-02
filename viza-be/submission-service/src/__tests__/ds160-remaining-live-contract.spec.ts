@@ -71,7 +71,9 @@ describe("DS-160 remaining live branch contract", () => {
     for (const post of bilingualPosts) {
       assert.match(post.labelZh, /^[^A-Za-z()（）]+，[^A-Za-z()（）]+$/u, post.code);
     }
-    assert.match(source, /options: DS160_CONSULAR_POSTS\.map/);
+    // The applicant only sees the mainland posts submission accepts.
+    assert.match(source, /options: DS160_CONSULAR_POSTS\.filter\(\(\{ code \}\) => DS160_SUBMITTABLE_POSTS\.has\(code\)\)\.map/);
+    assert.match(source, /DS160_SUBMITTABLE_POSTS = new Set\(\["BEJ", "GUZ", "SHG", "SNY", "WUH"\]\)/);
   });
 
   it("requires the proven Passport, family, contact, work, and additional branches", () => {
