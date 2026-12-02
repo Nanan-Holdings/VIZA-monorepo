@@ -479,6 +479,144 @@ test("fails closed on malformed identity and final-recovery metadata", async () 
   });
 });
 
+function recoveryMarkerRow(
+  id: string,
+  state: string,
+  overrides: Partial<Ds160RetryQueueSnapshot> = {},
+): Ds160RetryQueueSnapshot {
+  return {
+    id,
+    application_id: APPLICATION_UUID,
+    status: "retry_superseded",
+    current_stage: "superseded_by_new_application_retry",
+    ceac_result_payload: {
+      status: "action_required",
+      recovery: { status: "final_submission_recovery_required", state },
+    },
+    ...overrides,
+  };
+}
+
+const GENERIC_FINAL_RECOVERY_RESULT = {
+  country: "GENERIC",
+  targetCountry: "US",
+  visaType: "DS160",
+  status: "action_required",
+  mode: "live_assisted",
+  applicationId: APPLICATION_UUID,
+  actionType: "final_submission_recovery",
+};
+
+test("an input-review stop with no CEAC evidence does not block later retries", async () => {
+  // Same data as the stuck production application: one missing-answers stop,
+  // then every retry re-blocked by the planner's own application_id_invalid
+  // marker. No CEAC ID, checkpoint, .dat path, or fence was ever stored.
+  const result = await plan(
+    {
+      applications: application({
+        ds160_application_id: null,
+        submission_result: GENERIC_FINAL_RECOVERY_RESULT,
+      }),
+      ds160_final_submission_attempts: [],
+      submission_queue: [
+        recoveryMarkerRow("queue-1", "input_review_required"),
+        recoveryMarkerRow("queue-2", "application_id_invalid"),
+        recoveryMarkerRow("queue-3", "application_id_invalid", {
+          status: "ds160_blocked",
+          current_stage: "final_submission_recovery_required",
+        }),
+      ],
+    },
+    {
+      id: "queue-new",
+      application_id: APPLICATION_UUID,
+      status: "ds160_live_assisted_pending",
+    },
+  );
+  assert.deepEqual(result, {
+    kind: "fresh",
+    reason: "no_prior_official_application",
+  });
+});
+
+test("keeps blocking when a recovery marker records real or unknown CEAC state", async () => {
+  for (const state of ["recovery_checkpoint_failed", "existing_application_identity_mismatch", "pending", undefined]) {
+    const result = await plan({
+      applications: application({
+        ds160_application_id: null,
+        submission_result: GENERIC_FINAL_RECOVERY_RESULT,
+      }),
+      ds160_final_submission_attempts: [],
+      submission_queue: [
+        recoveryMarkerRow("queue-input", "input_review_required"),
+        {
+          id: "queue-real",
+          application_id: APPLICATION_UUID,
+          status: "ds160_blocked",
+          current_stage: "final_submission_recovery_required",
+          ceac_result_payload: {
+            status: "action_required",
+            recovery: { status: "final_submission_recovery_required", state },
+          },
+        },
+      ],
+    });
+    assert.deepEqual(
+      result,
+      { kind: "recover", reason: "application_id_invalid" },
+      `state=${String(state)}`,
+    );
+  }
+
+  // A stage-only marker without a recovery payload is treated as evidence.
+  const stageOnly = await plan({
+    applications: application({ ds160_application_id: null }),
+    ds160_final_submission_attempts: [],
+    submission_queue: [
+      {
+        id: "queue-stage-only",
+        application_id: APPLICATION_UUID,
+        status: "ds160_blocked",
+        current_stage: "final_submission_recovery_required",
+      },
+    ],
+  });
+  assert.deepEqual(stageOnly, { kind: "recover", reason: "application_id_invalid" });
+});
+
+test("a derived marker never hides a captured checkpoint, CEAC ID, or fence", async () => {
+  const withCheckpoint = await plan({
+    applications: application(),
+    ds160_final_submission_attempts: [],
+    submission_queue: [
+      checkpoint({
+        ceac_result_payload: {
+          status: "action_required",
+          recovery: {
+            status: "final_submission_recovery_required",
+            state: "input_review_required",
+          },
+        },
+      }),
+    ],
+  });
+  assert.equal(withCheckpoint.kind, "resume");
+
+  const idWithoutCheckpoint = await plan({
+    applications: application(),
+    ds160_final_submission_attempts: [],
+    submission_queue: [recoveryMarkerRow("queue-1", "input_review_required")],
+  });
+  assert.deepEqual(idWithoutCheckpoint, { kind: "recover", reason: "checkpoint_missing" });
+
+  const withFence = await plan({
+    applications: application({ ds160_application_id: null }),
+    ds160_final_submission_attempts: [{ id: "fence-1", state: "pending" }],
+    submission_queue: [recoveryMarkerRow("queue-1", "input_review_required")],
+  });
+  assert.deepEqual(withFence, { kind: "recover", reason: "final_submission_fence_present" });
+});
+
 test("fails closed when the queue history is truncated or associated with another application", async () => {
   const rows = Array.from({ length: 1000 }, (_, index) => ({
     id: `queue-${index}`,
