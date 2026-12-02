@@ -360,6 +360,52 @@ describe("dynamic review localization", () => {
     expect(screen.getByText("旅游")).toBeInTheDocument();
   });
 
+  test("pins the Chinese shown when an English edit replaces an answer without a stored _zh", async () => {
+    const onSaveOfficialValue = vi.fn().mockResolvedValue(undefined);
+    const field = baseField({
+      fieldName: "city_of_stay",
+      label: "City of stay",
+      fieldType: "text",
+    });
+    const dbSteps = [{ stepNumber: 1, stepName: "Visit", fields: [field] }];
+    const renderReview = (dynamicAnswers: Record<string, string>) => (
+      <DynamicReviewStep
+        applicationId="application-id"
+        dynamicAnswers={dynamicAnswers}
+        dbSteps={dbSteps}
+        photoPath={null}
+        onEdit={vi.fn()}
+        onPhotoEdit={vi.fn()}
+        onComplete={vi.fn()}
+        onSaveOfficialValue={onSaveOfficialValue}
+        showAction={false}
+      />
+    );
+
+    // Older and assistant-corrected answers keep only the canonical value.
+    const { rerender } = render(renderReview({ city_of_stay: "巴黎" }));
+
+    const englishInput = screen.getByDisplayValue("巴黎");
+    fireEvent.change(englishInput, { target: { value: "Paris" } });
+    fireEvent.blur(englishInput);
+
+    await waitFor(() => {
+      expect(onSaveOfficialValue).toHaveBeenCalledWith({
+        city_of_stay: "Paris",
+        city_of_stay_en: "Paris",
+        city_of_stay_zh: "巴黎",
+      });
+    });
+
+    rerender(renderReview({
+      city_of_stay: "Paris",
+      city_of_stay_en: "Paris",
+      city_of_stay_zh: "巴黎",
+    }));
+    expect(screen.getByText("巴黎")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Paris")).toBeInTheDocument();
+  });
+
   test("keeps a submitted review readable while removing editing and submit actions", () => {
     const field = baseField({
       fieldName: "surname",

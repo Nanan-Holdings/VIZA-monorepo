@@ -437,3 +437,45 @@ describe("DynamicStepForm prefill clear protection", () => {
     expect(screen.getByText("中文姓名（繁体字）")).toBeInTheDocument();
   });
 });
+
+describe("DynamicStepForm English-only edits", () => {
+  it("keeps the applicant's Chinese when only the English translation is corrected", async () => {
+    // The English interface edits the official (English) side of the pair.
+    mockLocale = "en";
+    const step = stepFor([field({ visaType: "DS160", fieldName: "home_address_city", label: "Home city" })]);
+    const onDraftChange = vi.fn();
+    const renderForm = (prefill: Record<string, string>) => (
+      <DynamicStepForm
+        step={step}
+        prefill={prefill}
+        onComplete={vi.fn()}
+        onDraftChange={onDraftChange}
+        country="united_states"
+        visaType="DS160"
+      />
+    );
+    const { container, rerender } = render(renderForm({
+      home_address_city: "Beijing",
+      home_address_city_zh: "北京市",
+      home_address_city_en: "Beijing",
+    }));
+
+    expect(valueFor(container, "home_address_city")).toBe("Beijing");
+    changeValue(container, "home_address_city", "Peking");
+    expect(valueFor(container, "home_address_city")).toBe("Peking");
+    await waitFor(() => expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      home_address_city: "Peking",
+      home_address_city_zh: "北京市",
+      home_address_city_en: "Peking",
+    })));
+
+    // The saved answer comes back as prefill; the Chinese side is untouched.
+    mockLocale = "zh";
+    rerender(renderForm({
+      home_address_city: "Peking",
+      home_address_city_zh: "北京市",
+      home_address_city_en: "Peking",
+    }));
+    expect(valueFor(container, "home_address_city")).toBe("北京市");
+  });
+});

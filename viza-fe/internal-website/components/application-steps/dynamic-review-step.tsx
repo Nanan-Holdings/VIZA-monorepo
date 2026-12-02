@@ -392,9 +392,27 @@ export function DynamicReviewStep({
     const answerPatch: Record<string, string> = { [answerKey]: canonicalOfficialValue };
     if (usesBilingualAnswerPair(field)) {
       answerPatch[`${answerKey}_en`] = canonicalOfficialValue;
+      // Without a stored `_zh`, the Chinese shown here (and in the step form)
+      // is derived from the canonical answer, so replacing that answer with
+      // the edited English would silently rewrite the Chinese too. Pin the
+      // Chinese the applicant currently sees before the canonical value moves.
+      const previousValue = dynamicAnswers[answerKey] ?? "";
+      if (
+        !dynamicAnswers[`${answerKey}_zh`]?.trim()
+        && previousValue.trim()
+        && !getFormFieldSentinel(previousValue)
+      ) {
+        answerPatch[`${answerKey}_zh`] = getBilingualReviewValue(
+          dynamicAnswers,
+          answerKey,
+          previousValue,
+          field,
+          "zh",
+        );
+      }
     }
     await onSaveOfficialValue(answerPatch);
-  }, [dbSteps, onSaveOfficialValue]);
+  }, [dbSteps, dynamicAnswers, onSaveOfficialValue]);
 
   const previousRowsByKeyRef = useRef(new Map<string, ReviewRow>());
   const bilingualRows = useMemo<ReviewRow[]>(() => {
