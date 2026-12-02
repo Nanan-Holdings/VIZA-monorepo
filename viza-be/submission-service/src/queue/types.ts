@@ -85,4 +85,6 @@ export type RunOne = (
   applicationId: string,
   jobId?: string,
   execution?: RunnerExecutionContext,
+  /** Progress for the applicant's progress bar (written to current_stage). */
+  onStage?: (stage: string) => Promise<void> | void,
 ) => Promise<DispatchOutcome>;

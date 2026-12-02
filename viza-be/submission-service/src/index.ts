@@ -4382,7 +4382,7 @@ async function processUkItem(item: SubmissionQueueItem, config?: UkSubmissionCon
     await ensureApplicationInboxAlias(item.application_id, application.applicant_id);
 
     await writeUkStage("gov_uk_automation");
-    const outcome = await runUkHalt(item.application_id, item.id);
+    const outcome = await runUkHalt(item.application_id, item.id, undefined, (stage) => writeUkStage(stage));
     const verifiedHandoff = outcome.reachedStep === "declaration" || outcome.reachedStep === "payment";
     await writeUkStage(
       verifiedHandoff ? "handoff_ready" : `needs_attention_${outcome.reachedStep}`,

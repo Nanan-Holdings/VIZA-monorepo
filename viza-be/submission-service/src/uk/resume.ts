@@ -41,6 +41,11 @@ export interface UkResumeInput {
 }
 
 export interface UkResumeOptions {
+  /**
+   * Called with the run's progress (e.g. "uk_page:<slug>") for the applicant's
+   * progress bar. Failures are ignored; reporting never stops the run.
+   */
+  onStage?: (stage: string) => Promise<void> | void;
   headless?: boolean;
   runId?: string;
   /** Per-page navigation timeout (ms). Default 30s. */
@@ -138,6 +143,13 @@ export async function resumeUkApplication(
     runOutcome = result.status === "failed" ? "failed" : "stopped";
     return result;
   };
+  const report = async (stage: string): Promise<void> => {
+    try {
+      await options.onStage?.(stage);
+    } catch {
+      // Progress reporting never stops the run.
+    }
+  };
   let page: Page | null = null;
   let browser: Awaited<ReturnType<typeof launchStealthBrowser>>["browser"] | null = null;
   let context: Awaited<ReturnType<typeof launchStealthBrowser>>["context"] | null = null;
@@ -187,6 +199,7 @@ export async function resumeUkApplication(
         throw new Error("UKVI login navigation left the official origin");
       }
       loginSpan.end("success");
+      await report("uk_signed_in");
     } catch (err) {
       loginSpan.end("failed");
       throw err;
@@ -203,6 +216,7 @@ export async function resumeUkApplication(
     }
     if (await isDeclarationPage(page)) {
       runOutcome = "stopped";
+      await report("uk_page:declaration");
       return declarationCheckpoint(page, input, runId, pagesFilled, pagesSkipped);
     }
 
@@ -228,6 +242,7 @@ export async function resumeUkApplication(
       }
       if (await isDeclarationPage(page)) {
         runOutcome = "stopped";
+        await report("uk_page:declaration");
         return declarationCheckpoint(page, input, runId, pagesFilled, pagesSkipped);
       }
 
@@ -254,6 +269,7 @@ export async function resumeUkApplication(
       }
       visited.add(slug);
 
+      await report(`uk_page:${slug}`);
       const filler = UK_PAGE_FILLERS[slug];
       const fillSpan = timing.start("page_fill", slug);
       if (filler) {
@@ -330,6 +346,7 @@ export async function resumeUkApplication(
       }
       if (await isDeclarationPage(page)) {
         runOutcome = "stopped";
+        await report("uk_page:declaration");
         return declarationCheckpoint(page, input, runId, pagesFilled, pagesSkipped);
       }
       if (await isReviewPage(page)) break;
@@ -461,6 +478,7 @@ export async function resumeUkApplication(
     }
     if (await isDeclarationPage(page)) {
       runOutcome = "stopped";
+      await report("uk_page:declaration");
       return declarationCheckpoint(page, input, runId, pagesFilled, pagesSkipped);
     }
 
@@ -526,6 +544,7 @@ export async function resumeUkApplication(
     }
     if (await isDeclarationPage(page)) {
       runOutcome = "stopped";
+      await report("uk_page:declaration");
       return declarationCheckpoint(page, input, runId, pagesFilled, pagesSkipped);
     }
 
