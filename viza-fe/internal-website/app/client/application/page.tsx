@@ -1,35 +1,44 @@
-"use client";
+import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ApplicationsIndex } from "@/app/client/status/applications-index";
+import { getClientStatusIndexData } from "@/app/client/status/status-data";
+import { CANONICAL_APPLICATION_FORM_PATH } from "@/lib/client/recent-application-form";
 
-import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { CircleNotch as Loader2 } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
-import { getRecentApplicationFormHref } from "@/lib/client/recent-application-form";
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const LONG_FORM_PATH = "/client/application/long-form";
+export const dynamic = "force-dynamic";
 
-export default function ApplicationRouterPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const tShared = useTranslations("simplifiedForm.shared");
-
-  useEffect(() => {
-    const qs = searchParams?.toString();
-    if (qs) {
-      router.replace(`${LONG_FORM_PATH}?${qs}`);
-      return;
+function toQueryString(params: Record<string, string | string[] | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined) query.append(key, item);
     }
+  }
+  return query.toString();
+}
 
-    // The long-form route already resolves the active package. Avoid doing the
-    // same server action here first, which used to add a second full loading
-    // screen to every first visit to the Application tab.
-    router.replace(getRecentApplicationFormHref() ?? LONG_FORM_PATH);
-  }, [router, searchParams]);
+/**
+ * The 申请 tab. A link that names an application or destination (country,
+ * visaType, applicationId, ...) goes straight to the form. Without one, the
+ * tab is a chooser: the client's applications by country, and a picker to
+ * start a new one, which asks continue/start-new before opening a form.
+ */
+export default async function ApplicationChooserPage({
+  searchParams,
+}: {
+  searchParams?: SearchParams;
+}) {
+  const query = toQueryString(searchParams ? await searchParams : {});
+  if (query) redirect(`${CANONICAL_APPLICATION_FORM_PATH}?${query}`);
 
-  return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-      <Loader2 className="h-12 w-12 animate-spin text-brand-500" />
-      <p className="text-lg text-muted-foreground">{tShared("loading")}</p>
-    </div>
-  );
+  const [t, locale, data] = await Promise.all([
+    getTranslations("clientStatus"),
+    getLocale(),
+    getClientStatusIndexData(),
+  ]);
+  if (data.unavailable) throw new Error("Client applications are temporarily unavailable");
+  if (!data.authenticated) redirect("/client/login");
+
+  return <ApplicationsIndex data={data} locale={locale} t={t} expandedCountry={null} />;
 }

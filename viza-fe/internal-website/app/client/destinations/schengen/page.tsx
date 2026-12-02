@@ -9,6 +9,7 @@ import { DestinationFlag } from "@/components/client/home/DestinationFlag";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import {
   SCHENGEN_VISA_DESTINATIONS,
+  filterLaunchedVisaDestinations,
   getVisaDestinationCountryName,
   getVisaDestinationDescription,
   getVisaDestinationKey,
@@ -23,8 +24,12 @@ import {
   type UserVisaPackage,
 } from "@/app/actions/user-package";
 import { buildApplicationLongFormHref } from "@/lib/client/recent-application-form";
+import { useOpenDestinationApplication } from "@/components/client/use-open-destination-application";
 
 const DESTINATION_SELECTION_UI_TIMEOUT_MS = 5_000;
+
+// Only launched main destinations are offered (France today).
+const PICKABLE_SCHENGEN_DESTINATIONS = filterLaunchedVisaDestinations(SCHENGEN_VISA_DESTINATIONS);
 
 async function selectWithDeadline(destinationId: string) {
   let timeout: number | undefined;
@@ -62,6 +67,7 @@ function isSelectedDestination(
 
 export default function SchengenDestinationsPage() {
   const router = useRouter();
+  const { openApplication, dialog: resumeChoiceDialog } = useOpenDestinationApplication();
   const locale = useLocale();
   const isZh = locale.toLowerCase().startsWith("zh");
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,9 +91,9 @@ export default function SchengenDestinationsPage() {
 
   const filteredDestinations = useMemo(() => {
     const normalizedSearch = searchQuery.trim().toLowerCase();
-    if (!normalizedSearch) return SCHENGEN_VISA_DESTINATIONS;
+    if (!normalizedSearch) return PICKABLE_SCHENGEN_DESTINATIONS;
 
-    return SCHENGEN_VISA_DESTINATIONS.filter((destination) =>
+    return PICKABLE_SCHENGEN_DESTINATIONS.filter((destination) =>
       matchesVisaDestinationSearch(destination, normalizedSearch)
     );
   }, [searchQuery]);
@@ -95,16 +101,18 @@ export default function SchengenDestinationsPage() {
   function handleSelect(destination: PopularVisaDestination) {
     if (pendingDestinationId) return;
     setSelectionError(null);
-    const href = buildApplicationLongFormHref({
-      country: destination.country,
-      visaType: destination.visaType,
-    });
     setPendingDestinationId(destination.id);
-    router.push(href);
 
     void (async () => {
+      const selection = selectWithDeadline(destination.id);
       try {
-        const result = await selectWithDeadline(destination.id);
+        const opened = await openApplication({
+          country: destination.country,
+          visaType: destination.visaType,
+          label: `${getVisaDestinationCountryName(destination, locale)} ${getVisaDestinationVisaName(destination, locale)}`,
+        });
+        if (opened.status === "error") setSelectionError(opened.message);
+        const result = await selection;
         if (!result.success) {
           setSelectionError(
             result.error ??
@@ -165,6 +173,7 @@ export default function SchengenDestinationsPage() {
         </label>
 
         {selectionError ? <ClientErrorAlert className="mt-4" message={selectionError} /> : null}
+        {resumeChoiceDialog}
 
         {filteredDestinations.length > 0 ? (
           <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

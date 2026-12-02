@@ -1690,6 +1690,68 @@ export async function ensureDraftApplication(
   }
 }
 
+/**
+ * The applicant's unfinished application for a destination, if any. Destination
+ * pickers ask this before opening the form, so a client who already has one
+ * chooses between continuing it and starting a new one (see the `start_fresh`
+ * intent of `/api/applications/[id]/new-application`).
+ */
+export async function findUnfinishedApplicationForDestination(
+  country: string,
+  visaType: string
+): Promise<{
+  application?: { id: string; country: string; visaType: string } | null;
+  error?: string;
+}> {
+  try {
+    const session = await getClientSessionWithFallback();
+    if (!session) return { error: "Not authenticated" };
+
+    const adminClient = createAdminClient();
+    const profileResult = await loadCurrentApplicantProfileForSession(
+      adminClient,
+      session
+    );
+    if (profileResult.error) return { error: profileResult.error };
+    if (!profileResult.profile?.id) return { application: null };
+
+    const resolvedVisaType = getFormVisaType(visaType);
+    const resolvedCountry = getCanonicalApplicationProductCountry(
+      country,
+      resolvedVisaType,
+    );
+    const { data, error } = await adminClient
+      .from("applications")
+      .select(
+        "id, country, visa_type, purpose, status, submission_result_status, result_status, submission_result"
+      )
+      .eq("applicant_id", profileResult.profile.id)
+      .order("updated_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) return { error: error.message };
+
+    const ongoing = findOngoingApplicationByIdentity(
+      data ?? [],
+      resolvedCountry,
+      resolvedVisaType
+    );
+    return {
+      application: ongoing
+        ? {
+            id: ongoing.id,
+            country: ongoing.country ?? resolvedCountry,
+            visaType: ongoing.visa_type ?? resolvedVisaType,
+          }
+        : null,
+    };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Failed to load applications",
+    };
+  }
+}
+
 export async function completeKoreaEArrivalCardPreflight(input: {
   applicationId?: string | null;
   dateOfBirth: string;

@@ -9,6 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isVietnamEVisaApplication } from "@/lib/submission-queue";
 import { startNewVietnamApplication } from "./vietnam";
+import { isOngoingApplicationRecord } from "@/lib/applications/ongoing-application";
+import { ensureDraftApplication } from "@/app/actions/visa-application-answers";
 
 const DS160_LEGACY_ANSWER_ALIASES: Record<string, string> = {
   who_is_paying: "trip_payer_type",
@@ -39,7 +41,13 @@ type SavedApplicationDocument = {
   required?: boolean | null;
 };
 
-export type NewUsApplicationIntent = "restart_unsigned";
+/**
+ * restart_unsigned: copy an unsigned, stopped DS-160 into a new draft.
+ * start_fresh: close an unfinished application of any country (kept as a
+ * `cancelled` record) and open an empty draft prefilled only from the
+ * universal profile, like a first application. Nothing is copied.
+ */
+export type NewUsApplicationIntent = "restart_unsigned" | "start_fresh";
 
 type NewUsApplicationOptions = {
   readonly intent?: NewUsApplicationIntent;
@@ -59,6 +67,8 @@ type SourceApplication = {
   ds160_dat_storage_path?: string | null;
   submission_result_status?: string | null;
   submission_result?: unknown;
+  purpose?: string | null;
+  result_status?: string | null;
 };
 
 type RestartQueueRow = {
@@ -491,6 +501,88 @@ export function normalizeCopiedDs160Answers(sourceAnswers: SavedAnswer[]): Saved
   return [...copied.values()];
 }
 
+/**
+ * Close an unfinished application and open a fresh draft for the same country
+ * and visa. The old row is marked `cancelled` first, because the
+ * `applications_one_ongoing_country_visa_idx` index allows one ongoing
+ * application per country and visa; if the new draft cannot be created, the
+ * old status is restored. The new draft is created and seeded exactly like a
+ * first application (universal profile only); no answers or documents are
+ * copied from the closed one.
+ */
+async function startFreshApplication(
+  admin: ReturnType<typeof createAdminClient>,
+  profileId: string,
+  source: SourceApplication,
+) {
+  if (!source.country || !source.visa_type) {
+    return { error: "This application has no destination to start again", status: 409 } as const;
+  }
+  if (!isOngoingApplicationRecord(source) || hasOfficialSuccess(source)) {
+    return { error: "Only an unfinished application can be closed to start a new one", status: 409 } as const;
+  }
+  const active = await hasActiveSubmissionJob(admin, source.id);
+  if (active === null) return { error: "Could not check the current submission", status: 500 } as const;
+  if (active) {
+    return { error: "VIZA is still working on this application; wait until it stops", status: 409 } as const;
+  }
+
+  const previousStatus = source.status ?? null;
+  const closeRequest = admin
+    .from("applications")
+    .update({ status: "cancelled", updated_at: new Date().toISOString() })
+    .eq("id", source.id)
+    .eq("applicant_id", profileId);
+  const { data: closed, error: closeError } = await (previousStatus === null
+    ? closeRequest.is("status", null)
+    : closeRequest.eq("status", previousStatus)
+  ).select("id");
+  if (closeError || !closed || closed.length !== 1) {
+    return { error: "Could not close the current application", status: 409 } as const;
+  }
+
+  const restore = async () => {
+    await admin
+      .from("applications")
+      .update({ status: previousStatus, updated_at: new Date().toISOString() })
+      .eq("id", source.id)
+      .eq("status", "cancelled");
+  };
+
+  let created: Awaited<ReturnType<typeof ensureDraftApplication>>;
+  try {
+    created = await ensureDraftApplication(source.country, source.visa_type, { preferExplicit: true });
+  } catch {
+    created = { error: "Could not create a new application" };
+  }
+  if (created.error || !created.applicationId) {
+    await restore();
+    return { error: created.error ?? "Could not create a new application", status: 500 } as const;
+  }
+
+  const { data: fresh, error: freshError } = await admin
+    .from("applications")
+    .select("id, applicant_id, country, visa_type, visa_package_id")
+    .eq("id", created.applicationId)
+    .maybeSingle();
+  if (freshError || !fresh || fresh.applicant_id !== profileId) {
+    // Never hand back a draft that is not this applicant's own.
+    if (created.created) await admin.from("applications").delete().eq("id", created.applicationId);
+    await restore();
+    return { error: "Could not create a new application", status: 500 } as const;
+  }
+  if (source.visa_package_id && !fresh.visa_package_id) {
+    await ensureDraftVisaPackage(admin, profileId, fresh, source.visa_package_id);
+  }
+
+  return {
+    applicationId: fresh.id,
+    country: fresh.country ?? source.country,
+    visaType: fresh.visa_type ?? source.visa_type,
+    status: created.created ? 201 : 200,
+  } as const;
+}
+
 export async function createNewUsApplication(
   userId: string,
   sourceApplicationId: string,
@@ -507,11 +599,14 @@ export async function createNewUsApplication(
 
   const { data: source } = await admin
     .from("applications")
-    .select("id, applicant_id, country, visa_type, visa_package_id, status, confirmation_number, ds160_application_id, ds160_dat_storage_path, submission_result_status, submission_result")
+    .select("id, applicant_id, country, visa_type, visa_package_id, status, purpose, result_status, confirmation_number, ds160_application_id, ds160_dat_storage_path, submission_result_status, submission_result")
     .eq("id", sourceApplicationId)
     .maybeSingle();
   if (!source) return { error: "Application not found", status: 404 } as const;
   if (source.applicant_id !== profile.id) return { error: "Forbidden", status: 403 } as const;
+  if (intent === "start_fresh") {
+    return startFreshApplication(admin, profile.id, source as SourceApplication);
+  }
   if (isVietnamEVisaApplication(source.country, source.visa_type)) {
     // Vietnam can start again at any time (revise details, recover a stuck
     // attempt); see ./vietnam.ts for the safety rules.
@@ -867,7 +962,7 @@ export async function POST(
     const body = record(await request.json());
     confirmOfficialDuplicate = body?.confirmOfficialDuplicate === true;
     if (body && "intent" in body) {
-      if (body.intent === "restart_unsigned") intent = "restart_unsigned";
+      if (body.intent === "restart_unsigned" || body.intent === "start_fresh") intent = body.intent;
       else invalidIntent = true;
     }
   } catch {

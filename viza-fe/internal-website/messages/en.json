@@ -1209,6 +1209,13 @@
       "selectError": "We could not open that destination. Please try again.",
       "governmentFeeNote": "Government visa fees are paid to the authority and billed separately; amounts vary by country."
     },
+    "resumeChoice": {
+      "title": "You have an unfinished {destination} application",
+      "description": "Continue filling it in, or start a new application. Starting a new one closes the unfinished application (it is kept as a record and not continued); the new one is prefilled only from your universal profile.",
+      "continue": "Continue unfinished application",
+      "startNew": "Start a new application",
+      "startNewError": "Could not start a new application. Please try again shortly."
+    },
     "title": "Status Center",
     "subtitle": "Track consent, form answers, documents, application preparation, handoff, and official results in one place.",
     "chooseDestination": "Choose another destination",

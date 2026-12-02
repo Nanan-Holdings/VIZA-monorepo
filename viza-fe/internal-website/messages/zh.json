@@ -1209,6 +1209,13 @@
       "selectError": "无法打开该目的地，请稍后重试。",
       "governmentFeeNote": "官方签证费由目的地政府收取并单独结算，金额因国家而异。"
     },
+    "resumeChoice": {
+      "title": "您已有一份未完成的{destination}申请",
+      "description": "可以继续填写这份申请，或开始一份新申请。开始新申请会关闭这份未完成的申请（保留记录，不再继续），新申请只会自动带入您的通用资料。",
+      "continue": "继续未完成申请",
+      "startNew": "开始新申请",
+      "startNewError": "暂时无法开始新申请，请稍后重试。"
+    },
     "title": "状态中心",
     "subtitle": "在一个页面查看授权、表单答案、材料、申请包准备、外部交接和官方结果交付。",
     "chooseDestination": "选择其他目的地",

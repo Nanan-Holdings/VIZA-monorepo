@@ -8,6 +8,7 @@ import {
   DESTINATION_REGION_GROUP_DESTINATIONS,
   FEATURED_VISA_DESTINATIONS,
   SEARCHABLE_VISA_DESTINATIONS,
+  filterLaunchedVisaDestinations,
   getVisaDestinationCountryName,
   getVisaDestinationDescription,
   getVisaDestinationKey,
@@ -23,13 +24,19 @@ import {
   type UserVisaPackage,
 } from "@/app/actions/user-package";
 import { SmoothProgressBar } from "@/components/smooth-progress";
-import { isCountryLaunched } from "@/lib/launched-countries";
 import type { DestinationApplicationProgress } from "@/lib/client/application-progress";
 import { buildApplicationLongFormHref } from "@/lib/client/recent-application-form";
+import { useOpenDestinationApplication } from "@/components/client/use-open-destination-application";
 
 export type { DestinationApplicationProgress };
 
 const DESTINATION_SELECTION_UI_TIMEOUT_MS = 5_000;
+
+// Only launched destinations are offered; not-launched ones are hidden rather
+// than shown as "coming soon".
+const PICKABLE_FEATURED_DESTINATIONS = filterLaunchedVisaDestinations(FEATURED_VISA_DESTINATIONS);
+const PICKABLE_REGION_GROUP_DESTINATIONS = filterLaunchedVisaDestinations(DESTINATION_REGION_GROUP_DESTINATIONS);
+const PICKABLE_SEARCHABLE_DESTINATIONS = filterLaunchedVisaDestinations(SEARCHABLE_VISA_DESTINATIONS);
 
 async function withUiDeadline<T>(operation: Promise<T>): Promise<T> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -73,13 +80,14 @@ export function PopularDestinationsSection({
   const t = useTranslations("home.popularDestinations");
   const locale = useLocale();
   const router = useRouter();
+  const { openApplication, dialog: resumeChoiceDialog } = useOpenDestinationApplication();
   const [searchQuery, setSearchQuery] = useState("");
   const [pendingDestinationId, setPendingDestinationId] = useState<string | null>(null);
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const isPending = pendingDestinationId !== null;
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const searchResults = normalizedSearch
-    ? SEARCHABLE_VISA_DESTINATIONS.filter((destination) =>
+    ? PICKABLE_SEARCHABLE_DESTINATIONS.filter((destination) =>
         matchesVisaDestinationSearch(destination, normalizedSearch) &&
         (!isSchemaChoiceCountry(destination.country) || destination.kind === "group")
       )
@@ -93,16 +101,17 @@ export function PopularDestinationsSection({
       return;
     }
 
-    const href = buildApplicationLongFormHref({
-      country: destination.country,
-      visaType: destination.visaType,
-    });
-
     setPendingDestinationId(destination.id);
-    router.push(href);
     void (async () => {
+      const selection = withUiDeadline(selectUserVisaDestination(destination.id));
       try {
-        const result = await withUiDeadline(selectUserVisaDestination(destination.id));
+        const opened = await openApplication({
+          country: destination.country,
+          visaType: destination.visaType,
+          label: `${getVisaDestinationCountryName(destination, locale)} ${getVisaDestinationVisaName(destination, locale)}`,
+        });
+        if (opened.status === "error") setSelectionError(opened.message);
+        const result = await selection;
         if (!result.success) {
           setSelectionError(result.error ?? t("selectError"));
         }
@@ -120,9 +129,6 @@ export function PopularDestinationsSection({
     const description = getVisaDestinationDescription(destination, locale);
     const regionName = getVisaDestinationRegionName(destination.region, locale);
     const isGroup = destination.kind === "group";
-    // POR-010: gate non-launched destinations (consistent with the runner
-    // launch set + marketing). Groups stay browsable.
-    const launched = isGroup || isCountryLaunched(destination.country);
     const progress = isGroup
       ? undefined
       : applicationProgress[getVisaDestinationKey(destination.country, destination.visaType)];
@@ -153,11 +159,9 @@ export function PopularDestinationsSection({
             : t("countriesCount", { count: destination.countryCount ?? 0 })
           : t("readyToStart");
     const progressPill = isGroup
-      ? (destination.countryCount ?? 0) > 0
-        ? isSchemaChoiceGroup
-          ? t("chooseCategory")
-          : t("chooseCountry")
-        : t("comingSoon")
+      ? isSchemaChoiceGroup
+        ? t("chooseCategory")
+        : t("chooseCountry")
       : progress
         ? t("progressPill", { pct: progress.percent })
         : selected
@@ -175,15 +179,13 @@ export function PopularDestinationsSection({
         onMouseEnter={() => {
           if (applicationHref) router.prefetch(applicationHref);
         }}
-        disabled={isPending || !launched}
-        title={launched ? undefined : t("comingSoon")}
-        aria-disabled={!launched}
+        disabled={isPending}
         className={[
           "group flex min-h-[150px] flex-col justify-between rounded-[16px] border bg-white p-4 text-left transition sm:min-h-[172px] sm:p-5",
           highlighted
             ? "border-[#03346E] shadow-[0_12px_30px_rgba(3,52,110,0.12)]"
             : "border-[#efefef] hover:border-[#c7d5e8] hover:shadow-[0_10px_26px_rgba(15,23,42,0.08)]",
-          !launched || (isPending && !loading)
+          isPending && !loading
             ? "cursor-not-allowed opacity-50"
             : loading
               ? "cursor-wait opacity-80"
@@ -271,6 +273,7 @@ export function PopularDestinationsSection({
       </div>
 
       {selectionError ? <ClientErrorAlert className="mb-4" message={selectionError} /> : null}
+      {resumeChoiceDialog}
 
       {normalizedSearch ? (
         <>
@@ -289,14 +292,14 @@ export function PopularDestinationsSection({
           <div>
             <p className="mb-3 text-[15px] font-semibold text-[#03346E]">{t("featuredHeading")}</p>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
-              {FEATURED_VISA_DESTINATIONS.map(renderDestinationCard)}
+              {PICKABLE_FEATURED_DESTINATIONS.map(renderDestinationCard)}
             </div>
           </div>
 
           <div>
             <p className="mb-3 text-[15px] font-semibold text-[#03346E]">{t("regionHeading")}</p>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
-              {DESTINATION_REGION_GROUP_DESTINATIONS.map(renderDestinationCard)}
+              {PICKABLE_REGION_GROUP_DESTINATIONS.map(renderDestinationCard)}
             </div>
           </div>
         </div>
