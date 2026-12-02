@@ -976,6 +976,21 @@ describe("getClientStatusData application scope", () => {
     expect(data.detailApplications.some((application) => application.id === null && application.packageId === PACKAGE_ONLY_ID)).toBe(true);
   });
 
+  it("shows a package without a live application as not started, not in progress", async () => {
+    const fixture = baseFixture();
+    fixture.user_packages = [
+      userPackageRow(PACKAGE_ID, PROFILE_APPLICATION_ID),
+      // An arrival card whose earlier applications were all archived.
+      userPackageRow(PACKAGE_ONLY_ID, null, "thailand", "TH_TDAC_ARRIVAL_CARD"),
+    ];
+    const { data } = await runLoader(fixture);
+
+    const packageOnly = data.detailApplications.find((application) => application.packageId === PACKAGE_ONLY_ID);
+    expect(packageOnly).toMatchObject({ id: null, state: "not_started", progressPercent: 0 });
+    const group = data.applications.find((application) => application.country === "thailand");
+    expect(group).toMatchObject({ state: "not_started", progressPercent: 0 });
+  });
+
   it.each(["", " ", "not-a-uuid", `${PROFILE_APPLICATION_ID},foreign`])(
     "does not turn invalid application selector %j into a full read",
     async (applicationId) => {

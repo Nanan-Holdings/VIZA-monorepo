@@ -1298,7 +1298,10 @@ function buildPackageOnlyApplication(userPackage: {
     { key: "handoff", state: "upcoming", updatedAt: null, statusValue: null, metricValue: null },
     { key: "result", state: "upcoming", updatedAt: null, statusValue: null, metricValue: null },
   ];
-  const state = "needs_consent" as const;
+  // A package with no live application (never started, or every earlier
+  // application archived) is not in progress: show 未开始 at 0%, so the list
+  // does not suggest an unfinished application the client could continue.
+  const state = "not_started" as const;
 
   const shell: StatusApplication = {
     ...base,
@@ -1306,7 +1309,7 @@ function buildPackageOnlyApplication(userPackage: {
     packageId: userPackage.package.id,
     packageName: userPackage.package.name,
     state,
-    progressPercent: getProgressPercent(steps, state),
+    progressPercent: 0,
     createdAt: userPackage.assignedAt,
     updatedAt: userPackage.assignedAt,
     submittedAt: null,
