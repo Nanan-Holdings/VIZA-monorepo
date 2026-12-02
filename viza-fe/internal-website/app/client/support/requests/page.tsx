@@ -24,6 +24,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { cn } from "@/lib/utils";
+import { SUPPORT_REQUEST_FORM_HREF } from "../support-links";
 
 type RequestStatusKey = "unresolved" | "inProgress" | "resolved";
 
@@ -118,7 +119,7 @@ export default function SupportRequestsPage() {
             </div>
           </div>
           <Button asChild className="h-11 bg-brand-500 hover:bg-brand-400">
-            <Link href="/client/support">
+            <Link href={SUPPORT_REQUEST_FORM_HREF}>
               {t("requestsPage.newRequest")}
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -167,7 +168,7 @@ export default function SupportRequestsPage() {
             </EmptyHeader>
             <EmptyContent>
               <Button asChild className="bg-brand-500 hover:bg-brand-400">
-                <Link href="/client/support">{t("requestsPage.newRequest")}</Link>
+                <Link href={SUPPORT_REQUEST_FORM_HREF}>{t("requestsPage.newRequest")}</Link>
               </Button>
             </EmptyContent>
           </Empty>

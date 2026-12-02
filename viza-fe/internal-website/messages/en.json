@@ -57,8 +57,8 @@
   },
   "home": {
     "welcomeBack": "Welcome back, {name}.",
-    "vizaApplication": "Here is your VIZA Application",
-    "vizaApplicationForCountry": "This is your {country} visa application",
+    "vizaApplication": "Manage my applications",
+    "vizaApplicationForCountry": "Manage my {country} visa application",
     "recentActivity": "Recent Activity",
     "applicationCategories": "Application categories",
     "applicationCategoriesHint": "Quickly switch between available application types.",
@@ -77,13 +77,13 @@
     "ofRequired": "of {total} required",
     "percentComplete": "{pct}% complete",
     "quickActions": {
-      "title": "Quick Actions",
+      "title": "Shortcuts",
       "visaAI": "Open Visa AI",
       "travelAI": "Open Travel AI",
       "viewStatus": "View Application Status"
     },
     "activeVisa": {
-      "label": "Active visa",
+      "label": "Current application",
       "empty": "No active visa application",
       "open": "Open application",
       "choose": "Choose a visa"
@@ -175,7 +175,7 @@
       "viewDetails": "View details"
     },
     "universalInfo": {
-      "title": "Profile readiness",
+      "title": "Complete your universal profile",
       "subtitle": "Reusable details for this and future applications",
       "saved": "{completed} of {total} details ready",
       "fields": "Surname, given names, birthday, birthplace, passport, contact",
@@ -4209,10 +4209,6 @@
         "description": "Edit reusable identity, passport, contact, and address details.",
         "badge": "Recommended"
       },
-      "account": {
-        "title": "Personal details",
-        "description": "Review the information VIZA uses to prepare your applications."
-      },
       "travelers": {
         "title": "Frequent travelers",
         "description": "Add family, colleagues, or companions so future group orders can reuse them.",
@@ -4550,9 +4546,9 @@
       }
     },
     "actions": {
-      "faqs": {
-        "title": "Browse FAQs",
-        "description": "Read help center articles and guides."
+      "newRequest": {
+        "title": "Submit a support request",
+        "description": "Describe the issue and attach files. Progress shows up in My requests."
       },
       "requests": {
         "title": "My requests",
@@ -4661,6 +4657,22 @@
       "title": "Still need help?"
     },
     "faqs": {
+      "startApplication": {
+        "question": "How do I start a new visa application?",
+        "answer": "Choose a destination country and visa type on Home. VIZA then opens the matching application flow. If you have more than one application, you can switch between them on Home. Details saved in your universal profile can be reused in later applications."
+      },
+      "submission": {
+        "question": "How is my application submitted, and what do I see afterwards?",
+        "answer": "Once payment, consent, the application form, and the required documents are complete, VIZA prepares your application packet and submits it on the official website. You can then follow progress in the Home to-dos and on the Status page. When an official reference number or result arrives, the status and related files are updated there."
+      },
+      "uploadFormats": {
+        "question": "Which file formats can I upload?",
+        "answer": "Most documents accept PDF, JPG, and PNG. Photos accept JPG and PNG, and some upload spots also accept WEBP. Each upload spot only accepts its allowed formats, and the file picker filters them for you."
+      },
+      "updateInfo": {
+        "question": "How do I update my personal information?",
+        "answer": "Go to Settings and open Universal profile. You can review and update details such as your name, birth details, passport, and contact information there, and reuse them in this and future applications."
+      },
       "resetPassword": {
         "question": "How do I reset my password?",
         "answer": "Go to Settings and open the Security section to reset your password. Enter your current password and then your new password twice to confirm. Changes take effect immediately."
@@ -4669,21 +4681,13 @@
         "question": "How do referrals work?",
         "answer": "Share your unique referral link from the Refer Your Friends page. Eligible rewards are shown in Points Center after the referral requirements are met."
       },
-      "updateInfo": {
-        "question": "How do I update my personal information?",
-        "answer": "Go to Settings and select the Profile tab. You can update your name, date of birth, phone number, and address. Tap Save to apply changes."
-      },
-      "updatePayment": {
-        "question": "How do I add or update a payment method?",
-        "answer": "Billing and payment method management are currently handled offline. Please contact our support team to update your billing details."
-      },
       "dataPrivate": {
         "question": "Is my application data private?",
         "answer": "Your application data is protected and is available only to you, authorized VIZA staff, and service providers needed to deliver the requested visa service."
       },
       "contactSupport": {
         "question": "How do I contact support?",
-        "answer": "You can reach our support team through the Concierge tab in the app for real-time assistance, or by emailing us directly at support@viza.it.com."
+        "answer": "On the Help page, choose Submit a support request, describe the issue, and attach screenshots or files if useful. After you submit, you can follow the status and support replies in My requests."
       }
     }
   },

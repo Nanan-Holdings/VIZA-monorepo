@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, Minus, Plus } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { SUPPORT_REQUEST_FORM_HREF } from "@/app/client/support/support-links";
 
 function QuickLinksSection() {
   const t = useTranslations("help");
@@ -127,7 +128,16 @@ function FAQSection() {
   const t = useTranslations("help");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const FAQ_KEYS = ["resetPassword", "referrals", "updateInfo", "dataPrivate", "contactSupport"] as const;
+  const FAQ_KEYS = [
+    "startApplication",
+    "submission",
+    "uploadFormats",
+    "updateInfo",
+    "resetPassword",
+    "referrals",
+    "dataPrivate",
+    "contactSupport",
+  ] as const;
   const faqs = FAQ_KEYS.map(key => ({
     question: t(`faqs.${key}.question`),
     answer: t(`faqs.${key}.answer`),
@@ -207,7 +217,7 @@ function SupportRedirectSection() {
       transition={{ duration: 0.4, delay: 0.6 }}
     >
       <Link
-        href="/client/support"
+        href={SUPPORT_REQUEST_FORM_HREF}
         className="inline-flex items-center gap-1.5 text-[15px] font-medium leading-6 text-brand-500 transition-colors hover:text-brand-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         {t("supportCta.title")}

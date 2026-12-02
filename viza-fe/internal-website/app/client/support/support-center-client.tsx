@@ -10,7 +10,6 @@ import {
   ClipboardText as ClipboardList,
   FileText as FileCheck2,
   Kanban as FolderKanban,
-  Question as HelpCircle,
   Tray as Inbox,
   ChatText as MessageSquareText,
   MagnifyingGlass as Search,
@@ -26,7 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 type IssueTypeKey = "application" | "documents" | "status" | "account";
-type HelpActionKey = "faqs" | "requests";
+type RequestView = "knowledge" | "request";
 type ChatTurn = {
   id: string;
   role: "agent" | "user";
@@ -45,16 +44,33 @@ const ISSUE_TYPES: Array<{
   { key: "account", icon: FolderKanban, href: "/client/settings", tone: "success" },
 ];
 
-const HELP_ACTIONS: Array<{
-  key: HelpActionKey;
-  icon: PhosphorIcon;
-  href: string;
-}> = [
-  { key: "faqs", icon: HelpCircle, href: "/client/help" },
-  { key: "requests", icon: Inbox, href: "/client/support/requests" },
-];
+const HELP_ACTION_CLASS =
+  "flex min-h-24 items-center gap-4 rounded-lg border border-border bg-white p-4 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
-const QUICK_ISSUES = ["stuck", "change", "deadline"] as const;
+function HelpActionContent({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: PhosphorIcon;
+  title: string;
+  description: string;
+}) {
+  return (
+    <>
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+        <Icon className="h-6 w-6" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-semibold text-foreground">{title}</span>
+        <span className="mt-1 block text-sm leading-6 text-muted-foreground">{description}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </>
+  );
+}
+
+const QUICK_ISSUES =["stuck", "change", "deadline"] as const;
 
 function activityToneClasses(tone: "info" | "success" | "warning") {
   if (tone === "success") return "bg-emerald-50 text-emerald-700";
@@ -91,13 +107,13 @@ function buildTicketBody(input: {
   return lines.filter(Boolean).join("\n");
 }
 
-export function SupportCenterClient() {
+export function SupportCenterClient({ initialView = "knowledge" }: { initialView?: RequestView }) {
   const t = useTranslations("supportCenter");
   const [selectedIssue, setSelectedIssue] = useState<IssueTypeKey>("application");
   const [showAllIssues, setShowAllIssues] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [requestView, setRequestView] = useState<"knowledge" | "request">("knowledge");
+  const [requestView, setRequestView] = useState<RequestView>(initialView);
   const [requestSubject, setRequestSubject] = useState("");
   const [requestDescription, setRequestDescription] = useState("");
   const [requestFiles, setRequestFiles] = useState<File[]>([]);
@@ -276,35 +292,12 @@ export function SupportCenterClient() {
           </section>
 
           <section className="space-y-3">
-            {HELP_ACTIONS.map((action) => {
-              const Icon = action.icon;
-              const content = (
-                <>
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-base font-semibold text-foreground">
-                      {t(`actions.${action.key}.title`)}
-                    </span>
-                    <span className="mt-1 block text-sm leading-6 text-muted-foreground">
-                      {t(`actions.${action.key}.description`)}
-                    </span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </>
-              );
-
-              return (
-                <Link
-                  key={action.key}
-                  href={action.href}
-                  className="flex min-h-24 items-center gap-4 rounded-lg border border-border bg-white p-4 shadow-sm transition hover:border-brand-200 hover:bg-brand-50/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                >
-                  {content}
-                </Link>
-              );
-            })}
+            <button type="button" onClick={openRequestForm} className={cn(HELP_ACTION_CLASS, "w-full text-left")}>
+              <HelpActionContent icon={SendHorizontal} title={t("actions.newRequest.title")} description={t("actions.newRequest.description")} />
+            </button>
+            <Link href="/client/support/requests" className={HELP_ACTION_CLASS}>
+              <HelpActionContent icon={Inbox} title={t("actions.requests.title")} description={t("actions.requests.description")} />
+            </Link>
           </section>
         </aside>
 
