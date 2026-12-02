@@ -32,9 +32,9 @@ describe("PassportOcrUpload", () => {
       />,
     );
 
-    expect(screen.getByText(/JPG\/JPEG, PNG, WebP · 最大 2 MB/)).toBeInTheDocument();
-    expect(screen.queryByText("PDF")).not.toBeInTheDocument();
-    expect(screen.queryByText("最大 10 MB")).not.toBeInTheDocument();
+    expect(screen.getByText("支持 JPG、PNG、WebP · 不超过 2 MB")).toBeInTheDocument();
+    expect(screen.queryByText(/PDF/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/10 MB/)).not.toBeInTheDocument();
   });
 
   it("keeps the OCR failure visible after the uploaded prop refreshes", async () => {

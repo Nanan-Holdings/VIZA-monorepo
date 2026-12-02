@@ -10,6 +10,10 @@ import {
   type DocumentUploadStatus,
 } from "@/components/ui/document-upload-field";
 import { SupportingDocumentCard } from "@/components/ui/supporting-document-card";
+import { formatAcceptHint, formatRejectedFileTypeMessage } from "@/lib/upload-accept";
+
+/** Matches `ACCEPTED_MIME` in `lib/docs/supporting.ts`, which the server enforces. */
+const SUPPORTING_DOC_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
 const STATUS_FIELD: Record<ChecklistRow["status"], DocumentUploadStatus> = {
   missing: "missing",
@@ -129,13 +133,14 @@ export function SupportingDocsChecklist({
                 }
                 reason={errors[row.slotId] || null}
                 dropLabel="Drop file or browse"
-                acceptHint={
-                  row.acceptedMimeHint
-                    ? `${row.acceptedMimeHint} · ${(row.maxBytes / 1024 / 1024).toFixed(1)} MB max`
-                    : `PDF, JPG or PNG · ${(row.maxBytes / 1024 / 1024).toFixed(1)} MB max`
-                }
+                acceptHint={formatAcceptHint({
+                  accept: SUPPORTING_DOC_ACCEPT,
+                  maxBytes: row.maxBytes,
+                  isZh: false,
+                })}
                 removeLabel="Remove file"
-                accept="application/pdf,image/jpeg,image/png"
+                accept={SUPPORTING_DOC_ACCEPT}
+                rejectedFileTypeMessage={formatRejectedFileTypeMessage(SUPPORTING_DOC_ACCEPT, false)}
                 disabled={busy}
                 inputAriaLabel={row.label}
                 onFileSelected={(file) => void handleUpload(row, file)}
