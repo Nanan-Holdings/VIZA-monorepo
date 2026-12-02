@@ -11,6 +11,14 @@ import {
 import { SupportingDocumentCard } from "@/components/ui/supporting-document-card";
 import { isChineseLocale } from "@/lib/i18n/locale";
 import { uploadApplicationDocumentFromClient } from "@/lib/document-upload-client";
+import {
+  APPLICATION_DOCUMENT_MAX_BYTES,
+  formatAcceptHint,
+  formatRejectedFileTypeMessage,
+} from "@/lib/upload-accept";
+
+const FILE_UPLOAD_CARD_ACCEPT =
+  ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
 
 export type DocumentType =
   | "passport_copy"
@@ -251,11 +259,14 @@ export function FileUploadCard({
             : null)
         }
         dropLabel={isZh ? "拖放文件到这里，或点击选择" : "Drop file or browse"}
-        acceptHint={
-          isZh ? "PDF、JPG、PNG 或 WebP" : "PDF, JPG, PNG or WebP"
-        }
+        acceptHint={formatAcceptHint({
+          accept: FILE_UPLOAD_CARD_ACCEPT,
+          maxBytes: APPLICATION_DOCUMENT_MAX_BYTES,
+          isZh,
+        })}
         removeLabel={isZh ? "移除文件" : "Remove file"}
-        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+        accept={FILE_UPLOAD_CARD_ACCEPT}
+        rejectedFileTypeMessage={formatRejectedFileTypeMessage(FILE_UPLOAD_CARD_ACCEPT, isZh)}
         disabled={status === "uploading"}
         inputAriaLabel={label}
         onFileSelected={(file) => void handleFile(file)}

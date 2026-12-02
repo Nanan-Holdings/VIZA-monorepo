@@ -9,6 +9,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { SupportingDocumentCard } from "@/components/ui/supporting-document-card";
 import { uploadApplicationDocumentFromClient } from "@/lib/document-upload-client";
 import { isChineseLocale } from "@/lib/i18n/locale";
+import {
+  APPLICATION_DOCUMENT_MAX_BYTES,
+  formatAcceptHint,
+  formatRejectedFileTypeMessage,
+} from "@/lib/upload-accept";
 import type { UniversalProfileSnapshot } from "@/lib/universal-profile-prefill";
 
 export interface ReusableDocumentState {
@@ -46,7 +51,6 @@ interface CompactUploadProps {
   uploadingLabel: string;
   uploadedLabel: string;
   uploadFailedLabel: string;
-  formatsLabel: string;
   onUploaded: (fileName: string) => void;
 }
 
@@ -103,7 +107,6 @@ function CompactProfileUpload({
   uploadingLabel,
   uploadedLabel,
   uploadFailedLabel,
-  formatsLabel,
   onUploaded,
 }: CompactUploadProps) {
   const [state, setState] = useState(initialState);
@@ -192,9 +195,10 @@ function CompactProfileUpload({
         }
         reason={error}
         dropLabel={isZh ? "拖放文件到这里，或点击选择" : "Drop file or browse"}
-        acceptHint={`${formatsLabel} · ${isZh ? "最大 10 MB" : "Up to 10 MB"}`}
+        acceptHint={formatAcceptHint({ accept, maxBytes: APPLICATION_DOCUMENT_MAX_BYTES, isZh })}
         removeLabel={replaceLabel}
         accept={accept}
+        rejectedFileTypeMessage={formatRejectedFileTypeMessage(accept, isZh)}
         disabled={!applicationId}
         inputAriaLabel={title}
         onFileSelected={(file) => void upload(file)}
@@ -304,7 +308,6 @@ export function UniversalProfileDocumentsCarousel({
           uploadingLabel={isZh ? "上传中" : "Uploading"}
           uploadedLabel={isZh ? "电子签名已保存" : "E-signature saved"}
           uploadFailedLabel={isZh ? "电子签名上传失败，请检查文件格式后重试。" : "E-signature upload failed. Check the file format and try again."}
-          formatsLabel={isZh ? "PNG、JPG 或 PDF" : "PNG, JPG or PDF"}
           onUploaded={(fileName) => onDocumentUploaded("signature", fileName)}
         />
         <CompactProfileUpload
@@ -320,7 +323,6 @@ export function UniversalProfileDocumentsCarousel({
           uploadingLabel={isZh ? "上传中" : "Uploading"}
           uploadedLabel={isZh ? "证件照已保存" : "Portrait saved"}
           uploadFailedLabel={isZh ? "证件照上传失败，请检查文件格式后重试。" : "Portrait upload failed. Check the file format and try again."}
-          formatsLabel={isZh ? "JPG、PNG 或 WEBP" : "JPG, PNG or WEBP"}
           onUploaded={(fileName) => onDocumentUploaded("photo", fileName)}
         />
         <CompactProfileUpload
@@ -344,7 +346,6 @@ export function UniversalProfileDocumentsCarousel({
           uploadingLabel={isZh ? "上传中" : "Uploading"}
           uploadedLabel={isZh ? "银行对账单已保存" : "Bank statement saved"}
           uploadFailedLabel={isZh ? "银行对账单上传失败，请上传 PDF 后重试。" : "Bank statement upload failed. Upload a PDF and try again."}
-          formatsLabel="PDF"
           onUploaded={(fileName) => onDocumentUploaded("bankStatement", fileName)}
         />
         <CompactProfileUpload
@@ -368,7 +369,6 @@ export function UniversalProfileDocumentsCarousel({
           uploadingLabel={isZh ? "上传中" : "Uploading"}
           uploadedLabel={isZh ? "保险凭证已保存" : "Insurance saved"}
           uploadFailedLabel={isZh ? "保险凭证上传失败，请上传 PDF 后重试。" : "Insurance upload failed. Upload a PDF and try again."}
-          formatsLabel="PDF"
           onUploaded={(fileName) => onDocumentUploaded("travelInsurance", fileName)}
         />
       </div>

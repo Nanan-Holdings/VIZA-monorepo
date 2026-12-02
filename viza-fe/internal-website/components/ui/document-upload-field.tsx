@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { ImageIcon, CircleNotch as Loader2, Trash as Trash2, CloudArrowUp as UploadCloud } from "@phosphor-icons/react";
 
 import { ActionButton } from "@/components/ui/action-button";
+import { fileMatchesAccept, formatRejectedFileTypeMessage } from "@/lib/upload-accept";
 import { cn } from "@/lib/utils";
 
 const DocumentPdfPreview = dynamic(
@@ -141,7 +142,10 @@ export interface DocumentUploadFieldProps {
   reason?: ReactNode;
   /** Primary drop-field label, e.g. "Drop file or browse". */
   dropLabel: ReactNode;
-  /** Secondary drop-field hint, e.g. "PDF, JPG or PNG · max 10 MB". */
+  /**
+   * Secondary drop-field hint. Derive it from `accept` with `formatAcceptHint`
+   * so it never lists a format the upload refuses.
+   */
   acceptHint?: ReactNode;
   /**
    * Optional secondary action rendered as a button inside the drop field,
@@ -152,7 +156,16 @@ export interface DocumentUploadFieldProps {
   removeLabel: string;
   /** Invoked by the remove (bin) control. The control is hidden when omitted. */
   onRemove?: () => void;
+  /**
+   * Accepted formats. Also enforced on drag-and-drop and on "All files" picks,
+   * which the browser does not filter.
+   */
   accept?: string;
+  /**
+   * Shown in the rejection-reason slot when a file outside `accept` is chosen.
+   * Build it with `formatRejectedFileTypeMessage(accept, isZh)`.
+   */
+  rejectedFileTypeMessage?: ReactNode;
   disabled?: boolean;
   inputAriaLabel?: string;
   className?: string;
@@ -322,6 +335,7 @@ export function DocumentUploadField({
   removeLabel,
   onRemove,
   accept,
+  rejectedFileTypeMessage,
   disabled = false,
   inputAriaLabel,
   className,
@@ -330,6 +344,7 @@ export function DocumentUploadField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [typeRejected, setTypeRejected] = useState(false);
   const tone = STATUS_TONE[status];
   const busy = status === "uploading";
   const interactive = !disabled && !busy;
@@ -350,6 +365,11 @@ export function DocumentUploadField({
   const fileMeta = file?.meta ?? (previewSource ? formatFileSize(previewSource.size) : null);
 
   const selectFile = (selected: File) => {
+    if (!fileMatchesAccept(selected, accept)) {
+      setTypeRejected(true);
+      return;
+    }
+    setTypeRejected(false);
     setSelectedFile(selected);
     onFileSelected(selected);
   };
@@ -425,6 +445,7 @@ export function DocumentUploadField({
                 onClick={(event) => {
                   event.stopPropagation();
                   setSelectedFile(null);
+                  setTypeRejected(false);
                   onRemove();
                 }}
                 disabled={!interactive}
@@ -511,7 +532,11 @@ export function DocumentUploadField({
           ) : null}
         </div>
 
-        {reason ? (
+        {typeRejected ? (
+          <p role="alert" className="text-[12.5px] leading-[1.5] text-[#EF4444]">
+            {rejectedFileTypeMessage ?? formatRejectedFileTypeMessage(accept, false)}
+          </p>
+        ) : reason ? (
           <p className="text-[12.5px] leading-[1.5] text-[#EF4444]">{reason}</p>
         ) : null}
       </div>
