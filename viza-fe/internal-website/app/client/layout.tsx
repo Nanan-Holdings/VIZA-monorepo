@@ -14,6 +14,7 @@ import {
 } from "./session-check-errors";
 import { AliasForwardingConsentGate } from "./_components/alias-forwarding-consent-gate";
 import { Warning } from "@phosphor-icons/react";
+import { useIdleLogout } from "@/hooks/use-idle-logout";
 
 // sessionStorage keys for tracking the session this browser tab has verified.
 // Browsers can copy sessionStorage into target=_blank tabs, so every stored
@@ -284,6 +285,17 @@ function ClientLayoutContent({
     await userSignOut();
   };
 
+  const isAuthPage =
+    pathname.startsWith("/client/login") || pathname.startsWith("/client/signup") || pathname.startsWith("/client/register");
+
+  // Sign out after 10 minutes without activity in any client tab.
+  useIdleLogout({
+    enabled: !isAuthPage && !isLoggingOut,
+    onIdle: () => {
+      void handleLogout();
+    },
+  });
+
   useEffect(() => {
     setMenuReady(true);
   }, []);
@@ -309,8 +321,6 @@ function ClientLayoutContent({
   }, [pathname]);
 
   // Don't render the client shell around auth pages.
-  const isAuthPage =
-    pathname.startsWith("/client/login") || pathname.startsWith("/client/signup") || pathname.startsWith("/client/register");
   if (isAuthPage) {
     return (
       <div className="client-icon-system min-h-screen bg-white font-sans">
