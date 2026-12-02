@@ -1,11 +1,22 @@
 "use client";
 
 import { memo, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
-import { Question as CircleHelp, CircleNotch as Loader2, Sparkle as Sparkles, Trash as Trash2 } from "@phosphor-icons/react";
+import { Question as CircleHelp, CircleNotch as Loader2, MapPin, Sparkle as Sparkles, Trash as Trash2 } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { BrandActionButton } from "@/components/client/brand-action-button";
 import { DynamicFormField } from "@/components/dynamic-form-field";
-import { getDs160OfficialOptionSource, resolveDs160OfficialOptionValue } from "@/lib/ds160-official-options";
+import {
+  buildAddressLookupRequest,
+  findAddressAutofillBlock,
+  planAddressAutofill,
+  type AddressAutofillBlock,
+  type AddressLookupResult,
+} from "@/lib/address-lookup";
+import {
+  DS160_OFFICIAL_OPTION_PAIRS,
+  getDs160OfficialOptionSource,
+  resolveDs160OfficialOptionValue,
+} from "@/lib/ds160-official-options";
 import { FieldGuidancePanel } from "@/components/field-guidance-panel";
 import { ApplicationConditionalFieldsPanel } from "@/components/ui/application-conditional-fields-panel";
 import { AiAssistButton } from "@/components/ui/ai-assist-button";
@@ -218,6 +229,24 @@ const SCHENGEN_DESTINATION_BY_COUNTRY_SLUG: Record<string, string> = {
 };
 
 type BilingualSide = "zh" | "en";
+
+type AddressLookupState =
+  | { status: "idle" | "loading" }
+  | { status: "done" | "error"; messageZh: string; messageEn: string };
+
+const ADDRESS_LOOKUP_MESSAGES = {
+  empty: { messageZh: "请先填写地址、酒店名称或邮编。", messageEn: "Enter the address, hotel name or postcode first." },
+  notFound: { messageZh: "未找到该地址，请检查后手动填写。", messageEn: "Address not found. Check it or fill these fields yourself." },
+  unavailable: {
+    messageZh: "暂时无法自动填写，请稍后重试或手动填写。",
+    messageEn: "Autofill is unavailable right now. Try again or fill these fields yourself.",
+  },
+  nothingToFill: { messageZh: "这些项已有答案，没有需要填写的空白项。", messageEn: "Nothing to fill: these fields already have answers." },
+} as const;
+
+const US_STATE_OPTION_VALUES: ReadonlySet<string> = new Set(
+  DS160_OFFICIAL_OPTION_PAIRS.CEAC_US_STATES.map(([code]) => code),
+);
 
 type IndonesiaPostalLookup =
   | { status: "idle" }
@@ -3408,6 +3437,7 @@ function DynamicStepFormImpl({
   const [phEtravelOptions, setPhEtravelOptions] = useState<Record<string, VisaFormFieldOption[]>>({});
   const [phEtravelSearching, setPhEtravelSearching] = useState<Record<string, boolean>>({});
   const [indonesiaPostalLookup, setIndonesiaPostalLookup] = useState<IndonesiaPostalLookup>({ status: "idle" });
+  const [addressLookups, setAddressLookups] = useState<Record<string, AddressLookupState>>({});
   const isVnPrearrivalStep = useMemo(
     () => isVnPrearrivalContext(visaType) || step.fields.some((field) => isVnPrearrivalContext(undefined, field)),
     [step.fields, visaType],
@@ -4271,6 +4301,120 @@ function DynamicStepFormImpl({
   const pushUndoSnapshot = () => {
     undoStackRef.current = [...undoStackRef.current.slice(-79), getSnapshot()];
     redoStackRef.current = [];
+  };
+
+  /**
+   * Fill the empty city/state/postcode fields of one address block from the
+   * geocoder. One undo step; never overwrites an answer the applicant typed.
+   */
+  const runAddressLookup = async (block: AddressAutofillBlock, anchorKey: string) => {
+    const suffix = getRepeatInstanceSuffix(anchorKey);
+    const request = buildAddressLookupRequest(block, valuesRef.current, suffix);
+    const setLookup = (state: AddressLookupState) =>
+      setAddressLookups((current) => ({ ...current, [anchorKey]: state }));
+    if (!request) {
+      setLookup({ status: "error", ...ADDRESS_LOOKUP_MESSAGES.empty });
+      return;
+    }
+
+    setLookup({ status: "loading" });
+    let result: AddressLookupResult;
+    try {
+      const response = await fetch("/api/address-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const payload = await response.json() as Partial<AddressLookupResult> & { ok?: boolean };
+      if (!response.ok || !payload.ok) {
+        setLookup({
+          status: "error",
+          ...(response.status === 404 ? ADDRESS_LOOKUP_MESSAGES.notFound : ADDRESS_LOOKUP_MESSAGES.unavailable),
+        });
+        return;
+      }
+      result = { city: payload.city ?? "", state: payload.state ?? "", postcode: payload.postcode ?? "" };
+    } catch {
+      setLookup({ status: "error", ...ADDRESS_LOOKUP_MESSAGES.unavailable });
+      return;
+    }
+
+    const patch = planAddressAutofill(block, result, valuesRef.current, step.fields, {
+      suffix,
+      allowedStateValues: block.country === "US" ? US_STATE_OPTION_VALUES : undefined,
+    });
+    const filledKeys = Object.keys(patch);
+    if (filledKeys.length === 0) {
+      setLookup({ status: "done", ...ADDRESS_LOOKUP_MESSAGES.nothingToFill });
+      return;
+    }
+
+    onUserChange?.();
+    pushUndoSnapshot();
+    const nextValues = { ...valuesRef.current };
+    let nextTextPairs: Record<string, BilingualTextValue> | null = null;
+    for (const [key, value] of Object.entries(patch)) {
+      const field = step.fields.find((candidate) => candidate.fieldName === stripRepeatInstanceSuffix(key));
+      userEditedValueKeysRef.current.add(key);
+      userClearedValueKeysRef.current.delete(key);
+      delete userClearPrefillBaselineRef.current[key];
+      if (field && usesBilingualAnswerPair(field)) {
+        const pair = { zh: value, en: toOfficialEnglishValue(value) };
+        nextTextPairs ??= { ...textPairsRef.current };
+        nextTextPairs[key] = pair;
+        nextValues[key] = pair.en || pair.zh;
+        nextValues[`${key}_zh`] = pair.zh;
+        nextValues[`${key}_en`] = pair.en;
+      } else {
+        nextValues[key] = value;
+      }
+    }
+    valuesRef.current = nextValues;
+    setValues(nextValues);
+    if (nextTextPairs) {
+      textPairsRef.current = nextTextPairs;
+      setTextPairs(nextTextPairs);
+    }
+    const nextPatch = buildDraftPatch(step.fields, nextValues, groupCountsRef.current, textPairsRef.current);
+    lastDraftPatchRef.current = nextPatch;
+    onDraftChangeRef.current?.(nextPatch);
+    const filled = filledKeys.map((key) => patch[key]).join(" / ");
+    setLookup({ status: "done", messageZh: `已自动填写：${filled}`, messageEn: `Filled: ${filled}` });
+  };
+
+  const renderAddressLookupAction = (field: VisaFormFieldRow, valueKey: string) => {
+    const block = findAddressAutofillBlock(field.fieldName, visaType, country);
+    if (!block) return null;
+    const lookup = addressLookups[valueKey] ?? { status: "idle" };
+    const message = lookup.status === "done" || lookup.status === "error"
+      ? (isChineseInterface ? lookup.messageZh : lookup.messageEn)
+      : null;
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" data-address-lookup={valueKey}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={lookup.status === "loading"}
+          onClick={() => void runAddressLookup(block, valueKey)}
+        >
+          {lookup.status === "loading"
+            ? <Loader2 className="size-4 animate-spin" aria-hidden />
+            : <MapPin className="size-4" aria-hidden />}
+          {isChineseInterface
+            ? (block.stateField ? "根据地址自动填写城市/州/邮编" : "根据地址自动填写城市/邮编")
+            : (block.stateField ? "Fill city, state and postcode from the address" : "Fill city and postcode from the address")}
+        </Button>
+        {message ? (
+          <span
+            role={lookup.status === "error" ? "alert" : "status"}
+            className={cn("text-[13px] font-medium", lookup.status === "error" ? "text-amber-700" : "text-emerald-700")}
+          >
+            {message}
+          </span>
+        ) : null}
+      </div>
+    );
   };
 
   const applyRealtimeTranslation = useCallback((valueKey: string, sourceText: string, translatedText: string, force: boolean) => {
@@ -5942,6 +6086,7 @@ function DynamicStepFormImpl({
               ) : null}
             </div>
           ) : null}
+          {renderAddressLookupAction(field, valueKey)}
         </div>
       );
     }
@@ -6027,6 +6172,7 @@ function DynamicStepFormImpl({
             ) : null}
           </div>
         ) : null}
+        {renderAddressLookupAction(field, valueKey)}
       </div>
     );
   };
