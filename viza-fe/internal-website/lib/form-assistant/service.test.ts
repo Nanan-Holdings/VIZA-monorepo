@@ -1867,6 +1867,54 @@ describe("buildAssistantState", () => {
     expect(result.canRunFinalCheck).toBe(false);
     expect(result.appliedPatches).toEqual([]);
   });
+
+  it("points to the document box instead of repeating the same reply when nothing changed", async () => {
+    const requiredField = field("registration_for", "Travel Registration", "旅行登记");
+    const turn = (stub: ReturnType<typeof createAssistantAdminStub>, stateJson: Record<string, unknown>, key: string) =>
+      runAssistantTurn({
+        admin: stub.admin,
+        session: {
+          id: "session-id",
+          schema_fingerprint: "fingerprint",
+          knowledge_release_key: null,
+          state_json: stateJson,
+        },
+        applicationId: "application-id",
+        applicantId: "applicant-id",
+        authUserId: "user-id",
+        steps: [{ stepNumber: 1, stepName: "Travel Registration", fields: [requiredField] }],
+        answers: { registration_for: { value: "FOR_ME", source: "user" } },
+        text: "are you sure?",
+        locale: "en",
+        inputMode: "text",
+        idempotencyKey: key,
+        country: "philippines",
+        visaType: "PH_ETRAVEL_ARRIVAL_CARD",
+        documentReadiness: {
+          documentCollectionComplete: false,
+          missingDocumentCount: 1,
+          missingDocuments: [{ requirementKey: "passport", labelZh: "护照", labelEn: "Passport bio page" }],
+        },
+      });
+
+    const firstStub = createAssistantAdminStub();
+    const first = await turn(firstStub, {}, "repeat-1");
+    const firstState = (firstStub.sessionUpdates.at(-1) as { state_json: Record<string, unknown> }).state_json;
+    expect(firstState.repeatGuard).toMatchObject({ blockerKey: "documents", counts: {} });
+
+    const secondStub = createAssistantAdminStub();
+    const second = await turn(secondStub, firstState, "repeat-2");
+    expect(second.assistantMessage).not.toBe(first.assistantMessage);
+    expect(second.assistantMessage).toContain("document box below");
+    expect(second.assistantMessage).toContain("Passport bio page");
+    const secondState = (secondStub.sessionUpdates.at(-1) as { state_json: Record<string, unknown> }).state_json;
+    expect(secondState.repeatGuard).toMatchObject({ counts: { documents: 1 } });
+
+    const thirdStub = createAssistantAdminStub();
+    const third = await turn(thirdStub, secondState, "repeat-3");
+    expect(third.assistantMessage).toContain("Still waiting");
+    expect(third.assistantMessage).not.toBe(second.assistantMessage);
+  });
 });
 
 describe("formAssistantTimeZone", () => {

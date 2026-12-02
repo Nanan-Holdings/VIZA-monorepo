@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 // eslint-disable-next-line no-restricted-imports -- This is a server action module; uploads use service-role only after applicant ownership checks.
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getMissingRequiredDocumentsWithProfileCopy } from "@/lib/application-tab-completion";
 import { getClientSessionWithFallback } from "@/lib/client-session";
 import { getImpersonationSession } from "@/lib/impersonation-session";
 import {
@@ -1804,6 +1805,13 @@ export interface LoadDocumentCenterParams {
   applicationId?: string | null;
   country?: string | null;
   visaType?: string | null;
+  /**
+   * Attach a matching universal-profile document (passport scan, photo, ...)
+   * to any required slot the application is still missing, so the applicant
+   * is not asked for a file they already gave us. Off for the Document
+   * Center itself, where it would undo a deliberate removal.
+   */
+  reuseProfileDocuments?: boolean;
 }
 
 export async function loadDocumentCenterData(params: LoadDocumentCenterParams = {}): Promise<DocumentCenterResult> {
@@ -1843,12 +1851,43 @@ export async function loadDocumentCenterData(params: LoadDocumentCenterParams = 
 
     const packageRow = await resolvePackage(selectedApplicationRow);
     const requirementResult = await loadDocumentRequirements(selectedApplicationRow, packageRow);
-    const [storedDocuments, virtualDocuments, reusableProfileDocuments, ocrExtractions] = await Promise.all([
+    const [initialStoredDocuments, virtualDocuments, reusableProfileDocuments, ocrExtractions] = await Promise.all([
       loadDocuments(selectedApplication.id),
       loadVirtualAnswerDocuments(selectedApplication.id),
       loadReusableProfileDocuments(applicantId),
       loadOcrExtractions(selectedApplication.id),
     ]);
+    let storedDocuments = initialStoredDocuments;
+
+    if (params.reuseProfileDocuments) {
+      const reusableRequirements = getMissingRequiredDocumentsWithProfileCopy(
+        {
+          applicantId,
+          applications,
+          selectedApplication,
+          packageSummary: null,
+          requirements: requirementResult.requirements,
+          documents: mergeVirtualDocuments(storedDocuments, virtualDocuments),
+          reusableProfileDocuments,
+          ocrExtractions,
+        },
+        reusableDocumentTypesFor,
+      );
+      let reused = false;
+      for (const requirement of reusableRequirements) {
+        // Same checks and effect as the Document Center's "use saved file"
+        // button. A file that fails them (an invalid DS-160 photo) stays
+        // missing, so the applicant is still asked for a new one.
+        const result = await reuseUniversalProfileDocument({
+          applicationId: selectedApplication.id,
+          documentType: requirement.documentType,
+          requirementKey: requirement.key,
+          required: requirement.required,
+        });
+        if (result.ok) reused = true;
+      }
+      if (reused) storedDocuments = await loadDocuments(selectedApplication.id);
+    }
 
     return {
       ok: true,

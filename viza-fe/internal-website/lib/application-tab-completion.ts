@@ -862,6 +862,28 @@ export function getMissingRequiredDocumentRequirementKeys(
     .map((requirement) => requirement.key);
 }
 
+/**
+ * Required documents this application still lacks but the applicant already
+ * saved in their universal profile (a passport scan, for instance). The
+ * caller attaches the profile copy so the applicant is not asked to upload
+ * the same file again. `reusableTypesFor` names the document types that can
+ * stand in for a requirement's type (passport aliases, photo aliases, ...).
+ */
+export function getMissingRequiredDocumentsWithProfileCopy(
+  data: DocumentCenterData | null,
+  reusableTypesFor: (documentType: string) => readonly string[],
+): DocumentCenterData["requirements"] {
+  if (!data?.reusableProfileDocuments?.length) return [];
+  const profileTypes = new Set(data.reusableProfileDocuments.map((document) => document.documentType));
+  const missingKeys = new Set(getMissingRequiredDocumentRequirementKeys(data));
+  return data.requirements.filter(
+    (requirement) =>
+      requirement.required &&
+      missingKeys.has(requirement.key) &&
+      reusableTypesFor(requirement.documentType).some((type) => profileTypes.has(type)),
+  );
+}
+
 function documentsComplete(data: DocumentCenterData | null): boolean {
   const progress = getRequiredDocumentProgress(data);
   return progress.completed === progress.total;
