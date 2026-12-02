@@ -45,6 +45,11 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { uploadApplicationDocumentFromClient } from "@/lib/document-upload-client";
 import {
+  APPLICATION_DOCUMENT_MAX_BYTES,
+  formatAcceptHint,
+  formatRejectedFileTypeMessage,
+} from "@/lib/upload-accept";
+import {
   DS160_PHOTO_ACCEPT,
   DS160_PHOTO_MAX_BYTES,
   getDs160PhotoErrorMessage,
@@ -131,6 +136,8 @@ type BusyTarget = {
 
 const TRAVEL_CHAT_ARCHIVE_VERSION = 1;
 const DEFAULT_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx";
+/** Vietnam e-Visa portal limit for the portrait and passport images. */
+const VIETNAM_OFFICIAL_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 const PROFILE_PHOTO_DOCUMENT_TYPES = [
   "photo",
   "applicant_photo",
@@ -378,10 +385,36 @@ function getRequirementDescription(
 
 function isVietnamEVisaApplication(application: DocumentApplication | null): boolean {
   if (!application) return false;
+  return isVietnamEVisa(application.country, application.visaType);
+}
+
+function isVietnamEVisa(country?: string | null, visaType?: string | null): boolean {
   return (
-    application.country.toLowerCase() === "vietnam" &&
-    ["evisa_tourism", "vn_e_visa"].includes(application.visaType.toLowerCase())
+    (country ?? "").toLowerCase() === "vietnam" &&
+    ["evisa_tourism", "vn_e_visa"].includes((visaType ?? "").toLowerCase())
   );
+}
+
+/**
+ * Upload hint for a requirement, built from the same accept list and size cap
+ * the upload enforces.
+ */
+export function getRequirementAcceptHint(
+  requirement: DocumentRequirement,
+  country: string | null | undefined,
+  visaType: string | null | undefined,
+  isZh: boolean,
+): string {
+  if (isDs160PhotoRequirement({ country, visaType, documentType: requirement.documentType, requirementKey: requirement.key })) {
+    return isZh
+      ? "JPG/JPEG · 不超过 240 KB · 600–1200 像素的正方形彩色照片"
+      : "JPG/JPEG · Up to 240 KB · Square color image, 600–1200 pixels";
+  }
+  const maxBytes =
+    isVietnamEVisa(country, visaType) && isVietnamOfficialImageRequirement(requirement)
+      ? VIETNAM_OFFICIAL_IMAGE_MAX_BYTES
+      : APPLICATION_DOCUMENT_MAX_BYTES;
+  return formatAcceptHint({ accept: getRequirementAccept(requirement, country, visaType), maxBytes, isZh });
 }
 
 function isVietnamOfficialImageRequirement(requirement: DocumentRequirement): boolean {
@@ -773,6 +806,7 @@ function RequirementRow({
   const label = getRequirementLabel(requirement, isZh);
   const description = getRequirementDescription(requirement, isZh);
   const hasRejectedDocument = isRejectedStatus(document?.status ?? "");
+  const accept = getRequirementAccept(requirement, country, visaType);
   const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [guidanceConversation, setGuidanceConversation] = useState<
     FieldGuidanceChatMessage[]
@@ -873,17 +907,12 @@ function RequirementRow({
           }
           reason={hasRejectedDocument ? status.description : null}
           dropLabel={isZh ? "拖放文件到这里，或点击选择" : "Drop file or browse"}
-          acceptHint={
-            isDs160PhotoRequirement({ country, visaType, documentType: requirement.documentType, requirementKey: requirement.key })
-              ? isZh ? "JPG/JPEG · 不超过 240 KB · 600–1200 像素的正方形彩色照片" : "JPG/JPEG · Up to 240 KB · Square color image, 600–1200 pixels"
-              : isZh
-              ? "支持 PDF、JPG、PNG、WebP、DOC 和 DOCX"
-              : "PDF, JPG, PNG, WebP, DOC or DOCX"
-          }
+          acceptHint={getRequirementAcceptHint(requirement, country, visaType, isZh)}
           action={action}
           removeLabel={isZh ? "移除文件" : "Remove file"}
           onRemove={onRemove}
-          accept={getRequirementAccept(requirement, country, visaType)}
+          accept={accept}
+          rejectedFileTypeMessage={formatRejectedFileTypeMessage(accept, isZh)}
           disabled={busy}
           inputAriaLabel={
             document
@@ -1455,7 +1484,7 @@ export function DocumentCenterClient({
     if (
       isVietnamEVisa &&
       isVietnamOfficialImageRequirement(requirement) &&
-      file.size > 2 * 1024 * 1024
+      file.size > VIETNAM_OFFICIAL_IMAGE_MAX_BYTES
     ) {
       setError(isZh
         ? "越南 e-Visa 官网要求本人证件照和护照资料页图片小于 2MB，请压缩后重新上传。"
