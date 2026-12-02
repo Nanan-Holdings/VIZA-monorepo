@@ -832,3 +832,13 @@ official categories live run 77571602 recorded on standardEmploymentHistory)
 and `employment_history_details`, which the filler uses for every ticked
 category. No answers change; idempotent. Keep
 `20261130060000_uk_employment_history.sql` byte-identical.
+
+`0237_us_form_fixes_and_country_region_wording.sql` applies reviewer feedback:
+the DS-160 `consular_post` options keep only the five mainland posts that
+submission accepts (BEJ, GUZ, SHG, SNY, WUH); `us_contact_surname` explains
+how a tourist uses the hotel as the U.S. contact; the stray standalone
+`visa_number_unknown` checkbox is removed (the visa number's own Do Not Know
+checkbox drives CEAC's, and no answers used it) and `visa_number` explains the
+other previous-visa questions still need answers. France country labels say
+国家/地区. Idempotent. Keep
+`20261202090000_us_form_fixes_and_country_region_wording.sql` byte-identical.

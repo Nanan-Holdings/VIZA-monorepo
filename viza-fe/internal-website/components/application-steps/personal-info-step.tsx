@@ -969,7 +969,7 @@ export function PersonalInfoStep({ country, prefill, visaType, onComplete }: Per
               <CountryOptionControl
                 side="zh"
                 value={birthCountryCode}
-                placeholder="选择出生国家..."
+                placeholder="选择出生国家/地区..."
                 onChange={handleBirthCountryChange}
               />
             }

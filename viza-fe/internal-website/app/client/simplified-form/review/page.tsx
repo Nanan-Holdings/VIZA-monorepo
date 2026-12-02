@@ -104,7 +104,7 @@ const COPY: Record<"en" | "zh", ReviewCopy> = {
       gender: "性别",
       nationality: "国籍",
       cityOfBirth: "出生城市",
-      countryOfBirth: "出生国家",
+      countryOfBirth: "出生国家/地区",
       maritalStatus: "婚姻状况",
       spouseFirstName: "配偶名",
       spouseLastName: "配偶姓",

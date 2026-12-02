@@ -541,7 +541,8 @@ addField(
   "checkbox",
   "Do Not Know",
   ["cbxPREV_VISA_FOIL_NUMBER_NA"],
-  { condition: "has_us_visa === yes", selectorEvidence: "repository_selector" },
+  // Set from visa_number's own Do Not Know checkbox (ds160-derive-answers).
+  { seedFieldName: "visa_number", condition: "has_us_visa === yes", selectorEvidence: "repository_selector" },
 );
 addField(
   "previous_us_travel",

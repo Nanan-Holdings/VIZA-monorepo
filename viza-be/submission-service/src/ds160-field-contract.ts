@@ -111,7 +111,6 @@ export const DS160_FIELD_CONTRACTS: Record<string, Ds160FieldContract> = {
   "last_visa_issue_month": {"page":"Previous U.S. Travel","step":5,"type":"select","required":true,"label":"Date Last Visa Was Issued (Month)","showIf":"has_us_visa === yes"},
   "last_visa_issue_year": {"page":"Previous U.S. Travel","step":5,"type":"text","required":true,"label":"Date Last Visa Was Issued (Year)","showIf":"has_us_visa === yes"},
   "visa_number": {"page":"Previous U.S. Travel","step":5,"type":"text","required":true,"label":"Visa Number","showIf":"has_us_visa === yes","allowsDoesNotApply":true},
-  "visa_number_unknown": {"page":"Previous U.S. Travel","step":5,"type":"checkbox","required":false,"label":"Do Not Know","showIf":"has_us_visa === yes"},
   "applying_same_visa_type": {"page":"Previous U.S. Travel","step":5,"type":"radio","required":true,"label":"Are you applying for the same type of visa?","showIf":"has_us_visa === yes"},
   "applying_same_country_of_issue_and_residence": {"page":"Previous U.S. Travel","step":5,"type":"radio","required":true,"label":"Are you applying in the same country or location where the visa above was issued, and is this country or location your place of principal of residence?","showIf":"has_us_visa === yes"},
   "has_been_ten_printed": {"page":"Previous U.S. Travel","step":5,"type":"radio","required":true,"label":"Have you been ten-printed?","showIf":"has_us_visa === yes"},
@@ -365,4 +364,4 @@ export const DS160_FIELD_CONTRACTS: Record<string, Ds160FieldContract> = {
   "ds160_preparer_relationship": {"page":"Sign and Submit","step":22,"type":"text","required":true,"label":"Relationship to You","showIf":"ds160_preparer_assistance === yes","maxLength":75},
 };
 
-export const DS160_FIELD_CONTRACT_COUNT = 337;
+export const DS160_FIELD_CONTRACT_COUNT = 336;

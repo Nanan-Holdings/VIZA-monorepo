@@ -928,9 +928,15 @@ export function DynamicFormField({
           allow_unknown?: boolean;
           allow_does_not_apply?: boolean;
           has_does_not_apply?: boolean;
+          does_not_apply_label?: string;
           official_control_type?: string;
         } | null;
         const allowDoNotKnow = rules?.allow_do_not_know === true || rules?.allow_unknown === true;
+        // The official checkbox is "Do Not Know" on some fields (e.g. the DS-160
+        // previous visa number) though it stores the same not-applicable value.
+        const notApplicableLabel = /^do not know$/i.test(rules?.does_not_apply_label?.trim() ?? "")
+          ? doNotKnowLabel
+          : doesNotApplyLabel;
         const allowDoesNotApply = rules?.allow_does_not_apply === true || rules?.has_does_not_apply === true;
         const sentinel = getFormFieldSentinel(value);
         const isAllowedSentinel = sentinel !== null && isAllowedFormFieldSentinel(sentinel, rules);
@@ -1003,7 +1009,7 @@ export function DynamicFormField({
         ) : allowDoesNotApply ? (
           <ApplicationCheckbox
             checked={isDoesNotApply}
-            label={doesNotApplyLabel}
+            label={notApplicableLabel}
             className="shrink-0 whitespace-nowrap text-[13px] text-gray-500"
             onCheckedChange={(checked) => onChange(checked ? "DOES_NOT_APPLY" : "")}
           />
