@@ -15,6 +15,7 @@ import { useSmoothProgress } from "@/hooks/use-smooth-progress";
 import { normalizeBirthplace } from "@/lib/birthplace-options";
 import { uploadApplicationDocumentFromClient } from "@/lib/document-upload-client";
 import { isChineseLocale } from "@/lib/i18n/locale";
+import { formatAcceptHint, formatRejectedFileTypeMessage } from "@/lib/upload-accept";
 import { cn } from "@/lib/utils";
 import type { UniversalProfileSnapshot } from "@/lib/universal-profile-prefill";
 
@@ -169,7 +170,6 @@ const PASSPORT_OCR_COPY = {
     dropTitle: "将护照照片拖到这里",
     dropSubtitle: "拖拽或点击上传",
     chooseFile: "选择文件",
-    formatsLimit: "最大 10 MB",
     replaceFile: "重新上传",
     replacePhoto: "重新拍照",
     uploadedFromProfile: "已从通用资料读取护照信息，请核对后继续。",
@@ -207,7 +207,6 @@ const PASSPORT_OCR_COPY = {
     dropTitle: "Passport bio page",
     dropSubtitle: "Drop or click to upload",
     chooseFile: "Choose file",
-    formatsLimit: "Up to 10 MB",
     replaceFile: "Replace file",
     replacePhoto: "Retake photo",
     uploadedFromProfile: "Passport information was loaded from your universal profile. Please review it before continuing.",
@@ -220,8 +219,10 @@ const PASSPORT_OCR_COPY = {
   },
 } as const;
 
-const GENERIC_UPLOAD_BADGES = ["JPG", "PNG", "WebP", "PDF"] as const;
-const VIETNAM_OFFICIAL_IMAGE_BADGES = ["JPG/JPEG", "PNG", "WebP"] as const;
+/** `/api/passport-ocr` default cap; the file must fit it for OCR to run. */
+const PASSPORT_OCR_MAX_BYTES = 10 * 1024 * 1024;
+/** Vietnam e-Visa portal limit for the passport image. */
+const VIETNAM_OFFICIAL_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 const GENERIC_UPLOAD_ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
 const VIETNAM_OFFICIAL_IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
 
@@ -390,12 +391,9 @@ export function PassportOcrUpload({
     : "passport";
   const resolvedTitle = title ?? copy.title;
   const useVietnamOfficialImageRules = isVietnamOfficialImageContext(country, visaType);
-  const uploadBadges = useVietnamOfficialImageRules ? VIETNAM_OFFICIAL_IMAGE_BADGES : GENERIC_UPLOAD_BADGES;
-  const uploadLimitLabel = useVietnamOfficialImageRules
-    ? isZh
-      ? "最大 2 MB"
-      : "Up to 2 MB"
-    : copy.formatsLimit;
+  const uploadMaxBytes = useVietnamOfficialImageRules
+    ? VIETNAM_OFFICIAL_IMAGE_MAX_BYTES
+    : PASSPORT_OCR_MAX_BYTES;
   const uploadAccept = useVietnamOfficialImageRules ? VIETNAM_OFFICIAL_IMAGE_ACCEPT : GENERIC_UPLOAD_ACCEPT;
   const [status, setStatus] = useState<UploadStatus>(initialUploaded ? "uploaded" : "idle");
   const [fileName, setFileName] = useState<string | null>(initialUploaded ? initialFileName ?? null : null);
@@ -557,9 +555,10 @@ export function PassportOcrUpload({
         message && (status === "needs_review" || status === "error") ? message : null
       }
       dropLabel={copy.dropLabel}
-      acceptHint={`${uploadBadges.join(", ")} · ${uploadLimitLabel}`}
+      acceptHint={formatAcceptHint({ accept: uploadAccept, maxBytes: uploadMaxBytes, isZh })}
       removeLabel={copy.replace}
       accept={uploadAccept}
+      rejectedFileTypeMessage={formatRejectedFileTypeMessage(uploadAccept, isZh)}
       disabled={!applicationId}
       inputAriaLabel={resolvedTitle}
       onFileSelected={(file) => void handleFile(file)}
