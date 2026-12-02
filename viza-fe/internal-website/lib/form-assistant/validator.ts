@@ -278,6 +278,66 @@ function isAcceptedCheckboxValue(value: string): boolean {
   return ["true", "yes", "1", "on"].includes(value.trim().toLowerCase());
 }
 
+// Person-name and city fields are recognised by field name so every country's
+// schema (DS-160, UK, France, Schengen…) is covered without per-product lists.
+// Only free-text controls are checked; yes/no rows such as
+// `surname_at_birth_different` and country selects are never text fields.
+const PERSON_NAME_FIELD_RE =
+  /(?:^|_)(?:surname|given_names?|first_names?|last_names?|family_names?|full_name|middle_names?|forenames?|maiden_name|passport_name)(?:_|$)/u;
+const CITY_FIELD_RE = /(?:^|_)(?:city|town|place_of_birth)(?:_|$)/u;
+const LETTER_RE = /\p{L}/u;
+const LETTER_OR_DIGIT_RE = /[\p{L}\p{N}]/u;
+const DIGIT_RE = /\p{N}/u;
+
+export type SuspiciousAnswerKind = "name_without_letters" | "name_with_digits" | "city_with_digits" | "noise";
+
+/**
+ * Detects answers that are almost certainly typing mistakes (a surname of
+ * "123", a city of "Paris 75"). The result is only a soft warning: the
+ * applicant may confirm and keep the answer.
+ */
+export function getSuspiciousAnswerKind(
+  field: Pick<WizardStep["fields"][number], "fieldName" | "fieldType" | "options">,
+  value: string,
+): SuspiciousAnswerKind | null {
+  if (field.fieldType !== "text" && field.fieldType !== "textarea") return null;
+  if (field.options?.length) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const name = field.fieldName.toLowerCase().replace(/__\d+$/u, "");
+  if (PERSON_NAME_FIELD_RE.test(name)) {
+    if (!LETTER_RE.test(trimmed)) return "name_without_letters";
+    if (DIGIT_RE.test(trimmed)) return "name_with_digits";
+    return null;
+  }
+  if (CITY_FIELD_RE.test(name) && DIGIT_RE.test(trimmed)) return "city_with_digits";
+  if (!LETTER_OR_DIGIT_RE.test(trimmed)) return "noise";
+  return null;
+}
+
+function suspiciousAnswerMessage(
+  kind: SuspiciousAnswerKind,
+  label: string,
+  value: string,
+  isZh: boolean,
+): string {
+  switch (kind) {
+    case "name_without_letters":
+    case "name_with_digits":
+      return isZh
+        ? `${label}填写的是“${value}”，看起来不像真实姓名，请再核对一下。`
+        : `${label} is “${value}”, which doesn't look like a real name. Please double-check it.`;
+    case "city_with_digits":
+      return isZh
+        ? `${label}填写的是“${value}”，城市名称通常不包含数字，请再核对一下。`
+        : `${label} is “${value}”. City names don't usually contain numbers. Please double-check it.`;
+    case "noise":
+      return isZh
+        ? `${label}填写的是“${value}”，看起来不像有效答案，请再核对一下。`
+        : `${label} is “${value}”, which doesn't look like a real answer. Please double-check it.`;
+  }
+}
+
 export function getAssistantProgress(
   steps: WizardStep[],
   answers: Record<string, string>,
@@ -478,6 +538,15 @@ export function validateApplicationAnswers(params: {
         }
 
         if (allowedOverride) continue;
+
+        const suspiciousKind = getSuspiciousAnswerKind(field, value);
+        if (suspiciousKind) {
+          warnings.push({
+            code: "suspicious_answer",
+            fieldNames: [answerKey],
+            message: suspiciousAnswerMessage(suspiciousKind, label, value, isZh),
+          });
+        }
 
         if (
           field.fieldType !== "checkbox" &&
