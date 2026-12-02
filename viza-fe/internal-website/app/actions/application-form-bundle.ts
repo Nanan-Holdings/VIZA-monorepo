@@ -18,7 +18,12 @@ export async function loadApplicationFormBundle(
   const [context, answers, documentCenter] = await Promise.all([
     getTeamApplicationContext(applicationId),
     loadDynamicAnswers(applicationId),
-    loadDocumentCenterData({ applicationId, country: documents.country, visaType: documents.visaType }),
+    loadDocumentCenterData({
+      applicationId,
+      country: documents.country,
+      visaType: documents.visaType,
+      reuseProfileDocuments: true,
+    }),
   ]);
   return { context, answers, documents: documentCenter };
 }

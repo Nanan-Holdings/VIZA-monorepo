@@ -1900,7 +1900,11 @@ export default function ApplicationPage() {
       )),
       documents: tracked(bundle.then(
         (result) => result.documents,
-        () => loadDocumentCenterData({ applicationId: explicitApplicationId, ...documentParams }),
+        () => loadDocumentCenterData({
+          applicationId: explicitApplicationId,
+          ...documentParams,
+          reuseProfileDocuments: true,
+        }),
       )),
     };
   }, [explicitApplicationId, explicitPrefetchCountry, explicitPrefetchKey, explicitVisaType]);
@@ -5279,6 +5283,7 @@ export default function ApplicationPage() {
         applicationId,
         country: resolvedCountry,
         visaType: resolvedVisaType,
+        reuseProfileDocuments: true,
       })
     )
       .then((result) => {

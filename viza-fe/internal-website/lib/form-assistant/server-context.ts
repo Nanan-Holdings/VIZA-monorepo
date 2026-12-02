@@ -366,6 +366,7 @@ export async function loadAssistantDocumentReadiness(input: {
     applicationId: input.applicationId,
     country: input.country,
     visaType: input.visaType,
+    reuseProfileDocuments: true,
   });
   if (!result.ok) return null;
 

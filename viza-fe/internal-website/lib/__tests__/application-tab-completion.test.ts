@@ -6,6 +6,7 @@ import {
   getContiguousCompletedCount,
   getMissingDynamicFormFields,
   getMissingRequiredDocumentRequirementKeys,
+  getMissingRequiredDocumentsWithProfileCopy,
   getRequiredDocumentProgress,
 } from "@/lib/application-tab-completion";
 import type { WizardStep } from "@/types/visa-form-fields";
@@ -332,6 +333,24 @@ describe("computeAllTabCompletion", () => {
       country: "japan",
       visaType: "JP_VISIT_JAPAN_WEB",
     })).toEqual([]);
+  });
+
+  test("finds required documents the universal profile can supply", () => {
+    const passportAliases = ["passport_copy", "passport_bio_page"];
+    const typesFor = (type: string) => passportAliases.includes(type) ? passportAliases : [type];
+    const documentData = vietnamDocsWithRequiredUploads();
+    documentData.documents = [];
+    documentData.reusableProfileDocuments = [{ documentType: "passport_bio_page", filename: "passport.jpg" }];
+
+    expect(getMissingRequiredDocumentsWithProfileCopy(documentData, typesFor).map((r) => r.key))
+      .toEqual(["passport_copy"]);
+    // Optional slots and slots already filled are left alone.
+    documentData.reusableProfileDocuments.push({ documentType: "travel_itinerary", filename: "trip.pdf" });
+    documentData.documents = vietnamDocsWithRequiredUploads().documents.slice(0, 1);
+    expect(getMissingRequiredDocumentsWithProfileCopy(documentData, typesFor)).toEqual([]);
+    documentData.reusableProfileDocuments = [];
+    expect(getMissingRequiredDocumentsWithProfileCopy(documentData, typesFor)).toEqual([]);
+    expect(getMissingRequiredDocumentsWithProfileCopy(null, typesFor)).toEqual([]);
   });
 
   test("counts required document uploads in application readiness", () => {

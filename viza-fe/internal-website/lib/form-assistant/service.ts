@@ -27,6 +27,12 @@ import {
 } from "./constants";
 import { loadApplicationKnowledge } from "./knowledge";
 import {
+  applyRepeatGuard,
+  fingerprintAnswers,
+  readRepeatGuardState,
+  type RepeatBlocker,
+} from "./repeat-guard";
+import {
   canonicalizeApplicationOptionAnswers,
   getAssistantProgress,
 } from "./validator";
@@ -3086,6 +3092,39 @@ export async function runAssistantTurn(params: {
       nextQuestion,
     ].filter(Boolean).join(" ");
   }
+  // A clarification answers the applicant's own question, so it is never a
+  // stuck loop; everything else is checked against the previous turn.
+  const repeatBlocker: RepeatBlocker = fieldClarificationRequest
+    ? { kind: "none" }
+    : correctionNeedsAnotherAnswer && !correctionConflict && requestedCorrectionField
+      ? {
+          kind: "correction",
+          key: requestedCorrectionFieldName ?? requestedCorrectionField.fieldName,
+          label: correctionLabel,
+        }
+      : nextMissing[0]
+        ? {
+            kind: "field",
+            key: nextMissing[0].fieldName,
+            label: nextMissing[0].label,
+            section: nextMissing[0].stepName,
+          }
+        : params.documentReadiness && !params.documentReadiness.documentCollectionComplete
+          ? {
+              kind: "documents",
+              labels: params.documentReadiness.missingDocuments
+                .map((document) => params.locale.startsWith("zh") ? document.labelZh : document.labelEn)
+                .filter((label) => label.trim()),
+            }
+          : { kind: "none" };
+  const repeatGuard = applyRepeatGuard({
+    previous: readRepeatGuardState(params.session.state_json),
+    prompt: assistantMessage,
+    answersFingerprint: fingerprintAnswers(nextValues),
+    blocker: repeatBlocker,
+    locale: params.locale,
+  });
+  assistantMessage = repeatGuard.message;
   const response: FormAssistantTurnResponse = {
     sessionId: params.session.id,
     assistantMessage,
@@ -3116,6 +3155,7 @@ export async function runAssistantTurn(params: {
           ? requestedCorrectionFieldName ?? null
           : null,
         lastAssistantFilledField: appliedPatches.at(-1)?.fieldName ?? lastAssistantFilledField,
+        repeatGuard: repeatGuard.state,
       },
       state_version: Date.now(),
       updated_at: new Date().toISOString(),
