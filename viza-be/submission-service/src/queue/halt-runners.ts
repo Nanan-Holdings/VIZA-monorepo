@@ -193,7 +193,7 @@ export const runUsHalt: RunOne = async (applicationId, jobId) => {
 
 /* ------------------------------ UK ------------------------------ */
 
-export const runUkHalt: RunOne = async (applicationId, jobId) => {
+export const runUkHalt: RunOne = async (applicationId, jobId, _execution, onStage) => {
   const runId = jobId ?? applicationId;
   const { applicantId, profile } = await loadProfileAndApp(applicationId);
   const answerMap = buildAnswerMap(await loadRawAnswers(applicationId));
@@ -245,7 +245,7 @@ export const runUkHalt: RunOne = async (applicationId, jobId) => {
       await writeSubmissionResult(applicationId, payload, "needs_attention");
       return HALTED("registration");
     }
-    const reg = await registerUkAccount({ applicationId, applicantId, biometricsCountryIso3, runId });
+    const reg = await registerUkAccount({ applicationId, applicantId, biometricsCountryIso3, runId, onStage });
     if (reg.status === "stopped_before_commit") {
       const payload: UkSubmissionResult = {
         country: "UK",
@@ -297,6 +297,7 @@ export const runUkHalt: RunOne = async (applicationId, jobId) => {
     {
       headless: process.env.UK_PLAYWRIGHT_HEADLESS !== "false",
       runId,
+      onStage,
     },
   );
   if (result.status === "failed") {

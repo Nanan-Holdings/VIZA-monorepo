@@ -393,6 +393,41 @@ test("follows the official next page and does not goto review directly", async (
   assert.equal(browser.closed, true);
 });
 
+test("reports sign-in, each page in order and the declaration for the progress bar", async () => {
+  const page = new FakePage("actual_next");
+  const stages: string[] = [];
+  const result = await resumeUkApplication(
+    baseInput({
+      phone_number: "8613800138000",
+      phone_purpose_labels: "For use whilst in the UK|For use whilst out of the UK",
+      phone_type_labels: "Mobile telephone number",
+    }),
+    { ...resumeOptions(page, new FakeContext(), new FakeBrowser()), onStage: (stage) => { stages.push(stage); } },
+  );
+
+  assert.equal(result.status, "halted_before_pay");
+  assert.deepEqual(stages, [
+    "uk_signed_in",
+    "uk_page:standardApplicantsEmail",
+    "uk_page:standardTelephoneDetailsList.0",
+    "uk_page:declaration",
+  ]);
+});
+
+test("a failing progress report never stops the run", async () => {
+  const page = new FakePage("declaration");
+  const result = await resumeUkApplication(
+    baseInput(),
+    {
+      ...resumeOptions(page, new FakeContext(), new FakeBrowser()),
+      onStage: () => {
+        throw new Error("database unavailable");
+      },
+    },
+  );
+  assert.equal(result.status, "halted_before_pay");
+});
+
 test("fails closed on an unknown official next page", async () => {
   const page = new FakePage("unknown_next");
   const context = new FakeContext();

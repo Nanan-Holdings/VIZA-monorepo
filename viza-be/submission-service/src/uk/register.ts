@@ -34,6 +34,11 @@ import {
 } from "./timing.js";
 
 export interface UkRegisterInput {
+  /**
+   * Called with the run's progress (e.g. "uk_page:<slug>") for the applicant's
+   * progress bar. Failures are ignored; reporting never stops the run.
+   */
+  onStage?: (stage: string) => Promise<void> | void;
   applicationId: string;
   applicantId: string;
   /** ISO3 biometrics country for the orchestrator. Required for registration. */
@@ -79,6 +84,13 @@ export async function registerUkAccount(input: UkRegisterInput): Promise<UkRegis
         : "stopped";
     return result;
   };
+  const report = async (stage: string): Promise<void> => {
+    try {
+      await input.onStage?.(stage);
+    } catch {
+      // Progress reporting never stops the run.
+    }
+  };
   let session: Awaited<ReturnType<typeof startUkSession>> | null = null;
 
   try {
@@ -92,6 +104,7 @@ export async function registerUkAccount(input: UkRegisterInput): Promise<UkRegis
     // UK registration mail must be isolated to this application. Creating the
     // alias here also covers runner_job dispatch, which does not pass through
     // the legacy submission_queue processUkItem wrapper.
+    await report("uk_registering");
     const applicationAlias = await ensureApplicationInboxAlias(input.applicationId, input.applicantId);
     const email = applicationAlias.alias;
     const password = generatePassword();
@@ -252,6 +265,7 @@ export async function registerUkAccount(input: UkRegisterInput): Promise<UkRegis
       throw err;
     }
 
+    await report("uk_registered");
     return complete({ status: "registered", email, resumeUrl });
   } finally {
     try {
