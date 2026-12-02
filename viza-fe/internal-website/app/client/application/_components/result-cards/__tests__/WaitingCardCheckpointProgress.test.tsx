@@ -78,6 +78,22 @@ describe("WaitingCard France-Visas checkpoints", () => {
     expect(smoothProgress.serverProgress.at(-1)).toBe(44);
   });
 
+  it("names the UKVI page section and estimates the UK run", () => {
+    render(
+      <WaitingCard
+        status="running"
+        stage="filling_form"
+        serverProgress={10}
+        country="united_kingdom"
+        visaType="UK_STANDARD_VISITOR"
+        queueStage="uk_page:travelDocumentIssueDetails"
+      />,
+    );
+    expect(screen.getByText(/Filling: Passport and nationality \(step \d+ of \d+\)/)).toBeTruthy();
+    expect(screen.getByText(/the whole run usually takes 3–6 minutes/)).toBeTruthy();
+    expect(smoothProgress.serverProgress.at(-1)).toBe(36);
+  });
+
   it("falls back to the phase bar for France stages it does not know", () => {
     render(
       <WaitingCard

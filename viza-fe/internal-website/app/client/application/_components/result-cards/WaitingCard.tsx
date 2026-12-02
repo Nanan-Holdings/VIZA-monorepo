@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 import type { SubmissionResultStatus } from "@/lib/submission-result";
 import { ds160ProgressForStage, type Ds160ProgressPhase } from "@/lib/ds160-progress";
 import { franceProgressForStage } from "@/lib/france-progress";
-import { isDs160VisaType } from "@/lib/submission-queue";
+import { ukProgressForStage } from "@/lib/uk-progress";
+import { isDs160VisaType, isUkStandardVisitorApplication } from "@/lib/submission-queue";
 
 export type SubmissionVisualStatus =
   | "scheduled"
@@ -307,11 +308,12 @@ function WaitingCardBody({
         ? 1
         : 0);
   const reportedPhaseProgress = PHASE_PROGRESS[reportedPhaseIdx] ?? PHASE_PROGRESS[0];
-  // DS-160 and France-Visas runs report the official page they reached: show
-  // that checkpoint, and creep slowly toward (never past) the next one while
-  // the page is filled.
+  // DS-160, France-Visas and UK runs report the official page they reached:
+  // show that checkpoint, and creep slowly toward (never past) the next one
+  // while the page is filled.
   const isDs160Run = isDs160VisaType(visaType);
-  const isCheckpointRun = isDs160Run || isFrance;
+  const isUkRun = isUkStandardVisitorApplication(country, visaType);
+  const isCheckpointRun = isDs160Run || isFrance || isUkRun;
   const runCheckpoint =
     normalizedStatus !== "running"
       ? null
@@ -319,14 +321,16 @@ function WaitingCardBody({
         ? ds160ProgressForStage(queueStage)
         : isFrance
           ? franceProgressForStage(queueStage)
-          : null;
+          : isUkRun
+            ? ukProgressForStage(queueStage)
+            : null;
   const checkpointCreepProgress = useCheckpointCreep(
     runCheckpoint?.progress ?? null,
     runCheckpoint?.ceiling ?? null,
   );
   const showRunNotes =
     isCheckpointRun && (normalizedStatus === "running" || normalizedStatus === "queued");
-  const typicalRunRange = isDs160Run ? "5–10" : "2–5";
+  const typicalRunRange = isDs160Run ? "5–10" : isUkRun ? "3–6" : "2–5";
   const visualServerProgress =
     completeStatus
       ? 100
