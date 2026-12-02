@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getUserVisaPackages } from "@/app/actions/user-package";
 import { DestinationRegionPageClient } from "@/components/client/home/DestinationRegionPageClient";
 import {
+  filterLaunchedVisaDestinations,
   getDisplayVisaDestinationsForRegion,
   getVisaDestinationRegionGroup,
   VISA_DESTINATION_REGION_GROUPS,
@@ -26,7 +27,7 @@ export default async function DestinationRegionPage({ params }: PageProps) {
   return (
     <DestinationRegionPageClient
       region={region}
-      destinations={getDisplayVisaDestinationsForRegion(region.id)}
+      destinations={filterLaunchedVisaDestinations(getDisplayVisaDestinationsForRegion(region.id))}
       initialSelectedPackages={selectedPackages}
     />
   );

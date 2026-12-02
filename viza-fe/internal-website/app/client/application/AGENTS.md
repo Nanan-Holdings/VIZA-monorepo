@@ -54,7 +54,8 @@ Before changing this route, read:
   state. Portal DOM mutations must not trigger synchronous render loops.
   `long-form/__tests__/content-alignment.test.tsx` covers repeated mutations,
   resize updates and observer cleanup.
-- `page.tsx`: route entry and application flow coordinator. It resolves query params, loads draft application state, chooses DB-driven versus fallback steps, and appends supporting-documents/review/status steps.
+- `page.tsx` (the 申请 tab): with any query it redirects to `long-form`; without one it is the chooser (the `/client/status` applications index: applications by country plus the destination picker). Destination pickers open forms through `components/client/use-open-destination-application.tsx`, which asks 继续未完成申请 / 开始新申请 when an unfinished application exists; 开始新申请 posts the `start_fresh` intent to `/api/applications/[id]/new-application` (old row → `cancelled`, fresh draft seeded only from the universal profile).
+- `long-form/page.tsx`: route entry and application flow coordinator. It resolves query params, loads draft application state, chooses DB-driven versus fallback steps, and appends supporting-documents/review/status steps.
   The normal form-context action preloads answers for the exact returned
   application to avoid a duplicate ownership/read round trip. Reuse those
   answers only while the application ID still matches; a newly bootstrapped or

@@ -13,10 +13,11 @@ import { isCountryLaunched } from "@/lib/launched-countries";
 import { DestinationFlag } from "@/components/client/home/DestinationFlag";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import { selectUserVisaDestination } from "@/app/actions/user-package";
-import { buildApplicationLongFormHref } from "@/lib/client/recent-application-form";
+import { useOpenDestinationApplication } from "@/components/client/use-open-destination-application";
 import {
-  VISA_DESTINATION_COUNTRY_GROUPS,
-  VISA_DESTINATION_COUNTRY_REGIONS,
+  LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS,
+  LAUNCHED_VISA_DESTINATION_COUNTRY_REGIONS,
+  getVisaDestinationCountryName,
   getVisaDestinationDescription,
   getVisaDestinationKey,
   getVisaDestinationRegionName,
@@ -103,6 +104,7 @@ export function AddDestinationContent({
   const locale = useLocale();
   const isZh = isChineseLocale(locale);
   const router = useRouter();
+  const { openApplication, dialog: resumeChoiceDialog } = useOpenDestinationApplication();
 
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<string>(ALL_REGIONS);
@@ -115,7 +117,8 @@ export function AddDestinationContent({
 
   const visibleGroups = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return VISA_DESTINATION_COUNTRY_GROUPS.filter(
+    // Only launched destinations are offered; not-launched ones are hidden.
+    return LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS.filter(
       (group) =>
         (region === ALL_REGIONS || group.region === region) &&
         matchesGroup(group, normalizedQuery)
@@ -136,15 +139,16 @@ export function AddDestinationContent({
     }
 
     setPendingDestinationId(destinationItem.id);
-    router.push(
-      buildApplicationLongFormHref({
-        country: destinationItem.country,
-        visaType: destinationItem.visaType,
-      })
-    );
     void (async () => {
+      const selection = selectWithDeadline(destinationItem.id);
       try {
-        const result = await selectWithDeadline(destinationItem.id);
+        const opened = await openApplication({
+          country: destinationItem.country,
+          visaType: destinationItem.visaType,
+          label: `${getVisaDestinationCountryName(destinationItem, locale)} ${getVisaDestinationVisaName(destinationItem, locale)}`,
+        });
+        if (opened.status === "error") setSelectionError(opened.message);
+        const result = await selection;
         if (!result.success)
           setSelectionError(result.error ?? t("selectError"));
       } catch {
@@ -178,7 +182,7 @@ export function AddDestinationContent({
       </label>
 
       <div className="mb-5 flex flex-wrap gap-2">
-        {[ALL_REGIONS, ...VISA_DESTINATION_COUNTRY_REGIONS].map((regionId) => {
+        {[ALL_REGIONS, ...LAUNCHED_VISA_DESTINATION_COUNTRY_REGIONS].map((regionId) => {
           const pressed = region === regionId;
           return (
             <button
@@ -202,6 +206,7 @@ export function AddDestinationContent({
       </div>
 
       {selectionError ? <ClientErrorAlert className="mb-4" message={selectionError} /> : null}
+      {resumeChoiceDialog}
 
       {visibleGroups.length === 0 ? (
         <div className="rounded-2xl border border-[#efefef] bg-white p-10 text-center">

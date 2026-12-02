@@ -1,4 +1,5 @@
 import { matchesSearchText, normalizeSearchText } from "@/lib/utils";
+import { isCountryLaunched } from "@/lib/launched-countries";
 
 export type PopularVisaDestination = {
   id: string;
@@ -1004,14 +1005,55 @@ function regionGroupToDestination(group: VisaDestinationRegionGroup): PopularVis
     kind: "group",
     href: group.href,
     countryCount: destinations.length,
-    searchAliases: destinations.flatMap((destinationItem) => [
-      destinationItem.countryName,
-      destinationItem.countryNameZh,
-      destinationItem.visaName,
-      destinationItem.visaNameZh,
-      ...(destinationItem.searchAliases ?? []),
-    ]),
+    // Only a single-country category group (Indonesia, Vietnam, ...) answers
+    // product searches such as "eTravel". Member country names are never
+    // aliases: a country search must return that country alone, not also the
+    // region that contains it.
+    searchAliases: isSchemaChoiceGroup
+      ? destinations.flatMap((destinationItem) => [
+          destinationItem.visaName,
+          destinationItem.visaNameZh,
+          ...(destinationItem.searchAliases ?? []),
+        ])
+      : [],
   };
+}
+
+function groupMemberDestinations(destinationItem: PopularVisaDestination): PopularVisaDestination[] {
+  if (destinationItem.id === SCHENGEN_GROUP_DESTINATION.id) return SCHENGEN_VISA_DESTINATIONS;
+  if (destinationItem.id.startsWith("region-")) {
+    return getVisaDestinationsForRegion(destinationItem.id.slice("region-".length));
+  }
+  return [];
+}
+
+/**
+ * Whether a client can pick this destination now. A country is pickable when
+ * it is launched (`lib/launched-countries.ts`); a group when at least one of
+ * its member countries is.
+ */
+export function isVisaDestinationLaunched(destinationItem: PopularVisaDestination): boolean {
+  if (destinationItem.kind === "group") {
+    return groupMemberDestinations(destinationItem).some((member) => isCountryLaunched(member.country));
+  }
+  return isCountryLaunched(destinationItem.country);
+}
+
+/**
+ * The pickable subset of a destination list, for every place a client picks a
+ * country. Not-launched countries are left out (no "coming soon" cards), and a
+ * group's count covers only its launched members.
+ */
+export function filterLaunchedVisaDestinations(
+  destinations: readonly PopularVisaDestination[],
+): PopularVisaDestination[] {
+  return destinations.flatMap((destinationItem) => {
+    if (!isVisaDestinationLaunched(destinationItem)) return [];
+    if (destinationItem.kind !== "group") return [destinationItem];
+    const launchedMembers = groupMemberDestinations(destinationItem)
+      .filter((member) => isCountryLaunched(member.country));
+    return [{ ...destinationItem, countryCount: launchedMembers.length }];
+  });
 }
 
 export const VISA_DESTINATION_REGION_GROUPS: VisaDestinationRegionGroup[] = DESTINATION_REGION_INPUTS.map((group) => ({
@@ -1096,9 +1138,21 @@ export const VISA_DESTINATION_COUNTRY_GROUPS: VisaDestinationCountryGroup[] = ((
   return [...groups.values()].sort((a, b) => a.countryName.localeCompare(b.countryName, "en"));
 })();
 
+/** `VISA_DESTINATION_COUNTRY_GROUPS` with only launched products, and no empty countries. */
+export const LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS: VisaDestinationCountryGroup[] =
+  VISA_DESTINATION_COUNTRY_GROUPS.flatMap((group) => {
+    const destinations = filterLaunchedVisaDestinations(group.destinations);
+    return destinations.length > 0 ? [{ ...group, destinations }] : [];
+  });
+
 /** Regions that have at least one country card, in catalogue order. */
 export const VISA_DESTINATION_COUNTRY_REGIONS: string[] = [
   ...new Set(VISA_DESTINATION_COUNTRY_GROUPS.map((group) => group.region)),
+].sort((a, b) => a.localeCompare(b, "en"));
+
+/** Regions that have at least one launched country card. */
+export const LAUNCHED_VISA_DESTINATION_COUNTRY_REGIONS: string[] = [
+  ...new Set(LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS.map((group) => group.region)),
 ].sort((a, b) => a.localeCompare(b, "en"));
 
 const COUNTRY_FLAGS = new Map(

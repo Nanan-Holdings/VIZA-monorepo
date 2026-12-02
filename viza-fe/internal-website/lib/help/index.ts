@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getFormVisaType } from "@/lib/visa-destinations";
 
 /**
  * Help-article registry (CS-004).
@@ -43,7 +44,9 @@ interface ArticleSpec {
 
 export const HELP_ARTICLES: ReadonlyArray<ArticleSpec> = [
   { country: "vietnam", visaType: "VN_E_VISA", title: "Vietnam e-Visa", titleZh: "越南电子签证" },
-  { country: "united_states", visaType: "B1_B2", title: "US DS-160 B1/B2", titleZh: "美国 DS-160 B1/B2" },
+  // The catalogue's single US product (lib/visa-destinations.ts): DS160, shown
+  // as the B1/B2 visitor visa. Legacy B1_B2 rows still match via getFormVisaType.
+  { country: "united_states", visaType: "DS160", title: "United States B1/B2 Visitor Visa", titleZh: "美国 B1/B2 访客签证" },
   { country: "united_kingdom", visaType: "UK_STANDARD_VISITOR", title: "UK Standard Visitor", titleZh: "英国标准访客签证" },
   { country: "european_union", visaType: "EU_SCHENGEN_C_SHORT_STAY", title: "Schengen Short-Stay (Type C)", titleZh: "申根短期停留（C 类）" },
   { country: "australia", visaType: "AU_VISITOR_600", title: "Australia Subclass 600", titleZh: "澳大利亚 600 类访客签证" },
@@ -95,7 +98,9 @@ export function loadHelpArticle(
   locale = "en",
 ): LoadedArticle | null {
   const spec = HELP_ARTICLES.find(
-    (a) => a.country === country && (visaType ? a.visaType === visaType : true),
+    (a) =>
+      a.country === country &&
+      (visaType ? getFormVisaType(a.visaType ?? "") === getFormVisaType(visaType) : true),
   );
   if (!spec) return null;
   const body = readArticleBody(spec.country, locale);

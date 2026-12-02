@@ -12,9 +12,12 @@ import { DestinationFlag } from "@/components/client/home/DestinationFlag";
 import { selectUserVisaDestination } from "@/app/actions/user-package";
 import { readActiveApplicationSelection } from "@/lib/client/active-application-selection";
 import {
+  LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS,
   VISA_DESTINATION_COUNTRY_GROUPS,
   getVisaDestinationKey,
 } from "@/lib/visa-destinations";
+import { isCountryLaunched } from "@/lib/launched-countries";
+import { findUnfinishedApplicationForDestination } from "@/app/actions/visa-application-answers";
 
 const refresh = vi.fn();
 const push = vi.fn();
@@ -27,6 +30,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/app/actions/user-package", () => ({
   selectUserVisaDestination: vi.fn(async () => ({ success: true })),
+}));
+
+vi.mock("@/app/actions/visa-application-answers", () => ({
+  findUnfinishedApplicationForDestination: vi.fn(async () => ({ application: null })),
 }));
 
 vi.mock("next-intl", () => ({
@@ -396,8 +403,34 @@ describe("add destination ordering", () => {
     render(<AddDestinationSection startedKeys={[]} />);
 
     const cardHitAreas = screen.getAllByTestId("destination-card-hit-area");
-    expect(cardHitAreas).toHaveLength(VISA_DESTINATION_COUNTRY_GROUPS.length);
+    expect(cardHitAreas).toHaveLength(LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS.length);
     expect(cardHitAreas[0]).toHaveAccessibleName(/Schengen Area/);
     expect(cardHitAreas[0]).toBeEnabled();
+  });
+
+  it("offers only launched destinations, with no coming-soon cards", () => {
+    render(<AddDestinationSection startedKeys={[]} />);
+
+    expect(screen.queryByText("comingSoon")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Argentina$/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^France$/)).toBeInTheDocument();
+    for (const group of LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS) {
+      for (const destination of group.destinations) {
+        expect(destination.kind === "group" || isCountryLaunched(destination.country)).toBe(true);
+      }
+    }
+  });
+
+  it("opens the form directly when the client has no unfinished application there", async () => {
+    push.mockReset();
+    vi.mocked(findUnfinishedApplicationForDestination).mockResolvedValueOnce({ application: null });
+    render(<AddDestinationSection startedKeys={[]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /^United States: / }));
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/client/application/long-form?country=united_states&visaType=DS160"),
+    );
+    expect(screen.queryByText("continue")).not.toBeInTheDocument();
   });
 });
