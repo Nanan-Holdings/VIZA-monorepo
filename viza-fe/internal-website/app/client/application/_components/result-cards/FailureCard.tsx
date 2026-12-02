@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BrandActionButton } from "@/components/client/brand-action-button";
 import { ClientErrorAlert } from "@/components/client/client-error-alert";
+import { RestartApplicationBlock, franceRestartCopy } from "./RestartApplicationBlock";
 import { isChineseLocale } from "@/lib/i18n/locale";
 import { getDs160PhotoSubmissionErrorMessage } from "@/lib/ds160-photo-contract";
 import type { SubmissionMode } from "@/lib/submission-queue";
@@ -454,6 +455,14 @@ export function FailureCard({
               </a>
             </Button>
           </div>
+        )}
+
+        {showFranceAccount && applicationId && (
+          <RestartApplicationBlock
+            applicationId={applicationId}
+            copy={franceRestartCopy(isZh)}
+            testId="fr-restart-application"
+          />
         )}
       </CardContent>
     </Card>

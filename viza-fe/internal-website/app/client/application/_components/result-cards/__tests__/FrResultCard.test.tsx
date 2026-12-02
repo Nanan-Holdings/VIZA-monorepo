@@ -70,6 +70,22 @@ describe("FrResultCard next-steps guide link", () => {
     expect(checklist.querySelectorAll("ol > li")).toHaveLength(5);
   });
 
+  it("offers abandoning a run that stopped before anything was filed, not a filed one", () => {
+    const { unmount } = render(
+      <FrResultCard
+        applicationId="viza-application-id"
+        result={{ ...savedResult, status: "stopped_at_pay", officialStatus: "draft_prefilled", applicationReference: "" }}
+      />,
+    );
+    expect(screen.getByTestId("fr-restart-application")).toHaveTextContent("放弃并开始新申请");
+    expect(screen.queryByTestId("fr-new-application")).not.toBeInTheDocument();
+    unmount();
+
+    render(<FrResultCard applicationId="viza-application-id" result={submittedResult} />);
+    expect(screen.queryByTestId("fr-restart-application")).not.toBeInTheDocument();
+    expect(screen.getByTestId("fr-new-application")).toBeInTheDocument();
+  });
+
   it("hides the guide before anything exists on France-Visas", () => {
     render(<FrResultCard applicationId="viza-application-id" result={dryRunResult} />);
     expect(screen.queryByTestId("fr-handover")).not.toBeInTheDocument();

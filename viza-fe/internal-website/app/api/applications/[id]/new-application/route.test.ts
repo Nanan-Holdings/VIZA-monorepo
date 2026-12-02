@@ -896,6 +896,43 @@ describe("createNewUsApplication for a UK visitor application", () => {
     expect(result).toMatchObject({ status: 409, error: "Only a submitted application can be used to start a new application" });
   });
 
+  it("abandons a France application whose run failed and copies it into a new draft", async () => {
+    const abandon = query({ data: [{ id: "fr-id" }], error: null });
+    const create = query({ data: { id: "new-fr-id" }, error: null });
+    tables({
+      applicant_profiles: [query({ data: { id: "profile-id" }, error: null })],
+      applications: [
+        query({
+          data: {
+            id: "fr-id",
+            applicant_id: "profile-id",
+            country: "france",
+            visa_type: "EU_SCHENGEN_C_SHORT_STAY",
+            visa_package_id: null,
+            status: "processing",
+            submission_result_status: "failed",
+            submission_result: { error: "France-Visas step5 rejected advance" },
+          },
+          error: null,
+        }),
+        abandon,
+        query({ data: null, error: null }),
+        create,
+      ],
+      submission_queue: [query({ data: [], error: null })],
+      visa_application_answers: [
+        query({ data: [{ field_name: "sponsor_name", value_text: "CHEN Jijun", value_json: null }], error: null }),
+        query({ data: null, error: null }),
+      ],
+      application_documents: [query({ data: [], error: null })],
+    });
+
+    const result = await createNewUsApplication("user-id", "fr-id");
+
+    expect(result).toEqual({ applicationId: "new-fr-id", country: "france", visaType: "EU_SCHENGEN_C_SHORT_STAY", status: 201 });
+    expect(abandon.update).toHaveBeenCalledWith(expect.objectContaining({ status: "cancelled" }));
+  });
+
   it("restores the old application when the new draft cannot be created", async () => {
     const abandon = query({ data: [{ id: "uk-id" }], error: null });
     const restore = query({ data: null, error: null });
