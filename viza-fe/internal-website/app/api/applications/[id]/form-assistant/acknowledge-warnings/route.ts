@@ -48,7 +48,7 @@ export async function POST(
   const validation = session?.last_check_json as {
     validationId?: string;
     errors?: unknown[];
-    warnings?: Array<{ code?: string }>;
+    warnings?: Array<{ code?: string; fieldNames?: unknown }>;
   } | null;
   if (!session || validation?.validationId !== validationId) {
     return Response.json({ error: "Validation is stale. Run the final check again." }, { status: 409 });
@@ -73,11 +73,17 @@ export async function POST(
     return Response.json({ error: "Answers changed and must be checked again." }, { status: 409 });
   }
   const expectedCodes = (validation.warnings ?? []).map((warning) => warning.code).filter(Boolean) as string[];
-  const currentCodes = currentCheck.warnings.map((warning) => warning.code);
+  // A code alone is ambiguous once several fields can raise the same warning
+  // (e.g. `suspicious_answer`), so the acknowledged set must still match the
+  // current answers field by field.
+  const warningKey = (warning: { code?: string; fieldNames?: unknown }) =>
+    `${warning.code ?? ""}:${Array.isArray(warning.fieldNames) ? warning.fieldNames.join(",") : ""}`;
+  const expectedKeys = (validation.warnings ?? []).map(warningKey).sort();
+  const currentKeys = currentCheck.warnings.map(warningKey).sort();
   if (
     expectedCodes.some((code) => !warningCodes.includes(code))
-    || expectedCodes.length !== currentCodes.length
-    || expectedCodes.some((code) => !currentCodes.includes(code))
+    || expectedKeys.length !== currentKeys.length
+    || expectedKeys.some((key, index) => key !== currentKeys[index])
   ) {
     return Response.json({ error: "All warnings must be handled before review." }, { status: 409 });
   }

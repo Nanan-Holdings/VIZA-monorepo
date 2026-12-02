@@ -488,6 +488,37 @@ describe("FormFillingAssistant", () => {
     await waitFor(() => expect(within(conversation).getByRole("button", { name: "Keep these answers and continue" })).toBeEnabled());
   });
 
+  it("requires a suspicious answer to be double-checked before final review", async () => {
+    const suspiciousName = {
+      id: "suspicious_answer:surname",
+      fieldName: "surname",
+      message: "Surname is “123”, which doesn't look like a real name. Please double-check it.",
+      severity: "warning" as const,
+    };
+    const { props, rerender } = renderAssistant({
+      missingFields: [],
+      validationResult: { errors: [], warnings: [suspiciousName], warningsAcknowledged: false },
+    });
+    const conversation = screen.getByRole("log", { name: "Form filling assistant conversation" });
+
+    expect(within(conversation).getByText(suspiciousName.message)).toBeInTheDocument();
+    expect(within(conversation).queryByRole("button", { name: "Review final answers" })).not.toBeInTheDocument();
+    fireEvent.click(within(conversation).getByRole("button", { name: "Keep these answers and continue" }));
+    await waitFor(() => expect(props.onAcknowledgeWarnings).toHaveBeenCalledOnce());
+    expect(props.onGoToReview).not.toHaveBeenCalled();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <FormFillingAssistant
+          {...props}
+          validationResult={{ errors: [], warnings: [suspiciousName], warningsAcknowledged: true }}
+        />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(within(conversation).getByRole("button", { name: "Go to final review" }));
+    await waitFor(() => expect(props.onGoToReview).toHaveBeenCalledOnce());
+  });
+
   it("sends only explicit text submissions", () => {
     const { props } = renderAssistant();
     const textarea = screen.getByRole("textbox", { name: "Message for the form filling assistant" });

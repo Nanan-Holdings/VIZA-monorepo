@@ -801,3 +801,104 @@ describe("validateApplicationAnswers", () => {
     );
   });
 });
+
+describe("suspicious answer warnings", () => {
+  const textField = (
+    fieldName: string,
+    label: string,
+    overrides: Partial<WizardStep["fields"][number]> = {},
+  ): WizardStep["fields"][number] => ({
+    id: fieldName,
+    visaType: "DS160",
+    fieldName,
+    label,
+    fieldType: "text",
+    required: false,
+    stepNumber: 1,
+    stepName: "Personal",
+    displayOrder: 1,
+    placeholder: null,
+    validationRules: null,
+    options: null,
+    conditionalLogic: null,
+    ...overrides,
+  });
+  const personalSteps: WizardStep[] = [{
+    stepNumber: 1,
+    stepName: "Personal",
+    fields: [
+      textField("surname", "Surname"),
+      textField("given_names", "Given names"),
+      textField("father_surname", "Father's surname"),
+      textField("place_of_birth", "Place of birth"),
+      textField("home_address_city", "City"),
+      textField("occupation_description", "Occupation", { fieldType: "textarea" }),
+      textField("surname_at_birth_different", "Different surname at birth?", {
+        fieldType: "radio",
+        options: ["yes", "no"],
+      }),
+    ],
+  }];
+  const check = (answers: Record<string, string>, locale = "en") =>
+    validateApplicationAnswers({ steps: personalSteps, answers, visaType: "DS160", locale });
+
+  it("asks the applicant to double-check nonsense names, cities and punctuation-only answers", () => {
+    const result = check({
+      surname: "123",
+      given_names: "Wei2",
+      father_surname: "...",
+      place_of_birth: "Beijing 100000",
+      home_address_city: "Paris",
+      occupation_description: "?? --",
+    });
+
+    expect(result.errors).toEqual([]);
+    expect(result.warnings.filter((issue) => issue.code === "suspicious_answer").map((issue) => issue.fieldNames))
+      .toEqual([["surname"], ["given_names"], ["father_surname"], ["place_of_birth"], ["occupation_description"]]);
+    expect(result.warnings[0].message).toBe(
+      "Surname is “123”, which doesn't look like a real name. Please double-check it.",
+    );
+    expect(result.warnings[3].message).toContain("City names don't usually contain numbers");
+  });
+
+  it("localises the warning in Chinese", () => {
+    const result = check({ surname: "123", home_address_city: "上海1" }, "zh-CN");
+
+    expect(result.warnings.map((issue) => issue.message)).toEqual([
+      expect.stringContaining("“123”，看起来不像真实姓名，请再核对一下。"),
+      expect.stringContaining("城市名称通常不包含数字"),
+    ]);
+  });
+
+  it("accepts real names in Chinese, with accents, hyphens and apostrophes", () => {
+    for (const answers of <Array<Record<string, string>>>[
+      { surname: "张", given_names: "三丰", place_of_birth: "北京" },
+      { surname: "Müller-Lüdenscheidt", given_names: "José María", place_of_birth: "São Paulo" },
+      { surname: "O'Brien", given_names: "Anne-Marie", home_address_city: "Saint-Étienne" },
+      { surname: "NGUYEN", given_names: "Thi Mai", occupation_description: "Engineer, 5 years" },
+    ]) {
+      expect(check(answers).warnings).toEqual([]);
+    }
+  });
+
+  it("checks every repeat instance and ignores option-backed and empty answers", () => {
+    const repeatSteps: WizardStep[] = [{
+      ...personalSteps[0],
+      fields: [
+        textField("other_name_surname", "Other surname", {
+          validationRules: { repeat_group: "other_names", max_items: 3 },
+        }),
+        personalSteps[0].fields[6],
+      ],
+    }];
+    const result = validateApplicationAnswers({
+      steps: repeatSteps,
+      answers: { other_name_surname: "Li", other_name_surname__2: "007", surname_at_birth_different: "no" },
+      visaType: "DS160",
+    });
+
+    expect(result.warnings).toEqual([
+      expect.objectContaining({ code: "suspicious_answer", fieldNames: ["other_name_surname__2"] }),
+    ]);
+  });
+});
