@@ -1370,6 +1370,10 @@ const COMMON_FIELD_QUESTIONS: Record<string, { zh: string; en: string }> = {
     zh: "你申请多少份许可？",
     en: "How many permits are you requesting?",
   },
+  visa_type_requested: {
+    zh: "这次要申请哪一种签证？请在下面的选项中选一个。",
+    en: "Which visa are you applying for this time? Please pick one of the options below.",
+  },
 };
 
 const TURN_ACKNOWLEDGEMENTS = {
@@ -1503,6 +1507,10 @@ function genericFieldQuestion(field: VisaFormFieldRow, label: string, locale: st
       return `请确认以下陈述是否符合你的情况：“${label.trim()}”`;
     }
     if (booleanChoiceField(field)) return `请确认“${label.trim()}”是否符合你的情况。`;
+    if ((field.fieldType === "radio" || field.fieldType === "select") && (field.options?.length ?? 0) > 0) {
+      // "你的申请单次或多次入境电子签证是什么？" reads badly; ask the applicant to pick instead.
+      return `请选择“${label.trim().replace(/[。.]$/, "")}”。`;
+    }
     if (field.fieldType === "textarea") return `${label}是什么？请简要说明。`;
     return directFieldQuestion(label, locale);
   }

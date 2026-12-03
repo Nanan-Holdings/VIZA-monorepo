@@ -520,6 +520,10 @@ export function DigitalArrivalCardResultCard({ result }: { result: DigitalArriva
               ? (isZh
                 ? "韩国电子入境卡已在官网成功提交，官方确认页和申请编号已保存。"
                 : result.portalResponseSummary)
+            : result.country === "MY"
+              ? isZh
+                ? "马来西亚 MDAC 官网已确认收到你的入境卡。"
+                : "The Malaysia MDAC portal confirmed it received your arrival card."
             : result.country === "PH"
               ? isZh
                 ? "菲律宾 eTravel 官网已确认提交。请保存下方官方确认页截图；如果本次记录包含独立 QR，二维码会优先显示在参考号旁。"
@@ -542,6 +546,33 @@ export function DigitalArrivalCardResultCard({ result }: { result: DigitalArriva
                 )
               : result.errorDetails?.message || result.portalResponseSummary}
         </p>
+        {successful && result.country === "MY" ? (
+          <div className="space-y-2 rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 text-sm">
+            <p className="font-semibold text-foreground">
+              {isZh ? "接下来请检查确认邮件" : "Next: check your confirmation email"}
+            </p>
+            <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+              <li>
+                {isZh
+                  ? "马来西亚移民局会把 MDAC 确认邮件发到你填写的邮箱，通常几分钟内到达，也请看看垃圾邮件文件夹。"
+                  : "Malaysia Immigration emails the MDAC confirmation to the address you entered. It usually arrives within minutes; check your spam folder too."}
+              </li>
+              <li>
+                {isZh
+                  ? "打开邮件，核对姓名、护照号码、入境日期和航班信息是否与护照及行程一致。"
+                  : "Open it and check that your name, passport number, arrival date and flight match your passport and trip."}
+              </li>
+              <li>
+                {isZh
+                  ? "如果 30 分钟后仍未收到，或内容有误，请点下方“再次提交”重新填写，或在帮助中心联系我们。"
+                  : "If nothing arrives within 30 minutes, or something is wrong, use “Submit again” below to redo it, or contact us from the Help Center."}
+              </li>
+            </ol>
+            <a href="/client/help" className="inline-block text-xs font-medium text-primary underline underline-offset-2">
+              {isZh ? "打开帮助中心" : "Open the Help Center"}
+            </a>
+          </div>
+        ) : null}
         {result.country === "PH" ? (
           <p className="text-xs leading-5 text-muted-foreground">
             {isZh

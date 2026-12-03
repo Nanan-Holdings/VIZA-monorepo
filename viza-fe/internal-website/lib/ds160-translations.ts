@@ -1442,6 +1442,11 @@ function generateChineseFromText(text: string): string | null {
 
 function getChineseExampleForField(fieldName?: string, fallbackExample?: string): string {
   const normalizedField = fieldName?.toLowerCase() ?? "";
+  // Codes and numbers ("86", "+60", "10001") read the same in any language;
+  // never swap them for a place name just because the field mentions a country.
+  const trimmedExample = fallbackExample?.trim() ?? "";
+  if (/^\+?[\d][\d\s()-]*$/.test(trimmedExample)) return trimmedExample;
+  if (/(country|calling|dial|phone)_?code/.test(normalizedField)) return "86";
   if (normalizedField.includes("surname") || normalizedField.includes("family_name")) return "张";
   if (normalizedField.includes("given") || normalizedField.includes("first_name")) return "小明";
   if (normalizedField.includes("full_name") || normalizedField.includes("native")) return "张小明";
