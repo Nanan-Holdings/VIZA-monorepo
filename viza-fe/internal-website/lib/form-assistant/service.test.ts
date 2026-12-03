@@ -93,6 +93,26 @@ describe("cross-country assistant question grammar", () => {
     }, "en", product)).toBe(expected);
   });
 
+  it("asks the Vietnam entry-type question naturally instead of 你的…是什么", () => {
+    const entryType = {
+      ...field("visa_type_requested", "Type of visa requested", "申请单次或多次入境电子签证"),
+      fieldType: "radio",
+      options: [{ text: "Single-entry", value: "single" }, { text: "Multiple-entry", value: "multiple" }],
+    } as VisaFormFieldRow;
+    const vietnam = { country: "vietnam", visaType: "VN_E_VISA" };
+    expect(buildFormAssistantFieldQuestion(entryType, "zh-CN", vietnam)).toBe("这次要申请哪一种签证？请在下面的选项中选一个。");
+    expect(buildFormAssistantFieldQuestion(entryType, "en", vietnam)).toBe("Which visa are you applying for this time? Please pick one of the options below.");
+  });
+
+  it("asks Chinese choice questions as a pick, not 你的…是什么", () => {
+    const purpose = {
+      ...field("trip_purpose_choice", "Purpose of trip", "入境目的"),
+      fieldType: "select",
+      options: ["Tourism", "Business"],
+    } as VisaFormFieldRow;
+    expect(buildFormAssistantFieldQuestion(purpose, "zh-CN", product)).toBe("请选择“入境目的”。");
+  });
+
   it("keeps legal declarations in the inline confirmation flow", () => {
     expect(buildFormAssistantFieldQuestion({
       ...field("truth_declaration", "I certify that this declaration is true and correct.", "本人确认声明真实无误。"),

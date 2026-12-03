@@ -747,6 +747,29 @@ describe("DigitalArrivalCardResultCard", () => {
     );
   });
 
+  it("tells Malaysia MDAC applicants what email to expect and what to do if it is missing", () => {
+    const result: DigitalArrivalCardSubmissionResult = {
+      country: "MY",
+      visaType: "MY_MDAC_ARRIVAL_CARD",
+      status: "submitted",
+      mode: "live_assisted",
+      provider: "malaysia_mdac_live",
+      applicationId: "my-application-id",
+      submitted: true,
+      referenceNumber: null,
+      portalUrl: "https://imigresen-online.imi.gov.my/mdac/main",
+      portalResponseSummary: "Malaysia MDAC official portal returned a submission confirmation.",
+      artifacts: { screenshots: [], qrCodes: [], logs: [], traces: [] },
+    };
+
+    render(<DigitalArrivalCardResultCard result={result} />);
+
+    expect(screen.getByText("马来西亚 MDAC 官网已确认收到你的入境卡。")).toBeInTheDocument();
+    expect(screen.getByText("接下来请检查确认邮件")).toBeInTheDocument();
+    expect(screen.getByText(/如果 30 分钟后仍未收到，或内容有误/)).toBeInTheDocument();
+    expect(screen.queryByText(/official portal returned a submission confirmation/)).not.toBeInTheDocument();
+  });
+
   it("uses Chinese Korea success copy and an authoritative issue number", () => {
     const result: DigitalArrivalCardSubmissionResult = {
       country: "KR",
