@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export const CLIENT_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
+export const CLIENT_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
 export const CLIENT_LAST_ACTIVITY_KEY = "viza-client-last-activity";
 
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;

@@ -17,7 +17,8 @@ describe("useIdleLogout", () => {
     vi.useRealTimers();
   });
 
-  it("signs out once after 10 minutes without activity", () => {
+  it("signs out once after an hour without activity", () => {
+    expect(CLIENT_IDLE_TIMEOUT_MS).toBe(60 * 60_000);
     const onIdle = vi.fn();
     renderHook(() => useIdleLogout({ enabled: true, onIdle }));
 
@@ -35,9 +36,10 @@ describe("useIdleLogout", () => {
     const onIdle = vi.fn();
     renderHook(() => useIdleLogout({ enabled: true, onIdle }));
 
-    vi.advanceTimersByTime(8 * 60_000);
+    const mostOfTimeout = CLIENT_IDLE_TIMEOUT_MS - 2 * 60_000;
+    vi.advanceTimersByTime(mostOfTimeout);
     window.dispatchEvent(new KeyboardEvent("keydown"));
-    vi.advanceTimersByTime(8 * 60_000);
+    vi.advanceTimersByTime(mostOfTimeout);
     expect(onIdle).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(3 * 60_000);
@@ -48,9 +50,10 @@ describe("useIdleLogout", () => {
     const onIdle = vi.fn();
     renderHook(() => useIdleLogout({ enabled: true, onIdle }));
 
-    vi.advanceTimersByTime(8 * 60_000);
+    const mostOfTimeout = CLIENT_IDLE_TIMEOUT_MS - 2 * 60_000;
+    vi.advanceTimersByTime(mostOfTimeout);
     window.localStorage.setItem(CLIENT_LAST_ACTIVITY_KEY, String(Date.now()));
-    vi.advanceTimersByTime(8 * 60_000);
+    vi.advanceTimersByTime(mostOfTimeout);
     expect(onIdle).not.toHaveBeenCalled();
   });
 
