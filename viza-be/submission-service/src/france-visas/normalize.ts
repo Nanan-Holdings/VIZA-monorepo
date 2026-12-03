@@ -210,6 +210,25 @@ const COUNTRY_NAME_TO_A3: Record<string, string> = {
   france: "FRA",
   "french republic": "FRA",
   法国: "FRA",
+  // CLDR calls these "Hong Kong SAR China" / "中国香港特别行政区", but applicants
+  // and the portal's own lists store the short forms.
+  "hong kong": "HKG",
+  "hong kong sar": "HKG",
+  "hong kong sar china": "HKG",
+  香港: "HKG",
+  中国香港: "HKG",
+  macau: "MAC",
+  macao: "MAC",
+  "macau sar": "MAC",
+  "macao sar": "MAC",
+  "macao sar china": "MAC",
+  澳门: "MAC",
+  中国澳门: "MAC",
+  taiwan: "TWN",
+  "taiwan china": "TWN",
+  "taiwan province of china": "TWN",
+  台湾: "TWN",
+  中国台湾: "TWN",
 };
 
 export function toFvCountryCode(code: string | null | undefined, field: string): string {
@@ -250,6 +269,8 @@ function countryNameIndex(): Map<string, string> {
       if (name && name !== a2) index.set(countryNameKey(name), a3);
     }
   }
+  // Aliases use the same spacing/punctuation-insensitive key ("Hong Kong SAR, China").
+  for (const [name, a3] of Object.entries(COUNTRY_NAME_TO_A3)) index.set(countryNameKey(name), a3);
   countryNames = index;
   return index;
 }

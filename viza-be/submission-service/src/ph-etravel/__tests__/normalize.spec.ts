@@ -103,6 +103,24 @@ test("normalizePhEtravelPortalPayload maps VIZA answers into official eTravel pa
   assert.equal(payload.customs.hasCurrencyOverThreshold, false);
 });
 
+test("normalizePhEtravelPortalPayload keeps the whole one-line home address beside line 1", () => {
+  const base = basePayload();
+  const payload = normalizePhEtravelPortalPayload(
+    basePayload({
+      countrySpecific: {
+        ...base.countrySpecific,
+        country_of_residence: "HK",
+        residence_address_line1: "Flat 3 8 Hoi Ting Road",
+        home_address: "Flat 3, 8 Hoi Ting Road, Yau Ma Tei",
+      },
+    }),
+    { now: new Date("2026-06-12T08:00:00+08:00") },
+  );
+  assert.equal(payload.residenceAddressLine1, "Flat 3 8 Hoi Ting Road");
+  assert.equal(payload.residenceAddressLine2, null);
+  assert.equal(payload.residenceFullAddress, "Flat 3, 8 Hoi Ting Road, Yau Ma Tei");
+});
+
 test("normalizePhEtravelPortalPayload keeps Special Flight as UI state and maps only its detail key", () => {
   const payload = normalizePhEtravelPortalPayload(basePayload({
     countrySpecific: {

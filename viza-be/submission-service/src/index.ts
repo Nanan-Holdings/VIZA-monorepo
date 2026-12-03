@@ -243,6 +243,7 @@ import {
   SgacPortalValidationError,
 } from "./sgac";
 import { evaluateSgacSubmissionWindow } from "./sgac/date-window";
+import { emptySgacPayloadSummary, sgacPayloadSummary, type SgacPayloadSummary } from "./sgac/payload-summary";
 import {
   MDAC_OFFICIAL_PORTAL_URL,
   MdacPortalValidationError,
@@ -6283,10 +6284,38 @@ async function processAuItem(item: SubmissionQueueItem): Promise<void> {
   }
 }
 
+/**
+ * Summary of the applicant's mapped SGAC payload for a scheduled result. The
+ * mapping is the live run's; only when it cannot be built does the summary
+ * fall back to nulls, so the result card never shows a fabricated value.
+ */
+async function loadScheduledSgacPayloadSummary(
+  applicationId: string,
+  answers: Record<string, string>,
+): Promise<SgacPayloadSummary> {
+  const arrivalDate = answers.arrival_date ?? answers.intended_arrival_date;
+  try {
+    const { profile, application } = await loadApplicantData(applicationId);
+    const provider = getCountrySubmissionProvider(application.country, application.visa_type);
+    if (!provider || provider.countryCode !== "SG" || application.visa_type !== "SG_ARRIVAL_CARD") {
+      return emptySgacPayloadSummary(arrivalDate);
+    }
+    const payload = provider.mapToSubmissionPayload(
+      buildCountrySubmissionApplication(profile, application, answers),
+      { dryRun: true, idempotencyKey: `sgac-scheduled-summary:${applicationId}` },
+    );
+    return sgacPayloadSummary(payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[sgac] Scheduled payload summary unavailable for ${applicationId}: ${message.slice(0, 200)}`);
+    return emptySgacPayloadSummary(arrivalDate);
+  }
+}
+
 function buildScheduledSgacResult(input: {
   applicationId: string;
-  arrivalDate: string | null | undefined;
   earliestSubmissionDate: string;
+  payloadSummary: SgacPayloadSummary;
 }): SgArrivalCardSubmissionResult & { scheduledFor: string } {
   return {
     country: "SG",
@@ -6303,13 +6332,7 @@ function buildScheduledSgacResult(input: {
       `ICA accepts SG Arrival Card submissions within three days including arrival day. This application is scheduled for ${input.earliestSubmissionDate}.`,
     scheduledFor: input.earliestSubmissionDate,
     artifacts: { screenshots: [], pdfs: [], logs: [], traces: [] },
-    payloadSummary: {
-      arrivalDate: input.arrivalDate ?? null,
-      purposeOfTravel: null,
-      modeOfTravel: null,
-      transportNumber: null,
-      accommodationAddressProvided: false,
-    },
+    payloadSummary: input.payloadSummary,
   };
 }
 
@@ -6470,8 +6493,8 @@ async function enqueueSgacLiveAfterDryRun(
       item.application_id,
       buildScheduledSgacResult({
         applicationId: item.application_id,
-        arrivalDate: answers.arrival_date ?? answers.intended_arrival_date,
         earliestSubmissionDate: window.earliestSubmissionDate,
+        payloadSummary: await loadScheduledSgacPayloadSummary(item.application_id, answers),
       }),
       "scheduled",
     );
@@ -6651,8 +6674,8 @@ async function promoteSgacScheduledIfDue(item: SubmissionQueueItem): Promise<Sub
       item.application_id,
       buildScheduledSgacResult({
         applicationId: item.application_id,
-        arrivalDate: answers.arrival_date ?? answers.intended_arrival_date,
         earliestSubmissionDate: window.earliestSubmissionDate,
+        payloadSummary: await loadScheduledSgacPayloadSummary(item.application_id, answers),
       }),
       "scheduled",
     );
@@ -7051,18 +7074,7 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
       dryRun: false,
       idempotencyKey: `sgac-live:${item.id}`,
     });
-    const payloadSummary = {
-      purposeOfTravel: payload.countrySpecific.purpose_of_travel ?? payload.trip.purpose ?? null,
-      arrivalDate: payload.trip.arrivalDate ?? null,
-      modeOfTravel: payload.countrySpecific.mode_of_travel ?? null,
-      transportNumber:
-        payload.countrySpecific.transport_number ??
-        payload.countrySpecific.vehicle_number ??
-        payload.countrySpecific.cruise_name ??
-        payload.countrySpecific.vessel_name ??
-        null,
-      accommodationAddressProvided: Boolean(payload.countrySpecific.accommodation_address?.trim()),
-    };
+    const payloadSummary = sgacPayloadSummary(payload);
     lastPayloadSummary = payloadSummary;
 
     if (!validation.ok) {
