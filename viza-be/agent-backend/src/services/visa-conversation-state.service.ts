@@ -88,6 +88,19 @@ function uniqueCountries(
   );
 }
 
+/**
+ * A Hong Kong SAR passport, in the ways applicants actually write it:
+ * 香港护照, 港护照, 特区护照, 香港特区护照, HK passport, HKSAR passport,
+ * Hong Kong (SAR) passport.  特区 alone is read as the HKSAR unless it is
+ * written as the Macao SAR (澳门特区).
+ */
+const HKSAR_PASSPORT_PATTERN =
+  /(?:持有|持|拿|用)?\s*(?:中国香港特别行政区|香港特别行政区|中国香港|香港特区|香港|港|(?<!澳门|澳)特区|hong\s*kong(?:\s+special\s+administrative\s+region|\s+sar)?|hksar|\bhk(?:\s*sar)?)\s*(?:的)?\s*(?:普通|ordinary|regular)?\s*(?:护照|passport)/iu;
+
+function mentionsHongKongPassport(message: string): boolean {
+  return HKSAR_PASSPORT_PATTERN.test(message);
+}
+
 function normalizeFreeTextCountry(value: string): string {
   const trimmed = value.trim().replace(/^在/, '').replace(/的$/, '').trim();
   if (!trimmed) return trimmed;
@@ -209,9 +222,7 @@ function inferTripPurpose(message: string): TripPurpose | null {
   // user still needs to state whether this is tourism, work, study, etc.
   if (
     /(?:波兰|poland)/iu.test(normalized) &&
-    /(?:香港(?:特别行政区|特区)?|中国香港|hong kong(?: sar)?|hksar).{0,20}(?:护照|passport)/iu.test(
-      normalized
-    )
+    mentionsHongKongPassport(normalized)
   ) {
     return null;
   }
@@ -237,13 +248,16 @@ function inferPassportType(message: string): PassportType | null {
   // HKG route.  Treat the ordinary passport wording as explicit enough while
   // retaining the existing requirement to distinguish diplomatic/service/
   // travel-document cases above.
-  if (/(香港(?:特别行政区|特区)?|中国香港|hong kong(?: sar)?|hksar).{0,20}(?:护照|passport)/iu.test(message)) {
+  if (mentionsHongKongPassport(message)) {
     return 'ordinary';
   }
   return null;
 }
 
 function extractNationality(message: string): string | null {
+  // Checked before the generic "<X>护照" capture, which would otherwise read
+  // 港护照 / HK passport / "with an HKSAR passport" as an unknown country.
+  if (mentionsHongKongPassport(message)) return 'Hong Kong';
   if (/(中国(?:普通)?护照|中国国籍|我是中国人|chinese (?:ordinary )?passport|chinese citizen)/i.test(message)) {
     return 'China';
   }
@@ -270,7 +284,7 @@ function extractNationality(message: string): string | null {
 
 function stripPassportCountryMentions(message: string): string {
   return message.replace(
-    /(?:持有|持|拿|用)?\s*(?:中国香港特别行政区|香港特别行政区|中国香港|香港特区|香港|hong kong special administrative region|hong kong sar|hong kong|hksar)\s*(?:的)?\s*(?:普通|ordinary|regular)?\s*(?:护照|passport)/giu,
+    new RegExp(HKSAR_PASSPORT_PATTERN.source, 'giu'),
     ' '
   );
 }
