@@ -1091,9 +1091,9 @@ function ReportPage({ copy, report, onRetry }: { copy: InterviewCopy; report: In
               ))}
             </div>
             <div>
-              <div className="text-[11px] font-semibold text-red-600 mb-2.5">{copy.report.improvementsTitle}</div>
+              <div className="text-[11px] font-semibold text-[#185FA5] mb-2.5">{copy.report.improvementsTitle}</div>
               {report.improvements.map((imp, i) => (
-                <div key={i} className="border-l-[2.5px] border-red-500 rounded-[0_6px_6px_0] bg-red-50 px-3 py-2.5 mb-2 text-[12px] text-[#3d3d3d] leading-relaxed">{imp}</div>
+                <div key={i} className="border-l-[2.5px] border-[#185FA5] rounded-[0_6px_6px_0] bg-blue-50 px-3 py-2.5 mb-2 text-[12px] text-[#3d3d3d] leading-relaxed">{imp}</div>
               ))}
             </div>
           </div>
