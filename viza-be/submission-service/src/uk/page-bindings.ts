@@ -30,6 +30,7 @@ import {
   ukPickCorrespondenceAddressSame,
   ukSelectCountry,
   ukSelectOption,
+  UkRadioFillError,
 } from "./fillers";
 
 export type UkPageFiller = (page: Page, answers: Record<string, string>) => Promise<void>;
@@ -503,16 +504,31 @@ export const UK_PAGE_FILLERS: Record<string, UkPageFiller> = {
   },
 
   // preferredLanguage radio + details textbox when Other.
+  // Stored answers are lowercase option values ("english", "other"), or a
+  // language name typed by the applicant; match case-insensitively.
   spokenLanguagePreference: async (page, a) => {
-    const lang = a["preferred_spoken_language_label"] ?? a["preferred_spoken_language"];
+    const lang = (a["preferred_spoken_language_label"] ?? a["preferred_spoken_language"])?.trim();
     if (!lang) return;
-    if (lang !== "English" && !a["preferred_spoken_language_details"]?.trim()) {
+    const key = lang.toLowerCase();
+    const namedRadio = key === "english" ? "English" : key === "welsh" ? "Welsh" : null;
+    if (namedRadio) {
+      try {
+        await ukPickRadio(page, "preferredLanguage", namedRadio);
+        return;
+      } catch (err) {
+        // A page without a Welsh radio takes Welsh as an "Other" language.
+        const welshUnlisted =
+          namedRadio === "Welsh" && err instanceof UkRadioFillError && err.diagnosticCode === "radio_option_unmatched";
+        if (!welshUnlisted) throw err;
+      }
+    }
+    const details =
+      a["preferred_spoken_language_details"]?.trim() || (key === "other" ? "" : namedRadio ?? lang);
+    if (!details) {
       throw new Error("UK spoken-language preference requires the specific language when Other is selected");
     }
-    await ukPickRadio(page, "preferredLanguage", lang === "English" ? "English" : "Other");
-    if (lang !== "English") {
-      await ukFillText(page, "details", a["preferred_spoken_language_details"]);
-    }
+    await ukPickRadio(page, "preferredLanguage", "Other");
+    await ukFillText(page, "details", details);
   },
 
   purposeOfVisitForVV: async (page, a) => {

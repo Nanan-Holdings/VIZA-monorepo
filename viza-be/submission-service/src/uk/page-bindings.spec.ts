@@ -419,15 +419,18 @@ class FakeHomePage {
   public readonly checked = new Set<string>();
   public readonly values = new Map<string, string>();
 
+  public constructor(private readonly languages: readonly string[] = ["English", "Other"]) {}
+
+  public async waitForTimeout(): Promise<void> {}
+
   public locator(selector: string): FakeHomeList | FakeHomeControl {
     if (selector.includes('input[type="radio"][name="yesNo"]')) {
       return new FakeHomeControl(this, selector.includes('[value="false"]') ? "yesNo_false" : "yesNo_true");
     }
     if (selector === 'input[type="radio"][name="preferredLanguage"]') {
-      return new FakeHomeList([
-        new FakeHomeControl(this, "preferredLanguage_english", "English"),
-        new FakeHomeControl(this, "preferredLanguage_other", "Other"),
-      ]);
+      return new FakeHomeList(
+        this.languages.map((label) => new FakeHomeControl(this, `preferredLanguage_${label.toLowerCase()}`, label)),
+      );
     }
     if (selector === 'input[type="radio"][name="ownershipCategory"]') {
       return new FakeHomeList([
@@ -442,8 +445,7 @@ class FakeHomePage {
         ownershipCategory_own: "I own it",
         ownershipCategory_rent: "I rent it",
         ownershipCategory_other: "Other",
-        preferredLanguage_english: "English",
-        preferredLanguage_other: "Other",
+        ...Object.fromEntries(this.languages.map((label) => [`preferredLanguage_${label.toLowerCase()}`, label])),
       };
       return new FakeHomeControl(this, labelMatch[1]!, labels[labelMatch[1]!]);
     }
@@ -537,6 +539,36 @@ test("UKVI spoken-language page fills the specified language when Other is selec
   });
   assert.equal(page.values.get("details"), "Mandarin Chinese");
   assert.deepEqual([...page.checked], ["preferredLanguage_other"]);
+});
+
+test("UKVI spoken-language page selects English for the stored lowercase answer", async () => {
+  for (const answer of ["english", "English", " ENGLISH "]) {
+    const page = new FakeHomePage();
+    await UK_PAGE_FILLERS.spokenLanguagePreference!(asHomePage(page), { preferred_spoken_language: answer });
+    assert.deepEqual([...page.checked], ["preferredLanguage_english"], answer);
+    assert.equal(page.values.get("details"), undefined);
+  }
+});
+
+test("UKVI spoken-language page selects the Welsh radio when the page offers one", async () => {
+  const page = new FakeHomePage(["English", "Welsh", "Other"]);
+  await UK_PAGE_FILLERS.spokenLanguagePreference!(asHomePage(page), { preferred_spoken_language: "welsh" });
+  assert.deepEqual([...page.checked], ["preferredLanguage_welsh"]);
+  assert.equal(page.values.get("details"), undefined);
+});
+
+test("UKVI spoken-language page enters Welsh under Other when the page has no Welsh radio", async () => {
+  const page = new FakeHomePage();
+  await UK_PAGE_FILLERS.spokenLanguagePreference!(asHomePage(page), { preferred_spoken_language: "Welsh" });
+  assert.deepEqual([...page.checked], ["preferredLanguage_other"]);
+  assert.equal(page.values.get("details"), "Welsh");
+});
+
+test("UKVI spoken-language page picks Other and fills a named non-English language", async () => {
+  const page = new FakeHomePage();
+  await UK_PAGE_FILLERS.spokenLanguagePreference!(asHomePage(page), { preferred_spoken_language: "Cantonese" });
+  assert.deepEqual([...page.checked], ["preferredLanguage_other"]);
+  assert.equal(page.values.get("details"), "Cantonese");
 });
 
 test("UKVI home page requires months and ownership before saving", async () => {

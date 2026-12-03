@@ -47,6 +47,9 @@ export interface PhEtravelPortalPayload {
   residenceAddress: string | null;
   residenceAddressLine1?: string | null;
   residenceAddressLine2?: string | null;
+  /** The applicant's one-line home address, kept whole so foreign-residence
+   * onboarding can read its district/city part even when line 1 is set. */
+  residenceFullAddress?: string | null;
   occupation: string;
   dateOfBirth: string;
   sex: string;
@@ -810,6 +813,13 @@ export function normalizePhEtravelPortalPayload(
         answers.home_address_line2,
       ]),
     ].filter(Boolean).join(", ") || null,
+    residenceFullAddress: firstText([
+      answers.home_address,
+      answers.residential_address,
+      answers.residence_address,
+      answers.address,
+      payload.personal.address,
+    ]) || null,
     occupation: requireFirstText(
       [answers.occupation, answers.current_occupation, payload.personal.occupation],
       "occupation",

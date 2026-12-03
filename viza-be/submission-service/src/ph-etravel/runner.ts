@@ -405,18 +405,103 @@ function formatUsDate(isoDate: string): string {
   return `${month}/${day}/${year}`;
 }
 
+// Chinese SARs and Taiwan come before the China rule: their stored names
+// ("Hong Kong SAR China") would otherwise select mainland China.
+const PH_ETRAVEL_REGION_OPTIONS: ReadonlyArray<{ match: RegExp; text: string; option: RegExp }> = [
+  { match: /^(?:hk|hkg)$|hong\s*kong|香港/i, text: "Hong Kong", option: /hong\s*kong/i },
+  { match: /^(?:mo|mac)$|maca[ou]|澳门/i, text: "Maca", option: /maca[ou]/i },
+  { match: /^(?:tw|twn)$|taiwan|台湾/i, text: "Taiwan", option: /taiwan/i },
+];
+
+function phEtravelRegionOption(value: string): { text: string; option: RegExp } | undefined {
+  const normalized = value.trim();
+  return PH_ETRAVEL_REGION_OPTIONS.find((region) => region.match.test(normalized));
+}
+
 function countryOptionPattern(value: string): RegExp {
   const normalized = value.trim();
+  const region = phEtravelRegionOption(normalized);
+  if (region) return region.option;
   if (/china|chinese|cn|chn/i.test(normalized)) return /china|chinese/i;
   if (/singapore|sg|sgp/i.test(normalized)) return /singapore/i;
-  return new RegExp(normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  return new RegExp(phEtravelCountryOptionText(normalized).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 }
+
+let englishRegionNames: Intl.DisplayNames | null = null;
 
 export function phEtravelCountryOptionText(value: string): string {
   const normalized = value.trim();
+  const region = phEtravelRegionOption(normalized);
+  if (region) return region.text;
   if (/china|chinese|cn|chn/i.test(normalized)) return "China";
   if (/singapore|sg|sgp/i.test(normalized)) return "Singapore";
+  // eGovPH lists countries by English name; a bare alpha-2 code matches nothing.
+  if (/^[a-z]{2}$/i.test(normalized)) {
+    englishRegionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
+    const name = englishRegionNames.of(normalized.toUpperCase());
+    if (name && name.toUpperCase() !== normalized.toUpperCase()) return name;
+  }
   return normalized;
+}
+
+export type PhEtravelResidenceInputKind = "street" | "addressLine2" | "locality" | "postal";
+
+export interface PhEtravelResidenceInput {
+  index: number;
+  /** Visible label, placeholder, aria-label and name, joined. Page metadata only. */
+  descriptor: string;
+  name: string;
+  required: boolean;
+  filled: boolean;
+  combobox: boolean;
+}
+
+/** Which applicant value a free-text eGovPH residence input takes. */
+export function classifyPhEtravelResidenceInput(
+  input: Pick<PhEtravelResidenceInput, "descriptor" | "name" | "combobox">,
+): PhEtravelResidenceInputKind | null {
+  if (input.combobox || /_code$/i.test(input.name)) return null;
+  const descriptor = input.descriptor;
+  if (/e-?mail|mobile|phone|contact\s*number/i.test(descriptor)) return null;
+  if (/zip|postal|post\s*code/i.test(descriptor)) return "postal";
+  if (/address\s*line\s*2|address2/i.test(descriptor)) return "addressLine2";
+  if (/house|bldg|street|address\s*line\s*1|address1/i.test(descriptor)) return "street";
+  if (/city|state|province|district|municipality|region|town|locality/i.test(descriptor)) return "locality";
+  if (/address/i.test(descriptor)) return "street";
+  return null;
+}
+
+/**
+ * The district/city part of a one-line foreign address ("Flat 3, 8 Hoi Ting
+ * Road, Yau Ma Tei" → "Yau Ma Tei"): the last comma part once bare postal
+ * codes and the country name are dropped. A single remaining part is the
+ * street itself, so the country's display name is used instead — which is
+ * also what the place is called for Hong Kong, Macao or Singapore.
+ */
+export function phEtravelForeignResidenceLocality(
+  fullAddress: string | null | undefined,
+  countryOfResidence: string,
+): string {
+  const country = phEtravelCountryOptionText(countryOfResidence);
+  const countryPattern = countryOptionPattern(countryOfResidence);
+  const parts = (fullAddress ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/^\d{3,10}$/.test(part) && !countryPattern.test(part));
+  return parts.length > 1 ? parts.at(-1) ?? country : country;
+}
+
+/** Bare postal code from a one-line address ("…, 018956"), if it has one. */
+export function phEtravelResidencePostalCode(fullAddress: string | null | undefined): string | null {
+  const part = (fullAddress ?? "").split(",").map((item) => item.trim()).find((item) => /^\d{3,10}$/.test(item));
+  return part ?? null;
+}
+
+/** Human-readable names of required residence inputs that are still empty. */
+export function phEtravelUnfilledResidenceFields(inputs: readonly PhEtravelResidenceInput[]): string[] {
+  return inputs
+    .filter((input) => input.required && !input.filled)
+    .map((input) => input.descriptor.split(" | ")[0]?.replace(/\s*\*\s*$/, "").trim() || input.name || "unnamed field");
 }
 
 function sexOptionPattern(value: string): RegExp {
@@ -1237,6 +1322,84 @@ async function chooseDropdownOption(
   return true;
 }
 
+/** Visible free-text inputs on the eGovPH residence step (page metadata, no values). */
+async function readEgovResidenceInputs(page: Page): Promise<PhEtravelResidenceInput[]> {
+  return page.evaluate(() => {
+    const textOf = (element: Element | null | undefined): string =>
+      (element?.textContent ?? "").replace(/\s+/g, " ").trim();
+    const labelFor = (control: HTMLInputElement | HTMLTextAreaElement): string => {
+      const explicit = control.id ? document.querySelector(`label[for="${CSS.escape(control.id)}"]`) : null;
+      if (textOf(explicit)) return textOf(explicit);
+      if (textOf(control.closest("label"))) return textOf(control.closest("label"));
+      const labelledBy = control.getAttribute("aria-labelledby");
+      if (labelledBy && textOf(document.getElementById(labelledBy))) return textOf(document.getElementById(labelledBy));
+      let container = control.parentElement;
+      for (let depth = 0; container && depth < 3; depth += 1, container = container.parentElement) {
+        const label = container.querySelector("label");
+        if (textOf(label)) return textOf(label);
+      }
+      return "";
+    };
+    const skippedTypes = new Set(["hidden", "radio", "checkbox", "file", "submit", "button", "search", "image", "reset"]);
+    const controls = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"));
+    return controls.flatMap((control, index) => {
+      if (control instanceof HTMLInputElement && skippedTypes.has(control.type)) return [];
+      if (control.disabled || control.getClientRects().length === 0) return [];
+      const style = getComputedStyle(control);
+      if (style.display === "none" || style.visibility === "hidden") return [];
+      const label = labelFor(control);
+      return [{
+        index,
+        descriptor: [label, control.placeholder, control.getAttribute("aria-label") ?? "", control.name]
+          .filter(Boolean)
+          .join(" | "),
+        name: control.name,
+        required: control.required || control.getAttribute("aria-required") === "true" || /\*\s*$/.test(label),
+        filled: control.value.trim().length > 0,
+        combobox: control.readOnly
+          || control.getAttribute("role") === "combobox"
+          || control.hasAttribute("aria-haspopup")
+          || control.hasAttribute("aria-autocomplete"),
+      }];
+    });
+  }).catch(() => []);
+}
+
+/**
+ * Foreign residence has no PH province/city/barangay cascade; fill whatever
+ * free-text inputs eGovPH shows from the one-line home address.
+ */
+async function fillForeignResidenceInputs(
+  page: Page,
+  payload: PhEtravelPortalPayload,
+  streetAddress: string,
+  logs: string[],
+): Promise<void> {
+  const fullAddress = payload.residenceFullAddress || payload.residenceAddress;
+  const locality = phEtravelForeignResidenceLocality(fullAddress, payload.countryOfResidence);
+  const values: Record<PhEtravelResidenceInputKind, string | null> = {
+    street: fullAddress || streetAddress,
+    addressLine2: payload.residenceAddressLine2 || locality,
+    locality,
+    postal: phEtravelResidencePostalCode(fullAddress),
+  };
+  const filled: string[] = [];
+  for (const input of await readEgovResidenceInputs(page)) {
+    if (input.filled) continue;
+    const kind = classifyPhEtravelResidenceInput(input);
+    const value = kind ? values[kind] : null;
+    if (!kind || !value) continue;
+    const ok = await page
+      .locator("input, textarea")
+      .nth(input.index)
+      .fill(value, { timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (ok) filled.push(`${kind}:${input.name || "unnamed"}`);
+  }
+  logs.push(`ph_etravel_egov_foreign_residence_inputs_filled ${JSON.stringify(filled)}`);
+}
+
 async function completeEgovPermanentResidenceOnboarding(
   page: Page,
   payload: PhEtravelPortalPayload,
@@ -1319,6 +1482,9 @@ async function completeEgovPermanentResidenceOnboarding(
   if (payload.residenceAddressLine2) {
     await fillVisibleByPlaceholder(page, /address line 2/i, payload.residenceAddressLine2);
   }
+  if (!isPhilippineResidence) {
+    await fillForeignResidenceInputs(page, payload, streetAddress, logs);
+  }
   const selectedResidenceValues = await page.evaluate(() => Object.fromEntries(
     ["country_code", "province_code", "municipality_code", "barangay_code", "street"]
       .map((name) => [
@@ -1328,14 +1494,27 @@ async function completeEgovPermanentResidenceOnboarding(
   )).catch(() => ({}));
   logs.push(`ph_etravel_egov_residence_values ${JSON.stringify(selectedResidenceValues)}`);
 
-  if (!choseCountry || !choseProvince || !choseCity || !choseBarangay || !filledAddress) {
-    logs.push(`ph_etravel_egov_residence_precheck_incomplete ${JSON.stringify({
-      choseCountry,
-      choseProvince,
-      choseCity,
-      choseBarangay,
-      filledAddress,
-    })}`);
+  // Stop before Next: a click with empty required inputs only yields the
+  // portal's generic "fill out all required fields" banner.
+  const unfilledFields = [...new Set([
+    ...(choseCountry ? [] : ["Permanent Country of Residence"]),
+    ...(choseProvince ? [] : ["Province"]),
+    ...(choseCity ? [] : ["City/Municipality"]),
+    ...(choseBarangay ? [] : ["Barangay"]),
+    ...(filledAddress ? [] : ["House No./Bldg./Street"]),
+    ...phEtravelUnfilledResidenceFields(await readEgovResidenceInputs(page)),
+  ])];
+  if (unfilledFields.length > 0) {
+    logs.push(`ph_etravel_egov_residence_precheck_incomplete ${JSON.stringify({ unfilledFields })}`);
+    screenshots.push(await saveScreenshot(page, "egov-residence-unfilled", logs));
+    throw new PhEtravelPortalError(
+      `Official eGovPH permanent-residence onboarding stopped before Next; required field not filled: ${unfilledFields.join(", ")}.`,
+      {
+        code: "ph_etravel_egov_residence_required_fields_remaining",
+        screenshotPaths: screenshots,
+        portalSummary: text.slice(0, 700),
+      },
+    );
   }
 
   const clickedContinue = await clickFirstEnabledAvailable(page, [
