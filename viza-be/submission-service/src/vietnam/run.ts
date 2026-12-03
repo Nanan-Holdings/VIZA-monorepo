@@ -808,7 +808,20 @@ async function fillVietnamApplicationOnce(
     const reviewAdvance = await advanceVietnamToReview(page, stepTimeoutMs, options.executionContext);
     reviewBlockers = reviewAdvance.blockers;
     lastSnapshot = await readVietnamPortalSnapshot(page, failedRequests.length, mainRequestFailed);
-    const reviewState = classifyVietnamPortalSnapshot(lastSnapshot);
+    let reviewState = classifyVietnamPortalSnapshot(lastSnapshot);
+    if (options.applicantHandoff && reviewAdvance.advanced && !isVietnamApplicantHandoffState(reviewState)) {
+      // After Next the SPA briefly unmounts the form while the review route
+      // loads its assets; that shell classifies as apply_now_visible. Wait for
+      // the real review checkpoint instead of judging the shell (2026-12-02
+      // production run failed as registration_code_not_found on the shell).
+      const settleDeadline = Date.now() + VIETNAM_REVIEW_SETTLE_TIMEOUT_MS;
+      while (Date.now() < settleDeadline && !isVietnamApplicantHandoffState(reviewState)) {
+        options.executionContext?.assertOwned();
+        await page.waitForTimeout(1_000);
+        lastSnapshot = await readVietnamPortalSnapshot(page, failedRequests.length, mainRequestFailed);
+        reviewState = classifyVietnamPortalSnapshot(lastSnapshot);
+      }
+    }
     if (options.applicantHandoff && isVietnamApplicantHandoffState(reviewState)) {
       // The review CAPTCHA + Next is the official submit. Leave it, and every
       // later payment step, to the applicant in this same session.
@@ -1344,6 +1357,9 @@ async function fillVietnamApplicationOnce(
  * applicant: the review CAPTCHA / final confirmation (nothing submitted yet),
  * or, if the portal skipped the CAPTCHA, the registration-code / payment page.
  */
+/** How long a handoff run waits for the review checkpoint after Next before giving up. */
+export const VIETNAM_REVIEW_SETTLE_TIMEOUT_MS = 60_000;
+
 export function isVietnamApplicantHandoffState(state: VietnamPortalStateId): boolean {
   return (
     state === "captcha_visible" ||
