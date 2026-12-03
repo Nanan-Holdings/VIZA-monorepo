@@ -2126,15 +2126,6 @@ export function TravelPlannerForm({
           >
             {copy.confirmCountry}
           </Button>
-          <Button
-            className="w-full"
-            disabled={busy || isLoadingCountryOptions || countries.length === 0}
-            onClick={submitCountries}
-            size="sm"
-            variant="outline"
-          >
-            {copy.noMoreCountries}
-          </Button>
         </div>
       )}
 
@@ -2177,15 +2168,6 @@ export function TravelPlannerForm({
             size="sm"
           >
             {copy.confirmCity}
-          </Button>
-          <Button
-            className="w-full"
-            disabled={busy || isLoadingCityOptions || cities.length === 0}
-            onClick={submitCities}
-            size="sm"
-            variant="outline"
-          >
-            {copy.noMoreCities}
           </Button>
         </div>
       )}

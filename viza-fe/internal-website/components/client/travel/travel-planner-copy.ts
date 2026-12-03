@@ -12,14 +12,12 @@ export type TravelPlannerCopy = {
   chooseCountry: string;
   customCountryPlaceholder: string;
   confirmCountry: string;
-  noMoreCountries: string;
   chooseCitiesAfterCountry: string;
   loadingCity: string;
   chooseCity: string;
   customCityPlaceholder: string;
   loadedCityCount: (count: string) => string;
   confirmCity: string;
-  noMoreCities: string;
   selectedDestinations: (destinations: string, suffix?: string) => string;
   addDestinations: string;
   destinationsDone: string;
@@ -173,14 +171,12 @@ const EN: TravelPlannerCopy = {
   chooseCountry: "Select countries (multiple allowed)",
   customCountryPlaceholder: "Enter other countries (comma-separated)",
   confirmCountry: "Confirm countries",
-  noMoreCountries: "No more countries",
   chooseCitiesAfterCountry: "Select a country first, then choose cities",
   loadingCity: "Loading cities…",
   chooseCity: "Select cities (multiple allowed)",
   customCityPlaceholder: "Enter other cities (comma-separated)",
   loadedCityCount: (count) => `Cities loaded: ${count}`,
   confirmCity: "Confirm cities",
-  noMoreCities: "No more cities",
   selectedDestinations: (destinations, suffix = "") => `Selected destinations: ${destinations}${suffix}`,
   addDestinations: "Add more destinations",
   destinationsDone: "These destinations are enough",
@@ -335,14 +331,12 @@ const ZH: TravelPlannerCopy = {
   chooseCountry: "请选择国家（可多选）",
   customCountryPlaceholder: "输入其他国家（可填写多个，用逗号分隔）",
   confirmCountry: "确认国家",
-  noMoreCountries: "没有其他国家了",
   chooseCitiesAfterCountry: "请先选择国家，再选择城市",
   loadingCity: "正在加载城市…",
   chooseCity: "请选择城市（可多选）",
   customCityPlaceholder: "输入其他城市（可填写多个，用逗号分隔）",
   loadedCityCount: (count) => `已加载城市：${count}`,
   confirmCity: "确认城市",
-  noMoreCities: "没有其他城市了",
   selectedDestinations: (destinations, suffix = "") => `已选目的地：${destinations}${suffix}`,
   addDestinations: "继续添加目的地",
   destinationsDone: "以上就是全部目的地",
