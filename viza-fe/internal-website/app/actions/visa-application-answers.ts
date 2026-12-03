@@ -56,7 +56,7 @@ import {
   JP_VJW_PAYLOAD_VALIDATION_ERROR_CODE,
   shouldResetJpVjwPreflightAfterAnswerSave,
 } from "@/lib/application-submission-display";
-import { hasSuccessfulFormSubmission } from "@/lib/form-assistant/submission-readonly";
+import { hasSuccessfulFormSubmission, isSubmissionInFlight } from "@/lib/form-assistant/submission-readonly";
 import {
   isQaDryRunPurpose,
   isSyntheticQaValue,
@@ -877,6 +877,12 @@ async function saveDynamicAnswersOnce(
       submissionResult: app.submission_result,
     })) {
       return { error: "Application is already submitted and read-only" };
+    }
+    if (isSubmissionInFlight({
+      submissionResultStatus: app.submission_result_status,
+      submissionResult: app.submission_result,
+    })) {
+      return { error: "A submission is in progress; pause or cancel it before changing answers" };
     }
     answers = clearExampleAnswers(
       sanitizeUkPlaceholderAnswers(answers, app.visa_type)

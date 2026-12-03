@@ -1682,7 +1682,7 @@
       "scanFallbackManual": "改为手动输入",
       "scanPrivacyNote": "扫描件经加密传输,仅用于识别,提交后即删除。",
       "scanNoDraft": "无法启动草稿申请。请刷新页面后重试。",
-      "scanWrongFormat": "请上传 JPG、PNG 或 WEBP 格式图片。",
+      "scanWrongFormat": "请上传 JPG、PNG、WEBP 或 PDF 文件。",
       "scanTooLarge": "图片过大 — 请使用小于 8 MB 的图片。",
       "scanNotAuthenticated": "请重新登录以扫描护照。",
       "scanPassportNumber": "护照号码",

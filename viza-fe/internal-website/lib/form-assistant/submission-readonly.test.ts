@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FormAssistantState } from "@/types/form-assistant";
 import {
   hasSuccessfulFormSubmission,
+  isSubmissionInFlight,
   toSubmittedFormAssistantProgress,
   toSubmittedFormAssistantState,
 } from "./submission-readonly";
@@ -164,5 +165,23 @@ describe("hasSuccessfulFormSubmission", () => {
       completed: 32,
       total: 32,
     });
+  });
+});
+
+describe("isSubmissionInFlight", () => {
+  it("locks while the stored status is waiting or processing", () => {
+    expect(isSubmissionInFlight({ submissionResultStatus: "processing", submissionResult: null })).toBe(true);
+    expect(isSubmissionInFlight({ submissionResultStatus: "waiting", submissionResult: null })).toBe(true);
+  });
+
+  it("does not lock scheduled, failed or finished submissions", () => {
+    expect(isSubmissionInFlight({ submissionResultStatus: "scheduled", submissionResult: { status: "scheduled" } })).toBe(false);
+    expect(isSubmissionInFlight({ submissionResultStatus: "needs_attention", submissionResult: { status: "running" } })).toBe(false);
+    expect(isSubmissionInFlight({ submissionResultStatus: "submitted", submissionResult: null })).toBe(false);
+  });
+
+  it("falls back to the payload status when no stored status exists", () => {
+    expect(isSubmissionInFlight({ submissionResultStatus: null, submissionResult: { status: "running" } })).toBe(true);
+    expect(isSubmissionInFlight({ submissionResultStatus: null, submissionResult: { status: "failed" } })).toBe(false);
   });
 });

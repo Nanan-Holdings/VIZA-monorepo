@@ -389,7 +389,9 @@ function ruleRequiresAcceptance(field: VisaFormFieldRow): boolean {
   return rules?.mustBeTrue === true || requiredExpectedAnswer(field) !== null;
 }
 
-const HISTORICAL_DATE_CONTEXT = /(^|_)(birth|born|issue|issued|previous|prior|history|historical|past|last_visit)(_|$)/;
+// "visit" covers travel-history groups such as schengen_visit_arrival or
+// other_country_visit_arrival; every *_visit_* date in the schema is a past trip.
+const HISTORICAL_DATE_CONTEXT = /(^|_)(birth|born|issue|issued|previous|prior|history|historical|past|last_visit|visit|visits)(_|$)/;
 const TRAVEL_ARRIVAL_DATE_CONTEXT = /(^|_)(arrival|entry)(_|$)/;
 
 /**
@@ -419,6 +421,20 @@ export function isUpcomingTravelDateField(field: VisaFormFieldRow): boolean {
   return TRAVEL_ARRIVAL_DATE_CONTEXT.test(fieldName) ||
     officialKey === "arrival_date" ||
     officialKey === "entry_date";
+}
+
+const STAY_DEPARTURE_FIELD = /^(.*(?:^|_)(?:visit|visits|stay|accommodation)(?:_.*)?)_departure((?:_date)?)$/;
+
+/**
+ * For a departure date that closes a visit or stay (schengen_visit_departure,
+ * prior_ph_visit_departure_date, uk_accommodation_departure_date, ...) returns
+ * the matching arrival field name. Flight fields are deliberately excluded:
+ * a flight departs before it arrives.
+ */
+export function pairedStayArrivalFieldName(fieldName: string): string | null {
+  const match = fieldName.trim().toLowerCase().match(STAY_DEPARTURE_FIELD);
+  if (!match) return null;
+  return `${match[1]}_arrival${match[2]}`;
 }
 
 function isoCalendarDate(value: Date): string {

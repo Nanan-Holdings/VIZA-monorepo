@@ -61,6 +61,34 @@ export function hasSuccessfulFormSubmission(input: {
   return SUCCESSFUL_RESULT_STATUSES.has(storedStatus);
 }
 
+const IN_FLIGHT_RESULT_STATUSES = new Set([
+  "waiting",
+  "processing",
+  "queued",
+  "pending",
+  "running",
+  "in_progress",
+  "submitting",
+]);
+
+/**
+ * True while a submission job is queued or running. The answers it reads must
+ * not change underneath it, so the form is locked until it finishes, fails or
+ * is cancelled. Scheduled jobs (e.g. SG Arrival Card) stay editable because
+ * they read the answers only when their submission window opens.
+ */
+export function isSubmissionInFlight(input: {
+  submissionResultStatus?: string | null;
+  submissionResult: unknown;
+}): boolean {
+  const storedStatus = normalize(input.submissionResultStatus);
+  const payloadStatus = normalize(asRecord(input.submissionResult)?.status);
+  // The stored column is the normalized lifecycle; when it says the job ended
+  // (or is only scheduled), a stale payload status must not keep the lock.
+  if (storedStatus) return IN_FLIGHT_RESULT_STATUSES.has(storedStatus);
+  return IN_FLIGHT_RESULT_STATUSES.has(payloadStatus);
+}
+
 /**
  * A successful submission is historical evidence, not a draft that should be
  * revalidated against today's date. Keep the saved conversation while showing

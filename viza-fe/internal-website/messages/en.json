@@ -3049,7 +3049,7 @@
       "scanFallbackManual": "Type it manually instead",
       "scanPrivacyNote": "Your scan is encrypted in transit, used only for extraction, and removed after submission.",
       "scanNoDraft": "Couldn't start a draft application. Reload the page and try again.",
-      "scanWrongFormat": "Please upload a JPG, PNG, or WEBP image.",
+      "scanWrongFormat": "Please upload a JPG, PNG, WEBP or PDF file.",
       "scanTooLarge": "Image is too large — please use one under 8 MB.",
       "scanNotAuthenticated": "Please sign in again to scan your passport.",
       "scanPassportNumber": "Passport number",

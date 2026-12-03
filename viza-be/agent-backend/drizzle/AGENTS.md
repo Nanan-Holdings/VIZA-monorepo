@@ -865,3 +865,10 @@ B211A drafts to `ID_C1_TOURIST` (B211A has no form fields, so they opened an
 empty form; answers are kept) and points the `visa_type` defaults at
 `ID_C1_TOURIST`. Archived B211A applications stay as history; idempotent. Keep
 `20261203110000_finish_indonesia_b211a_retirement.sql` byte-identical.
+
+`0241_passport_issuing_place_wording.sql` changes the Chinese passport issuer
+labels for PH eTravel (arrival and departure), Visit Japan Web and Kenya eTA
+from "护照签发国家" / "护照签发机关 / 国家" to "护照签发地", because Hong Kong,
+Macao and Taiwan are not countries. Only `validation_rules.label_zh` changes;
+idempotent. Keep `20261203120000_passport_issuing_place_wording.sql`
+byte-identical.
