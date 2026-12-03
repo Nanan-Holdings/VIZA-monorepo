@@ -8,7 +8,7 @@ import Logo from "../ui/Logo";
 import { Close, Menu, User } from "../ui/Icons";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-export type HeaderTab = "destinations" | "arrivalCards" | "guides" | "news" | "about" | "contact";
+export type HeaderTab = "destinations" | "arrivalCards" | "guides" | "news" | "product" | "about" | "contact";
 
 type NavItem = { id: HeaderTab; href: string | { pathname: string; hash: string } };
 
@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { id: "arrivalCards", href: "/arrival-cards" },
   { id: "guides", href: "/guides" },
   { id: "news", href: "/blog" },
+  { id: "product", href: "/product" },
   { id: "about", href: "/about" },
   { id: "contact", href: "/contact" },
 ];
@@ -36,7 +37,7 @@ function RollText({ children }: { children: string }) {
 /**
  * Site header from the Framer Navbar: logo, text links 88px after it, language and sign in on the right.
  * Sticky; slides away on scroll down and back on scroll up, turning white once the page has moved.
- * Below 1200px the links fold into a full-screen menu (Framer's phone menu), since six links, the
+ * Below 1200px the links fold into a full-screen menu (Framer's phone menu), since seven links, the
  * language menu and sign in do not fit the tablet width.
  */
 export default function SiteHeader({ active }: { active?: HeaderTab }) {

@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "@/navigation";
 import "./apply.css";
 import "./apply-ds.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -958,11 +957,6 @@ export default function ApplyClient() {
             </div>
           </div>
 
-          <div className="sum-eta">
-            <div className="lab">{tA("guaranteedBy")}</div>
-            <div className="val" id="sumEta">{tA("etaStandard")}</div>
-          </div>
-
           <div className="price-row"><span className="k">{tA("vizaService")}</span><span className="v">{tA("totalFree")}</span></div>
           <div className="price-row"><span className="k">{tA("govFee")}</span><span className="v">{govFeeLabel}</span></div>
 
@@ -979,15 +973,6 @@ export default function ApplyClient() {
         </aside>
 
       </div>
-
-      <Link className="help-bubble" id="helpBubble" href="/contact">
-        <img src="https://i.pravatar.cc/64?img=47" alt=""/>
-        <div>
-          <div className="ht">{tA("helpOnline")}</div>
-          <div className="hs">{tA("helpTap")}</div>
-        </div>
-        <span className="pulse"></span>
-      </Link>
 
       <div className="actions">
         <div className="actions-inner">

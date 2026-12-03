@@ -315,16 +315,12 @@
     "headsUp": "Let op:",
     "headsUpBody": "als de overheid van {country} kosten voor het visum rekent, betaal je die rechtstreeks aan hen. VIZA int dat bedrag nooit en rekent er geen opslag op.",
     "yourApp": "Je aanvraag",
-    "guaranteedBy": "Gegarandeerde levering uiterlijk",
     "govFee": "Overheidskosten",
     "expressUpgrade": "Express-upgrade",
     "total": "Totaal",
     "footEncrypted": "End-to-end versleuteld. VIZA rekent je niets voor deze aanvraag.",
-    "helpOnline": "Priya is online",
-    "helpTap": "Tik om te chatten met je VIZA-consultant",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
-    "etaStandard": "12 mei 2026, 8:00 SGT",
     "failTitle": "We konden dat document niet lezen",
     "failNotPassport": "Dit lijkt geen pasfotopagina van een paspoort. Upload een foto van de pagina met je foto en persoonsgegevens.",
     "failUnreadable": "Geen van de verplichte velden kon worden gelezen. Maak de foto opnieuw bij goed licht, met de hele pasfotopagina plat en scherp.",
@@ -377,40 +373,7 @@
     "ppFoot": "Bijgewerkt voor mei 2026 · Bron: IATA Timatic",
     "noMatch": "Geen paspoorten gevonden voor “{q}”",
     "filters": {
-      "delivery": "Levering van het visum",
-      "type": "Soort visum",
-      "documents": "Documenten",
-      "dates": "Reisdata"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Op elk moment",
-        "Binnen 24 uur",
-        "Binnen 3 dagen",
-        "Binnen 1 week",
-        "Binnen 1 maand"
-      ],
-      "type": [
-        "Alle soorten",
-        "Toerist",
-        "Zakelijk",
-        "Werk",
-        "Student",
-        "Digitale nomade"
-      ],
-      "documents": [
-        "Alle documenten",
-        "Minimaal (alleen paspoort)",
-        "Standaard",
-        "Uitgebreid pakket"
-      ],
-      "dates": [
-        "Kies data",
-        "Deze week",
-        "Deze maand",
-        "Over 3 maanden",
-        "Over 6 maanden"
-      ]
+      "type": "Soort visum"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Melden van kwetsbaarheden · open voor alle onderzoekers",
       "title": "Iets gevonden?<br></br><em>Dat horen we graag.</em>",
       "p1": "De veiligheid van onze gebruikers en partners gaat boven alles. Denk je een echte kwetsbaarheid in VIZA-diensten te hebben gevonden, vertel het ons dan rechtstreeks. We werken respectvol en snel met je samen aan een oplossing.",
-      "p2": "Mail je bevindingen naar <strong>security@viza.it.com</strong>. We bevestigen de ontvangst binnen één werkdag, ook als het een bekende kwestie blijkt of buiten het bereik valt.",
+      "p2": "Mail je bevindingen naar <strong>hongyu_chen@u.nus.edu</strong>. We bevestigen de ontvangst binnen één werkdag, ook als het een bekende kwestie blijkt of buiten het bereik valt.",
       "meta": {
         "ack": {
           "k": "Bevestigd binnen",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Mail security@viza.it.com",
+      "ctaEmail": "Mail hongyu_chen@u.nus.edu",
       "ctaScope": "Lees het bereik",
       "terminal": {
-        "title": "conceptmelding · security@viza.it.com",
+        "title": "conceptmelding · hongyu_chen@u.nus.edu",
         "l1": "# melding van kwetsbaarheid",
         "typeKey": "type:",
         "typeVal": "authenticatie-omzeiling",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Updates van het programma",
-          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact op via security@viza.it.com <em>voordat</em> je verdergaat.",
+          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact op via hongyu_chen@u.nus.edu <em>voordat</em> je verdergaat.",
           "meta": "laatst herzien · mei 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Bericht versturen",
       "sending": "Versturen",
       "success": "Bedankt, je bericht is binnen. We antwoorden per e-mail.",
-      "error": "We konden je bericht niet versturen. Probeer het opnieuw of mail naar sales@kelin.studio.",
+      "error": "We konden je bericht niet versturen. Probeer het opnieuw of mail naar hongyu_chen@u.nus.edu.",
       "consent": "Door te versturen ga je akkoord met ons <privacy>Privacybeleid</privacy> en onze <terms>Voorwaarden</terms>."
     },
     "gallery": {

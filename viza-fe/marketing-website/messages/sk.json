@@ -315,16 +315,12 @@
     "headsUp": "Pozor:",
     "headsUpBody": "ak vláda krajiny {country} účtuje poplatok za vízum, platíte ho priamo jej. VIZA túto sumu nikdy nevyberá ani nenavyšuje.",
     "yourApp": "Vaša žiadosť",
-    "guaranteedBy": "Garantované doručenie do",
     "govFee": "Správny poplatok",
     "expressUpgrade": "Expresné vylepšenie",
     "total": "Spolu",
     "footEncrypted": "Šifrované od začiatku do konca. VIZA vám za túto žiadosť nič neúčtuje.",
-    "helpOnline": "Priya je online",
-    "helpTap": "Klepnutím začnete chat so svojím konzultantom VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Zadarmo",
-    "etaStandard": "12. mája 2026, 8:00 SGT",
     "failTitle": "Tento doklad sa nepodarilo prečítať",
     "failNotPassport": "Nevyzerá to ako strana pasu s osobnými údajmi. Nahrajte prosím fotografiu strany s vašou fotografiou a osobnými údajmi.",
     "failUnreadable": "Nepodarilo sa prečítať žiadne z povinných polí. Odfoťte pas znova pri dobrom svetle, s celou stranou rovno a ostrou.",
@@ -377,40 +373,7 @@
     "ppFoot": "Aktualizované k máju 2026 · Zdroj: IATA Timatic",
     "noMatch": "Žiadny pas nezodpovedá hľadaniu „{q}“",
     "filters": {
-      "delivery": "Doručenie víza",
-      "type": "Typ víza",
-      "documents": "Doklady",
-      "dates": "Termín cesty"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Kedykoľvek",
-        "Do 24 hodín",
-        "Do 3 dní",
-        "Do 1 týždňa",
-        "Do 1 mesiaca"
-      ],
-      "type": [
-        "Všetky typy",
-        "Turistické",
-        "Obchodné",
-        "Pracovné",
-        "Študentské",
-        "Digitálny nomád"
-      ],
-      "documents": [
-        "Akékoľvek doklady",
-        "Minimum (iba pas)",
-        "Štandardné",
-        "Podrobný balík"
-      ],
-      "dates": [
-        "Vybrať termíny",
-        "Tento týždeň",
-        "Tento mesiac",
-        "O 3 mesiace",
-        "O 6 mesiacov"
-      ]
+      "type": "Typ víza"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Nahlasovanie zraniteľností · otvorené pre všetkých výskumníkov",
       "title": "Našli ste niečo?<br></br><em>Chceme o tom vedieť.</em>",
       "p1": "Bezpečnosť našich používateľov a partnerov je pre nás všetko. Ak sa domnievate, že ste našli skutočnú zraniteľnosť služieb VIZA, povedzte nám o nej priamo a my s vami budeme slušne a rýchlo pracovať na oprave.",
-      "p2": "Svoje zistenia pošlite na <strong>security@viza.it.com</strong>. Prijatie potvrdíme do jedného pracovného dňa, aj keď sa ukáže, že už je známe alebo mimo rozsahu.",
+      "p2": "Svoje zistenia pošlite na <strong>hongyu_chen@u.nus.edu</strong>. Prijatie potvrdíme do jedného pracovného dňa, aj keď sa ukáže, že už je známe alebo mimo rozsahu.",
       "meta": {
         "ack": {
           "k": "Potvrdenie do",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Napísať na security@viza.it.com",
+      "ctaEmail": "Napísať na hongyu_chen@u.nus.edu",
       "ctaScope": "Prečítať rozsah",
       "terminal": {
-        "title": "koncept-hlásenia · security@viza.it.com",
+        "title": "koncept-hlásenia · hongyu_chen@u.nus.edu",
         "l1": "# hlásenie zraniteľnosti",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Aktualizácie programu",
-          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá politike, kontaktujte nás na security@viza.it.com <em>pred</em> pokračovaním.",
+          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá politike, kontaktujte nás na hongyu_chen@u.nus.edu <em>pred</em> pokračovaním.",
           "meta": "naposledy upravené · máj 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Odoslať správu",
       "sending": "Odosiela sa",
       "success": "Ďakujeme, vaša správa dorazila. Odpovieme e-mailom.",
-      "error": "Správu sa nepodarilo odoslať. Skúste to prosím znova alebo napíšte na sales@kelin.studio.",
+      "error": "Správu sa nepodarilo odoslať. Skúste to prosím znova alebo napíšte na hongyu_chen@u.nus.edu.",
       "consent": "Odoslaním súhlasíte s našimi <privacy>Zásadami ochrany súkromia</privacy> a <terms>Podmienkami</terms>."
     },
     "gallery": {

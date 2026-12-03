@@ -315,16 +315,12 @@
     "headsUp": "Nəzərinizə:",
     "headsUpBody": "{country} hökuməti viza rüsumu tələb edirsə, onu birbaşa onlara ödəyirsiniz. VIZA bu məbləği heç vaxt yığmır və üzərinə əlavə qoymur.",
     "yourApp": "Müraciətiniz",
-    "guaranteedBy": "Zəmanətli çatdırılma tarixi",
     "govFee": "Dövlət rüsumu",
     "expressUpgrade": "Express yeniləmə",
     "total": "Cəmi",
     "footEncrypted": "Başdan sona şifrələnib. VIZA bu müraciət üçün sizdən pul tutmur.",
-    "helpOnline": "Priya onlayndır",
-    "helpTap": "VIZA məsləhətçiniz ilə söhbət üçün toxunun",
     "totalAmount": "SGD {amount}",
     "totalFree": "Pulsuz",
-    "etaStandard": "12 May 2026, səhər 8:00 SGT",
     "failTitle": "Həmin sənədi oxuya bilmədik",
     "failNotPassport": "Bu, pasportun şəkilli səhifəsinə oxşamır. Şəkliniz və şəxsi məlumatlarınız olan səhifənin şəklini yükləyin.",
     "failUnreadable": "Tələb olunan sahələrin heç biri oxuna bilmədi. Şəkli yaxşı işıqda, şəkilli səhifə düz və fokusda olmaqla yenidən çəkin.",
@@ -377,40 +373,7 @@
     "ppFoot": "May 2026 üçün yenilənib · IATA Timatic mənbəli",
     "noMatch": "“{q}” üçün pasport tapılmadı",
     "filters": {
-      "delivery": "Viza çatdırılması",
-      "type": "Viza növü",
-      "documents": "Sənədlər",
-      "dates": "Səyahət tarixləri"
-    },
-    "filterOpts": {
-      "delivery": [
-        "İstənilən vaxt",
-        "24 saat ərzində",
-        "3 gün ərzində",
-        "1 həftə ərzində",
-        "1 ay ərzində"
-      ],
-      "type": [
-        "Bütün növlər",
-        "Turist",
-        "Biznes",
-        "İş",
-        "Tələbə",
-        "Rəqəmsal köçəri"
-      ],
-      "documents": [
-        "İstənilən sənədlər",
-        "Minimal (yalnız pasport)",
-        "Standart",
-        "Ətraflı paket"
-      ],
-      "dates": [
-        "Tarix seçin",
-        "Bu həftə",
-        "Bu ay",
-        "3 ay sonra",
-        "6 ay sonra"
-      ]
+      "type": "Viza növü"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Zəiflik bildirişi · bütün tədqiqatçılara açıq",
       "title": "Nəsə tapdınız?<br></br><em>Bu barədə eşitmək istəyirik.</em>",
       "p1": "İstifadəçilərimizin və tərəfdaşlarımızın təhlükəsizliyi hər şeydir. VIZA xidmətlərinə təsir edən real zəiflik müəyyən etdiyinizi düşünürsünüzsə, bunu birbaşa bizə bildirməyinizi istəyirik və onu düzəltmək üçün sizinlə hörmətlə və sürətlə işləyəcəyik.",
-      "p2": "Tapıntılarınızı <strong>security@viza.it.com</strong> ünvanına göndərin. Artıq məlum və ya əhatədən kənar olsa belə, bir iş günü ərzində qəbulu təsdiqləyəcəyik.",
+      "p2": "Tapıntılarınızı <strong>hongyu_chen@u.nus.edu</strong> ünvanına göndərin. Artıq məlum və ya əhatədən kənar olsa belə, bir iş günü ərzində qəbulu təsdiqləyəcəyik.",
       "meta": {
         "ack": {
           "k": "Təsdiq müddəti",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "security@viza.it.com ünvanına yazın",
+      "ctaEmail": "hongyu_chen@u.nus.edu ünvanına yazın",
       "ctaScope": "Əhatəni oxu",
       "terminal": {
-        "title": "hesabat-layihəsi · security@viza.it.com",
+        "title": "hesabat-layihəsi · hongyu_chen@u.nus.edu",
         "l1": "# zəiflik hesabatı",
         "typeKey": "növ:",
         "typeVal": "autentifikasiyanın-keçilməsi",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Proqram yenilikləri",
-          "body": "VIZA bu proqramı istənilən vaxt dəyişdirmək və ya dayandırmaq hüququnu saxlayır. Tədqiqatınızın siyasətə uyğun olub-olmadığına əmin deyilsinizsə, davam etməzdən <em>əvvəl</em> security@viza.it.com ünvanında bizimlə əlaqə saxlayın.",
+          "body": "VIZA bu proqramı istənilən vaxt dəyişdirmək və ya dayandırmaq hüququnu saxlayır. Tədqiqatınızın siyasətə uyğun olub-olmadığına əmin deyilsinizsə, davam etməzdən <em>əvvəl</em> hongyu_chen@u.nus.edu ünvanında bizimlə əlaqə saxlayın.",
           "meta": "son redaktə · May 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Mesaj göndər",
       "sending": "Göndərilir",
       "success": "Təşəkkür edirik, mesajınız çatdı. E-poçtla cavab verəcəyik.",
-      "error": "Mesajınızı göndərə bilmədik. Yenidən cəhd edin və ya sales@kelin.studio ünvanına yazın.",
+      "error": "Mesajınızı göndərə bilmədik. Yenidən cəhd edin və ya hongyu_chen@u.nus.edu ünvanına yazın.",
       "consent": "Göndərməklə <privacy>Məxfilik Siyasəti</privacy> və <terms>Şərtlər</terms> ilə razılaşırsınız."
     },
     "gallery": {

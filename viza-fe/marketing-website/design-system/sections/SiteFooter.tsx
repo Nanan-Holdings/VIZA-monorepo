@@ -1,9 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import { visaHref } from "@/lib/countries";
-import { SAME_AS } from "@/lib/seo/site";
 import Logo from "../ui/Logo";
-import { SOCIAL_ICONS } from "../ui/SocialIcons";
 
 /** Destination pages linked from the footer, by search demand from Singapore. */
 const DESTINATIONS = ["japan", "south-korea", "china", "vietnam", "united-states", "united-kingdom", "schengen", "australia"] as const;
@@ -28,18 +26,8 @@ const COMPANY = [
   { key: "status", href: "/status" },
 ] as const;
 
-/** Social profiles, in the order of SAME_AS (lib/seo/site.ts), which the Organization schema also uses. */
-const SOCIALS = [
-  { name: "Facebook", icon: SOCIAL_ICONS.facebook },
-  { name: "Pinterest", icon: SOCIAL_ICONS.pinterest },
-  { name: "Instagram", icon: SOCIAL_ICONS.instagram },
-  { name: "LinkedIn", icon: SOCIAL_ICONS.linkedin },
-  { name: "X", icon: SOCIAL_ICONS.x },
-  { name: "Reddit", icon: SOCIAL_ICONS.reddit },
-] as const;
-
 /**
- * Site footer, laid out like Volumet's: a brand column (logo, line, registered office, social icons), then
+ * Site footer, laid out like Volumet's: a brand column (logo, line, registered office), then
  * titled link columns, then a legal bar. Works in server and client trees (no client hooks, no async data).
  */
 export default function SiteFooter() {
@@ -56,22 +44,11 @@ export default function SiteFooter() {
             </Link>
             <p className="ds-footer-text">{t("tagline")}</p>
             <p className="ds-footer-text">{t("office")}</p>
-            <ul className="ds-footer-social">
-              {SAME_AS.map((href, i) => (
-                <li key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t("followOn", { platform: SOCIALS[i].name })} title={SOCIALS[i].name}>
-                    <svg viewBox={SOCIALS[i].icon.viewBox} aria-hidden="true" focusable="false">
-                      <path d={SOCIALS[i].icon.path} />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <nav className="ds-footer-col" aria-label={t("links.destinations")}>
             <p className="ds-footer-head">
-              <Link href={{ pathname: "/", hash: "destinations" }}>{t("links.destinations")}</Link>
+              <Link href="/visa">{t("links.destinations")}</Link>
             </p>
             <ul className="ds-footer-links">
               {DESTINATIONS.map((slug) => (

@@ -315,16 +315,12 @@
     "headsUp": "Paalala:",
     "headsUpBody": "kung may bayad sa visa ang gobyerno ng {country}, direkta mo itong babayaran sa kanila. Hindi kailanman kinokolekta o dinadagdagan ng VIZA ang halagang iyon.",
     "yourApp": "Ang aplikasyon mo",
-    "guaranteedBy": "Garantisadong maihahatid pagsapit ng",
     "govFee": "Bayad sa gobyerno",
     "expressUpgrade": "Express upgrade",
     "total": "Kabuuan",
     "footEncrypted": "Naka-encrypt mula simula hanggang dulo. Hindi ka sinisingil ng VIZA para sa aplikasyong ito.",
-    "helpOnline": "Online si Priya",
-    "helpTap": "I-tap para makipag-chat sa VIZA consultant mo",
     "totalAmount": "SGD {amount}",
     "totalFree": "Libre",
-    "etaStandard": "12 Mayo 2026, 8:00 AM SGT",
     "failTitle": "Hindi namin nabasa ang dokumentong iyon",
     "failNotPassport": "Mukhang hindi ito bio page ng pasaporte. Mag-upload ng litrato ng pahinang may litrato at personal na detalye mo.",
     "failUnreadable": "Wala sa mga kinakailangang field ang nabasa. Kunan ulit ng litrato sa maliwanag na lugar, nakapatag at malinaw ang buong bio page.",
@@ -377,40 +373,7 @@
     "ppFoot": "Na-update para sa Mayo 2026 · Mula sa IATA Timatic",
     "noMatch": "Walang pasaporteng tumutugma sa “{q}”",
     "filters": {
-      "delivery": "Paghahatid ng visa",
-      "type": "Uri ng visa",
-      "documents": "Mga dokumento",
-      "dates": "Petsa ng biyahe"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Kahit kailan",
-        "Sa loob ng 24 oras",
-        "Sa loob ng 3 araw",
-        "Sa loob ng 1 linggo",
-        "Sa loob ng 1 buwan"
-      ],
-      "type": [
-        "Lahat ng uri",
-        "Turista",
-        "Negosyo",
-        "Trabaho",
-        "Estudyante",
-        "Digital nomad"
-      ],
-      "documents": [
-        "Kahit anong dokumento",
-        "Kaunti lang (pasaporte lang)",
-        "Karaniwan",
-        "Kumpletong pakete"
-      ],
-      "dates": [
-        "Pumili ng petsa",
-        "Ngayong linggo",
-        "Ngayong buwan",
-        "Sa loob ng 3 buwan",
-        "Sa loob ng 6 na buwan"
-      ]
+      "type": "Uri ng visa"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Vulnerability disclosure · bukas sa lahat ng researcher",
       "title": "May nahanap ka?<br></br><em>Gusto naming marinig.</em>",
       "p1": "Pinakamahalaga ang seguridad ng mga user at partner namin. Kung naniniwala kang may natukoy kang totoong vulnerability na nakakaapekto sa mga serbisyo ng VIZA, gusto naming direkta mo itong sabihin sa amin, at makikipagtulungan kami sa iyo nang magalang at mabilis para ayusin ito.",
-      "p2": "I-email ang mga natuklasan mo sa <strong>security@viza.it.com</strong>. Kikilalanin namin ang pagtanggap sa loob ng isang business day, kahit lumabas na kilala na ito o wala sa saklaw.",
+      "p2": "I-email ang mga natuklasan mo sa <strong>hongyu_chen@u.nus.edu</strong>. Kikilalanin namin ang pagtanggap sa loob ng isang business day, kahit lumabas na kilala na ito o wala sa saklaw.",
       "meta": {
         "ack": {
           "k": "Kinikilala sa loob ng",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "I-email ang security@viza.it.com",
+      "ctaEmail": "I-email ang hongyu_chen@u.nus.edu",
       "ctaScope": "Basahin ang saklaw",
       "terminal": {
-        "title": "draft-report · security@viza.it.com",
+        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# ulat ng vulnerability",
         "typeKey": "uri:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Mga update sa programa",
-          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung tugma ang pananaliksik mo sa patakaran, makipag-ugnayan sa amin sa security@viza.it.com <em>bago</em> ka magpatuloy.",
+          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung tugma ang pananaliksik mo sa patakaran, makipag-ugnayan sa amin sa hongyu_chen@u.nus.edu <em>bago</em> ka magpatuloy.",
           "meta": "huling binago · Mayo 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Ipadala ang mensahe",
       "sending": "Ipinapadala",
       "success": "Salamat, natanggap na namin ang mensahe mo. Sasagot kami sa email.",
-      "error": "Hindi naipadala ang mensahe mo. Subukan ulit, o mag-email sa sales@kelin.studio.",
+      "error": "Hindi naipadala ang mensahe mo. Subukan ulit, o mag-email sa hongyu_chen@u.nus.edu.",
       "consent": "Sa pagpapadala, sumasang-ayon ka sa aming <privacy>Patakaran sa Privacy</privacy> at <terms>Mga Tuntunin</terms>."
     },
     "gallery": {

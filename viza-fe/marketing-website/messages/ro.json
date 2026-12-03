@@ -315,16 +315,12 @@
     "headsUp": "Reține:",
     "headsUpBody": "dacă guvernul din {country} percepe o taxă de viză, o plătești direct acestuia. VIZA nu încasează și nu majorează niciodată această sumă.",
     "yourApp": "Cererea ta",
-    "guaranteedBy": "Livrare garantată până la",
     "govFee": "Taxă guvernamentală",
     "expressUpgrade": "Upgrade express",
     "total": "Total",
     "footEncrypted": "Criptat de la un capăt la altul. VIZA nu îți percepe nimic pentru această cerere.",
-    "helpOnline": "Priya este online",
-    "helpTap": "Atinge pentru a discuta cu consultantul tău VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratuit",
-    "etaStandard": "12 mai 2026, 8:00 SGT",
     "failTitle": "Nu am putut citi documentul",
     "failNotPassport": "Nu pare a fi pagina cu date a unui pașaport. Încarcă o fotografie a paginii cu fotografia și datele tale personale.",
     "failUnreadable": "Niciunul dintre câmpurile necesare nu a putut fi citit. Refă fotografia într-o lumină bună, cu toată pagina de date întinsă și clară.",
@@ -377,40 +373,7 @@
     "ppFoot": "Actualizat pentru mai 2026 · Sursă: IATA Timatic",
     "noMatch": "Niciun pașaport nu se potrivește cu „{q}”",
     "filters": {
-      "delivery": "Livrarea vizei",
-      "type": "Tip de viză",
-      "documents": "Documente",
-      "dates": "Datele călătoriei"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Oricând",
-        "În 24 de ore",
-        "În 3 zile",
-        "În 1 săptămână",
-        "În 1 lună"
-      ],
-      "type": [
-        "Toate tipurile",
-        "Turist",
-        "Afaceri",
-        "Muncă",
-        "Student",
-        "Nomad digital"
-      ],
-      "documents": [
-        "Orice documente",
-        "Minime (doar pașaport)",
-        "Standard",
-        "Pachet detaliat"
-      ],
-      "dates": [
-        "Alege datele",
-        "Săptămâna aceasta",
-        "Luna aceasta",
-        "Peste 3 luni",
-        "Peste 6 luni"
-      ]
+      "type": "Tip de viză"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Divulgarea vulnerabilităților · deschis tuturor cercetătorilor",
       "title": "Ai găsit ceva?<br></br><em>Vrem să aflăm.</em>",
       "p1": "Securitatea utilizatorilor și partenerilor noștri înseamnă totul. Dacă crezi că ai identificat o vulnerabilitate reală care afectează serviciile VIZA, vrem să ne spui direct, iar noi vom lucra cu tine cu respect și repede pentru a o remedia.",
-      "p2": "Trimite constatările pe e-mail la <strong>security@viza.it.com</strong>. Confirmăm primirea într-o zi lucrătoare, chiar dacă se dovedește a fi deja cunoscută sau în afara domeniului.",
+      "p2": "Trimite constatările pe e-mail la <strong>hongyu_chen@u.nus.edu</strong>. Confirmăm primirea într-o zi lucrătoare, chiar dacă se dovedește a fi deja cunoscută sau în afara domeniului.",
       "meta": {
         "ack": {
           "k": "Confirmare în",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Scrie la security@viza.it.com",
+      "ctaEmail": "Scrie la hongyu_chen@u.nus.edu",
       "ctaScope": "Citește domeniul",
       "terminal": {
-        "title": "raport-ciornă · security@viza.it.com",
+        "title": "raport-ciornă · hongyu_chen@u.nus.edu",
         "l1": "# raport de vulnerabilitate",
         "typeKey": "tip:",
         "typeVal": "ocolire-autentificare",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Actualizări ale programului",
-          "body": "VIZA își rezervă dreptul de a modifica sau de a închide acest program în orice moment. Dacă nu ești sigur că cercetarea ta respectă politica, scrie-ne la security@viza.it.com <em>înainte</em> de a continua.",
+          "body": "VIZA își rezervă dreptul de a modifica sau de a închide acest program în orice moment. Dacă nu ești sigur că cercetarea ta respectă politica, scrie-ne la hongyu_chen@u.nus.edu <em>înainte</em> de a continua.",
           "meta": "ultima revizuire · mai 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Trimite mesajul",
       "sending": "Se trimite",
       "success": "Mulțumim, mesajul tău a ajuns. Îți vom răspunde pe e-mail.",
-      "error": "Nu am putut trimite mesajul. Încearcă din nou sau scrie la sales@kelin.studio.",
+      "error": "Nu am putut trimite mesajul. Încearcă din nou sau scrie la hongyu_chen@u.nus.edu.",
       "consent": "Prin trimitere, ești de acord cu <privacy>Politica de confidențialitate</privacy> și <terms>Termenii</terms> noștri."
     },
     "gallery": {

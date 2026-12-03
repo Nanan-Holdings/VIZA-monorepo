@@ -315,16 +315,12 @@
     "headsUp": "Eslatma:",
     "headsUpBody": "{country} hukumati viza uchun to‘lov olsa, uni ularga to‘g‘ridan-to‘g‘ri to‘laysiz. VIZA bu summani hech qachon yig‘maydi va ustiga qo‘shmaydi.",
     "yourApp": "Sizning arizangiz",
-    "guaranteedBy": "Kafolatlangan yetkazish muddati",
     "govFee": "Davlat to‘lovi",
     "expressUpgrade": "Tezkor xizmat",
     "total": "Jami",
     "footEncrypted": "Boshidan oxirigacha shifrlangan. VIZA bu ariza uchun sizdan haq olmaydi.",
-    "helpOnline": "Priya onlayn",
-    "helpTap": "VIZA maslahatchingiz bilan suhbatlashish uchun bosing",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bepul",
-    "etaStandard": "2026-yil 12-may, SGT bo‘yicha ertalab 8:00",
     "failTitle": "Bu hujjatni o‘qib bo‘lmadi",
     "failNotPassport": "Bu pasportning ma’lumotlar sahifasiga o‘xshamaydi. Iltimos, suratingiz va shaxsiy ma’lumotlaringiz bor sahifaning suratini yuklang.",
     "failUnreadable": "Kerakli maydonlarning birortasini o‘qib bo‘lmadi. Iltimos, yaxshi yorug‘likda, butun ma’lumotlar sahifasi tekis va aniq holda qayta suratga oling.",
@@ -377,40 +373,7 @@
     "ppFoot": "2026-yil may holatiga yangilangan · Manba: IATA Timatic",
     "noMatch": "“{q}” ga mos pasport topilmadi",
     "filters": {
-      "delivery": "Viza olish muddati",
-      "type": "Viza turi",
-      "documents": "Hujjatlar",
-      "dates": "Safar sanalari"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Istalgan vaqt",
-        "24 soat ichida",
-        "3 kun ichida",
-        "1 hafta ichida",
-        "1 oy ichida"
-      ],
-      "type": [
-        "Barcha turlar",
-        "Turistik",
-        "Biznes",
-        "Ish",
-        "Talaba",
-        "Raqamli ko‘chmanchi"
-      ],
-      "documents": [
-        "Istalgan hujjatlar",
-        "Minimal (faqat pasport)",
-        "Standart",
-        "To‘liq to‘plam"
-      ],
-      "dates": [
-        "Sanalarni tanlang",
-        "Shu hafta",
-        "Shu oy",
-        "3 oydan keyin",
-        "6 oydan keyin"
-      ]
+      "type": "Viza turi"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Zaiflik haqida xabar berish · barcha tadqiqotchilar uchun ochiq",
       "title": "Nimadir topdingizmi?<br></br><em>Bu haqda eshitishni istaymiz.</em>",
       "p1": "Foydalanuvchilarimiz va hamkorlarimiz xavfsizligi biz uchun hamma narsa. VIZA xizmatlariga ta’sir qiladigan haqiqiy zaiflikni aniqladim deb hisoblasangiz, bu haqda bevosita bizga aytishingizni istaymiz, biz esa hurmat bilan va tez tuzatish uchun siz bilan ishlaymiz.",
-      "p2": "Topilmalaringizni <strong>security@viza.it.com</strong> manziliga yuboring. Allaqachon ma’lum yoki doiradan tashqari bo‘lib chiqsa ham, qabul qilinganini bir ish kuni ichida tasdiqlaymiz.",
+      "p2": "Topilmalaringizni <strong>hongyu_chen@u.nus.edu</strong> manziliga yuboring. Allaqachon ma’lum yoki doiradan tashqari bo‘lib chiqsa ham, qabul qilinganini bir ish kuni ichida tasdiqlaymiz.",
       "meta": {
         "ack": {
           "k": "Tasdiqlash muddati",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "security@viza.it.com ga yozing",
+      "ctaEmail": "hongyu_chen@u.nus.edu ga yozing",
       "ctaScope": "Doirani o‘qing",
       "terminal": {
-        "title": "hisobot-qoralama · security@viza.it.com",
+        "title": "hisobot-qoralama · hongyu_chen@u.nus.edu",
         "l1": "# zaiflik hisoboti",
         "typeKey": "turi:",
         "typeVal": "autentifikatsiyani aylanib o‘tish",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Dastur yangilanishlari",
-          "body": "VIZA bu dasturni istalgan vaqtda o‘zgartirish yoki tugatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> security@viza.it.com manziliga murojaat qiling.",
+          "body": "VIZA bu dasturni istalgan vaqtda o‘zgartirish yoki tugatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> hongyu_chen@u.nus.edu manziliga murojaat qiling.",
           "meta": "oxirgi tahrir · 2026-yil may"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Xabar yuborish",
       "sending": "Yuborilmoqda",
       "success": "Rahmat, xabaringiz yetib keldi. Elektron pochta orqali javob beramiz.",
-      "error": "Xabaringizni yuborib bo‘lmadi. Iltimos, qayta urinib ko‘ring yoki sales@kelin.studio manziliga yozing.",
+      "error": "Xabaringizni yuborib bo‘lmadi. Iltimos, qayta urinib ko‘ring yoki hongyu_chen@u.nus.edu manziliga yozing.",
       "consent": "Yuborish orqali siz <privacy>Maxfiylik siyosati</privacy> va <terms>Shartlar</terms>ga rozilik bildirasiz."
     },
     "gallery": {

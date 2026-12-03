@@ -315,16 +315,12 @@
     "headsUp": "Perlu diketahui:",
     "headsUpBody": "jika pemerintah {country} mengenakan biaya visa, Anda membayarnya langsung kepada mereka. VIZA tidak pernah memungut atau menaikkan jumlah tersebut.",
     "yourApp": "Permohonan Anda",
-    "guaranteedBy": "Dijamin terkirim paling lambat",
     "govFee": "Biaya pemerintah",
     "expressUpgrade": "Peningkatan ekspres",
     "total": "Total",
     "footEncrypted": "Terenkripsi end-to-end. VIZA tidak memungut biaya untuk permohonan ini.",
-    "helpOnline": "Priya sedang online",
-    "helpTap": "Ketuk untuk chat dengan konsultan VIZA Anda",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
-    "etaStandard": "12 Mei 2026, pukul 8:00 pagi SGT",
     "failTitle": "Dokumen tersebut tidak dapat dibaca",
     "failNotPassport": "Ini tidak terlihat seperti halaman biodata paspor. Silakan unggah foto halaman yang memuat foto dan data pribadi Anda.",
     "failUnreadable": "Tidak ada kolom wajib yang dapat dibaca. Silakan foto ulang di tempat yang terang, dengan seluruh halaman biodata rata dan fokus.",
@@ -377,40 +373,7 @@
     "ppFoot": "Diperbarui untuk Mei 2026 · Sumber: IATA Timatic",
     "noMatch": "Tidak ada paspor yang cocok dengan “{q}”",
     "filters": {
-      "delivery": "Pengiriman visa",
-      "type": "Jenis visa",
-      "documents": "Dokumen",
-      "dates": "Tanggal perjalanan"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Kapan saja",
-        "Dalam 24 jam",
-        "Dalam 3 hari",
-        "Dalam 1 minggu",
-        "Dalam 1 bulan"
-      ],
-      "type": [
-        "Semua jenis",
-        "Turis",
-        "Bisnis",
-        "Kerja",
-        "Pelajar",
-        "Digital nomad"
-      ],
-      "documents": [
-        "Dokumen apa saja",
-        "Minimal (hanya paspor)",
-        "Standar",
-        "Paket lengkap"
-      ],
-      "dates": [
-        "Pilih tanggal",
-        "Minggu ini",
-        "Bulan ini",
-        "Dalam 3 bulan",
-        "Dalam 6 bulan"
-      ]
+      "type": "Jenis visa"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Pengungkapan kerentanan · terbuka untuk semua peneliti",
       "title": "Menemukan sesuatu?<br></br><em>Kami ingin mendengarnya.</em>",
       "p1": "Keamanan pengguna dan mitra kami adalah segalanya. Jika Anda yakin telah menemukan kerentanan nyata yang memengaruhi layanan VIZA, beri tahu kami secara langsung. Kami akan bekerja sama dengan Anda secara hormat dan cepat untuk memperbaikinya.",
-      "p2": "Kirim temuan Anda ke <strong>security@viza.it.com</strong>. Kami akan mengonfirmasi penerimaan dalam satu hari kerja, meskipun ternyata masalahnya sudah diketahui atau di luar cakupan.",
+      "p2": "Kirim temuan Anda ke <strong>hongyu_chen@u.nus.edu</strong>. Kami akan mengonfirmasi penerimaan dalam satu hari kerja, meskipun ternyata masalahnya sudah diketahui atau di luar cakupan.",
       "meta": {
         "ack": {
           "k": "Dikonfirmasi dalam",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Email security@viza.it.com",
+      "ctaEmail": "Email hongyu_chen@u.nus.edu",
       "ctaScope": "Baca cakupannya",
       "terminal": {
-        "title": "draf-laporan · security@viza.it.com",
+        "title": "draf-laporan · hongyu_chen@u.nus.edu",
         "l1": "# laporan kerentanan",
         "typeKey": "jenis:",
         "typeVal": "bypass-autentikasi",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Pembaruan program",
-          "body": "VIZA berhak mengubah atau menghentikan program ini kapan saja. Jika Anda ragu apakah riset Anda sesuai dengan kebijakan ini, hubungi kami di security@viza.it.com <em>sebelum</em> melanjutkan.",
+          "body": "VIZA berhak mengubah atau menghentikan program ini kapan saja. Jika Anda ragu apakah riset Anda sesuai dengan kebijakan ini, hubungi kami di hongyu_chen@u.nus.edu <em>sebelum</em> melanjutkan.",
           "meta": "terakhir direvisi · Mei 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Kirim pesan",
       "sending": "Mengirim",
       "success": "Terima kasih, pesan Anda sudah kami terima. Kami akan membalas lewat email.",
-      "error": "Pesan Anda tidak dapat dikirim. Silakan coba lagi, atau kirim email ke sales@kelin.studio.",
+      "error": "Pesan Anda tidak dapat dikirim. Silakan coba lagi, atau kirim email ke hongyu_chen@u.nus.edu.",
       "consent": "Dengan mengirim, Anda menyetujui <privacy>Kebijakan Privasi</privacy> dan <terms>Ketentuan</terms> kami."
     },
     "gallery": {

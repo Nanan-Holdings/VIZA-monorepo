@@ -9,18 +9,28 @@ import { visaHref } from "@/lib/countries";
 import { useCatalogue } from "@/components/CatalogueProvider";
 import VisaWorldMap from "@/components/VisaWorldMap";
 import Photo from "../ui/Photo";
-import { Bolt, Calendar, Check, ChevronDown, Doc, Globe, Grid, Info, MapIcon, Search, Sort } from "../ui/Icons";
+import { Check, ChevronDown, Globe, Grid, Info, MapIcon, Search, Sort } from "../ui/Icons";
 import { stagger } from "../motion/delay";
 import "../destinations.css";
 
-const FILTER_KEYS = ["delivery", "type", "documents", "dates"] as const;
-type FilterKey = (typeof FILTER_KEYS)[number];
+/**
+ * The one filter with data behind it: each destination's `tag` in lib/countries.ts ("fast" is a simple online
+ * visa, "evisa" a full application). The same two labels are the map legend.
+ */
+const TYPE_FILTERS = ["all", "fast", "evisa"] as const;
+type TypeFilter = (typeof TYPE_FILTERS)[number];
+const TYPE_LABEL_KEY: Record<TypeFilter, string> = { all: "explore.typeAll", fast: "explore.fastTrack", evisa: "explore.mapLegendEvisa" };
 
 const SORT_KEYS = ["featured", "open", "name"] as const;
 type SortKey = (typeof SORT_KEYS)[number];
 
-/** Passport ranking data from the earlier explore page (names resolve from the `passports` namespace). */
-const PASSPORTS = [
+type Passport = { code: string; free?: number; voa?: number; req?: number };
+
+/**
+ * Passport ranking data from the earlier explore page (names resolve from the `passports` namespace). Hong Kong,
+ * Macau and Taiwan have no counts yet: their row shows the name only, never a made-up number.
+ */
+const PASSPORTS: readonly Passport[] = [
   { code: "SG", free: 157, voa: 29, req: 9 },
   { code: "JP", free: 154, voa: 30, req: 11 },
   { code: "KR", free: 152, voa: 31, req: 12 },
@@ -38,9 +48,14 @@ const PASSPORTS = [
   { code: "ID", free: 76, voa: 30, req: 89 },
   { code: "MY", free: 124, voa: 35, req: 36 },
   { code: "TH", free: 81, voa: 32, req: 82 },
-] as const;
+  { code: "HK" },
+  { code: "MO" },
+  { code: "TW" },
+];
 
-const FILTER_ICON: Record<FilterKey, typeof Bolt> = { delivery: Bolt, type: Globe, documents: Doc, dates: Calendar };
+/** Remembers the visitor's passport between visits (this browser only). */
+const PASSPORT_KEY = "viza_gallery_passport";
+const DEFAULT_PASSPORT = "SG";
 
 /** Cards shown before "Show all" (phones show fewer, see sections.css). */
 const FIRST = 9;
@@ -78,7 +93,7 @@ export function DestinationCard({ c, soon, free, compact }: { c: GalleryCountry;
   );
 }
 
-type Menu = { kind: "filter"; key: FilterKey; left: number; top: number } | { kind: "sort"; left: number; top: number };
+type Menu = { kind: "filter" | "sort"; left: number; top: number };
 
 /**
  * The home destination gallery: passport selector, search, filter pills, sort, grid or map view, then the
@@ -92,12 +107,30 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
   useEffect(() => setMounted(true), []);
 
   // Passport
-  const [passportCode, setPassportCode] = useState("SG");
+  const [passportCode, setPassportCode] = useState(DEFAULT_PASSPORT);
   const [ppOpen, setPpOpen] = useState(false);
   const [ppQuery, setPpQuery] = useState("");
   const ppInput = useRef<HTMLInputElement>(null);
   const passport = PASSPORTS.find((p) => p.code === passportCode) ?? PASSPORTS[0];
   const passportName = t(`passports.${passport.code}`);
+
+  // Restore the saved passport after hydration, so the server HTML and the first client render agree.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PASSPORT_KEY);
+      if (saved && saved !== DEFAULT_PASSPORT && PASSPORTS.some((p) => p.code === saved)) setPassportCode(saved);
+    } catch {
+      /* storage blocked (private mode, disabled cookies): keep the default */
+    }
+  }, []);
+  const choosePassport = (code: string) => {
+    setPassportCode(code);
+    try {
+      window.localStorage.setItem(PASSPORT_KEY, code);
+    } catch {
+      /* storage blocked: the choice still applies for this visit */
+    }
+  };
 
   useEffect(() => {
     if (ppOpen) {
@@ -118,7 +151,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
   }, [ppQuery, t]);
 
   // Filters and sort
-  const [filterSel, setFilterSel] = useState<Record<FilterKey, number>>({ delivery: 0, type: 0, documents: 0, dates: 0 });
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [sortKey, setSortKey] = useState<SortKey>("featured");
   const [menu, setMenu] = useState<Menu | null>(null);
   useEffect(() => {
@@ -134,13 +167,12 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
   const openMenu = (e: React.MouseEvent, next: Menu) => {
     e.stopPropagation();
     setPpOpen(false);
-    setMenu((cur) => (cur && cur.kind === next.kind && (cur.kind === "sort" || (next.kind === "filter" && cur.key === next.key)) ? null : next));
+    setMenu((cur) => (cur && cur.kind === next.kind ? null : next));
   };
   const at = (e: React.MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
     return { left: Math.min(r.left + window.scrollX, window.innerWidth - 236), top: r.bottom + window.scrollY + 6 };
   };
-  const filterOptions = (key: FilterKey) => t.raw(`explore.filterOpts.${key}`) as string[];
 
   const [view, setView] = useState<"grid" | "map">("grid");
   const [search, setSearch] = useState("");
@@ -164,11 +196,12 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
   }, [catalogue, t, sortKey]);
 
   const q = search.trim().toLowerCase();
-  const matches = (c: GalleryCountry) => !q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q);
+  const matches = (c: GalleryCountry) =>
+    (typeFilter === "all" || c.tag === typeFilter) && (!q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q));
   const visible = countries.filter(matches);
   const soon = t("common.comingSoon");
   const free = t("visa.priceFree");
-  const collapsed = !asPage && !showAll && !q && countries.length > FIRST;
+  const collapsed = !asPage && !showAll && !q && typeFilter === "all" && countries.length > FIRST;
 
   return (
     <section className={`ds-section ds-gallery${asPage ? " ds-gallery--page" : ""}`} id="destinations" aria-labelledby="destinations-title">
@@ -242,13 +275,13 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
                           aria-selected={p.code === passport.code}
                           className="ds-pp-row"
                           onClick={() => {
-                            setPassportCode(p.code);
+                            choosePassport(p.code);
                             setPpOpen(false);
                           }}
                         >
                           <CircleFlag alt="" countryCode={p.code.toLowerCase()} height={26} />
                           <span className="ds-pp-name">{t(`passports.${p.code}`)}</span>
-                          <span className="ds-caption">{t("explore.visaFree", { n: p.free })}</span>
+                          {p.free != null && <span className="ds-caption">{t("explore.visaFree", { n: p.free })}</span>}
                           <Check size={14} className="ds-pp-check" />
                         </button>
                       ))
@@ -261,9 +294,11 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
                 </div>
               )}
             </div>
-            <p className="ds-small ds-pp-summary">
-              {g("passportSummary", { free: passport.free, voa: passport.voa, req: passport.req })}
-            </p>
+            {passport.free != null && (
+              <p className="ds-small ds-pp-summary">
+                {g("passportSummary", { free: passport.free, voa: passport.voa ?? 0, req: passport.req ?? 0 })}
+              </p>
+            )}
             <label className="ds-search">
               <Search size={16} />
               <span className="ds-sr">{t("nav.searchPlaceholder")}</span>
@@ -272,18 +307,12 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
           </div>
           <div className="ds-gallery-row ds-gallery-filters">
             <div className="ds-filter-scroll">
-              {FILTER_KEYS.map((key) => {
-                const Icon = FILTER_ICON[key];
-                const isOpen = menu?.kind === "filter" && menu.key === key;
-                return (
-                  <button key={key} type="button" className={`ds-filter${isOpen ? " is-open" : ""}`} aria-expanded={isOpen} onClick={(e) => openMenu(e, { kind: "filter", key, ...at(e) })}>
-                    <Icon size={14} />
-                    <span className="ds-filter-key">{t(`explore.filters.${key}`)}</span>
-                    <span className="ds-filter-val">{filterOptions(key)[filterSel[key]]}</span>
-                    <ChevronDown size={12} />
-                  </button>
-                );
-              })}
+              <button type="button" className={`ds-filter${menu?.kind === "filter" ? " is-open" : ""}`} aria-expanded={menu?.kind === "filter"} onClick={(e) => openMenu(e, { kind: "filter", ...at(e) })}>
+                <Globe size={14} />
+                <span className="ds-filter-key">{t("explore.filters.type")}</span>
+                <span className="ds-filter-val">{t(TYPE_LABEL_KEY[typeFilter])}</span>
+                <ChevronDown size={12} />
+              </button>
             </div>
             <button type="button" className={`ds-filter${menu?.kind === "sort" ? " is-open" : ""}`} aria-expanded={menu?.kind === "sort"} onClick={(e) => openMenu(e, { kind: "sort", ...at(e) })}>
               <Sort size={14} />
@@ -299,7 +328,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
           </p>
         ) : view === "map" ? (
           <VisaWorldMap
-            countries={countries}
+            countries={countries.filter(matches)}
             renderCard={(slug) => {
               const c = countries.find((x) => x.slug === slug);
               return c ? <DestinationCard c={c} soon={soon} free={free} compact /> : null;
@@ -337,17 +366,17 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
         createPortal(
           <div className="ds-pop ds-menu-pop" style={{ left: menu.left, top: menu.top }} onClick={(e) => e.stopPropagation()}>
             {menu.kind === "filter"
-              ? filterOptions(menu.key).map((label, i) => (
+              ? TYPE_FILTERS.map((k) => (
                   <button
-                    key={label}
+                    key={k}
                     type="button"
-                    aria-pressed={filterSel[menu.key] === i}
+                    aria-pressed={typeFilter === k}
                     onClick={() => {
-                      setFilterSel((prev) => ({ ...prev, [menu.key]: i }));
+                      setTypeFilter(k);
                       setMenu(null);
                     }}
                   >
-                    <span>{label}</span>
+                    <span>{t(TYPE_LABEL_KEY[k])}</span>
                     <Check size={14} />
                   </button>
                 ))

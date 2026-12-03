@@ -315,16 +315,12 @@
     "headsUp": "Lưu ý:",
     "headsUpBody": "nếu chính phủ {country} thu lệ phí visa, bạn trả trực tiếp cho họ. VIZA không bao giờ thu hộ hay cộng thêm vào khoản này.",
     "yourApp": "Hồ sơ của bạn",
-    "guaranteedBy": "Cam kết giao trước",
     "govFee": "Lệ phí chính phủ",
     "expressUpgrade": "Nâng cấp xử lý nhanh",
     "total": "Tổng cộng",
     "footEncrypted": "Mã hóa đầu cuối. VIZA không thu phí bạn cho hồ sơ này.",
-    "helpOnline": "Priya đang trực tuyến",
-    "helpTap": "Nhấn để trò chuyện với chuyên viên tư vấn VIZA của bạn",
     "totalAmount": "SGD {amount}",
     "totalFree": "Miễn phí",
-    "etaStandard": "8:00 sáng, 12/5/2026 (SGT)",
     "failTitle": "Chúng tôi không đọc được giấy tờ này",
     "failNotPassport": "Ảnh này không giống trang thông tin hộ chiếu. Vui lòng tải lên ảnh trang có ảnh chân dung và thông tin cá nhân của bạn.",
     "failUnreadable": "Không đọc được ô bắt buộc nào. Vui lòng chụp lại trong điều kiện đủ sáng, trang thông tin phẳng, rõ nét và đầy đủ.",
@@ -377,40 +373,7 @@
     "ppFoot": "Cập nhật tháng 5/2026 · Nguồn: IATA Timatic",
     "noMatch": "Không có hộ chiếu nào khớp với “{q}”",
     "filters": {
-      "delivery": "Thời gian nhận visa",
-      "type": "Loại visa",
-      "documents": "Giấy tờ",
-      "dates": "Ngày đi"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Bất kỳ lúc nào",
-        "Trong vòng 24 giờ",
-        "Trong vòng 3 ngày",
-        "Trong vòng 1 tuần",
-        "Trong vòng 1 tháng"
-      ],
-      "type": [
-        "Tất cả loại",
-        "Du lịch",
-        "Công tác",
-        "Lao động",
-        "Du học",
-        "Du mục kỹ thuật số"
-      ],
-      "documents": [
-        "Mọi loại giấy tờ",
-        "Tối thiểu (chỉ hộ chiếu)",
-        "Tiêu chuẩn",
-        "Bộ hồ sơ chi tiết"
-      ],
-      "dates": [
-        "Chọn ngày",
-        "Tuần này",
-        "Tháng này",
-        "Trong 3 tháng tới",
-        "Trong 6 tháng tới"
-      ]
+      "type": "Loại visa"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Công bố lỗ hổng · mở cho mọi nhà nghiên cứu",
       "title": "Bạn phát hiện điều gì?<br></br><em>Chúng tôi muốn được biết.</em>",
       "p1": "An toàn của người dùng và đối tác là tất cả với chúng tôi. Nếu bạn tin mình đã phát hiện một lỗ hổng thật ảnh hưởng đến dịch vụ VIZA, hãy báo trực tiếp cho chúng tôi, chúng tôi sẽ phối hợp với bạn một cách tôn trọng và nhanh chóng để khắc phục.",
-      "p2": "Gửi phát hiện của bạn qua email đến <strong>security@viza.it.com</strong>. Chúng tôi sẽ xác nhận đã nhận trong vòng một ngày làm việc, kể cả khi lỗi đã được biết hoặc nằm ngoài phạm vi.",
+      "p2": "Gửi phát hiện của bạn qua email đến <strong>hongyu_chen@u.nus.edu</strong>. Chúng tôi sẽ xác nhận đã nhận trong vòng một ngày làm việc, kể cả khi lỗi đã được biết hoặc nằm ngoài phạm vi.",
       "meta": {
         "ack": {
           "k": "Xác nhận trong",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Gửi email đến security@viza.it.com",
+      "ctaEmail": "Gửi email đến hongyu_chen@u.nus.edu",
       "ctaScope": "Xem phạm vi",
       "terminal": {
-        "title": "bản-nháp-báo-cáo · security@viza.it.com",
+        "title": "bản-nháp-báo-cáo · hongyu_chen@u.nus.edu",
         "l1": "# báo cáo lỗ hổng",
         "typeKey": "loại:",
         "typeVal": "vượt qua xác thực",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Cập nhật chương trình",
-          "body": "VIZA có quyền sửa đổi hoặc chấm dứt chương trình này bất cứ lúc nào. Nếu không chắc nghiên cứu của bạn có phù hợp với chính sách không, vui lòng liên hệ security@viza.it.com <em>trước</em> khi tiến hành.",
+          "body": "VIZA có quyền sửa đổi hoặc chấm dứt chương trình này bất cứ lúc nào. Nếu không chắc nghiên cứu của bạn có phù hợp với chính sách không, vui lòng liên hệ hongyu_chen@u.nus.edu <em>trước</em> khi tiến hành.",
           "meta": "sửa đổi lần cuối · tháng 5/2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Gửi tin nhắn",
       "sending": "Đang gửi",
       "success": "Cảm ơn bạn, chúng tôi đã nhận được tin nhắn. Chúng tôi sẽ trả lời qua email.",
-      "error": "Chưa gửi được tin nhắn. Vui lòng thử lại, hoặc gửi email đến sales@kelin.studio.",
+      "error": "Chưa gửi được tin nhắn. Vui lòng thử lại, hoặc gửi email đến hongyu_chen@u.nus.edu.",
       "consent": "Khi gửi, bạn đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và <terms>Điều khoản</terms> của chúng tôi."
     },
     "gallery": {

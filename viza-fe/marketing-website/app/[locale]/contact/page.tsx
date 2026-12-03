@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { HOME_FAQ } from "@/lib/site-content";
+import { COMPANY } from "@/lib/legal/company";
 import SiteHeader from "@/design-system/sections/SiteHeader";
 import SiteFooter from "@/design-system/sections/SiteFooter";
 import DisplayHero from "@/design-system/sections/DisplayHero";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** Locale-invariant contact details, as published before this redesign. */
-const CONTACTS = { phone: "+65 8410 6368", tel: "+6584106368", wechat: "@viza_help", email: "sales@kelin.studio" } as const;
+const CONTACTS = { phone: "+65 8410 6368", tel: "+6584106368", wechat: "@viza_help", email: COMPANY.email } as const;
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
