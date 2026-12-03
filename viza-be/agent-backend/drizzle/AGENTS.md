@@ -842,3 +842,10 @@ checkbox drives CEAC's, and no answers used it) and `visa_number` explains the
 other previous-visa questions still need answers. France country labels say
 国家/地区. Idempotent. Keep
 `20261202090000_us_form_fixes_and_country_region_wording.sql` byte-identical.
+
+`0238_us_contact_and_visa_number_helper_display.sql` sets
+`helper_priority: "critical"` on the DS-160 `us_contact_surname` and
+`visa_number` fields. 0237 gave them helper text, but the form only renders a
+helper when that flag is set, so neither hint appeared. No answers change;
+idempotent. Keep
+`20261203090000_us_contact_and_visa_number_helper_display.sql` byte-identical.

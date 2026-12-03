@@ -1175,6 +1175,7 @@ const FIELDS: FieldDef[] = [
       maxLength: 12,
       has_does_not_apply: true,
       does_not_apply_label: "Do Not Know",
+      helper_priority: "critical",
       helper_zh: "不记得签证号码时，勾选右边的“不知道”。上一张签证的签发日期和下面的问题仍然需要回答，可以查看旧护照上的美国签证页。",
       helper_en: "If you do not know the visa number, tick \"Do not know\". The issue date of your last visa and the questions below still need answers; check the U.S. visa page in your old passport.",
     },
@@ -2431,6 +2432,7 @@ const FIELDS: FieldDef[] = [
     validation_rules: {
       allow_do_not_know: true,
       maxLength: 33,
+      helper_priority: "critical",
       helper_zh: "旅游没有美国联系人时：姓名勾选“不知道”，机构名称填写你预订的酒店名称，关系选择“其他”，地址、电话和邮箱填写酒店的。",
       helper_en: "Tourists with no U.S. contact: tick \"Do not know\" for the name, enter your hotel as the organization, choose \"Other\" as the relationship, and give the hotel's address, phone and email.",
     },
