@@ -33,8 +33,11 @@ export interface OfficialHandoffResult {
 export function isOfficialHandoffResult(value: unknown): value is OfficialHandoffResult {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
+  // The cancel RPC keeps the handoff fields and adds cancelledByApplicant; a
+  // cancelled handoff must fall through to the "submit again" card.
   return (
     record.status === "awaiting_applicant_official_submit" &&
+    record.cancelledByApplicant !== true &&
     typeof record.handoffId === "string" &&
     record.handoffId.trim().length > 0
   );

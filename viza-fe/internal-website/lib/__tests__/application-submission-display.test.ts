@@ -108,3 +108,14 @@ describe("shouldResetJpVjwPreflightAfterAnswerSave", () => {
     expect(shouldResetJpVjwPreflightAfterAnswerSave(input)).toBe(false);
   });
 });
+
+describe("cancelled official submissions", () => {
+  it("treats a cancelled result as terminal so a live poll cannot show a running card", () => {
+    expect(
+      hasDurableTerminalSubmissionResult({
+        submissionResultStatus: "cancelled",
+        submissionResult: { country: "ID", status: "submitted" } as never,
+      }),
+    ).toBe(true);
+  });
+});
