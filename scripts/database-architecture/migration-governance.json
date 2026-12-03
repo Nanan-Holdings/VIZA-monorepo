@@ -375,6 +375,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0238_us_contact_and_visa_number_helper_display.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261203090000_us_contact_and_visa_number_helper_display.sql",
       "sha256": "af9a7dfe2e9a81c414c633b15c9c55afd6cdde8df78b25f382d9d27bae9cbe9a"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0239_event_idempotency_unique_indexes.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261203100000_event_idempotency_unique_indexes.sql",
+      "sha256": "174fa8e50e4cd15e0e2e28a5935a57fa26ce760e2943c3b295540b2f780cb389"
     }
   ],
   "no_mirror": [

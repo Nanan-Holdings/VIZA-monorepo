@@ -849,3 +849,12 @@ other previous-visa questions still need answers. France country labels say
 helper when that flag is set, so neither hint appeared. No answers change;
 idempotent. Keep
 `20261203090000_us_contact_and_visa_number_helper_display.sql` byte-identical.
+
+`0239_event_idempotency_unique_indexes.sql` replaces the partial
+`application_events_idempotency_key_idx` and `consent_events_idempotency_key_idx`
+(from 0014, `WHERE idempotency_key IS NOT NULL`) with plain unique indexes, as
+the Drizzle schema declares. Postgres cannot use a partial index for
+`ON CONFLICT (idempotency_key)`, so every upsert on those keys failed (the form
+assistant warning acknowledgement, official-status refresh and official-fee
+events). NULL keys stay allowed; idempotent. Keep
+`20261203100000_event_idempotency_unique_indexes.sql` byte-identical.
