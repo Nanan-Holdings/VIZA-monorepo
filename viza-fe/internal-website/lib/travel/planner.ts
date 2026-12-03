@@ -270,14 +270,14 @@ export function getFieldQuestionForState(
 ): string {
   if (field === "country" && state.seed_country) {
     return locale === "en"
-      ? "Which other countries would you like to visit? Search and select them, or choose ‘No other countries’ if you are done."
-      : "还有哪些国家想去吗？请选择国家（可搜索、可多选）。如果没有别的国家，可点击“没有别的国家了”。";
+      ? "Which other countries would you like to visit? Search and select them, then choose ‘Confirm countries’. Keep the selected country if there are no others."
+      : "还有哪些国家想去吗？请选择国家（可搜索、可多选）。如果没有别的国家，保留已选国家并点击“确认国家”。";
   }
 
   if (field === "cities" && state.seed_city) {
     return locale === "en"
-      ? "Which other cities would you like to visit? Search and select them, or choose ‘No other cities’ if you are done."
-      : "还有哪些城市想去吗？请选择城市（可搜索、可多选）。如果没有别的城市，可点击“没有别的城市了”。";
+      ? "Which other cities would you like to visit? Search and select them, then choose ‘Confirm cities’. Keep the selected city if there are no others."
+      : "还有哪些城市想去吗？请选择城市（可搜索、可多选）。如果没有别的城市，保留已选城市并点击“确认城市”。";
   }
 
   return locale === "en" ? FIELD_QUESTIONS_EN[field] : FIELD_QUESTIONS[field];
