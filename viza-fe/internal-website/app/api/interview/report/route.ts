@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
     )
     .join("\n");
 
-  const prompt = `你是严格的美国签证面试评估专家。以下是 B1/B2 模拟面试的问答（已编号）：
+  const prompt = `你是美国签证面试练习教练，评分标准严格，但反馈语气中立、以帮助练习为目的。以下是 B1/B2 模拟面试的问答（已编号）：
 
 ${numbered}
 
@@ -213,19 +213,19 @@ ${numbered}
   "passLikelihood": <"高"|"中"|"低">,
   "dimensions": { "clarity": <0-100>, "confidence": <0-100>, "consistency": <0-100>, "narrativeAlignment": <0-100> },
   "strengths": [
-    <2-3条优势，必须引用申请人的具体回答内容，说明哪道题好在哪里，每条不超过30字。如果没有明显优势，如实说明>
+    <2-3条中立描述：引用申请人的具体回答，说明哪道题表达得清楚、具体，每条不超过30字。不要使用“优势”“劣势”“优点”“缺点”等评判性词语；如果没有表达清楚的地方，如实说明>
   ],
   "improvements": [
-    <2-3条改进建议，必须指出具体哪道题有什么问题，给出可操作的改进方向，每条不超过35字>
+    <2-3条练习提示：指出具体哪道题可以补充什么信息，并给出下次练习时可以怎么说的方向，每条不超过35字。用“可以多练习…”“下次可以补充…”等中立、可操作的表述，不要写成“问题”“不足”“劣势”或通过/拒签的判断>
   ],
   "questions": [
-    { "index": <题号整数>, "score": <0-100>, "flag": <"strong"|"neutral"|"weak">, "note": <针对该题回答的具体点评，不超过20字>, "topic": <4字以内话题> }
+    { "index": <题号整数>, "score": <0-100>, "flag": <"strong"|"neutral"|"weak">, "note": <针对该题回答的中立点评（说清楚了什么、可以补充什么），不超过20字>, "topic": <4字以内话题> }
   ]
 }
 
 评分维度：clarity 表达清晰度、confidence 回答的置信感、consistency 前后一致性、narrativeAlignment 与真实情况的符合度。
 
-${locale === "en" ? "The user selected English. Write every strengths, improvements, note and topic value in English, regardless of the transcript language. Use short sentences instead of the Chinese character limits above. Preserve the specified JSON keys and enums, including passLikelihood values, exactly; the interface localizes those values." : "用户选择中文。所有 strengths、improvements、note 和 topic 内容必须使用中文，即使对话记录是其他语言。保留指定的 JSON 字段和枚举。"}`;
+${locale === "en" ? "The user selected English. Write every strengths, improvements, note and topic value in English, regardless of the transcript language. Use short sentences instead of the Chinese character limits above. Keep a neutral coaching tone: describe what was clear and give practice tips; do not label answers as strengths or weaknesses. Preserve the specified JSON keys and enums, including passLikelihood values, exactly; the interface localizes those values." : "用户选择中文。所有 strengths、improvements、note 和 topic 内容必须使用中文，即使对话记录是其他语言。保留指定的 JSON 字段和枚举。"}`;
 
   try {
     const res = await fetch(`${LLM_BASE_URL}/chat/completions`, {
