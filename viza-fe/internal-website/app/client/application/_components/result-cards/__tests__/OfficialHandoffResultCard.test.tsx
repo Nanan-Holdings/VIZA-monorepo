@@ -18,6 +18,10 @@ describe("OfficialHandoffResultCard", () => {
     expect(isOfficialHandoffResult({ status: "awaiting_applicant_official_submit", handoffId: "t" })).toBe(true);
     expect(isOfficialHandoffResult({ status: "awaiting_applicant_official_submit" })).toBe(false);
     expect(isOfficialHandoffResult({ status: "submitted", handoffId: "t" })).toBe(false);
+    // A cancelled handoff keeps its fields but must offer "submit again".
+    expect(
+      isOfficialHandoffResult({ status: "awaiting_applicant_official_submit", handoffId: "t", cancelledByApplicant: true }),
+    ).toBe(false);
   });
 
   it("opens the claimed official session in the tab it opened synchronously", async () => {

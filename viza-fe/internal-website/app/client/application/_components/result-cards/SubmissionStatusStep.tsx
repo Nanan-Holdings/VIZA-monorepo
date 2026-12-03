@@ -679,6 +679,9 @@ function visualStatusFromApplication(status: SubmissionResultStatus | null): Sub
   if (normalized === "scheduled") return "scheduled";
   if (normalized === "processing") return "running";
   if (normalized === "failed") return "failed";
+  // A cancelled official submission ends like a failed one: show the
+  // "you cancelled" message with Submit again, never a running card.
+  if (normalized === "cancelled") return "failed";
   if (normalized === "stalled") return "stalled";
   if (normalized === "needs_attention") return "needs_user_action";
   if (normalized === "rejected") return "failed";

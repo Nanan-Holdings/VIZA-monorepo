@@ -9,6 +9,9 @@ const TERMINAL_RESULT_STATUSES = new Set([
   "submitted_mock",
   "form_ready_for_agency",
   "failed",
+  // The applicant cancelled an official submission (0209 cancel RPC); terminal
+  // until they submit again.
+  "cancelled",
   "stalled",
   "needs_user_action",
   "action_required",

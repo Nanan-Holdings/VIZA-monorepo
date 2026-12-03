@@ -606,4 +606,5 @@ export type SubmissionResultStatus =
   | "blocked"
   | "form_ready_for_agency"
   | "form_ready_for_kvac"
-  | "failed";
+  | "failed"
+  | "cancelled";
