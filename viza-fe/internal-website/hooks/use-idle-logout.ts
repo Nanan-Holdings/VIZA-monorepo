@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isIdleLogoutPaused } from "@/lib/client/idle-logout-pause";
 
-export const CLIENT_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
+/** Idle time before the "still there?" warning appears. */
+export const CLIENT_IDLE_WARNING_MS = 30 * 60 * 1000;
+/** Time the warning stays up before the user is signed out. */
+export const CLIENT_IDLE_GRACE_MS = 5 * 60 * 1000;
 export const CLIENT_LAST_ACTIVITY_KEY = "viza-client-last-activity";
 
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
@@ -27,57 +31,79 @@ function writeSharedActivity(timestamp: number) {
 }
 
 /**
- * Calls onIdle once after `timeoutMs` without pointer, key, wheel, touch or
- * scroll activity. Activity is shared across tabs through localStorage, so a
- * user working in one tab is not signed out by another idle tab.
+ * After `warningMs` without pointer, key, wheel, touch or scroll activity this
+ * returns a `warningDeadline`; the caller shows a "continue or sign out"
+ * prompt. Without activity for `graceMs` more, `onIdle` is called once.
+ * Activity is shared across tabs through localStorage, so a user working in
+ * one tab is not signed out by another idle tab. While a page has paused the
+ * sign-out (see useIdleLogoutPause) the user counts as active.
  */
 export function useIdleLogout({
   enabled,
   onIdle,
-  timeoutMs = CLIENT_IDLE_TIMEOUT_MS,
+  warningMs = CLIENT_IDLE_WARNING_MS,
+  graceMs = CLIENT_IDLE_GRACE_MS,
 }: {
   enabled: boolean;
   onIdle: () => void;
-  timeoutMs?: number;
+  warningMs?: number;
+  graceMs?: number;
 }) {
   const onIdleRef = useRef(onIdle);
+  const lastActivityRef = useRef(0);
+  const [warningDeadline, setWarningDeadline] = useState<number | null>(null);
+
   useEffect(() => {
     onIdleRef.current = onIdle;
   }, [onIdle]);
 
+  const stayActive = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    writeSharedActivity(now);
+    setWarningDeadline(null);
+  }, []);
+
   useEffect(() => {
     if (!enabled) {
+      setWarningDeadline(null);
       return;
     }
 
-    let lastActivity = Date.now();
-    let lastWrite = lastActivity;
+    lastActivityRef.current = Date.now();
+    let lastWrite = lastActivityRef.current;
     let fired = false;
-    writeSharedActivity(lastActivity);
+    writeSharedActivity(lastActivityRef.current);
 
     const recordActivity = () => {
-      lastActivity = Date.now();
-      if (lastActivity - lastWrite >= ACTIVITY_WRITE_INTERVAL_MS) {
-        lastWrite = lastActivity;
-        writeSharedActivity(lastActivity);
+      const now = Date.now();
+      lastActivityRef.current = now;
+      if (now - lastWrite >= ACTIVITY_WRITE_INTERVAL_MS) {
+        lastWrite = now;
+        writeSharedActivity(now);
       }
     };
 
     const checkIdle = () => {
-      if (fired) {
+      if (fired) return;
+      if (isIdleLogoutPaused()) {
+        recordActivity();
+        setWarningDeadline(null);
         return;
       }
-      const latest = Math.max(lastActivity, readSharedActivity());
-      if (Date.now() - latest >= timeoutMs) {
+      const latest = Math.max(lastActivityRef.current, readSharedActivity());
+      const idleFor = Date.now() - latest;
+      if (idleFor >= warningMs + graceMs) {
         fired = true;
+        setWarningDeadline(null);
         onIdleRef.current();
+        return;
       }
+      setWarningDeadline(idleFor >= warningMs ? latest + warningMs + graceMs : null);
     };
 
     const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        checkIdle();
-      }
+      if (document.visibilityState === "visible") checkIdle();
     };
 
     for (const eventName of ACTIVITY_EVENTS) {
@@ -93,5 +119,7 @@ export function useIdleLogout({
       document.removeEventListener("visibilitychange", handleVisibility);
       window.clearInterval(intervalId);
     };
-  }, [enabled, timeoutMs]);
+  }, [enabled, warningMs, graceMs]);
+
+  return { warningDeadline, stayActive };
 }

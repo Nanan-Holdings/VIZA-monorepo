@@ -175,6 +175,7 @@ import {
   toSubmittedFormAssistantState,
 } from "@/lib/form-assistant/submission-readonly";
 import { isIgnorableRuntimeAbortError } from "@/lib/runtime-abort-errors";
+import { useIdleLogoutPause } from "@/lib/client/idle-logout-pause";
 import { isKoreaEArrivalCardLiveEnabled } from "@/features/kr-arrival-card/config";
 import {
   canCreateKoreaArrivalCardDraft,
@@ -2413,6 +2414,8 @@ export default function ApplicationPage() {
     submissionResult: appState.submissionResult,
   });
   const answersLocked = formAssistantReadOnly || submissionInFlight;
+  // A submission can run for many minutes; never sign the user out under it.
+  useIdleLogoutPause(submissionInFlight || (saving && submittingMode !== null));
   const handlePolledSubmissionResult = useCallback((update: {
     status: SubmissionResultStatus | null;
     result: SubmissionResult;

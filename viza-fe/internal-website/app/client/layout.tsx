@@ -13,6 +13,7 @@ import {
   parseClientSessionResponse,
 } from "./session-check-errors";
 import { AliasForwardingConsentGate } from "./_components/alias-forwarding-consent-gate";
+import { IdleLogoutDialog } from "./_components/idle-logout-dialog";
 import { Warning } from "@phosphor-icons/react";
 import { useIdleLogout } from "@/hooks/use-idle-logout";
 
@@ -159,11 +160,12 @@ function ClientLayoutContent({
       document.body.classList.remove("client-icon-system");
     };
   }, [isReportPage]);
-  // The fixed-height, non-scrolling shell is for the form itself. Long-read
-  // pages under /client/application (the US and France next-steps guides,
-  // /client/application/<country>-next-steps) must scroll.
+  // The fixed-height, non-scrolling shell is for the form itself. The 申请
+  // chooser (/client/application, the list of applications and destinations)
+  // and the long-read next-steps guides (/client/application/<country>-next-steps)
+  // must scroll.
   const isApplicationFlow =
-    (pathname === "/client/application" || pathname.startsWith("/client/application/")) &&
+    pathname.startsWith("/client/application/") &&
     !/^\/client\/application\/[a-z]+-next-steps(?:\/|$)/.test(pathname);
 
   // Check session validity.
@@ -288,8 +290,9 @@ function ClientLayoutContent({
   const isAuthPage =
     pathname.startsWith("/client/login") || pathname.startsWith("/client/signup") || pathname.startsWith("/client/register");
 
-  // Sign out after 10 minutes without activity in any client tab.
-  useIdleLogout({
+  // After 30 idle minutes in every client tab, ask whether to continue; sign
+  // out 5 minutes later. Pages pause this while a submission is running.
+  const { warningDeadline: idleWarningDeadline, stayActive } = useIdleLogout({
     enabled: !isAuthPage && !isLoggingOut,
     onIdle: () => {
       void handleLogout();
@@ -369,6 +372,13 @@ function ClientLayoutContent({
         menuReady={menuReady}
       />
       <AliasForwardingConsentGate enabled={sessionValid === true} />
+      <IdleLogoutDialog
+        deadline={idleWarningDeadline}
+        onContinue={stayActive}
+        onLogout={() => {
+          void handleLogout();
+        }}
+      />
 
       <main
         className={clsx(
