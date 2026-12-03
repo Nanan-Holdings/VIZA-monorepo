@@ -264,7 +264,7 @@
         },
         "documents": {
           "title": "Upload your documents",
-          "subtitle": "6 documents required for the B211A tourist visa",
+          "subtitle": "Documents required for your visa",
           "badge": "Not yet"
         },
         "submit": {
@@ -719,7 +719,7 @@
     }
   },
   "application": {
-    "title": "Indonesia Tourist Visa B211A",
+    "title": "Visa Application",
     "saving": "Saving...",
     "edit": "Edit",
     "postSubmission": {
@@ -1464,7 +1464,7 @@
     },
     "documentUpload": {
       "title": "Document Upload",
-      "description": "Upload all required documents for your Indonesia B211A tourist visa application.",
+      "description": "Upload all required documents for your visa application.",
       "uploadAllToContinue": "Upload all {count} documents to continue.",
       "docs": {
         "passport_copy": "Passport bio page (scan or photo)",

@@ -264,7 +264,7 @@
         },
         "documents": {
           "title": "上传您的文件",
-          "subtitle": "B211A旅游签证需要6份文件",
+          "subtitle": "签证所需文件",
           "badge": "尚未完成"
         },
         "submit": {
@@ -719,7 +719,7 @@
     }
   },
   "application": {
-    "title": "印度尼西亚旅游签证 B211A",
+    "title": "签证申请",
     "saving": "保存中...",
     "edit": "编辑",
     "postSubmission": {
@@ -1464,7 +1464,7 @@
     },
     "documentUpload": {
       "title": "文件上传",
-      "description": "上传印度尼西亚B211A旅游签证申请所需的全部文件。",
+      "description": "上传签证申请所需的全部文件。",
       "uploadAllToContinue": "上传全部 {count} 份文件以继续。",
       "docs": {
         "passport_copy": "护照资料页（扫描件或照片）",
