@@ -170,6 +170,7 @@ import {
 } from "@/lib/application-submission-display";
 import {
   hasSuccessfulFormSubmission,
+  isSubmissionInFlight,
   toSubmittedFormAssistantProgress,
   toSubmittedFormAssistantState,
 } from "@/lib/form-assistant/submission-readonly";
@@ -2406,6 +2407,12 @@ export default function ApplicationPage() {
     submissionResult: appState.submissionResult,
   });
   submittedReadOnlyRef.current = formAssistantReadOnly;
+  // While a submission job is queued or running, answers must not change under it.
+  const submissionInFlight = isSubmissionInFlight({
+    submissionResultStatus: appState.submissionResultStatus,
+    submissionResult: appState.submissionResult,
+  });
+  const answersLocked = formAssistantReadOnly || submissionInFlight;
   const handlePolledSubmissionResult = useCallback((update: {
     status: SubmissionResultStatus | null;
     result: SubmissionResult;
@@ -4196,7 +4203,7 @@ export default function ApplicationPage() {
   }, [formAssistantValidation?.canReview, formAssistantValidationDirty, navigateFormAssistantToReview]);
 
   useEffect(() => {
-    if (!useDynamic || loading || formAssistantReadOnly || autosaveVersion === 0) return;
+    if (!useDynamic || loading || answersLocked || autosaveVersion === 0) return;
     if (lastAutosaveVersionRef.current === autosaveVersion) return;
     lastAutosaveVersionRef.current = autosaveVersion;
 
@@ -4263,9 +4270,9 @@ export default function ApplicationPage() {
       },
     );
   }, [
+    answersLocked,
     autosaveVersion,
     enqueueDynamicAnswerSave,
-    formAssistantReadOnly,
     getApplicationDraftCacheScope,
     loading,
     saving,
@@ -5591,7 +5598,7 @@ export default function ApplicationPage() {
                   };
                 })}
                 loading={formAssistantBusy}
-                readOnly={formAssistantReadOnly}
+                readOnly={answersLocked}
                 validationResult={formAssistantDisplayValidation}
                 showReviewAction={applicationReadyForAssistantReview}
                 onSend={handleFormAssistantSend}
@@ -5668,7 +5675,7 @@ export default function ApplicationPage() {
                 >
                   {/* Panel card */}
                   <fieldset
-                    disabled={formAssistantReadOnly && step.id !== (useDynamic ? reviewStepIndex : fallbackReviewStepIndex)}
+                    disabled={answersLocked && step.id !== (useDynamic ? reviewStepIndex : fallbackReviewStepIndex)}
                     className="m-0 min-w-0 border-0 p-0"
                     aria-labelledby={`application-step-heading-${step.id}`}
                   >
@@ -5789,9 +5796,16 @@ export default function ApplicationPage() {
                               className="flex flex-col gap-6"
                               data-testid={preserveIndonesiaReview ? "indonesia-review-status-stack" : undefined}
                             >
+                              {submissionInFlight ? (
+                                <p className="rounded-xl border border-[#03346E]/15 bg-[#03346E]/[0.04] px-4 py-3 text-sm text-[#03346E]">
+                                  {isZhInterface
+                                    ? "正在提交，资料暂时不能修改。如需修改，请先暂停或取消本次提交。"
+                                    : "Submission in progress, so your answers are locked. To change them, pause or cancel this submission first."}
+                                </p>
+                              ) : null}
                               {showReviewAlongsideSubmissionStatus ? (
                                 <MemoizedDynamicReviewStep
-                                  readOnly={formAssistantReadOnly}
+                                  readOnly={answersLocked}
                                   applicationId={appState.applicationId}
                                   dynamicAnswers={dynamicAnswerSnapshot}
                                   dbSteps={dbSteps}
@@ -5799,7 +5813,7 @@ export default function ApplicationPage() {
                                   photoPath={appState.photo}
                                   onEdit={handleDynamicReviewEdit}
                                   onPhotoEdit={handleDynamicReviewPhotoEdit}
-                                  onSaveOfficialValue={formAssistantReadOnly ? undefined : handleReviewOfficialValueSave}
+                                  onSaveOfficialValue={answersLocked ? undefined : handleReviewOfficialValueSave}
                                   onComplete={EMPTY_REVIEW_COMPLETE}
                                   mode="continue"
                                   showAction={false}

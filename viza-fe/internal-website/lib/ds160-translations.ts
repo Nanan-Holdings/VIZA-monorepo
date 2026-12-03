@@ -1455,8 +1455,37 @@ function getChineseExampleForField(fieldName?: string, fallbackExample?: string)
   if (normalizedField.includes("address")) return "北京市朝阳区示例路1号";
   if (normalizedField.includes("hotel") || normalizedField.includes("accommodation")) return "示例酒店";
   if (fallbackExample && /[\u3400-\u9fff]/.test(fallbackExample)) return fallbackExample;
-  return "示例";
+  const duration = translateDurationExample(trimmedExample);
+  if (duration) return duration;
+  const known = EXAMPLE_PHRASE_ZH[trimmedExample.toLowerCase()];
+  if (known) return known;
+  // An untranslated real example beats a meaningless "示例".
+  return trimmedExample || "示例";
 }
+
+const DURATION_UNIT_ZH: Record<string, string> = {
+  day: "天",
+  days: "天",
+  week: "周",
+  weeks: "周",
+  month: "个月",
+  months: "个月",
+  year: "年",
+  years: "年",
+};
+
+function translateDurationExample(example: string): string | null {
+  const match = example.match(/^(\d+)\s*(days?|weeks?|months?|years?)$/i);
+  if (!match) return null;
+  return `${match[1]} ${DURATION_UNIT_ZH[match[2].toLowerCase()]}`;
+}
+
+const EXAMPLE_PHRASE_ZH: Record<string, string> = {
+  "standard visitor, student": "标准访客签证、学生签证",
+  "standard visitor": "标准访客签证",
+  tourism: "旅游",
+  "tourism, business": "旅游、商务",
+};
 
 function generateChinesePlaceholder(placeholder: string, fieldName?: string): string | null {
   const exact = getExactChineseText(placeholder);

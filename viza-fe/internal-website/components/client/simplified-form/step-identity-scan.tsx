@@ -601,7 +601,7 @@ export function StepIdentityScan({
       <input
         ref={cameraInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         capture="environment"
         className="hidden"
         onChange={onPickerChange}

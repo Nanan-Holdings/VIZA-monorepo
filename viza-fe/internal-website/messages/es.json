@@ -1668,7 +1668,7 @@
       "scanFallbackManual": "[ES] Type it manually instead",
       "scanPrivacyNote": "[ES] Your scan is encrypted in transit, used only for extraction, and removed after submission.",
       "scanNoDraft": "[ES] Couldn't start a draft application. Reload the page and try again.",
-      "scanWrongFormat": "[ES] Please upload a JPG, PNG, or WEBP image.",
+      "scanWrongFormat": "Sube un archivo JPG, PNG, WEBP o PDF.",
       "scanTooLarge": "[ES] Image is too large — please use one under 8 MB.",
       "scanNotAuthenticated": "[ES] Please sign in again to scan your passport.",
       "scanPassportNumber": "[ES] Passport number",

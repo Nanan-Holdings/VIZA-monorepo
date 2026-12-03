@@ -5,6 +5,7 @@ import {
   getMissingDynamicFormFields,
   isPastUpcomingTravelDate,
   isVisibleDynamicFieldRequired,
+  pairedStayArrivalFieldName,
   type MissingApplicationField,
 } from "@/lib/application-tab-completion";
 import {
@@ -669,6 +670,20 @@ export function validateApplicationAnswers(params: {
                 message: message(
                   `${label} cannot be before the related start date.`,
                   `${label}不能早于关联的开始日期。`,
+                ),
+              });
+            }
+          }
+          const pairedArrivalField = comparisonField ? null : pairedStayArrivalFieldName(field.fieldName);
+          if (pairedArrivalField) {
+            const arrivalDate = parseApplicationDate(relatedAnswer(scopedAnswers, pairedArrivalField, "").trim());
+            if (arrivalDate && parsedDate < arrivalDate) {
+              errors.push({
+                code: "date_before_related_field",
+                fieldNames: [answerKey, `${pairedArrivalField}${suffix}`],
+                message: message(
+                  "Departure date cannot be earlier than the arrival date.",
+                  "离开日期不能早于抵达日期。",
                 ),
               });
             }

@@ -385,6 +385,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0240_finish_indonesia_b211a_retirement.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261203110000_finish_indonesia_b211a_retirement.sql",
       "sha256": "dd5a2dd6eb412a77bb40d786859f620a5ae62c858f46ebe217fd8be0d2b492f6"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0241_passport_issuing_place_wording.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261203120000_passport_issuing_place_wording.sql",
+      "sha256": "c27ace5563b3d05b9a7149e5d27b2ec2575dc435920fe2ae9e037464e86e673c"
     }
   ],
   "no_mirror": [

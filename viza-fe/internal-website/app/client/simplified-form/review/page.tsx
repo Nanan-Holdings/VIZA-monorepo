@@ -120,7 +120,7 @@ const COPY: Record<"en" | "zh", ReviewCopy> = {
       state: "州 / 省",
       postalCode: "邮政编码",
       number: "护照号码",
-      issuingCountry: "护照签发国家",
+      issuingCountry: "护照签发地",
       issueDate: "签发日期",
       expiryDate: "有效期至",
       plansState: "旅行计划",

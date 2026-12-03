@@ -17,6 +17,7 @@ import {
   getDs160OfficialOptionSource,
   resolveDs160OfficialOptionValue,
 } from "@/lib/ds160-official-options";
+import { pairedStayArrivalFieldName } from "@/lib/application-tab-completion";
 import { FieldGuidancePanel } from "@/components/field-guidance-panel";
 import { ApplicationConditionalFieldsPanel } from "@/components/ui/application-conditional-fields-panel";
 import { AiAssistButton } from "@/components/ui/ai-assist-button";
@@ -2189,6 +2190,17 @@ function getLocalFieldIssue(
     const compareDate = parseFlexibleDate(compareValue);
     if (compareDate && startOfDay(currentDate) < startOfDay(compareDate)) {
       return issue("error", isZh ? "结束日期不能早于开始日期" : "End date cannot be earlier than the start date");
+    }
+  }
+
+  const pairedArrivalField = compareFieldName ? null : pairedStayArrivalFieldName(field.fieldName);
+  if (currentDate && pairedArrivalField) {
+    const arrivalSuffix = getRepeatInstanceSuffix(valueKey);
+    const arrivalDate = parseFlexibleDate(
+      values[`${pairedArrivalField}${arrivalSuffix}`] ?? values[pairedArrivalField],
+    );
+    if (arrivalDate && startOfDay(currentDate) < startOfDay(arrivalDate)) {
+      return issue("error", isZh ? "离开日期不能早于抵达日期" : "Departure date cannot be earlier than arrival date");
     }
   }
 

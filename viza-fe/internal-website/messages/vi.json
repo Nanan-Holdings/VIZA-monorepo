@@ -1668,7 +1668,7 @@
       "scanFallbackManual": "[VI] Type it manually instead",
       "scanPrivacyNote": "[VI] Your scan is encrypted in transit, used only for extraction, and removed after submission.",
       "scanNoDraft": "[VI] Couldn't start a draft application. Reload the page and try again.",
-      "scanWrongFormat": "[VI] Please upload a JPG, PNG, or WEBP image.",
+      "scanWrongFormat": "Vui lòng tải lên tệp JPG, PNG, WEBP hoặc PDF.",
       "scanTooLarge": "[VI] Image is too large — please use one under 8 MB.",
       "scanNotAuthenticated": "[VI] Please sign in again to scan your passport.",
       "scanPassportNumber": "[VI] Passport number",
