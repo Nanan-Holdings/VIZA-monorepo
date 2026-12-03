@@ -378,7 +378,8 @@ vi.mock("@/lib/application-submission-display", () => ({
   shouldShowSubmissionStatusStep: (input: { submissionResultStatus?: string }) =>
     testState.submitted || ["waiting", "submitted"].includes(input.submissionResultStatus ?? ""),
 }));
-vi.mock("@/lib/form-assistant/submission-readonly", () => ({
+vi.mock("@/lib/form-assistant/submission-readonly", async (importOriginal) => ({
+  isSubmissionInFlight: (await importOriginal<typeof import("@/lib/form-assistant/submission-readonly")>()).isSubmissionInFlight,
   hasSuccessfulFormSubmission: (input: { submissionResult?: { status?: string } }) =>
     testState.submitted || input.submissionResult?.status === "submitted",
   toSubmittedFormAssistantProgress: (progress: unknown) => progress,
