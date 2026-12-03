@@ -247,6 +247,27 @@ function modelTurn(text: string) {
       recommendations: ["东京", "迪拜", "巴厘岛"],
     };
   }
+  if (text === "波兰" || text === "Poland") {
+    // The reported loop: the model acknowledges the bare answer to the
+    // country question ("已记录…波兰") and emits the operation, but the
+    // server used to downgrade it to an unconfirmed guess.
+    return {
+      ...base,
+      intent: "select_destination",
+      reply: "好的，已记录你想去波兰。",
+      operations: [
+        {
+          op: "add",
+          path: "countries",
+          value_text: text,
+          value_number: null,
+          value_boolean: null,
+          explicit: true,
+          evidence: text,
+        },
+      ],
+    };
+  }
   if (text === "我想去东京") {
     return {
       ...base,
@@ -697,6 +718,41 @@ describe("Travel Agent server coordinator", () => {
     expect(body.state.country).toBe("波兰");
     expect(body.next_missing_field).toBe("cities");
     expect(body.ui_action).toBe("collect_field");
+  });
+
+  it("persists a bare country answer instead of asking for the country again", async () => {
+    const body = await (
+      await postTravelChat(request("波兰", "bare-country-answer"))
+    ).json();
+
+    expect(body.state.countries).toEqual(["波兰"]);
+    expect(body.next_missing_field).toBe("cities");
+    expect(body.pending_confirmation).toBe(false);
+  });
+
+  it("keeps the English country-card selection", async () => {
+    const body = await (
+      await postTravelChat(
+        request(
+          "I selected these countries: Poland.",
+          "country-planner-en",
+          testState.session.state_version,
+          "en"
+        )
+      )
+    ).json();
+
+    expect(body.state.countries).toEqual(["Poland"]);
+    expect(body.next_missing_field).toBe("cities");
+  });
+
+  it("does not select a country from a question about it", async () => {
+    const body = await (
+      await postTravelChat(request("波兰需要签证吗？", "country-question"))
+    ).json();
+
+    expect(body.state.countries).toEqual([]);
+    expect(body.next_missing_field).toBe("country");
   });
 
   it("advances after a natural-language country when the model omits its operation", async () => {
