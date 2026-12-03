@@ -28,6 +28,11 @@ import type {
 } from "@/lib/travel/chat-types";
 import { nextMissingField, type TravelField } from "@/lib/travel/planner";
 import {
+  bareDestinationAnswerParts,
+  parsePlannerDestinationSelection,
+  splitPlannerDestinationValues,
+} from "@/lib/travel/planner-destination-text";
+import {
   normalizeTravelLocale,
   resolveRequestLocale,
   type TravelLocale,
@@ -976,6 +981,14 @@ function explicitDestinationCommand(
     ) {
       return false;
     }
+    // A plain list of names ("波兰", "Poland and Germany") answering the
+    // planner's "which countries/cities?" question is an explicit answer even
+    // without a verb. Without this, the model acknowledges the destination
+    // while the state keeps it as an unconfirmed guess and the planner asks
+    // for the same field again.
+    if (isBareDestinationAnswer(text, value, operation.path === "countries")) {
+      return true;
+    }
     return /(?:我想去|我要去|想去|加入|添加|选择|选|就去|改去|换成|回到|还是|决定去|目的地|\d+\s*(?:个)?人[^。！？]*去|i\s+want\s+to|go\s+to|travel\s+to|visit|select|choose|add|include|switch\s+to|destination)/iu.test(
       text
     );
@@ -1079,6 +1092,21 @@ function textMentionsDestination(
     }
     return normalizedText.includes(normalizedLabel);
   });
+}
+
+function isBareDestinationAnswer(
+  text: string,
+  value: string,
+  includeCountryLabels: boolean
+): boolean {
+  const parts = bareDestinationAnswerParts(text);
+  if (!parts) return false;
+  const normalize = (label: string) =>
+    label.normalize("NFKC").trim().toLocaleLowerCase();
+  const labels = new Set(
+    destinationMentionLabels(value, includeCountryLabels).map(normalize)
+  );
+  return parts.some((part) => labels.has(normalize(part)));
 }
 
 function textExplicitlyRemovesDestination(
@@ -1548,63 +1576,26 @@ function replaceExplicitOperation(
   ];
 }
 
-function splitPlannerDestinationValues(value: string): string[] {
-  return value
-    .replace(/[。.!！？?]+$/u, "")
-    .split(/\s*(?:、|,|，|和|\band\b)\s*/iu)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 function explicitPlannerDestinationOperations(
   text: string
 ): TravelStateOperation[] {
-  const normalized = text.trim();
-  const result: TravelStateOperation[] = [];
-  const add = (
-    path: "countries" | "cities",
-    valueText: string,
-    evidence: string
-  ) => {
-    for (const value of splitPlannerDestinationValues(valueText)) {
-      result.push({
-        op: "add",
-        path,
-        valueText: value,
-        valueNumber: null,
-        valueBoolean: null,
-        explicit: true,
-        evidence,
-      });
-    }
-  };
-
-  const updated = normalized.match(
-    /^(?:我更新了目的地|destination updated|I updated the destination)[：:]\s*(?:城市|cities?)\s*(.+?)\s*[；;]\s*(?:国家|countries?)\s*(.+?)(?:[。.!！？?])?$/iu
-  );
-  if (updated) {
-    add("cities", updated[1], updated[0]);
-    add("countries", updated[2], updated[0]);
-    return result;
-  }
-
-  const countrySelection = normalized.match(
-    /^(?:我选择了国家|我选了国家|已选择国家|(?:I\s+)?selected\s+countries?)[：:]\s*(.+?)(?:[。.!！？?])?$/iu
-  );
-  if (countrySelection) {
-    add("countries", countrySelection[1], countrySelection[0]);
-    return result;
-  }
-
-  const citySelection = normalized.match(
-    /^(?:我选择了城市|我选了城市|已选择城市|(?:I\s+)?selected\s+cities?)[：:]\s*(.+?)(?:[。.!！？?])?$/iu
-  );
-  if (citySelection) {
-    add("cities", citySelection[1], citySelection[0]);
-    return result;
-  }
-
-  return result;
+  const selection = parsePlannerDestinationSelection(text);
+  if (!selection) return [];
+  const toOperation =
+    (path: "countries" | "cities") =>
+    (valueText: string): TravelStateOperation => ({
+      op: "add",
+      path,
+      valueText,
+      valueNumber: null,
+      valueBoolean: null,
+      explicit: true,
+      evidence: selection.evidence,
+    });
+  return [
+    ...selection.cities.map(toOperation("cities")),
+    ...selection.countries.map(toOperation("countries")),
+  ];
 }
 
 function isItineraryDestinationRequest(text: string): boolean {
