@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
+import { getCountrySearchAliases } from "@/lib/country-search-aliases";
 import { cn, matchesSearchText } from "@/lib/utils";
 
 import { CaretDown as ChevronDown, CheckIcon, Globe } from "@phosphor-icons/react";
@@ -194,6 +195,7 @@ const CountryDropdownComponent = (
                       localizedMap.get(option.alpha2) ?? "",
                       chineseNameMap.get(option.alpha2) ?? "",
                       option.alpha3,
+                      ...getCountrySearchAliases(option.alpha2),
                     ]}
                     onSelect={() => handleSelect(option)}
                   >
