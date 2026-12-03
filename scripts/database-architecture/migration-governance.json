@@ -380,6 +380,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0239_event_idempotency_unique_indexes.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261203100000_event_idempotency_unique_indexes.sql",
       "sha256": "174fa8e50e4cd15e0e2e28a5935a57fa26ce760e2943c3b295540b2f780cb389"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0240_finish_indonesia_b211a_retirement.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261203110000_finish_indonesia_b211a_retirement.sql",
+      "sha256": "dd5a2dd6eb412a77bb40d786859f620a5ae62c858f46ebe217fd8be0d2b492f6"
     }
   ],
   "no_mirror": [

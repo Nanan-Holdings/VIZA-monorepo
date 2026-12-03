@@ -858,3 +858,10 @@ the Drizzle schema declares. Postgres cannot use a partial index for
 assistant warning acknowledgement, official-status refresh and official-fee
 events). NULL keys stay allowed; idempotent. Keep
 `20261203100000_event_idempotency_unique_indexes.sql` byte-identical.
+
+`0240_finish_indonesia_b211a_retirement.sql` completes 0135, which was never
+applied to production: it deactivates the Indonesia B211A package, moves open
+B211A drafts to `ID_C1_TOURIST` (B211A has no form fields, so they opened an
+empty form; answers are kept) and points the `visa_type` defaults at
+`ID_C1_TOURIST`. Archived B211A applications stay as history; idempotent. Keep
+`20261203110000_finish_indonesia_b211a_retirement.sql` byte-identical.

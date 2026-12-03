@@ -1192,8 +1192,8 @@ const LEGACY_COUNTRY_NAMES_ZH = new Map([
 ]);
 
 const VISA_TYPE_LABELS: Record<string, string> = {
-  tourist_b211a: "Tourist Visa B211A",
-  B211A: "Tourist Visa B211A",
+  tourist_b211a: "C1 Tourist Visa (formerly B211A)",
+  B211A: "C1 Tourist Visa (formerly B211A)",
   ID_C1_TOURIST: "C1 Tourist Single Entry eVisa",
   ID_B1_EVOA: "B1 e-VoA",
   B1_B2: "DS-160 Visitor Visa",
@@ -1254,8 +1254,8 @@ const VISA_TYPE_LABELS: Record<string, string> = {
 };
 
 const VISA_TYPE_LABELS_ZH: Record<string, string> = {
-  tourist_b211a: "B211A 旅游签证",
-  B211A: "B211A 旅游签证",
+  tourist_b211a: "C1 旅游签证（原 B211A）",
+  B211A: "C1 旅游签证（原 B211A）",
   ID_C1_TOURIST: "C1 单次入境旅游电子签证",
   ID_B1_EVOA: "B1 电子落地签",
   B1_B2: "B1/B2 访客签证",
