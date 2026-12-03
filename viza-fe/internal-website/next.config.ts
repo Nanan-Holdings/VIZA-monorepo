@@ -33,12 +33,18 @@ function buildContentSecurityPolicy(allowSameOriginFrame = false): string {
   const supabaseOrigin = originFromEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const agentBackendOrigin = originFromEnv(process.env.NEXT_PUBLIC_AGENT_BACKEND_URL);
   const supabaseWs = supabaseOrigin ? supabaseOrigin.replace(/^https:/, "wss:") : null;
+  // Socket.IO runs websocket-only in production, so the backend's ws(s):// origin
+  // must be allowed alongside its http(s):// origin.
+  const agentBackendWs = agentBackendOrigin
+    ? agentBackendOrigin.replace(/^http(s?):/, "ws$1:")
+    : null;
 
   const connectSrc = [
     "'self'",
     supabaseOrigin,
     supabaseWs,
     agentBackendOrigin,
+    agentBackendWs,
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "https://maps.googleapis.com",
