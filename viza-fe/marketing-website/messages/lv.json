@@ -315,16 +315,12 @@
     "headsUp": "Ņemiet vērā:",
     "headsUpBody": "ja valdība ({country}) ņem vīzas nodevu, jūs to maksājat tieši tai. VIZA šo summu nekad neiekasē un neuzcenojas.",
     "yourApp": "Jūsu pieteikums",
-    "guaranteedBy": "Garantēta piegāde līdz",
     "govFee": "Valsts nodeva",
     "expressUpgrade": "Ekspress uzlabojums",
     "total": "Kopā",
     "footEncrypted": "Šifrēts no gala līdz galam. VIZA par šo pieteikumu jums neprasa maksu.",
-    "helpOnline": "Priya ir tiešsaistē",
-    "helpTap": "Pieskarieties, lai tērzētu ar savu VIZA konsultantu",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bezmaksas",
-    "etaStandard": "2026. gada 12. maijs, 8:00 SGT",
     "failTitle": "Mēs nevarējām nolasīt šo dokumentu",
     "failNotPassport": "Šķiet, ka tā nav pases datu lapa. Lūdzu, augšupielādējiet lapas foto ar jūsu attēlu un personas datiem.",
     "failUnreadable": "Neviens no obligātajiem laukiem netika nolasīts. Lūdzu, uzņemiet foto vēlreiz labā apgaismojumā, ar visu datu lapu plakaniski un asu.",
@@ -377,40 +373,7 @@
     "ppFoot": "Atjaunināts 2026. gada maijam · Avots: IATA Timatic",
     "noMatch": "Nav pasu, kas atbilstu “{q}”",
     "filters": {
-      "delivery": "Vīzas izsniegšana",
-      "type": "Vīzas veids",
-      "documents": "Dokumenti",
-      "dates": "Ceļojuma datumi"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Jebkurā laikā",
-        "24 stundu laikā",
-        "3 dienu laikā",
-        "1 nedēļas laikā",
-        "1 mēneša laikā"
-      ],
-      "type": [
-        "Visi veidi",
-        "Tūrisma",
-        "Komandējuma",
-        "Darba",
-        "Studenta",
-        "Digitālā nomada"
-      ],
-      "documents": [
-        "Jebkuri dokumenti",
-        "Minimāli (tikai pase)",
-        "Standarta",
-        "Plaša pakete"
-      ],
-      "dates": [
-        "Izvēlēties datumus",
-        "Šonedēļ",
-        "Šomēnes",
-        "3 mēnešu laikā",
-        "6 mēnešu laikā"
-      ]
+      "type": "Vīzas veids"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Ievainojamību atklāšana · atvērta visiem pētniekiem",
       "title": "Kaut ko atradāt?<br></br><em>Mēs vēlamies par to uzzināt.</em>",
       "p1": "Mūsu lietotāju un partneru drošība ir viss. Ja uzskatāt, ka esat atklājis īstu ievainojamību, kas ietekmē VIZA pakalpojumus, vēlamies, lai jūs par to pastāstītu mums tieši, un mēs ar jums strādāsim cieņpilni un ātri, lai to novērstu.",
-      "p2": "Nosūtiet savus konstatējumus uz <strong>security@viza.it.com</strong>. Mēs apstiprināsim saņemšanu vienas darbdienas laikā, pat ja izrādīsies, ka tas jau ir zināms vai ārpus apjoma.",
+      "p2": "Nosūtiet savus konstatējumus uz <strong>hongyu_chen@u.nus.edu</strong>. Mēs apstiprināsim saņemšanu vienas darbdienas laikā, pat ja izrādīsies, ka tas jau ir zināms vai ārpus apjoma.",
       "meta": {
         "ack": {
           "k": "Apstiprināts",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Rakstīt uz security@viza.it.com",
+      "ctaEmail": "Rakstīt uz hongyu_chen@u.nus.edu",
       "ctaScope": "Lasīt apjomu",
       "terminal": {
-        "title": "ziņojuma melnraksts · security@viza.it.com",
+        "title": "ziņojuma melnraksts · hongyu_chen@u.nus.edu",
         "l1": "# ziņojums par ievainojamību",
         "typeKey": "veids:",
         "typeVal": "autentifikācijas apiešana",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Programmas atjauninājumi",
-          "body": "VIZA patur tiesības jebkurā laikā mainīt vai pārtraukt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums uz security@viza.it.com <em>pirms</em> turpināt.",
+          "body": "VIZA patur tiesības jebkurā laikā mainīt vai pārtraukt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums uz hongyu_chen@u.nus.edu <em>pirms</em> turpināt.",
           "meta": "pēdējoreiz pārskatīts · 2026. gada maijā"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Nosūtīt ziņu",
       "sending": "Sūta",
       "success": "Paldies, jūsu ziņa ir saņemta. Atbildēsim pa e-pastu.",
-      "error": "Neizdevās nosūtīt ziņu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz sales@kelin.studio.",
+      "error": "Neizdevās nosūtīt ziņu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz hongyu_chen@u.nus.edu.",
       "consent": "Nosūtot jūs piekrītat mūsu <privacy>privātuma politikai</privacy> un <terms>noteikumiem</terms>."
     },
     "gallery": {

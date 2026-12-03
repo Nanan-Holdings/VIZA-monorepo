@@ -28,7 +28,7 @@ const terms: LegalDoc = {
         p("VIZA helps people living in Singapore prepare, check and file visa applications. There are two ways to apply:"),
         ul(
           "Guided: VIZA's AI walks you through the form and a checklist for your situation, and you answer every question yourself.",
-          "Full-service: a consultant prepares the answers with you and checks your documents.",
+          "Full-service: the VIZA team prepares the answers with you and checks your documents.",
         ),
         p("In both, we:"),
         ul(
@@ -90,7 +90,7 @@ const terms: LegalDoc = {
       id: "ai",
       heading: "7. AI and your data",
       blocks: [
-        p("We use AI to read your documents, fill in forms and check that your answers agree with each other. Our consultants review applications. AI can make mistakes, so check every answer before we file. You stay responsible for the information in your application."),
+        p("We use AI to read your documents, fill in forms and check that your answers agree with each other. The VIZA team reviews applications. AI can make mistakes, so check every answer before we file. You stay responsible for the information in your application."),
         p("How we handle your personal data, including passport data and AI processing, is set out in our [privacy policy](/legal/privacy)."),
       ],
     },
@@ -171,7 +171,7 @@ const privacy: LegalDoc = {
       id: "scope",
       heading: "2. Scope",
       blocks: [
-        p("This policy covers viza.it.com, the VIZA client portal and your conversations with our consultants by email, WhatsApp, WeChat or phone. It applies to visa applicants, family members on a joint application and people who only browse."),
+        p("This policy covers viza.it.com, the VIZA client portal and your conversations with the VIZA team by email, WhatsApp, WeChat or phone. It applies to visa applicants, family members on a joint application and people who only browse."),
       ],
     },
     {
@@ -206,7 +206,7 @@ const privacy: LegalDoc = {
       id: "ai",
       heading: "5. AI processing",
       blocks: [
-        p("VIZA uses AI to read passport and document images, fill in forms and check that your answers agree with each other. Our consultants review applications, and you check every answer before it is filed."),
+        p("VIZA uses AI to read passport and document images, fill in forms and check that your answers agree with each other. The VIZA team reviews applications, and you check every answer before it is filed."),
         p("AI processing is part of preparing your application. It does not decide whether you get a visa. That decision is always made by the issuing authority."),
       ],
     },

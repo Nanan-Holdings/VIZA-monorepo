@@ -19,7 +19,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const tp = await getTranslations({ locale, namespace: "pageCopy.product" });
   return (
     <>
-      <SiteHeader />
+      <SiteHeader active="product" />
       <main className="ds-main">
         <PageIntro
           title={tp("introTitle")}

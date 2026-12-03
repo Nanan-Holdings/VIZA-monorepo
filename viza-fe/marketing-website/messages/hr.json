@@ -315,16 +315,12 @@
     "headsUp": "Dobro je znati:",
     "headsUpBody": "ako vlada ({country}) naplaćuje pristojbu za vizu, plaćate je izravno njoj. VIZA nikad ne naplaćuje niti poskupljuje taj iznos.",
     "yourApp": "Vaša prijava",
-    "guaranteedBy": "Zajamčena isporuka do",
     "govFee": "Državna pristojba",
     "expressUpgrade": "Ekspresna nadogradnja",
     "total": "Ukupno",
     "footEncrypted": "Šifrirano od kraja do kraja. VIZA vam ne naplaćuje ovu prijavu.",
-    "helpOnline": "Priya je na mreži",
-    "helpTap": "Dodirnite za razgovor sa svojim VIZA savjetnikom",
     "totalAmount": "SGD {amount}",
     "totalFree": "Besplatno",
-    "etaStandard": "12. svibnja 2026., 8:00 SGT",
     "failTitle": "Nismo uspjeli pročitati taj dokument",
     "failNotPassport": "Ovo ne izgleda kao stranica s podacima iz putovnice. Prenesite fotografiju stranice s vašom fotografijom i osobnim podacima.",
     "failUnreadable": "Nijedno obvezno polje nije bilo moguće pročitati. Ponovno snimite fotografiju pri dobrom svjetlu, s cijelom stranicom s podacima ravno i u fokusu.",
@@ -377,40 +373,7 @@
     "ppFoot": "Ažurirano za svibanj 2026. · Izvor: IATA Timatic",
     "noMatch": "Nijedna putovnica ne odgovara upitu “{q}”",
     "filters": {
-      "delivery": "Isporuka vize",
-      "type": "Vrsta vize",
-      "documents": "Dokumenti",
-      "dates": "Datumi putovanja"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Bilo kada",
-        "U roku od 24 sata",
-        "U roku od 3 dana",
-        "U roku od 1 tjedna",
-        "U roku od 1 mjeseca"
-      ],
-      "type": [
-        "Sve vrste",
-        "Turistička",
-        "Poslovna",
-        "Radna",
-        "Studentska",
-        "Digitalni nomad"
-      ],
-      "documents": [
-        "Bilo koji dokumenti",
-        "Minimalni (samo putovnica)",
-        "Standardni",
-        "Detaljan paket"
-      ],
-      "dates": [
-        "Odaberite datume",
-        "Ovaj tjedan",
-        "Ovaj mjesec",
-        "Za 3 mjeseca",
-        "Za 6 mjeseci"
-      ]
+      "type": "Vrsta vize"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Otkrivanje ranjivosti · otvoreno svim istraživačima",
       "title": "Našli ste nešto?<br></br><em>Želimo čuti o tome.</em>",
       "p1": "Sigurnost naših korisnika i partnera je sve. Ako mislite da ste pronašli stvarnu ranjivost koja utječe na usluge VIZA, želimo da nam to kažete izravno, a mi ćemo s vama surađivati s poštovanjem i brzo kako bismo je ispravili.",
-      "p2": "Pošaljite nalaze e-poštom na <strong>security@viza.it.com</strong>. Potvrdit ćemo primitak u roku od jednog radnog dana, čak i ako se pokaže da je već poznato ili izvan opsega.",
+      "p2": "Pošaljite nalaze e-poštom na <strong>hongyu_chen@u.nus.edu</strong>. Potvrdit ćemo primitak u roku od jednog radnog dana, čak i ako se pokaže da je već poznato ili izvan opsega.",
       "meta": {
         "ack": {
           "k": "Potvrda u roku",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Pišite na security@viza.it.com",
+      "ctaEmail": "Pišite na hongyu_chen@u.nus.edu",
       "ctaScope": "Pročitajte opseg",
       "terminal": {
-        "title": "nacrt-izvješća · security@viza.it.com",
+        "title": "nacrt-izvješća · hongyu_chen@u.nus.edu",
         "l1": "# izvješće o ranjivosti",
         "typeKey": "vrsta:",
         "typeVal": "zaobilaženje-autentifikacije",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Izmjene programa",
-          "body": "VIZA zadržava pravo izmjene ili prekida ovog programa u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s politikom, javite nam se na security@viza.it.com <em>prije</em> nego što nastavite.",
+          "body": "VIZA zadržava pravo izmjene ili prekida ovog programa u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s politikom, javite nam se na hongyu_chen@u.nus.edu <em>prije</em> nego što nastavite.",
           "meta": "zadnja izmjena · svibanj 2026."
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Pošaljite poruku",
       "sending": "Slanje",
       "success": "Hvala, vaša poruka je stigla. Odgovorit ćemo e-poštom.",
-      "error": "Poruku nismo mogli poslati. Pokušajte ponovno ili pišite na sales@kelin.studio.",
+      "error": "Poruku nismo mogli poslati. Pokušajte ponovno ili pišite na hongyu_chen@u.nus.edu.",
       "consent": "Slanjem prihvaćate našu <privacy>Politiku privatnosti</privacy> i <terms>Uvjete</terms>."
     },
     "gallery": {

@@ -315,16 +315,12 @@
     "headsUp": "Untuk makluman:",
     "headsUpBody": "jika kerajaan {country} mengenakan bayaran visa, anda membayarnya terus kepada mereka. VIZA tidak pernah memungut atau menaikkan jumlah itu.",
     "yourApp": "Permohonan anda",
-    "guaranteedBy": "Penghantaran dijamin sebelum",
     "govFee": "Bayaran kerajaan",
     "expressUpgrade": "Naik taraf ekspres",
     "total": "Jumlah",
     "footEncrypted": "Disulitkan hujung ke hujung. VIZA tidak mengenakan bayaran kepada anda untuk permohonan ini.",
-    "helpOnline": "Priya dalam talian",
-    "helpTap": "Ketik untuk berbual dengan perunding VIZA anda",
     "totalAmount": "SGD {amount}",
     "totalFree": "Percuma",
-    "etaStandard": "12 Mei 2026, 8:00 PG SGT",
     "failTitle": "Kami tidak dapat membaca dokumen itu",
     "failNotPassport": "Ini tidak kelihatan seperti halaman biodata pasport. Sila muat naik foto halaman yang ada foto dan butiran peribadi anda.",
     "failUnreadable": "Tiada satu pun medan yang diperlukan dapat dibaca. Sila ambil semula foto dalam cahaya yang baik, dengan seluruh halaman biodata rata dan jelas.",
@@ -377,40 +373,7 @@
     "ppFoot": "Dikemas kini untuk Mei 2026 · Bersumberkan IATA Timatic",
     "noMatch": "Tiada pasport sepadan dengan “{q}”",
     "filters": {
-      "delivery": "Penghantaran visa",
-      "type": "Jenis visa",
-      "documents": "Dokumen",
-      "dates": "Tarikh perjalanan"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Bila-bila masa",
-        "Dalam 24 jam",
-        "Dalam 3 hari",
-        "Dalam 1 minggu",
-        "Dalam 1 bulan"
-      ],
-      "type": [
-        "Semua jenis",
-        "Pelancong",
-        "Perniagaan",
-        "Kerja",
-        "Pelajar",
-        "Nomad digital"
-      ],
-      "documents": [
-        "Sebarang dokumen",
-        "Minimum (pasport sahaja)",
-        "Standard",
-        "Pakej terperinci"
-      ],
-      "dates": [
-        "Pilih tarikh",
-        "Minggu ini",
-        "Bulan ini",
-        "Dalam 3 bulan",
-        "Dalam 6 bulan"
-      ]
+      "type": "Jenis visa"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Pendedahan kerentanan · terbuka kepada semua penyelidik",
       "title": "Jumpa sesuatu?<br></br><em>Kami mahu tahu.</em>",
       "p1": "Keselamatan pengguna dan rakan kongsi kami adalah segalanya. Jika anda percaya anda telah menemui kerentanan sebenar yang menjejaskan perkhidmatan VIZA, kami mahu anda memberitahu kami secara terus, dan kami akan bekerjasama dengan anda secara hormat dan pantas untuk membaikinya.",
-      "p2": "E-melkan penemuan anda ke <strong>security@viza.it.com</strong>. Kami akan mengakui penerimaan dalam satu hari bekerja, walaupun ia ternyata sudah diketahui atau di luar skop.",
+      "p2": "E-melkan penemuan anda ke <strong>hongyu_chen@u.nus.edu</strong>. Kami akan mengakui penerimaan dalam satu hari bekerja, walaupun ia ternyata sudah diketahui atau di luar skop.",
       "meta": {
         "ack": {
           "k": "Diakui dalam",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "E-mel security@viza.it.com",
+      "ctaEmail": "E-mel hongyu_chen@u.nus.edu",
       "ctaScope": "Baca skop",
       "terminal": {
-        "title": "draf-laporan · security@viza.it.com",
+        "title": "draf-laporan · hongyu_chen@u.nus.edu",
         "l1": "# laporan kerentanan",
         "typeKey": "jenis:",
         "typeVal": "pintasan-pengesahan",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Kemas kini program",
-          "body": "VIZA berhak mengubah atau menamatkan program ini pada bila-bila masa. Jika anda tidak pasti sama ada penyelidikan anda selaras dengan dasar ini, sila hubungi kami di security@viza.it.com <em>sebelum</em> anda meneruskan.",
+          "body": "VIZA berhak mengubah atau menamatkan program ini pada bila-bila masa. Jika anda tidak pasti sama ada penyelidikan anda selaras dengan dasar ini, sila hubungi kami di hongyu_chen@u.nus.edu <em>sebelum</em> anda meneruskan.",
           "meta": "semakan terakhir · Mei 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Hantar mesej",
       "sending": "Menghantar",
       "success": "Terima kasih, mesej anda telah diterima. Kami akan membalas melalui e-mel.",
-      "error": "Kami tidak dapat menghantar mesej anda. Sila cuba lagi, atau e-mel sales@kelin.studio.",
+      "error": "Kami tidak dapat menghantar mesej anda. Sila cuba lagi, atau e-mel hongyu_chen@u.nus.edu.",
       "consent": "Dengan menghantar, anda bersetuju dengan <privacy>Dasar Privasi</privacy> dan <terms>Terma</terms> kami."
     },
     "gallery": {

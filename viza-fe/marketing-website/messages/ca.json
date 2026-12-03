@@ -315,16 +315,12 @@
     "headsUp": "Compte:",
     "headsUpBody": "si el govern de {country} cobra una taxa de visat, la pagues directament a ells. VIZA mai no cobra ni augmenta aquest import.",
     "yourApp": "La teva sol·licitud",
-    "guaranteedBy": "Lliurament garantit abans del",
     "govFee": "Taxa governamental",
     "expressUpgrade": "Millora exprés",
     "total": "Total",
     "footEncrypted": "Xifrat de punta a punta. VIZA no et cobra res per aquesta sol·licitud.",
-    "helpOnline": "Priya és en línia",
-    "helpTap": "Toca per xatejar amb el teu consultor de VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratuït",
-    "etaStandard": "12 de maig del 2026, 8:00 SGT",
     "failTitle": "No hem pogut llegir aquest document",
     "failNotPassport": "Això no sembla la pàgina de dades d'un passaport. Puja una foto de la pàgina amb la teva foto i les dades personals.",
     "failUnreadable": "No s'ha pogut llegir cap dels camps obligatoris. Torna a fer la foto amb bona llum, amb la pàgina de dades plana i enfocada.",
@@ -377,40 +373,7 @@
     "ppFoot": "Actualitzat per al maig del 2026 · Font: IATA Timatic",
     "noMatch": "Cap passaport coincideix amb «{q}»",
     "filters": {
-      "delivery": "Lliurament del visat",
-      "type": "Tipus de visat",
-      "documents": "Documents",
-      "dates": "Dates de viatge"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Qualsevol moment",
-        "En 24 hores",
-        "En 3 dies",
-        "En 1 setmana",
-        "En 1 mes"
-      ],
-      "type": [
-        "Tots els tipus",
-        "Turista",
-        "Negocis",
-        "Feina",
-        "Estudiant",
-        "Nòmada digital"
-      ],
-      "documents": [
-        "Qualsevol document",
-        "Mínims (només passaport)",
-        "Estàndard",
-        "Paquet detallat"
-      ],
-      "dates": [
-        "Tria les dates",
-        "Aquesta setmana",
-        "Aquest mes",
-        "D'aquí a 3 mesos",
-        "D'aquí a 6 mesos"
-      ]
+      "type": "Tipus de visat"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Divulgació de vulnerabilitats · oberta a tots els investigadors",
       "title": "Has trobat alguna cosa?<br></br><em>Volem saber-ho.</em>",
       "p1": "La seguretat dels nostres usuaris i socis ho és tot. Si creus que has identificat una vulnerabilitat real que afecta els serveis de VIZA, volem que ens ho diguis directament, i treballarem amb tu amb respecte i rapidesa per arreglar-la.",
-      "p2": "Envia les teves troballes per correu electrònic a <strong>security@viza.it.com</strong>. Confirmarem la recepció en un dia hàbil, encara que resulti que ja la coneixíem o que queda fora de l'abast.",
+      "p2": "Envia les teves troballes per correu electrònic a <strong>hongyu_chen@u.nus.edu</strong>. Confirmarem la recepció en un dia hàbil, encara que resulti que ja la coneixíem o que queda fora de l'abast.",
       "meta": {
         "ack": {
           "k": "Confirmació en",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Escriu a security@viza.it.com",
+      "ctaEmail": "Escriu a hongyu_chen@u.nus.edu",
       "ctaScope": "Llegeix l'abast",
       "terminal": {
-        "title": "esborrany-informe · security@viza.it.com",
+        "title": "esborrany-informe · hongyu_chen@u.nus.edu",
         "l1": "# informe de vulnerabilitat",
         "typeKey": "tipus:",
         "typeVal": "elusió-d'autenticació",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Actualitzacions del programa",
-          "body": "VIZA es reserva el dret de modificar o finalitzar aquest programa en qualsevol moment. Si no tens clar si la teva investigació s'ajusta a la política, contacta amb nosaltres a security@viza.it.com <em>abans</em> de continuar.",
+          "body": "VIZA es reserva el dret de modificar o finalitzar aquest programa en qualsevol moment. Si no tens clar si la teva investigació s'ajusta a la política, contacta amb nosaltres a hongyu_chen@u.nus.edu <em>abans</em> de continuar.",
           "meta": "última revisió · maig del 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Envia el missatge",
       "sending": "S'està enviant",
       "success": "Gràcies, hem rebut el teu missatge. Et respondrem per correu electrònic.",
-      "error": "No hem pogut enviar el teu missatge. Torna-ho a provar o escriu a sales@kelin.studio.",
+      "error": "No hem pogut enviar el teu missatge. Torna-ho a provar o escriu a hongyu_chen@u.nus.edu.",
       "consent": "En enviar-lo, acceptes la nostra <privacy>Política de privadesa</privacy> i les <terms>Condicions</terms>."
     },
     "gallery": {

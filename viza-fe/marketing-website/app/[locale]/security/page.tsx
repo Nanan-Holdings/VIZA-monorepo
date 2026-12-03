@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
+import { COMPANY } from "@/lib/legal/company";
 import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import SiteNav from "@/components/SiteNav";
@@ -34,7 +35,7 @@ const CrossMark = () => (
 
 const CLEARANCE_GRID_KEYS = ["encryption", "region", "audit", "retention"] as const;
 
-const STAT_KEYS = ["docs", "retention", "pentests", "ack"] as const;
+const STAT_KEYS = ["docs", "retention", "pentests"] as const;
 
 const DOC_CARDS = [
   {
@@ -61,7 +62,7 @@ const DOC_CARDS = [
 
 const FEATURE_KEYS = ["minimise", "payments", "atRest", "inTransit", "audits", "access", "education"] as const;
 
-const VDP_META_KEYS = ["ack", "triage", "lang", "pgp"] as const;
+const VDP_META_KEYS = ["lang", "pgp"] as const;
 
 const INCLUDE_KEYS = ["type", "url", "steps", "impact", "poc"] as const;
 const DONT_SEND_KEYS = ["secrets", "malware", "scanners", "customerData", "socialEng"] as const;
@@ -253,7 +254,7 @@ export default async function SecurityPage({ params }: { params: Promise<{ local
             </div>
 
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-              <a className="btn-hero-primary" href="mailto:security@viza.it.com">
+              <a className="btn-hero-primary" href={`mailto:${COMPANY.email}`}>
                 {t("vdp.ctaEmail")}
                 <ArrowIcon />
               </a>
@@ -409,7 +410,7 @@ export default async function SecurityPage({ params }: { params: Promise<{ local
         </div>
         <div className="right">
           <span className="lead">{t("cta.lead")}</span>
-          <a className="mail" href="mailto:security@viza.it.com">
+          <a className="mail" href={`mailto:${COMPANY.email}`}>
             <span className="ic">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
             </span>

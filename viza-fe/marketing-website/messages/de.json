@@ -315,16 +315,12 @@
     "headsUp": "Zur Information:",
     "headsUpBody": "Wenn die Regierung von {country} eine Visumgebühr erhebt, zahlen Sie sie direkt an sie. VIZA zieht diesen Betrag nie ein und schlägt nichts darauf.",
     "yourApp": "Ihr Antrag",
-    "guaranteedBy": "Zustellung garantiert bis",
     "govFee": "Behördengebühr",
     "expressUpgrade": "Express-Upgrade",
     "total": "Gesamt",
     "footEncrypted": "Durchgehend verschlüsselt. VIZA berechnet Ihnen für diesen Antrag nichts.",
-    "helpOnline": "Priya ist online",
-    "helpTap": "Tippen Sie, um mit Ihrer VIZA-Beraterin zu chatten",
     "totalAmount": "SGD {amount}",
     "totalFree": "Kostenlos",
-    "etaStandard": "12. Mai 2026, 8:00 Uhr SGT",
     "failTitle": "Wir konnten dieses Dokument nicht lesen",
     "failNotPassport": "Das sieht nicht nach der Datenseite eines Reisepasses aus. Bitte laden Sie ein Foto der Seite mit Ihrem Foto und Ihren persönlichen Angaben hoch.",
     "failUnreadable": "Keines der Pflichtfelder war lesbar. Bitte fotografieren Sie die ganze Datenseite erneut, bei gutem Licht, glatt und scharf.",
@@ -377,40 +373,7 @@
     "ppFoot": "Stand Mai 2026 · Quelle: IATA Timatic",
     "noMatch": "Kein Reisepass passt zu „{q}“",
     "filters": {
-      "delivery": "Visumlieferung",
-      "type": "Visumart",
-      "documents": "Unterlagen",
-      "dates": "Reisedaten"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Beliebig",
-        "Innerhalb von 24 Stunden",
-        "Innerhalb von 3 Tagen",
-        "Innerhalb von 1 Woche",
-        "Innerhalb von 1 Monat"
-      ],
-      "type": [
-        "Alle Arten",
-        "Touristisch",
-        "Geschäftlich",
-        "Arbeit",
-        "Studium",
-        "Digitale Nomaden"
-      ],
-      "documents": [
-        "Beliebige Unterlagen",
-        "Minimal (nur Reisepass)",
-        "Standard",
-        "Ausführliches Paket"
-      ],
-      "dates": [
-        "Daten wählen",
-        "Diese Woche",
-        "Diesen Monat",
-        "In 3 Monaten",
-        "In 6 Monaten"
-      ]
+      "type": "Visumart"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Meldung von Schwachstellen · offen für alle Forschenden",
       "title": "Etwas gefunden?<br></br><em>Wir möchten davon hören.</em>",
       "p1": "Die Sicherheit unserer Nutzer und Partner ist uns alles. Wenn Sie glauben, eine echte Schwachstelle in den Diensten von VIZA gefunden zu haben, sagen Sie es uns bitte direkt, und wir beheben sie respektvoll und schnell gemeinsam mit Ihnen.",
-      "p2": "Senden Sie Ihre Erkenntnisse per E-Mail an <strong>security@viza.it.com</strong>. Wir bestätigen den Eingang innerhalb eines Werktags, auch wenn sich zeigt, dass der Fund schon bekannt oder nicht im Geltungsbereich ist.",
+      "p2": "Senden Sie Ihre Erkenntnisse per E-Mail an <strong>hongyu_chen@u.nus.edu</strong>. Wir bestätigen den Eingang innerhalb eines Werktags, auch wenn sich zeigt, dass der Fund schon bekannt oder nicht im Geltungsbereich ist.",
       "meta": {
         "ack": {
           "k": "Bestätigt in",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "E-Mail an security@viza.it.com",
+      "ctaEmail": "E-Mail an hongyu_chen@u.nus.edu",
       "ctaScope": "Geltungsbereich lesen",
       "terminal": {
-        "title": "berichtsentwurf · security@viza.it.com",
+        "title": "berichtsentwurf · hongyu_chen@u.nus.edu",
         "l1": "# Schwachstellenbericht",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Änderungen am Programm",
-          "body": "VIZA behält sich vor, dieses Programm jederzeit zu ändern oder zu beenden. Wenn Sie unsicher sind, ob Ihre Recherche zur Richtlinie passt, schreiben Sie uns bitte an security@viza.it.com, <em>bevor</em> Sie fortfahren.",
+          "body": "VIZA behält sich vor, dieses Programm jederzeit zu ändern oder zu beenden. Wenn Sie unsicher sind, ob Ihre Recherche zur Richtlinie passt, schreiben Sie uns bitte an hongyu_chen@u.nus.edu, <em>bevor</em> Sie fortfahren.",
           "meta": "zuletzt überarbeitet · Mai 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Nachricht senden",
       "sending": "Wird gesendet",
       "success": "Danke, Ihre Nachricht ist angekommen. Wir antworten per E-Mail.",
-      "error": "Wir konnten Ihre Nachricht nicht senden. Bitte versuchen Sie es erneut oder schreiben Sie an sales@kelin.studio.",
+      "error": "Wir konnten Ihre Nachricht nicht senden. Bitte versuchen Sie es erneut oder schreiben Sie an hongyu_chen@u.nus.edu.",
       "consent": "Mit dem Absenden stimmen Sie unserer <privacy>Datenschutzerklärung</privacy> und den <terms>Nutzungsbedingungen</terms> zu."
     },
     "gallery": {

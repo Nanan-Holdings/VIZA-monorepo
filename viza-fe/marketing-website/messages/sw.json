@@ -315,16 +315,12 @@
     "headsUp": "Fahamu:",
     "headsUpBody": "ikiwa serikali ya {country} inatoza ada ya viza, unailipa moja kwa moja kwao. VIZA haikusanyi wala haiongezi bei ya kiasi hicho.",
     "yourApp": "Ombi lako",
-    "guaranteedBy": "Utoaji umehakikishwa kufikia",
     "govFee": "Ada ya serikali",
     "expressUpgrade": "Uboreshaji wa haraka",
     "total": "Jumla",
     "footEncrypted": "Imesimbwa kwa njia fiche kutoka mwanzo hadi mwisho. VIZA haikutozi ada kwa ombi hili.",
-    "helpOnline": "Priya yuko mtandaoni",
-    "helpTap": "Gusa kuongea na mshauri wako wa VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bure",
-    "etaStandard": "12 Mei 2026, 8:00 asubuhi SGT",
     "failTitle": "Hatukuweza kusoma hati hiyo",
     "failNotPassport": "Hii haionekani kuwa ukurasa wa taarifa wa pasipoti. Tafadhali pakia picha ya ukurasa wenye picha yako na taarifa binafsi.",
     "failUnreadable": "Hakuna sehemu yoyote inayohitajika iliyoweza kusomwa. Tafadhali piga picha upya kwenye mwanga mzuri, ukurasa mzima wa taarifa ukiwa tambarare na wazi.",
@@ -377,40 +373,7 @@
     "ppFoot": "Imesasishwa kwa Mei 2026 · Chanzo: IATA Timatic",
     "noMatch": "Hakuna pasipoti zinazolingana na “{q}”",
     "filters": {
-      "delivery": "Utoaji wa viza",
-      "type": "Aina ya viza",
-      "documents": "Nyaraka",
-      "dates": "Tarehe za safari"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Wakati wowote",
-        "Ndani ya saa 24",
-        "Ndani ya siku 3",
-        "Ndani ya wiki 1",
-        "Ndani ya mwezi 1"
-      ],
-      "type": [
-        "Aina zote",
-        "Utalii",
-        "Biashara",
-        "Kazi",
-        "Mwanafunzi",
-        "Digital nomad (mfanyakazi wa mtandaoni anayesafiri)"
-      ],
-      "documents": [
-        "Nyaraka zozote",
-        "Chache (pasipoti pekee)",
-        "Za kawaida",
-        "Kifurushi kamili"
-      ],
-      "dates": [
-        "Chagua tarehe",
-        "Wiki hii",
-        "Mwezi huu",
-        "Baada ya miezi 3",
-        "Baada ya miezi 6"
-      ]
+      "type": "Aina ya viza"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Kuripoti udhaifu · wazi kwa watafiti wote",
       "title": "Umegundua kitu?<br></br><em>Tunataka kukisikia.</em>",
       "p1": "Usalama wa watumiaji na washirika wetu ni kila kitu. Ukiamini umegundua udhaifu halisi unaoathiri huduma za VIZA, tungependa utuambie moja kwa moja, nasi tutafanya kazi nawe kwa heshima na haraka kuurekebisha.",
-      "p2": "Tuma matokeo yako kwa barua pepe kwa <strong>security@viza.it.com</strong>. Tutakiri kupokea ndani ya siku moja ya kazi, hata kama itabainika kuwa tayari inajulikana au iko nje ya wigo.",
+      "p2": "Tuma matokeo yako kwa barua pepe kwa <strong>hongyu_chen@u.nus.edu</strong>. Tutakiri kupokea ndani ya siku moja ya kazi, hata kama itabainika kuwa tayari inajulikana au iko nje ya wigo.",
       "meta": {
         "ack": {
           "k": "Kukiri ndani ya",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Tuma barua pepe kwa security@viza.it.com",
+      "ctaEmail": "Tuma barua pepe kwa hongyu_chen@u.nus.edu",
       "ctaScope": "Soma wigo",
       "terminal": {
-        "title": "rasimu-ya-ripoti · security@viza.it.com",
+        "title": "rasimu-ya-ripoti · hongyu_chen@u.nus.edu",
         "l1": "# ripoti ya udhaifu",
         "typeKey": "aina:",
         "typeVal": "kupita-uthibitishaji",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Masasisho ya mpango",
-          "body": "VIZA inahifadhi haki ya kubadilisha au kusitisha mpango huu wakati wowote. Ikiwa huna uhakika kama utafiti wako unaendana na sera, tafadhali wasiliana nasi kwa security@viza.it.com <em>kabla</em> ya kuendelea.",
+          "body": "VIZA inahifadhi haki ya kubadilisha au kusitisha mpango huu wakati wowote. Ikiwa huna uhakika kama utafiti wako unaendana na sera, tafadhali wasiliana nasi kwa hongyu_chen@u.nus.edu <em>kabla</em> ya kuendelea.",
           "meta": "imerekebishwa mwisho · Mei 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Tuma ujumbe",
       "sending": "Inatuma",
       "success": "Asante, ujumbe wako umepokelewa. Tutajibu kwa barua pepe.",
-      "error": "Hatukuweza kutuma ujumbe wako. Tafadhali jaribu tena, au tuandikie barua pepe kwa sales@kelin.studio.",
+      "error": "Hatukuweza kutuma ujumbe wako. Tafadhali jaribu tena, au tuandikie barua pepe kwa hongyu_chen@u.nus.edu.",
       "consent": "Kwa kutuma, unakubali <privacy>Sera yetu ya Faragha</privacy> na <terms>Masharti</terms>."
     },
     "gallery": {

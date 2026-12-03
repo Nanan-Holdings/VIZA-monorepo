@@ -315,16 +315,12 @@
     "headsUp": "Atkreipkite dėmesį:",
     "headsUpBody": "jei {country} vyriausybė taiko vizos rinkliavą, ją sumokate tiesiogiai jiems. VIZA šios sumos niekada nesurenka ir jos nedidina.",
     "yourApp": "Jūsų paraiška",
-    "guaranteedBy": "Garantuotas pristatymas iki",
     "govFee": "Valstybės rinkliava",
     "expressUpgrade": "Skubus apdorojimas",
     "total": "Iš viso",
     "footEncrypted": "Šifruojama nuo pradžios iki galo. VIZA už šią paraišką jums neskaičiuoja mokesčio.",
-    "helpOnline": "Priya prisijungusi",
-    "helpTap": "Bakstelėkite, kad pasikalbėtumėte su savo VIZA konsultante",
     "totalAmount": "SGD {amount}",
     "totalFree": "Nemokama",
-    "etaStandard": "2026 m. gegužės 12 d., 8:00 val. Singapūro laiku",
     "failTitle": "Nepavyko perskaityti dokumento",
     "failNotPassport": "Atrodo, kad tai ne paso puslapis su asmens duomenimis. Įkelkite puslapio su nuotrauka ir asmens duomenimis nuotrauką.",
     "failUnreadable": "Nepavyko perskaityti nė vieno privalomo lauko. Nufotografuokite iš naujo gerai apšviestoje vietoje, kad visas puslapis būtų lygus ir ryškus.",
@@ -377,40 +373,7 @@
     "ppFoot": "Atnaujinta 2026 m. gegužei · Šaltinis: IATA Timatic",
     "noMatch": "Pagal „{q}“ pasų nerasta",
     "filters": {
-      "delivery": "Vizos pristatymas",
-      "type": "Vizos tipas",
-      "documents": "Dokumentai",
-      "dates": "Kelionės datos"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Bet kada",
-        "Per 24 valandas",
-        "Per 3 dienas",
-        "Per 1 savaitę",
-        "Per 1 mėnesį"
-      ],
-      "type": [
-        "Visi tipai",
-        "Turistinė",
-        "Verslo",
-        "Darbo",
-        "Studento",
-        "Skaitmeninio klajoklio"
-      ],
-      "documents": [
-        "Bet kokie dokumentai",
-        "Minimalūs (tik pasas)",
-        "Standartiniai",
-        "Išsamus rinkinys"
-      ],
-      "dates": [
-        "Pasirinkite datas",
-        "Šią savaitę",
-        "Šį mėnesį",
-        "Po 3 mėnesių",
-        "Po 6 mėnesių"
-      ]
+      "type": "Vizos tipas"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Pranešimai apie spragas · atvira visiems tyrėjams",
       "title": "Radote kažką?<br></br><em>Norime apie tai išgirsti.</em>",
       "p1": "Mūsų naudotojų ir partnerių sauga yra viskas. Jei manote radę tikrą spragą, paveikiančią VIZA paslaugas, norėtume, kad apie ją pasakytumėte mums tiesiogiai, o mes pagarbiai ir greitai kartu ją ištaisysime.",
-      "p2": "Savo radinius siųskite el. paštu <strong>security@viza.it.com</strong>. Gavimą patvirtinsime per vieną darbo dieną, net jei paaiškės, kad apie tai jau žinome arba tai nepatenka į programos apimtį.",
+      "p2": "Savo radinius siųskite el. paštu <strong>hongyu_chen@u.nus.edu</strong>. Gavimą patvirtinsime per vieną darbo dieną, net jei paaiškės, kad apie tai jau žinome arba tai nepatenka į programos apimtį.",
       "meta": {
         "ack": {
           "k": "Patvirtinama per",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026 m."
         }
       },
-      "ctaEmail": "Rašyti security@viza.it.com",
+      "ctaEmail": "Rašyti hongyu_chen@u.nus.edu",
       "ctaScope": "Skaityti apimtį",
       "terminal": {
-        "title": "ataskaitos juodraštis · security@viza.it.com",
+        "title": "ataskaitos juodraštis · hongyu_chen@u.nus.edu",
         "l1": "# pranešimas apie spragą",
         "typeKey": "tipas:",
         "typeVal": "autentifikavimo apėjimas",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Programos pakeitimai",
-          "body": "VIZA pasilieka teisę bet kada keisti ar nutraukti šią programą. Jei nesate tikri, ar jūsų tyrimas atitinka politiką, susisiekite adresu security@viza.it.com <em>prieš</em> tęsdami.",
+          "body": "VIZA pasilieka teisę bet kada keisti ar nutraukti šią programą. Jei nesate tikri, ar jūsų tyrimas atitinka politiką, susisiekite adresu hongyu_chen@u.nus.edu <em>prieš</em> tęsdami.",
           "meta": "paskutinį kartą peržiūrėta · 2026 m. gegužę"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Siųsti žinutę",
       "sending": "Siunčiama",
       "success": "Ačiū, jūsų žinutė gauta. Atsakysime el. paštu.",
-      "error": "Nepavyko išsiųsti žinutės. Bandykite dar kartą arba parašykite adresu sales@kelin.studio.",
+      "error": "Nepavyko išsiųsti žinutės. Bandykite dar kartą arba parašykite adresu hongyu_chen@u.nus.edu.",
       "consent": "Siųsdami sutinkate su mūsų <privacy>Privatumo politika</privacy> ir <terms>Sąlygomis</terms>."
     },
     "gallery": {

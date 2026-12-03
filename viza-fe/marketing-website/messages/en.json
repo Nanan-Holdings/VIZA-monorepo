@@ -86,7 +86,7 @@
       "title": "Visa Applications in Singapore: US, India, Vietnam | VIZA",
       "description": "Apply for a US visa (DS-160), India, Vietnam or Egypt e-visa, or a France Schengen visa. An advisor checks every form before it is lodged.",
       "heroTitle": "Where to next?",
-      "heroLede": "Browse visa options for any destination. Your VIZA consultant and our AI handle the paperwork, you book the trip."
+      "heroLede": "See what visa you need for your trip. We help you fill in the form and check your documents, free of charge."
     },
     "apply": {
       "title": "Start a Visa Application | VIZA",
@@ -100,7 +100,7 @@
     },
     "contact": {
       "title": "Contact Us: WhatsApp, WeChat, Phone, Email | VIZA",
-      "description": "Reach the VIZA team by WhatsApp, WeChat, phone or email. Four channels, four desks, and a real person replies.",
+      "description": "Reach the VIZA team by WhatsApp, WeChat, phone or email. We reply in English or Chinese.",
       "rightCta": "Write to us"
     },
     "security": {
@@ -319,16 +319,12 @@
     "headsUp": "Heads up:",
     "headsUpBody": "if the {country} government charges a visa fee, you pay it directly to them. VIZA never collects or marks up that amount.",
     "yourApp": "Your application",
-    "guaranteedBy": "Guaranteed delivery by",
     "govFee": "Government fee",
     "expressUpgrade": "Express upgrade",
     "total": "Total",
     "footEncrypted": "Encrypted end-to-end. VIZA does not charge you for this application.",
-    "helpOnline": "Priya is online",
-    "helpTap": "Tap to chat with your VIZA consultant",
     "totalAmount": "SGD {amount}",
     "totalFree": "Free",
-    "etaStandard": "12 May 2026, 8:00 AM SGT",
     "emailPh": "you@example.com",
     "phonePh": "9123 4567",
     "failTitle": "We couldn't read that document",
@@ -365,12 +361,12 @@
     "fullMap": "See full visa map",
     "grid": "Grid",
     "map": "Map",
-    "mapLegendEvisa": "e-Visa & visitor visas",
+    "mapLegendEvisa": "Full visa application",
     "mapHint": "Hover a highlighted dot to preview a destination",
     "sectionTitle": "For {country} passports",
     "seeAll": "See all {n}",
     "footnote": "VIZA's service is free. Any government visa fee is paid directly to the issuing authority and varies by country.",
-    "fastTrack": "Fast track",
+    "fastTrack": "Simple online visa",
     "cardType": "Type",
     "cardValid": "Valid",
     "cardFee": "VIZA service",
@@ -383,41 +379,9 @@
     "ppFoot": "Updated for May 2026 · Sourced from IATA Timatic",
     "noMatch": "No passports match “{q}”",
     "filters": {
-      "delivery": "Visa delivery",
-      "type": "Visa type",
-      "documents": "Documents",
-      "dates": "Travel dates"
+      "type": "Visa type"
     },
-    "filterOpts": {
-      "delivery": [
-        "Any time",
-        "Within 24 hours",
-        "Within 3 days",
-        "Within 1 week",
-        "Within 1 month"
-      ],
-      "type": [
-        "All types",
-        "Tourist",
-        "Business",
-        "Work",
-        "Student",
-        "Digital nomad"
-      ],
-      "documents": [
-        "Any documents",
-        "Minimal (passport only)",
-        "Standard",
-        "Detailed package"
-      ],
-      "dates": [
-        "Select dates",
-        "This week",
-        "This month",
-        "In 3 months",
-        "In 6 months"
-      ]
-    }
+    "typeAll": "All visas"
   },
   "cities": {
     "viza-test": "Live checkout test",
@@ -474,7 +438,10 @@
     "PH": "Philippines",
     "ID": "Indonesia",
     "MY": "Malaysia",
-    "TH": "Thailand"
+    "TH": "Thailand",
+    "HK": "Hong Kong",
+    "MO": "Macau",
+    "TW": "Taiwan"
   },
   "countries": {
     "viza-test": "VIZA Test",
@@ -1067,7 +1034,7 @@
       "tag": "▲ Vulnerability disclosure · open to all researchers",
       "title": "Found something?<br></br><em>We want to hear about it.</em>",
       "p1": "The security of our users and partners is everything. If you believe you’ve identified a genuine vulnerability affecting VIZA services, we’d like you to tell us about it directly — and we’ll work with you respectfully and quickly to fix it.",
-      "p2": "Email your findings to <strong>security@viza.it.com</strong>. We’ll acknowledge receipt within one business day, even if it turns out to be already-known or out-of-scope.",
+      "p2": "Email your findings to <strong>hongyu_chen@u.nus.edu</strong>. We read every report, including ones that turn out to be already known or out of scope.",
       "meta": {
         "ack": {
           "k": "Acknowledged in",
@@ -1086,10 +1053,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Email security@viza.it.com",
+      "ctaEmail": "Email hongyu_chen@u.nus.edu",
       "ctaScope": "Read the scope",
       "terminal": {
-        "title": "draft-report · security@viza.it.com",
+        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# vulnerability report",
         "typeKey": "type:",
         "typeVal": "authentication-bypass",
@@ -1179,7 +1146,7 @@
         "title": "VIZA <em>commitments.</em>",
         "p": "In return, we don’t ghost reporters, we don’t argue severity to dodge a fix, and we don’t sue people who help us.",
         "items": {
-          "1": "We will review every valid report and respond within one business day, no matter the severity.",
+          "1": "We will review every valid report and reply to you, whatever the severity.",
           "2": "We will communicate respectfully — no defensive language, no “working as intended” hand-waving.",
           "3": "We will take appropriate remediation actions where required, and tell you when the fix has shipped.",
           "4": "We will credit you (with consent) in our security changelog when the issue is resolved."
@@ -1203,17 +1170,17 @@
         },
         "updates": {
           "title": "Program updates",
-          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at security@viza.it.com <em>before</em> you proceed.",
+          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at hongyu_chen@u.nus.edu <em>before</em> you proceed.",
           "meta": "last revised · May 2026"
         }
       }
     },
     "cta": {
       "title": "See something off?<br></br>Tell our security team.",
-      "body": "We’d rather hear about a small finding twice than miss a big one once. Reports go straight to a real human on the security team — no ticketing portal, no triage robot.",
+      "body": "We’d rather hear about a small finding twice than miss a big one once. Reports come straight to our inbox, with no ticketing portal in between.",
       "lead": "Direct to security",
-      "email": "security@viza.it.com",
-      "small": "Median response — under 24 hours, every day of the week."
+      "email": "hongyu_chen@u.nus.edu",
+      "small": "We reply by email."
     },
     "footer": {
       "tagline": "VIZA helps you plan, apply, and track visas seamlessly across the world.",
@@ -1832,7 +1799,8 @@
         "guides": "Guides",
         "news": "News",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "product": "What we do"
       }
     },
     "footer": {
@@ -1884,7 +1852,7 @@
       "submit": "Send message",
       "sending": "Sending",
       "success": "Thanks, your message is in. We will reply by email.",
-      "error": "We could not send your message. Please try again, or email sales@kelin.studio.",
+      "error": "We could not send your message. Please try again, or email hongyu_chen@u.nus.edu.",
       "consent": "By sending, you agree to our <privacy>Privacy Policy</privacy> and <terms>Terms</terms>."
     },
     "gallery": {
@@ -2024,7 +1992,7 @@
     },
     "why": {
       "title": "Why VIZA",
-      "lede": "Clear steps, checked forms and real people to talk to.",
+      "lede": "Clear steps, checked forms and a team you can write to.",
       "items": {
         "free": {
           "title": "Free service",
@@ -2065,11 +2033,11 @@
         },
         "visas": {
           "q": "Which visas can VIZA help with?",
-          "a": "Tourist, business, work, student and long-term visas for the destinations on this page. If yours is not listed, write to us and a consultant will tell you what is possible."
+          "a": "The visas shown for each destination on this site, mostly tourist and visitor visas. If yours is not listed, write to us and we will tell you whether we can help."
         },
         "approval": {
           "q": "Who decides on my visa?",
-          "a": "The issuing authority makes every decision. VIZA checks your form and documents before they are lodged, so your application is complete and consistent."
+          "a": "The issuing authority makes every decision. VIZA checks your form and documents before they are lodged, to help you catch gaps and answers that do not match."
         },
         "tiers": {
           "q": "What is the difference between Guided and Full-service?",
@@ -2089,7 +2057,7 @@
     "cta": {
       "title": "Start your application",
       "point1": "Your details stay private",
-      "point2": "A real person replies",
+      "point2": "Replies in English or Chinese",
       "formTitle": "Ask a question",
       "formBody": "Tell us where you are going and a VIZA consultant will reply by email."
     }
@@ -2121,6 +2089,14 @@
       "phone": "Phone and WhatsApp",
       "languages": "Languages",
       "languagesValue": "English and Chinese"
+    },
+    "story": {
+      "title": "Who we are",
+      "text": "We want getting a visa to feel less like guesswork.",
+      "body": [
+        "VIZA is run by Kelin Studio Pte. Ltd., a company registered in Singapore. We built it for people living in Singapore who need a visa to travel, and who would otherwise piece together each country’s forms, document lists and official websites on their own.",
+        "So we start with the basics: which visa your trip needs, which documents to gather and what the government charges. Then our AI and our team help you prepare the form and check it before it goes in. You decide every answer, and the issuing authority decides on the visa. VIZA’s service is free; any government fee is paid directly to the issuing authority."
+      ]
     }
   },
   "contactPage": {

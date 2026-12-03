@@ -315,16 +315,12 @@
     "headsUp": "Kini parasysh:",
     "headsUpBody": "nëse qeveria e {country} kërkon tarifë vize, ju ia paguani drejtpërdrejt asaj. VIZA nuk e mbledh dhe nuk e rrit kurrë atë shumë.",
     "yourApp": "Aplikimi juaj",
-    "guaranteedBy": "Dorëzim i garantuar deri më",
     "govFee": "Tarifa qeveritare",
     "expressUpgrade": "Përmirësim ekspres",
     "total": "Totali",
     "footEncrypted": "Enkriptuar nga fillimi në fund. VIZA nuk ju merr pagesë për këtë aplikim.",
-    "helpOnline": "Priya është online",
-    "helpTap": "Prekni për të biseduar me konsulentin tuaj të VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Falas",
-    "etaStandard": "12 maj 2026, ora 8:00 SGT",
     "failTitle": "Nuk arritëm ta lexojmë atë dokument",
     "failNotPassport": "Kjo nuk duket si faqja me të dhëna e një pasaporte. Ju lutemi ngarkoni një foto të faqes me foton dhe të dhënat tuaja personale.",
     "failUnreadable": "Asnjë nga fushat e kërkuara nuk u lexua. Ju lutemi bëni sërish foton në dritë të mirë, me të gjithë faqen me të dhëna të sheshtë dhe të qartë.",
@@ -377,40 +373,7 @@
     "ppFoot": "Përditësuar për maj 2026 · Burimi: IATA Timatic",
     "noMatch": "Asnjë pasaportë nuk përputhet me “{q}”",
     "filters": {
-      "delivery": "Marrja e vizës",
-      "type": "Lloji i vizës",
-      "documents": "Dokumentet",
-      "dates": "Datat e udhëtimit"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Në çdo kohë",
-        "Brenda 24 orëve",
-        "Brenda 3 ditëve",
-        "Brenda 1 jave",
-        "Brenda 1 muaji"
-      ],
-      "type": [
-        "Të gjitha llojet",
-        "Turistike",
-        "Biznesi",
-        "Pune",
-        "Studenti",
-        "Nomad dixhital"
-      ],
-      "documents": [
-        "Çdo dokument",
-        "Minimale (vetëm pasaporta)",
-        "Standarde",
-        "Paketë e detajuar"
-      ],
-      "dates": [
-        "Zgjidhni datat",
-        "Këtë javë",
-        "Këtë muaj",
-        "Pas 3 muajsh",
-        "Pas 6 muajsh"
-      ]
+      "type": "Lloji i vizës"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Raportimi i dobësive · i hapur për të gjithë studiuesit",
       "title": "Gjetët diçka?<br></br><em>Duam ta dimë.</em>",
       "p1": "Siguria e përdoruesve dhe partnerëve tanë është gjithçka. Nëse mendoni se keni gjetur një dobësi të vërtetë që prek shërbimet e VIZA, do të donim të na e tregonit drejtpërdrejt, dhe do të punojmë me ju me respekt dhe shpejt për ta rregulluar.",
-      "p2": "Dërgoni gjetjet tuaja me email në <strong>security@viza.it.com</strong>. Do ta konfirmojmë marrjen brenda një dite pune, edhe nëse rezulton se është tashmë e njohur ose jashtë fushës.",
+      "p2": "Dërgoni gjetjet tuaja me email në <strong>hongyu_chen@u.nus.edu</strong>. Do ta konfirmojmë marrjen brenda një dite pune, edhe nëse rezulton se është tashmë e njohur ose jashtë fushës.",
       "meta": {
         "ack": {
           "k": "Konfirmohet brenda",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Shkruani në security@viza.it.com",
+      "ctaEmail": "Shkruani në hongyu_chen@u.nus.edu",
       "ctaScope": "Lexoni fushën e programit",
       "terminal": {
-        "title": "draft-raport · security@viza.it.com",
+        "title": "draft-raport · hongyu_chen@u.nus.edu",
         "l1": "# raport dobësie",
         "typeKey": "lloji:",
         "typeVal": "anashkalim-autentifikimi",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Përditësimet e programit",
-          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, ju lutemi na kontaktoni në security@viza.it.com <em>para</em> se të vazhdoni.",
+          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, ju lutemi na kontaktoni në hongyu_chen@u.nus.edu <em>para</em> se të vazhdoni.",
           "meta": "rishikuar së fundi · maj 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Dërgoni mesazhin",
       "sending": "Po dërgohet",
       "success": "Faleminderit, mesazhi juaj na erdhi. Do t'ju përgjigjemi me email.",
-      "error": "Nuk arritëm ta dërgojmë mesazhin tuaj. Ju lutemi provoni sërish ose shkruani në sales@kelin.studio.",
+      "error": "Nuk arritëm ta dërgojmë mesazhin tuaj. Ju lutemi provoni sërish ose shkruani në hongyu_chen@u.nus.edu.",
       "consent": "Duke dërguar, pranoni <privacy>Politikën e privatësisë</privacy> dhe <terms>Kushtet</terms> tona."
     },
     "gallery": {

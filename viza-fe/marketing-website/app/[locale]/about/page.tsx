@@ -5,6 +5,7 @@ import { COUNTRIES, isPublished } from "@/lib/countries";
 import { GUIDES } from "@/lib/guides";
 import { GUIDES as ARRIVAL_GUIDES } from "@/lib/arrival-cards";
 import { homeTiers } from "@/lib/site-content";
+import { COMPANY } from "@/lib/legal/company";
 import HowItWorks from "@/components/HowItWorks";
 import SiteHeader from "@/design-system/sections/SiteHeader";
 import SiteFooter from "@/design-system/sections/SiteFooter";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /** Contact details already published on the site (contact page, Organization schema). */
-const EMAIL = "sales@kelin.studio";
+const EMAIL = COMPANY.email;
 const PHONE = "+65 8410 6368";
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -66,6 +67,18 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 { value: t("facts.free"), label: t("facts.freeLabel") },
               ]}
             />
+          </div>
+        </section>
+
+        <section className="ds-section" id="story">
+          <div className="ds-container">
+            <Statement title={t("story.title")} text={t("story.text")}>
+              {(t.raw("story.body") as string[]).map((para) => (
+                <p key={para} className="ds-body">
+                  {para}
+                </p>
+              ))}
+            </Statement>
           </div>
         </section>
 

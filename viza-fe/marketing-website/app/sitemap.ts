@@ -15,7 +15,7 @@ type Entry = MetadataRoute.Sitemap[number];
 
 /**
  * Final, indexable, 200 URLs only. Left out on purpose:
- * /status, /events and /apply (noindex), and any locale's
+ * /status and /apply (noindex), and any locale's
  * blog until that locale has published posts.
  */
 const STATIC_ROUTES = ["/", "/visa", "/about", "/product", "/contact", "/arrival-cards", "/guides", "/careers", "/security", "/legal/privacy", "/legal/terms", "/refunds", "/business-information"];

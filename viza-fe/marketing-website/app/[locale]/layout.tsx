@@ -76,7 +76,7 @@ const organizationJsonLd = {
     "VIZA is an AI-powered visa agency. It plans, files and tracks tourist, business, work, student and long-term visa applications, with human consultants reviewing every submission.",
   logo: `${siteUrl}/assets/viza-logo-black.svg`,
   address: { "@type": "PostalAddress", ...ADDRESS },
-  sameAs: SAME_AS,
+  ...(SAME_AS.length > 0 ? { sameAs: SAME_AS } : {}),
   contactPoint: [
     {
       "@type": "ContactPoint",

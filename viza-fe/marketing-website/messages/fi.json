@@ -315,16 +315,12 @@
     "headsUp": "Huomio:",
     "headsUpBody": "jos kohdemaa ({country}) perii viisumimaksun, maksat sen suoraan viranomaiselle. VIZA ei koskaan kerää tai korota tätä summaa.",
     "yourApp": "Hakemuksesi",
-    "guaranteedBy": "Toimitus taatusti viimeistään",
     "govFee": "Viranomaismaksu",
     "expressUpgrade": "Pikapäivitys",
     "total": "Yhteensä",
     "footEncrypted": "Päästä päähän salattu. VIZA ei veloita sinulta tästä hakemuksesta.",
-    "helpOnline": "Priya on paikalla",
-    "helpTap": "Keskustele VIZA-konsulttisi kanssa napauttamalla",
     "totalAmount": "SGD {amount}",
     "totalFree": "Ilmainen",
-    "etaStandard": "12. toukokuuta 2026 klo 8:00 SGT",
     "failTitle": "Emme voineet lukea asiakirjaa",
     "failNotPassport": "Tämä ei näytä passin tietosivulta. Lataa kuva sivusta, jolla on kuvasi ja henkilötietosi.",
     "failUnreadable": "Mitään vaadittua kenttää ei voitu lukea. Ota kuva uudelleen hyvässä valossa niin, että koko tietosivu on tasaisena ja tarkennettuna.",
@@ -377,40 +373,7 @@
     "ppFoot": "Päivitetty toukokuulle 2026 · Lähde: IATA Timatic",
     "noMatch": "Mikään passi ei vastaa hakua ”{q}”",
     "filters": {
-      "delivery": "Viisumin toimitus",
-      "type": "Viisumityyppi",
-      "documents": "Asiakirjat",
-      "dates": "Matkapäivät"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Milloin tahansa",
-        "24 tunnin sisällä",
-        "3 päivän sisällä",
-        "1 viikon sisällä",
-        "1 kuukauden sisällä"
-      ],
-      "type": [
-        "Kaikki tyypit",
-        "Turisti",
-        "Liikematka",
-        "Työ",
-        "Opiskelu",
-        "Digitaalinen nomadi"
-      ],
-      "documents": [
-        "Mitkä tahansa asiakirjat",
-        "Minimi (vain passi)",
-        "Vakio",
-        "Laaja paketti"
-      ],
-      "dates": [
-        "Valitse päivät",
-        "Tällä viikolla",
-        "Tässä kuussa",
-        "3 kuukauden päästä",
-        "6 kuukauden päästä"
-      ]
+      "type": "Viisumityyppi"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Haavoittuvuuksien ilmoittaminen · avoin kaikille tutkijoille",
       "title": "Löysitkö jotain?<br></br><em>Haluamme kuulla siitä.</em>",
       "p1": "Käyttäjiemme ja kumppaneidemme turvallisuus on kaikki kaikessa. Jos uskot löytäneesi aidon haavoittuvuuden, joka vaikuttaa VIZAn palveluihin, kerro siitä meille suoraan, ja teemme kanssasi yhteistyötä kunnioittavasti ja nopeasti sen korjaamiseksi.",
-      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>security@viza.it.com</strong>. Vahvistamme vastaanoton yhden arkipäivän kuluessa, vaikka se osoittautuisi jo tunnetuksi tai soveltamisalan ulkopuoliseksi.",
+      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>hongyu_chen@u.nus.edu</strong>. Vahvistamme vastaanoton yhden arkipäivän kuluessa, vaikka se osoittautuisi jo tunnetuksi tai soveltamisalan ulkopuoliseksi.",
       "meta": {
         "ack": {
           "k": "Vastaanotto vahvistettu",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Lähetä sähköposti: security@viza.it.com",
+      "ctaEmail": "Lähetä sähköposti: hongyu_chen@u.nus.edu",
       "ctaScope": "Lue soveltamisala",
       "terminal": {
-        "title": "draft-report · security@viza.it.com",
+        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# haavoittuvuusraportti",
         "typeKey": "tyyppi:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Ohjelman päivitykset",
-          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, vastaako tutkimuksesi käytäntöä, ota yhteyttä osoitteessa security@viza.it.com <em>ennen</em> kuin jatkat.",
+          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, vastaako tutkimuksesi käytäntöä, ota yhteyttä osoitteessa hongyu_chen@u.nus.edu <em>ennen</em> kuin jatkat.",
           "meta": "viimeksi tarkistettu · toukokuu 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Lähetä viesti",
       "sending": "Lähetetään",
       "success": "Kiitos, viestisi on perillä. Vastaamme sähköpostitse.",
-      "error": "Viestin lähetys ei onnistunut. Yritä uudelleen tai lähetä sähköpostia osoitteeseen sales@kelin.studio.",
+      "error": "Viestin lähetys ei onnistunut. Yritä uudelleen tai lähetä sähköpostia osoitteeseen hongyu_chen@u.nus.edu.",
       "consent": "Lähettämällä hyväksyt <privacy>tietosuojaselosteemme</privacy> ja <terms>käyttöehtomme</terms>."
     },
     "gallery": {

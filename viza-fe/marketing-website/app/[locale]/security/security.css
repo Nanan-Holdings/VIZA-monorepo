@@ -198,7 +198,7 @@
     position: relative; z-index: 1;
     max-width: 1280px; margin: 0 auto;
     padding: 0 40px 96px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
   }
   .hstat {
     padding: 24px 28px 0;

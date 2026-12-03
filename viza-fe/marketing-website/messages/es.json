@@ -315,16 +315,12 @@
     "headsUp": "Tenga en cuenta:",
     "headsUpBody": "si el gobierno de {country} cobra una tasa de visa, usted la paga directamente a él. VIZA nunca cobra ni encarece ese importe.",
     "yourApp": "Su solicitud",
-    "guaranteedBy": "Entrega garantizada para el",
     "govFee": "Tasa gubernamental",
     "expressUpgrade": "Mejora exprés",
     "total": "Total",
     "footEncrypted": "Cifrado de extremo a extremo. VIZA no le cobra por esta solicitud.",
-    "helpOnline": "Priya está en línea",
-    "helpTap": "Toque para chatear con su asesor de VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
-    "etaStandard": "12 de mayo de 2026, 8:00 a. m. SGT",
     "failTitle": "No pudimos leer ese documento",
     "failNotPassport": "Esto no parece la página de datos de un pasaporte. Suba una foto de la página con su foto y sus datos personales.",
     "failUnreadable": "No se pudo leer ninguno de los campos obligatorios. Vuelva a tomar la foto con buena luz, con la página de datos completa, plana y enfocada.",
@@ -377,40 +373,7 @@
     "ppFoot": "Actualizado a mayo de 2026 · Fuente: IATA Timatic",
     "noMatch": "Ningún pasaporte coincide con “{q}”",
     "filters": {
-      "delivery": "Entrega de la visa",
-      "type": "Tipo de visa",
-      "documents": "Documentos",
-      "dates": "Fechas de viaje"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Cualquier plazo",
-        "En 24 horas",
-        "En 3 días",
-        "En 1 semana",
-        "En 1 mes"
-      ],
-      "type": [
-        "Todos los tipos",
-        "Turismo",
-        "Negocios",
-        "Trabajo",
-        "Estudios",
-        "Nómada digital"
-      ],
-      "documents": [
-        "Cualquier documentación",
-        "Mínima (solo pasaporte)",
-        "Estándar",
-        "Paquete detallado"
-      ],
-      "dates": [
-        "Seleccione fechas",
-        "Esta semana",
-        "Este mes",
-        "En 3 meses",
-        "En 6 meses"
-      ]
+      "type": "Tipo de visa"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Divulgación de vulnerabilidades · abierta a todos los investigadores",
       "title": "¿Encontró algo?<br></br><em>Queremos saberlo.</em>",
       "p1": "La seguridad de nuestros usuarios y socios lo es todo. Si cree haber identificado una vulnerabilidad real que afecte a los servicios de VIZA, nos gustaría que nos la comunicara directamente, y trabajaremos con usted con respeto y rapidez para corregirla.",
-      "p2": "Envíe sus hallazgos por correo electrónico a <strong>security@viza.it.com</strong>. Acusaremos recibo en un día hábil, incluso si resulta ser algo ya conocido o fuera del alcance.",
+      "p2": "Envíe sus hallazgos por correo electrónico a <strong>hongyu_chen@u.nus.edu</strong>. Acusaremos recibo en un día hábil, incluso si resulta ser algo ya conocido o fuera del alcance.",
       "meta": {
         "ack": {
           "k": "Acuse de recibo en",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Escribir a security@viza.it.com",
+      "ctaEmail": "Escribir a hongyu_chen@u.nus.edu",
       "ctaScope": "Leer el alcance",
       "terminal": {
-        "title": "borrador-informe · security@viza.it.com",
+        "title": "borrador-informe · hongyu_chen@u.nus.edu",
         "l1": "# informe de vulnerabilidad",
         "typeKey": "tipo:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Actualizaciones del programa",
-          "body": "VIZA se reserva el derecho de modificar o terminar este programa en cualquier momento. Si no está seguro de que su investigación se ajuste a la política, escríbanos a security@viza.it.com <em>antes</em> de continuar.",
+          "body": "VIZA se reserva el derecho de modificar o terminar este programa en cualquier momento. Si no está seguro de que su investigación se ajuste a la política, escríbanos a hongyu_chen@u.nus.edu <em>antes</em> de continuar.",
           "meta": "última revisión · mayo de 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Enviar mensaje",
       "sending": "Enviando",
       "success": "Gracias, recibimos su mensaje. Le responderemos por correo electrónico.",
-      "error": "No pudimos enviar su mensaje. Inténtelo de nuevo o escriba a sales@kelin.studio.",
+      "error": "No pudimos enviar su mensaje. Inténtelo de nuevo o escriba a hongyu_chen@u.nus.edu.",
       "consent": "Al enviar, usted acepta nuestra <privacy>Política de privacidad</privacy> y los <terms>Términos</terms>."
     },
     "gallery": {

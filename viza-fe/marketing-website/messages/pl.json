@@ -315,16 +315,12 @@
     "headsUp": "Uwaga:",
     "headsUpBody": "jeśli rząd kraju {country} pobiera opłatę za wizę, płacisz ją bezpośrednio jemu. VIZA nigdy nie pobiera tej kwoty ani nie dolicza marży.",
     "yourApp": "Twój wniosek",
-    "guaranteedBy": "Gwarantowana dostawa do",
     "govFee": "Opłata rządowa",
     "expressUpgrade": "Wersja ekspresowa",
     "total": "Razem",
     "footEncrypted": "Szyfrowanie od końca do końca. VIZA nie pobiera od Ciebie opłaty za ten wniosek.",
-    "helpOnline": "Priya jest online",
-    "helpTap": "Dotknij, aby napisać do konsultanta VIZA",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bezpłatnie",
-    "etaStandard": "12 maja 2026, 8:00 SGT",
     "failTitle": "Nie udało się odczytać tego dokumentu",
     "failNotPassport": "To nie wygląda na stronę z danymi paszportu. Prześlij zdjęcie strony ze zdjęciem i danymi osobowymi.",
     "failUnreadable": "Nie udało się odczytać żadnego z wymaganych pól. Zrób zdjęcie ponownie przy dobrym świetle, z całą stroną danych płasko i ostro.",
@@ -377,40 +373,7 @@
     "ppFoot": "Zaktualizowano na maj 2026 · Źródło: IATA Timatic",
     "noMatch": "Brak paszportów pasujących do „{q}”",
     "filters": {
-      "delivery": "Czas wydania wizy",
-      "type": "Rodzaj wizy",
-      "documents": "Dokumenty",
-      "dates": "Daty podróży"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Dowolny",
-        "W ciągu 24 godzin",
-        "W ciągu 3 dni",
-        "W ciągu 1 tygodnia",
-        "W ciągu 1 miesiąca"
-      ],
-      "type": [
-        "Wszystkie rodzaje",
-        "Turystyczna",
-        "Biznesowa",
-        "Do pracy",
-        "Studencka",
-        "Dla cyfrowych nomadów"
-      ],
-      "documents": [
-        "Dowolne dokumenty",
-        "Minimum (tylko paszport)",
-        "Standardowe",
-        "Rozszerzony zestaw"
-      ],
-      "dates": [
-        "Wybierz daty",
-        "W tym tygodniu",
-        "W tym miesiącu",
-        "Za 3 miesiące",
-        "Za 6 miesięcy"
-      ]
+      "type": "Rodzaj wizy"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Zgłaszanie podatności · otwarte dla wszystkich badaczy",
       "title": "Znalazłeś coś?<br></br><em>Chcemy o tym usłyszeć.</em>",
       "p1": "Bezpieczeństwo użytkowników i partnerów jest dla nas najważniejsze. Jeśli uważasz, że znalazłeś prawdziwą lukę dotyczącą usług VIZA, powiedz nam o tym wprost, a my szybko i z szacunkiem pomożemy ją naprawić.",
-      "p2": "Wyślij swoje ustalenia na <strong>security@viza.it.com</strong>. Potwierdzimy odbiór w ciągu jednego dnia roboczego, nawet jeśli okaże się, że to już znane lub poza zakresem.",
+      "p2": "Wyślij swoje ustalenia na <strong>hongyu_chen@u.nus.edu</strong>. Potwierdzimy odbiór w ciągu jednego dnia roboczego, nawet jeśli okaże się, że to już znane lub poza zakresem.",
       "meta": {
         "ack": {
           "k": "Potwierdzenie w ciągu",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Napisz na security@viza.it.com",
+      "ctaEmail": "Napisz na hongyu_chen@u.nus.edu",
       "ctaScope": "Przeczytaj zakres",
       "terminal": {
-        "title": "szkic-raportu · security@viza.it.com",
+        "title": "szkic-raportu · hongyu_chen@u.nus.edu",
         "l1": "# raport o podatności",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Zmiany programu",
-          "body": "VIZA zastrzega sobie prawo do zmiany lub zakończenia programu w dowolnym czasie. Jeśli nie masz pewności, czy Twoje badania zgadzają się z polityką, skontaktuj się z nami pod adresem security@viza.it.com <em>zanim</em> przejdziesz dalej.",
+          "body": "VIZA zastrzega sobie prawo do zmiany lub zakończenia programu w dowolnym czasie. Jeśli nie masz pewności, czy Twoje badania zgadzają się z polityką, skontaktuj się z nami pod adresem hongyu_chen@u.nus.edu <em>zanim</em> przejdziesz dalej.",
           "meta": "ostatnia zmiana · maj 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Wyślij wiadomość",
       "sending": "Wysyłanie",
       "success": "Dziękujemy, wiadomość dotarła. Odpowiemy e-mailem.",
-      "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na sales@kelin.studio.",
+      "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na hongyu_chen@u.nus.edu.",
       "consent": "Wysyłając, akceptujesz naszą <privacy>Politykę prywatności</privacy> i <terms>Regulamin</terms>."
     },
     "gallery": {

@@ -315,16 +315,12 @@
     "headsUp": "Vær opmærksom:",
     "headsUpBody": "hvis myndighederne i {country} opkræver et visumgebyr, betaler du det direkte til dem. VIZA opkræver aldrig det beløb og lægger aldrig noget oveni.",
     "yourApp": "Din ansøgning",
-    "guaranteedBy": "Garanteret levering senest",
     "govFee": "Statsligt gebyr",
     "expressUpgrade": "Ekspresopgradering",
     "total": "I alt",
     "footEncrypted": "Krypteret fra ende til anden. VIZA opkræver ikke betaling for denne ansøgning.",
-    "helpOnline": "Priya er online",
-    "helpTap": "Tryk for at chatte med din VIZA-konsulent",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
-    "etaStandard": "12. maj 2026, kl. 8:00 SGT",
     "failTitle": "Vi kunne ikke læse dokumentet",
     "failNotPassport": "Det ligner ikke en identitetsside fra et pas. Upload et foto af siden med dit foto og dine personoplysninger.",
     "failUnreadable": "Ingen af de påkrævede felter kunne læses. Tag fotoet igen i godt lys, med hele identitetssiden fladt og i fokus.",
@@ -377,40 +373,7 @@
     "ppFoot": "Opdateret til maj 2026 · Kilde: IATA Timatic",
     "noMatch": "Ingen pas matcher “{q}”",
     "filters": {
-      "delivery": "Levering af visum",
-      "type": "Visumtype",
-      "documents": "Dokumenter",
-      "dates": "Rejsedatoer"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Når som helst",
-        "Inden for 24 timer",
-        "Inden for 3 dage",
-        "Inden for 1 uge",
-        "Inden for 1 måned"
-      ],
-      "type": [
-        "Alle typer",
-        "Turist",
-        "Erhverv",
-        "Arbejde",
-        "Studie",
-        "Digital nomade"
-      ],
-      "documents": [
-        "Alle dokumenter",
-        "Minimalt (kun pas)",
-        "Standard",
-        "Udvidet pakke"
-      ],
-      "dates": [
-        "Vælg datoer",
-        "Denne uge",
-        "Denne måned",
-        "Om 3 måneder",
-        "Om 6 måneder"
-      ]
+      "type": "Visumtype"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Rapportering af sårbarheder · åben for alle forskere",
       "title": "Fundet noget?<br></br><em>Vi vil gerne høre om det.</em>",
       "p1": "Sikkerheden for vores brugere og partnere er alt. Hvis du mener, at du har fundet en reel sårbarhed i VIZAs services, vil vi gerne høre om den direkte, og vi arbejder respektfuldt og hurtigt sammen med dig om at rette den.",
-      "p2": "Send dine fund på e-mail til <strong>security@viza.it.com</strong>. Vi bekræfter modtagelsen inden for én hverdag, også hvis det viser sig at være kendt i forvejen eller uden for omfanget.",
+      "p2": "Send dine fund på e-mail til <strong>hongyu_chen@u.nus.edu</strong>. Vi bekræfter modtagelsen inden for én hverdag, også hvis det viser sig at være kendt i forvejen eller uden for omfanget.",
       "meta": {
         "ack": {
           "k": "Bekræftet inden for",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Skriv til security@viza.it.com",
+      "ctaEmail": "Skriv til hongyu_chen@u.nus.edu",
       "ctaScope": "Læs omfanget",
       "terminal": {
-        "title": "udkast-rapport · security@viza.it.com",
+        "title": "udkast-rapport · hongyu_chen@u.nus.edu",
         "l1": "# sårbarhedsrapport",
         "typeKey": "type:",
         "typeVal": "authentication-bypass",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Opdateringer af programmet",
-          "body": "VIZA forbeholder sig retten til at ændre eller afslutte dette program til enhver tid. Hvis du er i tvivl om, om din research passer med politikken, så kontakt os på security@viza.it.com <em>før</em> du fortsætter.",
+          "body": "VIZA forbeholder sig retten til at ændre eller afslutte dette program til enhver tid. Hvis du er i tvivl om, om din research passer med politikken, så kontakt os på hongyu_chen@u.nus.edu <em>før</em> du fortsætter.",
           "meta": "senest revideret · maj 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Send besked",
       "sending": "Sender",
       "success": "Tak, din besked er modtaget. Vi svarer på e-mail.",
-      "error": "Vi kunne ikke sende din besked. Prøv igen, eller skriv til sales@kelin.studio.",
+      "error": "Vi kunne ikke sende din besked. Prøv igen, eller skriv til hongyu_chen@u.nus.edu.",
       "consent": "Når du sender, accepterer du vores <privacy>privatlivspolitik</privacy> og <terms>vilkår</terms>."
     },
     "gallery": {

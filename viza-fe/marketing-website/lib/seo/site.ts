@@ -10,12 +10,8 @@ export const ADDRESS = {
   addressCountry: "SG",
 } as const;
 
-/** Social profiles, kept in sync with components/SiteFooter.tsx. */
-export const SAME_AS = [
-  "https://www.facebook.com/profile.php?id=61592698634582",
-  "https://www.pinterest.com/viza_com/",
-  "https://www.instagram.com/viza_com/",
-  "https://www.linkedin.com/company/viza-com/",
-  "https://x.com/viza_it_com",
-  "https://www.reddit.com/user/viza_com/",
-] as const;
+/**
+ * Social profiles for the Organization schema. Empty until VIZA has profiles that are confirmed to exist;
+ * the earlier list could not be verified, so neither the schema nor the footer links to any.
+ */
+export const SAME_AS: readonly string[] = [];

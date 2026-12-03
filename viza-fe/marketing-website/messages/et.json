@@ -315,16 +315,12 @@
     "headsUp": "Pea meeles:",
     "headsUpBody": "kui riik {country} küsib viisalõivu, tasud selle otse neile. VIZA ei kogu ega suurenda seda summat kunagi.",
     "yourApp": "Sinu taotlus",
-    "guaranteedBy": "Garanteeritud kohaletoimetamine:",
     "govFee": "Riigilõiv",
     "expressUpgrade": "Kiirteenus",
     "total": "Kokku",
     "footEncrypted": "Otsast lõpuni krüptitud. VIZA ei küsi selle taotluse eest sinult tasu.",
-    "helpOnline": "Priya on võrgus",
-    "helpTap": "Puuduta, et vestelda oma VIZA konsultandiga",
     "totalAmount": "SGD {amount}",
     "totalFree": "Tasuta",
-    "etaStandard": "12. mai 2026, 8:00 SGT",
     "failTitle": "Seda dokumenti ei õnnestunud lugeda",
     "failNotPassport": "See ei näi olevat passi andmeleht. Laadi üles foto leheküljest, kus on sinu foto ja isikuandmed.",
     "failUnreadable": "Ühtegi nõutud välja ei õnnestunud lugeda. Tee foto uuesti heas valguses, kogu andmeleht sirgelt ja teravalt.",
@@ -377,40 +373,7 @@
     "ppFoot": "Uuendatud 2026. aasta mai seisuga · Allikas: IATA Timatic",
     "noMatch": "Ükski pass ei vasta otsingule „{q}“",
     "filters": {
-      "delivery": "Viisa kättesaamine",
-      "type": "Viisa tüüp",
-      "documents": "Dokumendid",
-      "dates": "Reisikuupäevad"
-    },
-    "filterOpts": {
-      "delivery": [
-        "Igal ajal",
-        "24 tunni jooksul",
-        "3 päeva jooksul",
-        "1 nädala jooksul",
-        "1 kuu jooksul"
-      ],
-      "type": [
-        "Kõik tüübid",
-        "Turist",
-        "Äri",
-        "Töö",
-        "Üliõpilane",
-        "Digitaalne nomaad"
-      ],
-      "documents": [
-        "Mis tahes dokumendid",
-        "Minimaalne (ainult pass)",
-        "Standardne",
-        "Põhjalik komplekt"
-      ],
-      "dates": [
-        "Vali kuupäevad",
-        "Sel nädalal",
-        "Sel kuul",
-        "3 kuu pärast",
-        "6 kuu pärast"
-      ]
+      "type": "Viisa tüüp"
     }
   },
   "cities": {
@@ -1031,7 +994,7 @@
       "tag": "▲ Haavatavuste avalikustamine · avatud kõigile uurijatele",
       "title": "Leidsid midagi?<br></br><em>Tahame sellest kuulda.</em>",
       "p1": "Meie kasutajate ja partnerite turvalisus on kõik. Kui usud, et oled leidnud tegeliku haavatavuse, mis mõjutab VIZA teenuseid, anna sellest meile otse teada ning me teeme sinuga lugupidavalt ja kiiresti koostööd selle parandamiseks.",
-      "p2": "Saada oma leiud aadressile <strong>security@viza.it.com</strong>. Kinnitame kättesaamise ühe tööpäeva jooksul, isegi kui selgub, et see on juba teada või väljaspool ulatust.",
+      "p2": "Saada oma leiud aadressile <strong>hongyu_chen@u.nus.edu</strong>. Kinnitame kättesaamise ühe tööpäeva jooksul, isegi kui selgub, et see on juba teada või väljaspool ulatust.",
       "meta": {
         "ack": {
           "k": "Kinnitatud",
@@ -1050,10 +1013,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Kirjuta: security@viza.it.com",
+      "ctaEmail": "Kirjuta: hongyu_chen@u.nus.edu",
       "ctaScope": "Loe ulatust",
       "terminal": {
-        "title": "aruande-mustand · security@viza.it.com",
+        "title": "aruande-mustand · hongyu_chen@u.nus.edu",
         "l1": "# haavatavuse aruanne",
         "typeKey": "tüüp:",
         "typeVal": "autentimise möödahiilimine",
@@ -1163,7 +1126,7 @@
         },
         "updates": {
           "title": "Programmi uuendused",
-          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uurimistöö vastab poliitikale, võta meiega ühendust aadressil security@viza.it.com <em>enne</em> jätkamist.",
+          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uurimistöö vastab poliitikale, võta meiega ühendust aadressil hongyu_chen@u.nus.edu <em>enne</em> jätkamist.",
           "meta": "viimati muudetud · mai 2026"
         }
       }
@@ -1835,7 +1798,7 @@
       "submit": "Saada sõnum",
       "sending": "Saadan",
       "success": "Aitäh, sinu sõnum on kätte saadud. Vastame e-postiga.",
-      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile sales@kelin.studio.",
+      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile hongyu_chen@u.nus.edu.",
       "consent": "Sõnumi saatmisega nõustud meie <privacy>privaatsuspoliitika</privacy> ja <terms>tingimustega</terms>."
     },
     "gallery": {
