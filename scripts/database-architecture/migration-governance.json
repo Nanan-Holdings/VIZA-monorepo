@@ -370,6 +370,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0237_us_form_fixes_and_country_region_wording.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261202090000_us_form_fixes_and_country_region_wording.sql",
       "sha256": "24ad4413ee02fcc7375e26a1c45013a143dc042a2d16d71ace082332a222ec5c"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0238_us_contact_and_visa_number_helper_display.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261203090000_us_contact_and_visa_number_helper_display.sql",
+      "sha256": "af9a7dfe2e9a81c414c633b15c9c55afd6cdde8df78b25f382d9d27bae9cbe9a"
     }
   ],
   "no_mirror": [
