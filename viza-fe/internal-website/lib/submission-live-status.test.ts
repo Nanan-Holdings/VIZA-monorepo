@@ -228,3 +228,27 @@ describe("prefetched submission queue summaries", () => {
     expect(calls.filter((tableName) => tableName === "submission_queue")).toHaveLength(1);
   });
 });
+
+describe("official applicant handoff queue states", () => {
+  it.each([
+    ["id_b1_evoa_applicant_handoff", "applicant_handoff_ready", "action_required"],
+    ["id_b1_evoa_applicant_handoff_expired", "applicant_handoff_expired", "action_required"],
+    ["vn_applicant_handoff", "vn_applicant_handoff", "action_required"],
+    ["id_b1_evoa_applicant_submitted", "applicant_submitted", "submitted"],
+  ])("maps %s with a current_stage to %s", async (status, currentStage, expected) => {
+    const { client } = createMockAdminClient();
+    const summaries = await loadLiveSubmissionSummaries(
+      client,
+      [applicationId],
+      [],
+      {
+        prefetchedQueueResult: {
+          data: [{ ...queueRow, status, current_stage: currentStage, provider: "indonesia_b1_evoa_live" }],
+          error: null,
+        },
+      },
+    );
+
+    expect(summaries.get(applicationId)?.state).toBe(expected);
+  });
+});

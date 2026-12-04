@@ -224,6 +224,40 @@ function ReviewField({
   );
 }
 
+/**
+ * Indonesia has two VIZA routes on the same official portal. The e-VOA (B1) is
+ * the default; the C1 visit visa is for passports not on the visa-on-arrival
+ * list or stays past 60 days. Facts: imigrasi.go.id B1 and C1 pages, Dec 2026.
+ */
+const INDONESIA_VISA_ROUTES = [
+  { visaType: "ID_B1_EVOA", titleKey: "idVoaTitle", whoKey: "idVoaWho", primary: true },
+  { visaType: "ID_C1_TOURIST", titleKey: "idC1Title", whoKey: "idC1Who", primary: false },
+] as const;
+
+function IndonesiaVisaChoice({ portalCountry }: { portalCountry: string }) {
+  const tA = useTranslations("apply");
+  return (
+    <div style={{ display: 'grid', gap: '12px', maxWidth: '520px' }}>
+      <p style={{ fontSize: '13px', color: 'var(--fg-2)', margin: 0, lineHeight: '1.5' }}>{tA("idChooseIntro")}</p>
+      {INDONESIA_VISA_ROUTES.map((route) => (
+        <div
+          key={route.visaType}
+          style={{ display: 'grid', gap: '8px', padding: '14px', borderRadius: '12px', border: '1px solid var(--line, #e5e7eb)' }}
+        >
+          <strong style={{ fontSize: '14px' }}>{tA(route.titleKey)}</strong>
+          <span style={{ fontSize: '13px', color: 'var(--fg-2)', lineHeight: '1.5' }}>{tA(route.whoKey)}</span>
+          <StartApplicationButton
+            country={portalCountry}
+            visaType={route.visaType}
+            label={tA(route.primary ? "idStartVoa" : "idStartC1")}
+            variant={route.primary ? "primary" : "secondary"}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ApplyClient() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { countryBySlug } = useCatalogue();
@@ -937,12 +971,16 @@ export default function ApplyClient() {
             <p style={{ fontSize: '13px', color: 'var(--fg-2)', margin: '-8px 0 14px', lineHeight: '1.5' }}>
               {tA("startSub")}
             </p>
-            <div style={{ display: 'grid', gap: '10px', maxWidth: '420px' }}>
-              <StartApplicationButton
-                country={country.portalCountry}
-                visaType={country.visaType}
-              />
-            </div>
+            {country.slug === "indonesia" ? (
+              <IndonesiaVisaChoice portalCountry={country.portalCountry} />
+            ) : (
+              <div style={{ display: 'grid', gap: '10px', maxWidth: '420px' }}>
+                <StartApplicationButton
+                  country={country.portalCountry}
+                  visaType={country.visaType}
+                />
+              </div>
+            )}
           </section>
 
         </main>

@@ -298,6 +298,11 @@ function deriveState(row: QueueRow, pendingManualAction: LiveManualActionSummary
   const manual = normalizeStatus(row.manual_action_status);
   const official = normalizeStatus(row.official_status);
 
+  // Official applicant handoff (e.g. id_b1_evoa_applicant_handoff[_expired],
+  // vn_applicant_handoff): VIZA stopped before the official final submit and the
+  // applicant must act. Never let current_stage turn this into "running".
+  if (status.endsWith("_applicant_submitted")) return "submitted";
+  if (status.includes("_applicant_handoff")) return "action_required";
   if (pendingManualAction || manual === "pending" || LIVE_ACTION_STATUSES.has(status)) return "action_required";
   if (LIVE_FAILED_STATUSES.has(status)) return "failed";
   if (LIVE_COMPLETED_STATUSES.has(status) || LIVE_COMPLETED_STATUSES.has(official)) return "completed";

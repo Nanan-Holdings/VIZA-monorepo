@@ -1728,6 +1728,13 @@ async function decideTdacLiveSchedule(input: {
   };
 }
 
+/** Live providers where the applicant submits on the official site themselves. */
+const OFFICIAL_APPLICANT_HANDOFF_PROVIDERS: ReadonlySet<string> = new Set([
+  "indonesia_b1_evoa_live",
+  "indonesia_c1_live",
+  "vietnam_evisa_live",
+]);
+
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
@@ -2659,11 +2666,20 @@ export async function POST(
           : "waiting")
       : "waiting";
 
+  // Applicant-final-submit routes: VIZA only fills the official form, so the
+  // application is not submitted until the handoff settles as submitted
+  // (settle_official_applicant_handoff sets status/submitted_at then).
+  const awaitsApplicantFinalSubmit =
+    mode === "live_assisted" && provider !== null && OFFICIAL_APPLICANT_HANDOFF_PROVIDERS.has(provider);
+  const notYetSubmitted =
+    isTaiwanFormalSubmit ||
+    awaitsApplicantFinalSubmit ||
+    isUkStandardVisitorApplication(ownedApplication.country, ownedApplication.visa_type);
   const { error: appUpdateError } = await admin
     .from("applications")
     .update({
-      status: isTaiwanFormalSubmit || isUkStandardVisitorApplication(ownedApplication.country, ownedApplication.visa_type) ? "processing" : "submitted",
-      submitted_at: isTaiwanFormalSubmit || isUkStandardVisitorApplication(ownedApplication.country, ownedApplication.visa_type) ? null : now,
+      status: notYetSubmitted ? "processing" : "submitted",
+      submitted_at: notYetSubmitted ? null : now,
       submission_result_status: nextSubmissionResultStatus,
       submission_result: nextSubmissionResult,
       confirmation_number: null,

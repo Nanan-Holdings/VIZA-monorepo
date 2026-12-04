@@ -8,6 +8,7 @@ import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import { createClient } from "@/lib/supabase/client";
 import { getUserVisaPackage } from "@/app/actions/user-package";
 import { ensureDraftApplicationTracked } from "@/lib/analytics/application-draft";
+import { DEFAULT_INDONESIA_VISA_TYPE } from "@/lib/visa-destinations";
 import { getOnboardingCopy, type OnboardingCopy } from "./copy";
 
 // ---------------------------------------------------------------------------
@@ -281,7 +282,7 @@ export default function OnboardingPage() {
       // concurrently. The database also enforces this identity.
       const draftResult = await ensureDraftApplicationTracked(
         assignedPackage?.country ?? "indonesia",
-        assignedPackage?.visa_type ?? "ID_C1_TOURIST"
+        assignedPackage?.visa_type ?? DEFAULT_INDONESIA_VISA_TYPE
       );
       if (draftResult.error || !draftResult.applicationId) {
         throw new Error(
