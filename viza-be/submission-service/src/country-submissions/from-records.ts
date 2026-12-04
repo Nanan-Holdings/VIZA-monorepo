@@ -497,6 +497,19 @@ export function buildCountrySubmissionApplication(
     ]);
   }
 
+  const isPhEtravel =
+    (normalizedCountry === "ph" || normalizedCountry === "philippines") &&
+    (normalizedVisaType === "ph_etravel_arrival_card" || normalizedVisaType === "ph_etravel_departure_card");
+  if (isPhEtravel) {
+    // The portal form never asks for email (the official account uses a VIZA
+    // alias), so the required contact email comes from the applicant profile.
+    setIfMissing(normalizedAnswers, "email_address", [
+      answers.email,
+      answers.contact_email,
+      profile.email,
+    ]);
+  }
+
   const answerFullName = firstValue([
     firstAnswer(normalizedAnswers, [
       "full_name",
