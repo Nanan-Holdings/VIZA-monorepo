@@ -54,13 +54,22 @@ function dayNumberToIso(dayNumber: number): string {
   return new Date(dayNumber * DAY_MS).toISOString().slice(0, 10);
 }
 
-function todayDayNumber(now: Date): number {
+function todayDayNumber(now: Date, utcOffsetHours?: number): number {
+  if (typeof utcOffsetHours === "number") {
+    // Calendar day in a fixed-offset zone (ICA uses Singapore time, UTC+8, no DST),
+    // independent of the server's own time zone.
+    return Math.floor((now.getTime() + utcOffsetHours * 3_600_000) / DAY_MS);
+  }
   return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS);
 }
+
+/** ICA counts the SGAC window in Singapore time. */
+export const SGAC_UTC_OFFSET_HOURS = 8;
 
 export function evaluateSgacSubmissionWindow(
   arrivalDate: string | null | undefined,
   now = new Date(),
+  options: { utcOffsetHours?: number } = {},
 ): SgacSubmissionWindow {
   const arrivalDay = parseIsoDateOnly(arrivalDate);
   if (arrivalDay === null) {
@@ -72,7 +81,7 @@ export function evaluateSgacSubmissionWindow(
     };
   }
 
-  const today = todayDayNumber(now);
+  const today = todayDayNumber(now, options.utcOffsetHours);
   const earliestDay = arrivalDay - 2;
   const earliestSubmissionDate = dayNumberToIso(earliestDay);
   const normalizedArrivalDate = dayNumberToIso(arrivalDay);

@@ -176,6 +176,18 @@ describe("Singapore SG Arrival Card schema seed", () => {
     expect(seedSource.match(/inline_group: "sgac_travel_dates"/g)?.length).toBe(2);
   });
 
+  test("limits Date of Arrival to ICA's three-day window (today + 2 days)", () => {
+    const arrival = SGAC_FORM_FIELDS.find((field) => field.field_name === "arrival_date");
+    expect(arrival?.validation_rules).toMatchObject({
+      min_date: "today",
+      max_days_from_today: 2,
+      submission_window_hours: 72,
+      official_control: "radio_date_window",
+    });
+    const departure = SGAC_FORM_FIELDS.find((field) => field.field_name === "departure_date");
+    expect(departure?.validation_rules).not.toHaveProperty("max_days_from_today");
+  });
+
   test("models ICA transport and health conditional branches", () => {
     expect(seedSource).toContain('field_name: "recent_high_risk_region_visit_history"');
     expect(seedSource).toContain('conditional_logic: showIf("has_health_symptoms === yes")');
