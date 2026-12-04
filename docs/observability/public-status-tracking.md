@@ -121,9 +121,10 @@ across edge instances.
   until a real delivery service and consent model are implemented.
 - HTTP reachability is a synthetic signal, not proof that every authenticated
   form step or applicant-specific action works.
-- A future retention job should downsample or delete raw checks older than the
-  agreed operational window while preserving daily aggregates if long-term SLO
-  reporting is required.
+- Raw checks are kept for 14 days. A nightly pg_cron job
+  (`viza-portal-health-retention-daily`, migration 0242) deletes older rows;
+  the INSERT-only rollup trigger means `portal_health_check_daily` keeps the
+  full history the status page reads.
 
 ## Deployment and verification
 
