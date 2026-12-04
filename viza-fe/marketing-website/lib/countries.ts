@@ -48,7 +48,7 @@ export const isPublished = (c: Pick<CountryMeta, "launched" | "consultOnly">): b
 const HERO = (slug: string, ext = "jpg") => `/assets/heroes/${slug}.${ext}`;
 
 export const COUNTRIES: CountryMeta[] = [
-  { slug: "indonesia", portalCountry: "indonesia", name: "Indonesia", city: "Bali · Jakarta", flagCode: "id", type: "e-VOA", visaType: "ID_B1_EVOA", validity: "90 days", image: HERO("indonesia"), tag: "fast", launched: true, featured: true },
+  { slug: "indonesia", portalCountry: "indonesia", name: "Indonesia", city: "Bali · Jakarta", flagCode: "id", type: "e-VOA", visaType: "ID_B1_EVOA", validity: "30 days", image: HERO("indonesia"), tag: "fast", launched: true, featured: true },
   { slug: "egypt", portalCountry: "egypt", name: "Egypt", city: "Cairo · Giza", flagCode: "eg", type: "e-Visa", visaType: "EG_E_VISA", validity: "90 days", image: HERO("egypt", "avif"), tag: "fast", launched: true },
   { slug: "australia", portalCountry: "australia", name: "Australia", city: "Sydney · Melbourne", flagCode: "au", type: "Visitor 600", visaType: "AU_VISITOR_600", validity: "1 year", image: HERO("australia"), tag: "evisa", launched: true },
   { slug: "saudi-arabia", portalCountry: "saudi_arabia", name: "Saudi Arabia", city: "Riyadh · AlUla", flagCode: "sa", type: "e-Visa", visaType: "SA_E_VISA", validity: "365 days", image: HERO("saudi-arabia"), tag: "fast", launched: true },

@@ -411,7 +411,7 @@
   },
   "validity": {
     "viza-test": "Demo only",
-    "indonesia": "90 days",
+    "indonesia": "30 days",
     "egypt": "90 days",
     "australia": "1 year",
     "saudi-arabia": "365 days",

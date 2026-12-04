@@ -278,6 +278,10 @@ export default function ApplyClient() {
   const tA = useTranslations("apply");
   const tc = useTranslations("countries");
   const countryName = tc.has(country.slug) ? tc(country.slug) : country.name;
+  // Same localised type and stay length as the destination cards.
+  const tAll = useTranslations();
+  const summaryType = tAll.has(`visaTypes.${country.type}`) ? tAll(`visaTypes.${country.type}`) : country.type;
+  const summaryValidity = tAll.has(`validity.${country.slug}`) ? tAll(`validity.${country.slug}`) : country.validity;
 
   // -------------- WIZARD STATE --------------
   const [step, setStep] = useState<Step>(1);
@@ -991,7 +995,7 @@ export default function ApplyClient() {
             <div className="flag"><CircleFlag alt="" countryCode={country.flagCode} height={40}/></div>
             <div>
               <div className="nm">{countryName}</div>
-              <div className="vt">{country.type} · {country.validity}</div>
+              <div className="vt">{summaryType} · {summaryValidity}</div>
             </div>
           </div>
 
