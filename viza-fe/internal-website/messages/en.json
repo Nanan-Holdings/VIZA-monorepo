@@ -70,7 +70,7 @@
     "activeApplicationCount": "{count} active visa applications",
     "applicationProgress": "Application progress",
     "indonesia": "Indonesia",
-    "touristVisaB211A": "Tourist Visa B211A",
+    "touristVisaB211A": "C1 Tourist Visa (formerly B211A)",
     "notStarted": "Not started",
     "submitted": "Submitted {date}",
     "documentsTitle": "Status",
@@ -491,7 +491,7 @@
       "B211A": {
         "form": {
           "title": "Application form",
-          "subtitle": "Complete the Indonesia tourist visa B211A form."
+          "subtitle": "Complete the Indonesia tourist visa C1 (formerly B211A) form."
         },
         "submit": {
           "title": "Submit application",
@@ -499,11 +499,11 @@
         },
         "pay": {
           "title": "Pay visa fee",
-          "subtitle": "Pay the B211A application fee."
+          "subtitle": "Pay the C1 (formerly B211A) application fee."
         },
         "email_visa": {
           "title": "E-Visa email",
-          "subtitle": "Receive your B211A approval by email."
+          "subtitle": "Receive your C1 (formerly B211A) approval by email."
         }
       }
     }
@@ -2621,7 +2621,7 @@
         "trip": {
           "label": "Trip",
           "title": "Indonesia trip details",
-          "subtitle": "Tourist B211A stay details, entry point, accommodation, and expenses."
+          "subtitle": "Tourist C1 (formerly B211A) stay details, entry point, accommodation, and expenses."
         },
         "sponsor": {
           "label": "Sponsor",
@@ -2641,7 +2641,7 @@
       },
       "review": {
         "label": "Review",
-        "title": "Review your Indonesia B211A answers",
+        "title": "Review your Indonesia C1 (formerly B211A) answers",
         "subtitle": "Edit anything that does not match your passport, trip, or supporting documents.",
         "personal": "Personal",
         "passport": "Passport",
