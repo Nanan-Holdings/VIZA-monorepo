@@ -5603,6 +5603,7 @@ export default function ApplicationPage() {
                 })}
                 loading={formAssistantBusy}
                 readOnly={answersLocked}
+                readOnlyReason={formAssistantReadOnly ? "submitted" : "submitting"}
                 validationResult={formAssistantDisplayValidation}
                 showReviewAction={applicationReadyForAssistantReview}
                 onSend={handleFormAssistantSend}

@@ -113,6 +113,16 @@ describe("FormFillingAssistant", () => {
     expect(screen.getByText("Current question")).toBeInTheDocument();
   });
 
+  it("says the application is being submitted, not submitted, while a run is in flight", () => {
+    renderAssistant({ readOnly: true, readOnlyReason: "submitting" }, { locale: "zh", messages: zhMessages });
+
+    expect(screen.getByTestId("form-assistant-read-only-notice")).toHaveTextContent(
+      zhMessages.application.formAssistant.readOnly.submitting.notice,
+    );
+    expect(screen.queryByText(zhMessages.application.formAssistant.readOnly.notice)).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText(zhMessages.application.formAssistant.readOnly.submitting.composerPlaceholder)).toBeDisabled();
+  });
+
   it("keeps submitted application history visible while disabling every write action", () => {
     const { props } = renderAssistant({
       readOnly: true,

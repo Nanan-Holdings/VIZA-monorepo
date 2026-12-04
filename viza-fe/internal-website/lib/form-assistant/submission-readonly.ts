@@ -72,6 +72,20 @@ const IN_FLIGHT_RESULT_STATUSES = new Set([
 ]);
 
 /**
+ * Result payload statuses a runner writes only once its job has ended without
+ * success. Every path that queues a new run clears submission_result, so such
+ * a payload under an in-flight column means the column was never released.
+ */
+const ENDED_WITHOUT_SUCCESS_PAYLOAD_STATUSES = new Set([
+  "failed",
+  "error",
+  "needs_human",
+  "needs_attention",
+  "action_required",
+  "cancelled",
+]);
+
+/**
  * True while a submission job is queued or running. The answers it reads must
  * not change underneath it, so the form is locked until it finishes, fails or
  * is cancelled. Scheduled jobs (e.g. SG Arrival Card) stay editable because
@@ -85,7 +99,12 @@ export function isSubmissionInFlight(input: {
   const payloadStatus = normalize(asRecord(input.submissionResult)?.status);
   // The stored column is the normalized lifecycle; when it says the job ended
   // (or is only scheduled), a stale payload status must not keep the lock.
-  if (storedStatus) return IN_FLIGHT_RESULT_STATUSES.has(storedStatus);
+  // Safety net the other way: a job that ended without success never keeps
+  // the form locked, even if the stored column was not released.
+  if (storedStatus) {
+    return IN_FLIGHT_RESULT_STATUSES.has(storedStatus) &&
+      !ENDED_WITHOUT_SUCCESS_PAYLOAD_STATUSES.has(payloadStatus);
+  }
   return IN_FLIGHT_RESULT_STATUSES.has(payloadStatus);
 }
 
