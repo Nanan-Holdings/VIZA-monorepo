@@ -1191,6 +1191,12 @@ const LEGACY_COUNTRY_NAMES_ZH = new Map([
   ["russia", "俄罗斯"],
 ]);
 
+/**
+ * Indonesia visa used when a link or package names only the country. The B1
+ * e-VOA suits most travellers; the C1 visit visa must be chosen explicitly.
+ */
+export const DEFAULT_INDONESIA_VISA_TYPE = "ID_B1_EVOA";
+
 const VISA_TYPE_LABELS: Record<string, string> = {
   tourist_b211a: "C1 Tourist Visa (formerly B211A)",
   B211A: "C1 Tourist Visa (formerly B211A)",

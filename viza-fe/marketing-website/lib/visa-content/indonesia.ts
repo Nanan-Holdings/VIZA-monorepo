@@ -73,7 +73,8 @@ export const indonesia: DestinationContent = {
         { title: "Visa free entry", body: "For ASEAN passports on a tourist visit, up to 30 days. It has no fee and cannot be extended or changed into another permit." },
         { title: "e-VOA (B1)", body: "The visa on arrival applied for online before you fly. One application can cover up to five people, you pay by card, and the stay is 30 days with one extension of 30 days." },
         { title: "Visa on arrival (B1) at the airport", body: "The same visa bought at the immigration counter. Indonesia plans a higher fee for this route than for the e-VOA, so applying online is the cheaper plan." },
-        { title: "Visit visa (C1) and longer stays", body: "For a longer stay or for business, apply through the portal's visa finder for a visit visa or another category. The B1 does not allow you to sell goods or services or be paid by an Indonesian company." },
+        { title: "Which one should I apply for?", body: "Choose the e-VOA (B1) if your passport is on the visa on arrival list and you will stay up to 30 days, or up to 60 days with the one extension. Choose the C1 visit visa if your passport is not on that list or you plan to stay longer than 60 days. VIZA can prepare both." },
+        { title: "Visit visa (C1)", body: "A single entry visit visa for tourism, family visits and business meetings. The first stay is up to 60 days and can be extended up to 180 days in total. It costs IDR 1,000,000, needs a bank statement showing at least USD 2,000 over the last 3 months, and takes about 5 working days after payment. Like the B1, it does not allow you to sell goods or services or be paid by an Indonesian company." },
       ],
     },
 
