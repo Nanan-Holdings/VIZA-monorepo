@@ -411,7 +411,7 @@
   },
   "validity": {
     "viza-test": "仅用于演示",
-    "indonesia": "90 天",
+    "indonesia": "30 天",
     "egypt": "90 天",
     "australia": "1 年",
     "saudi-arabia": "365 天",
@@ -475,6 +475,7 @@
   "visaTypes": {
     "Test checkout": "测试支付",
     "e-Visa": "电子签证",
+    "e-VOA": "电子落地签",
     "Standard Visitor": "标准访客签证",
     "Visitor 600": "600类访客签证",
     "Tourist": "旅游签证",
