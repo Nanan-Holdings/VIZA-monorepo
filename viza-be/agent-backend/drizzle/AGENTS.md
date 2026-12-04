@@ -872,3 +872,14 @@ from "护照签发国家" / "护照签发机关 / 国家" to "护照签发地", 
 Macao and Taiwan are not countries. Only `validation_rules.label_zh` changes;
 idempotent. Keep `20261203120000_passport_issuing_place_wording.sql`
 byte-identical.
+
+`0242_portal_health_checks_retention.sql` adds
+`public.purge_portal_health_checks(keep_days)` and a nightly pg_cron job
+(`viza-portal-health-retention-daily`, 03:30 UTC) that keeps 14 days of raw
+`portal_health_checks` and 7 days of `cron.job_run_details`. Raw checks had
+grown to about 87% of the database and pushed Micro compute past its Disk IO
+budget on 2026-12-04. Deletes run in 5,000-row batches, at most 100,000 per
+run; the rollup trigger is INSERT-only, so `portal_health_check_daily` keeps
+every count. The one-off shrink of the existing backlog is a separate manual
+step in `docs/infra/2026-12-04-portal-health-checks-shrink.md`. Keep
+`20261204120000_portal_health_checks_retention.sql` byte-identical.

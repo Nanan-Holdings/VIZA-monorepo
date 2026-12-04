@@ -390,6 +390,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0241_passport_issuing_place_wording.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261203120000_passport_issuing_place_wording.sql",
       "sha256": "c27ace5563b3d05b9a7149e5d27b2ec2575dc435920fe2ae9e037464e86e673c"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0242_portal_health_checks_retention.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261204120000_portal_health_checks_retention.sql",
+      "sha256": "5052f1ccb05366f77c6b0da6a9e895d1ad45bbc99844e706582a8e3711aa0f3c"
     }
   ],
   "no_mirror": [
