@@ -70,6 +70,8 @@ export interface FormFillingAssistantProps {
   missingFields: FormAssistantMissingField[];
   loading?: boolean;
   readOnly?: boolean;
+  /** Why answers are locked; only changes the wording. */
+  readOnlyReason?: "submitted" | "submitting";
   validationResult?: FormAssistantValidationResult | null;
   showReviewAction?: boolean;
   onSend: (text: string) => void | Promise<void>;
@@ -120,6 +122,7 @@ export function FormFillingAssistant({
   missingFields,
   loading = false,
   readOnly = false,
+  readOnlyReason = "submitted",
   validationResult = null,
   showReviewAction,
   onSend,
@@ -134,6 +137,7 @@ export function FormFillingAssistant({
   className,
 }: FormFillingAssistantProps) {
   const t = useTranslations("application.formAssistant");
+  const readOnlyKey = readOnlyReason === "submitting" ? "readOnly.submitting" : "readOnly";
   const idPrefix = useId().replace(/:/g, "-");
   const titleId = `form-assistant-${idPrefix}-title`;
   const validationTitleId = `form-assistant-${idPrefix}-validation-title`;
@@ -506,7 +510,7 @@ export function FormFillingAssistant({
               {t("title")}
             </CardTitle>
             <CardDescription className="mt-2 leading-6">
-              {t(readOnly ? "readOnly.description" : "description")}
+              {t(readOnly ? `${readOnlyKey}.description` : "description")}
             </CardDescription>
           </div>
         </div>
@@ -542,7 +546,7 @@ export function FormFillingAssistant({
             {messages.length === 0 ? (
               <ChatMessage
                 role="agent"
-                content={t(readOnly ? "readOnly.emptyConversation" : "emptyConversation")}
+                content={t(readOnly ? `${readOnlyKey}.emptyConversation` : "emptyConversation")}
                 density="compact"
               />
             ) : (
@@ -720,7 +724,7 @@ export function FormFillingAssistant({
               data-testid="form-assistant-read-only-notice"
               role="status"
             >
-              {t("readOnly.notice")}
+              {t(`${readOnlyKey}.notice`)}
             </p>
           ) : null}
           <div className="flex items-center gap-2 rounded-[26px] border border-gray-200 bg-white px-3 py-2 shadow-none transition-all duration-200 hover:border-gray-300 focus-within:border-brand-500">
@@ -729,7 +733,7 @@ export function FormFillingAssistant({
               value={readOnly ? "" : draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleComposerKeyDown}
-              placeholder={t(readOnly ? "readOnly.composerPlaceholder" : "composer.placeholder")}
+              placeholder={t(readOnly ? `${readOnlyKey}.composerPlaceholder` : "composer.placeholder")}
               aria-label={t("composer.label")}
               disabled={readOnly || recordingState === "transcribing"}
               rows={1}
