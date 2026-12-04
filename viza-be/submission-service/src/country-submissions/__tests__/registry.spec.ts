@@ -1040,3 +1040,53 @@ test("registry: unsupported countries return a controlled unsupported result", a
   assert.equal(result.status, "unsupported");
   assert.equal(result.message, "Submission for this country is not implemented yet.");
 });
+
+test("from-records: PH eTravel takes the required email from the applicant profile", () => {
+  const profile: ApplicantProfile = {
+    id: "test-applicant",
+    auth_user_id: "test-user",
+    full_name: "CHEN TEST",
+    date_of_birth: "2000-01-01",
+    place_of_birth: null,
+    gender: "male",
+    nationality: "CHN",
+    occupation: null,
+    address: null,
+    passport_number: "TEST12345",
+    passport_issue_date: "2024-01-01",
+    passport_expiry_date: "2034-01-01",
+    issuing_country: "CHN",
+    issuing_authority: null,
+    email: "profile@example.com",
+    phone: null,
+    wechat: null,
+  };
+  const application: Application = {
+    id: "11111111-2222-4333-8444-555555555555",
+    applicant_id: "test-applicant",
+    country: "philippines",
+    visa_type: "PH_ETRAVEL_ARRIVAL_CARD",
+    status: "submitted",
+    arrival_date: null,
+    departure_date: null,
+    port_of_entry: null,
+    purpose: null,
+    accommodation_name: null,
+    accommodation_address: null,
+    confirmation_number: null,
+    submitted_at: null,
+    visa_package_id: "test-package",
+    ds160_application_id: null,
+    ds160_retrieval_url: null,
+    ds160_dat_storage_path: null,
+  };
+
+  const fromProfile = buildCountrySubmissionApplication(profile, application, { first_name: "TEST" });
+  assert.equal(fromProfile.answers?.email_address, "profile@example.com");
+  const missing = getCountrySubmissionProvider("philippines", "PH_ETRAVEL_ARRIVAL_CARD")
+    ?.validate(fromProfile).missingRequiredFields ?? [];
+  assert.equal(missing.includes("email_address"), false);
+
+  const fromAnswer = buildCountrySubmissionApplication(profile, application, { email_address: "answer@example.com" });
+  assert.equal(fromAnswer.answers?.email_address, "answer@example.com");
+});
