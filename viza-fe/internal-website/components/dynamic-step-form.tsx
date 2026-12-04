@@ -1951,6 +1951,21 @@ function buildCurrentStepAnswerPatch(
   return answers;
 }
 
+/** Fields that hold a person's name (applicant, parents, spouse, contacts). */
+const PERSON_NAME_FIELD =
+  /^(?!telecode_)(?:[a-z0-9_]*_)?(?:surname|given_names?|first_name|last_name|middle_name|family_name|full_name|mother_name|father_name|spouse_name)$/;
+/** Any script's letters, plus the separators real names use. Must start with a letter. */
+const PERSON_NAME_VALUE = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u;
+
+/**
+ * Baseline sanity check so answers like "123" cannot pass as a name. Fields
+ * with their own schema `pattern` keep that stricter rule instead.
+ */
+export function isPersonNameValueInvalid(fieldName: string, value: string): boolean {
+  const trimmed = value.trim();
+  return Boolean(trimmed) && PERSON_NAME_FIELD.test(fieldName) && !PERSON_NAME_VALUE.test(trimmed);
+}
+
 function getLocalFieldIssue(
   field: VisaFormFieldRow,
   valueKey: string,
@@ -2138,6 +2153,15 @@ function getLocalFieldIssue(
       isZh
         ? `电子签证编号必须是“Số / No.”后的 ${numericLengthRule.length} 位纯数字`
         : `The E-Visa number must be the ${numericLengthRule.length}-digit numeric value on the “Số / No.” line`,
+    );
+  }
+
+  if (!rules?.pattern && trimmed && isPersonNameValueInvalid(field.fieldName, trimmed)) {
+    return issue(
+      "error",
+      isZh
+        ? "姓名只能包含字母、空格、连字符（-）或撇号（'）"
+        : "Names can only contain letters, spaces, hyphens (-) or apostrophes (')",
     );
   }
 
