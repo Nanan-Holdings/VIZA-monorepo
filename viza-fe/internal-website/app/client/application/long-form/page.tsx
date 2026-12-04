@@ -59,6 +59,7 @@ import { ensureDraftApplicationTracked } from "@/lib/analytics/application-draft
 import { EVENT, currentRoute, eventCode, track } from "@/lib/analytics/events";
 import { persistDS160AnswerSet } from "@/app/actions/ds160-normalize";
 import {
+  DEFAULT_INDONESIA_VISA_TYPE,
   getCanonicalApplicationProductCountry,
   getFormVisaType,
   getVisaPackageTitle,
@@ -2019,7 +2020,7 @@ export default function ApplicationPage() {
       ? (cachedSteps ? refreshAfterInitialData() : Promise.resolve())
           .then(() => loadStepsWithRetry(explicitVisaType, explicitProductCountry))
       : packagePromise.then((pkg) => loadStepsWithRetry(
-          pkg?.visa_type ?? "ID_C1_TOURIST",
+          pkg?.visa_type ?? DEFAULT_INDONESIA_VISA_TYPE,
           pkg?.country ?? null,
         ));
 
@@ -2143,12 +2144,12 @@ export default function ApplicationPage() {
 
   const draftCacheContextRef = useRef({
     applicationId: appState.applicationId || explicitApplicationId,
-    visaType: explicitVisaType ?? visaPackage?.visa_type ?? "ID_C1_TOURIST",
+    visaType: explicitVisaType ?? visaPackage?.visa_type ?? DEFAULT_INDONESIA_VISA_TYPE,
     country: explicitProductCountry ?? visaPackage?.country ?? "indonesia",
   });
   draftCacheContextRef.current = {
     applicationId: appState.applicationId || explicitApplicationId,
-    visaType: explicitVisaType ?? visaPackage?.visa_type ?? "ID_C1_TOURIST",
+    visaType: explicitVisaType ?? visaPackage?.visa_type ?? DEFAULT_INDONESIA_VISA_TYPE,
     country: explicitProductCountry ?? visaPackage?.country ?? "indonesia",
   };
   const getApplicationDraftCacheScope = useCallback((applicationId?: string | null): ApplicationDraftCacheScope | null => {
@@ -2358,7 +2359,7 @@ export default function ApplicationPage() {
     if (autosaveTimerRef.current !== null) window.clearTimeout(autosaveTimerRef.current);
   }, []);
 
-  const resolvedVisaType = explicitVisaType ?? visaPackage?.visa_type ?? "ID_C1_TOURIST";
+  const resolvedVisaType = explicitVisaType ?? visaPackage?.visa_type ?? DEFAULT_INDONESIA_VISA_TYPE;
   const resolvedCountry = getCanonicalApplicationProductCountry(
     explicitProductCountry ?? visaPackage?.country ?? "indonesia",
     resolvedVisaType,
