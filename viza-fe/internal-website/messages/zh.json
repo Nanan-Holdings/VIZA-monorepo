@@ -70,7 +70,7 @@
     "activeApplicationCount": "共 {count} 个进行中的签证",
     "applicationProgress": "申请进度",
     "indonesia": "印度尼西亚",
-    "touristVisaB211A": "旅游签证 B211A",
+    "touristVisaB211A": "C1 旅游签证（原 B211A）",
     "notStarted": "未开始",
     "submitted": "提交于 {date}",
     "documentsTitle": "状态",
@@ -491,7 +491,7 @@
       "B211A": {
         "form": {
           "title": "申请表",
-          "subtitle": "完成印尼旅游签证 B211A 申请表。"
+          "subtitle": "完成印尼 C1 旅游签证（原 B211A）申请表。"
         },
         "submit": {
           "title": "递交申请",
@@ -499,11 +499,11 @@
         },
         "pay": {
           "title": "支付签证费",
-          "subtitle": "缴纳 B211A 签证申请费。"
+          "subtitle": "缴纳 C1（原 B211A）签证申请费。"
         },
         "email_visa": {
           "title": "电子签证邮件",
-          "subtitle": "通过邮件接收 B211A 批准函。"
+          "subtitle": "通过邮件接收 C1（原 B211A）批准函。"
         }
       }
     }
@@ -3506,7 +3506,7 @@
         "trip": {
           "label": "行程",
           "title": "印度尼西亚行程信息",
-          "subtitle": "B211A 旅游签停留、入境口岸、住宿和费用承担信息。"
+          "subtitle": "C1 旅游签证（原 B211A）停留、入境口岸、住宿和费用承担信息。"
         },
         "sponsor": {
           "label": "担保人",
@@ -3526,7 +3526,7 @@
       },
       "review": {
         "label": "审核",
-        "title": "审核您的印度尼西亚 B211A 答案",
+        "title": "审核您的印度尼西亚 C1（原 B211A）答案",
         "subtitle": "请修改任何与护照、行程或支持材料不一致的信息。",
         "personal": "个人信息",
         "passport": "护照",
