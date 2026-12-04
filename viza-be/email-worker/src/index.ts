@@ -409,26 +409,24 @@ async function sendForwardedEmail(
     throw new Error("forwarding source body is unavailable");
   }
 
+  // Only the attachment path needs a footer. Retries without the raw bytes
+  // (scheduled re-sends) carry the stored body and need no extra explanation.
   const archiveNotice = rawBytes
     ? "完整原始邮件已作为 <code>official-message.eml</code> 附件保留，内含官方 QR、PDF 或其他附件。"
-    : "此邮件在授权前已由 VIZA 暂存；现已补发已保存的官方正文。";
+    : null;
   const html = `
     <p>此邮件由 VIZA 申请专属邮箱自动接收并转发。</p>
     <p><strong>官方发件人：</strong> ${escapeHtml(row.from_addr)}</p>
     <hr />
     ${row.html || `<pre style="white-space:pre-wrap">${escapeHtml(row.text ?? "")}</pre>`}
-    <hr />
-    <p>${archiveNotice}</p>
+    ${archiveNotice ? `<hr />\n    <p>${archiveNotice}</p>` : ""}
   `;
   const text = [
     "此邮件由 VIZA 申请专属邮箱自动接收并转发。",
     `官方发件人：${row.from_addr}`,
     "",
     row.text ?? "",
-    "",
-    rawBytes
-      ? "完整原始邮件已作为 official-message.eml 附件保留。"
-      : "此邮件在授权前已由 VIZA 暂存；现已补发已保存的官方正文。",
+    ...(rawBytes ? ["", "完整原始邮件已作为 official-message.eml 附件保留。"] : []),
   ].join("\n");
   const attachments = rawBytes
     ? [
