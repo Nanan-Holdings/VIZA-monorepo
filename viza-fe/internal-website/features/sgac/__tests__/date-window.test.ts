@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   evaluateSgacSubmissionWindow,
+  SGAC_UTC_OFFSET_HOURS,
   validateSgacTravelDates,
 } from "../date-window";
 
@@ -37,6 +38,19 @@ describe("SGAC submission date window", () => {
     });
     expect(evaluateSgacSubmissionWindow("not-a-date", NOW)).toMatchObject({
       status: "invalid",
+    });
+  });
+
+  test("counts the window in Singapore time when asked, whatever the server zone", () => {
+    // 01:30 on 5 Dec in Singapore is still 4 Dec in UTC.
+    const earlySgt = new Date("2026-12-04T17:30:00Z");
+    const sgt = { utcOffsetHours: SGAC_UTC_OFFSET_HOURS };
+    expect(evaluateSgacSubmissionWindow("2026-12-07", earlySgt, sgt)).toMatchObject({ status: "open" });
+    expect(evaluateSgacSubmissionWindow("2026-12-05", earlySgt, sgt)).toMatchObject({ status: "open" });
+    expect(evaluateSgacSubmissionWindow("2026-12-04", earlySgt, sgt)).toMatchObject({ status: "past" });
+    expect(evaluateSgacSubmissionWindow("2026-12-08", earlySgt, sgt)).toMatchObject({
+      status: "scheduled",
+      daysUntilOpen: 1,
     });
   });
 

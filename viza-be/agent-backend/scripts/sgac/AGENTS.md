@@ -22,6 +22,8 @@ Scope: Singapore `SG_ARRIVAL_CARD` form schema only.
   Verified property/group overrides in that script take precedence over model
   output. The Google script is only a fallback for newly added non-hotel options.
   Never write API keys into this directory.
+- `arrival_date` mirrors ICA's Date of Arrival control: only today and the next two days
+  (`min_date: "today"`, `max_days_from_today: 2`, `submission_window_hours: 72`).
 - `seed-form-fields.ts` replaces all SGAC rows idempotently.
 - Keep non-official notices and VIZA workflow acknowledgements out of the applicant form.
 - Keep `scripts/seed-sg-arrival-card-form-fields.ts` as the compatible command entry point.

@@ -24,6 +24,9 @@ import {
 import type { CountrySubmissionApplication, SubmissionPayload } from "../country-submissions/types.js";
 import type { SgArrivalCardSubmissionResult } from "../submission-result.js";
 import { ensureApplicationInboxAlias } from "../inbox/alias.js";
+import { releaseBrowserbaseCloudSession } from "../browserbase-session.js";
+import { openOfficialApplicantJobHandoff, type OfficialHandoffSession } from "../official-handoff/index.js";
+import { supabase } from "../supabase.js";
 import { hasAliasEmailForwardingConsent } from "../inbox/forwarding-consent.js";
 
 async function persistFiles(
@@ -141,7 +144,44 @@ function toSgacLongTermPassPayload(
   };
 }
 
-/** Cloud runner_job adapter for ICA SG Arrival Card. */
+export const SGAC_OFFICIAL_PORTAL_URL = "https://eservices.ica.gov.sg/sgarrivalcard/";
+
+/**
+ * Applicant-visible record of where the runner stopped. The Browserbase
+ * live-view URL is a bearer link: it goes only to the handoff row, never here.
+ */
+export function sgacHandoffStoppedResult(input: {
+  applicationId: string;
+  handoff: Pick<OfficialHandoffSession, "readyAt">;
+  portalUrl: string;
+  screenshots: string[];
+  logs: string[];
+}): Record<string, unknown> {
+  return {
+    country: "SG",
+    targetCountry: "SG",
+    visaType: "SG_ARRIVAL_CARD",
+    provider: "sg_arrival_card_live",
+    applicationId: input.applicationId,
+    officialPortalUrl: SGAC_OFFICIAL_PORTAL_URL,
+    portalUrl: input.portalUrl,
+    handoffReadyAt: input.handoff.readyAt,
+    stoppedAt: "official_review",
+    artifacts: { screenshots: input.screenshots, logs: input.logs },
+  };
+}
+
+/**
+ * Cloud runner_job adapter for ICA SG Arrival Card.
+ *
+ * Product policy (2026-11): the applicant submits on ICA themselves. For
+ * foreign visitors the runner fills the form inside a keepAlive Browserbase
+ * session, stops on ICA's Review page with the declaration unticked, and opens
+ * a runner_job-owned official applicant handoff (migrations 0243/0244). The
+ * applicant ticks the declaration and clicks Submit within 15 minutes; the
+ * official-handoff watcher records the DE number. VIZA never clicks Submit and
+ * never solves ICA's security verification.
+ */
 export async function runOne(
   applicationId: string,
   jobId?: string,
@@ -183,14 +223,50 @@ export async function runOne(
     const portal = await (isLongTermPassHolder
       ? runSgacLongTermPassPortalSubmission(normalizeSgacLongTermPassPortalPayload(payload), {
           headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-          stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
           executionContext: poolExecutionContext,
         })
       : runSgacPortalSubmission(normalizeSgacPortalPayload(payload), {
           headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-          stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
           executionContext: poolExecutionContext,
+          applicantHandoff: true,
         }));
+    const handoff = isLongTermPassHolder ? undefined : portal.applicantHandoff;
+    if (handoff) {
+      let opened: Awaited<ReturnType<typeof openOfficialApplicantJobHandoff>> = null;
+      try {
+        const screenshots = await persistFiles(identity.jobId, "screenshots", portal.screenshots, "image/png");
+        poolExecutionContext.assertOwned();
+        opened = await openOfficialApplicantJobHandoff(supabase, {
+          jobId: identity.jobId,
+          workerId: poolExecutionContext.workerId,
+          applicationId,
+          applicantId: context.profile.id,
+          session: handoff,
+          stoppedResult: sgacHandoffStoppedResult({
+            applicationId,
+            handoff,
+            portalUrl: portal.portalUrl,
+            screenshots,
+            logs: portal.logs,
+          }),
+        });
+      } finally {
+        // Any failure to register the handoff must not leak the kept-alive session.
+        if (!opened) await releaseBrowserbaseCloudSession(handoff.sessionId).catch(() => undefined);
+      }
+      if (!opened) {
+        throw new RetryableRunnerError(
+          "sgac: applicant handoff could not be opened; the runner lease was lost, another handoff is active, or the application changed",
+        );
+      }
+      console.log(`[sgac] handed ICA review to applicant job=${identity.jobId} expiresAt=${opened.expiresAt}`);
+      return { outcome: "halted_before_pay", reachedStep: "applicant_handoff", artefacts: [] };
+    }
+    if (!isLongTermPassHolder && !portal.submitted) {
+      // Filled to Review but not handed over (window too short or live view
+      // unavailable). The session was already released; nothing was submitted.
+      throw new RetryableRunnerError("sgac: ICA review reached but the applicant handoff was unavailable");
+    }
     poolExecutionContext.assertOwned();
     const screenshots = await persistFiles(identity.jobId, "screenshots", portal.screenshots, "image/png");
     const pdfs = await persistFiles(identity.jobId, "pdfs", portal.pdfs, "application/pdf");
@@ -230,6 +306,8 @@ export async function runOne(
       throw new NeedsHumanError(`sgac: ${error.message}`);
     }
     if (error instanceof SgacPortalError) {
+      // A refused answer needs the applicant; portal/network trouble can be retried.
+      if (!error.retryable) throw new NeedsHumanError(`sgac: ${error.message}`);
       throw new RetryableRunnerError(`sgac: ${error.message}`);
     }
     throw error;

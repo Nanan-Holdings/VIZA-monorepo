@@ -10,6 +10,7 @@ import {
   type RunnerExecutionContext,
 } from "./execution-context.js";
 import { NeedsHumanError, sanitizeRunnerError } from "./types.js";
+import { releaseInFlightApplicationAfterTerminalRunnerFailure } from "./release-stuck-application.js";
 
 export { RunnerJobOwnershipLostError } from "./execution-context.js";
 export type { RunnerExecutionContext } from "./execution-context.js";
@@ -347,6 +348,23 @@ export async function markFailedWithRetry(
     throw new Error(`runner_job mark failed: ${updErr.message}`);
   }
   if (!parseFailedRunnerJob(updated, job.id)) throw new RunnerJobOwnershipLostError();
+  if ((transition.exhausted || transition.needsHuman) && client === defaultClient) {
+    // A runner that threw before writing an application result would leave
+    // the application "in flight" and the applicant's form locked forever.
+    void releaseInFlightApplicationAfterTerminalRunnerFailure(job)
+      .then((outcome) => {
+        if (outcome === "released") {
+          console.log(`[runner-pool] released in-flight application after terminal job ${job.id.slice(0, 8)}`);
+        }
+      })
+      .catch((releaseError: unknown) => {
+        console.warn(
+          `[runner-pool] could not release application after terminal job ${job.id.slice(0, 8)}: ${
+            releaseError instanceof Error ? releaseError.message : String(releaseError)
+          }`,
+        );
+      });
+  }
   if (transition.exhausted) {
     // OPS-003: page on-call once retries are exhausted. Per-country
     // throttle absorbs portal-outage storms.

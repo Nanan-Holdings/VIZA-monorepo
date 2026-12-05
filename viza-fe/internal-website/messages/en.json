@@ -749,7 +749,13 @@
         "description": "Review the saved conversation and completion progress for this submitted application.",
         "emptyConversation": "No form filling assistant conversation was saved before this application was submitted.",
         "notice": "This application has been submitted. The form filling assistant is read-only, so you cannot change answers or send new messages.",
-        "composerPlaceholder": "Application submitted — sending is disabled"
+        "composerPlaceholder": "Application submitted — sending is disabled",
+        "submitting": {
+          "description": "Your application is being submitted. You can review the conversation, but answers can't change until submission finishes.",
+          "emptyConversation": "No form filling assistant conversation was saved before submission started.",
+          "notice": "Your application is being submitted. Answers are locked until it finishes. If it can't be completed, the form will unlock so you can make changes.",
+          "composerPlaceholder": "Submitting — sending is paused"
+        }
       },
       "missing": {
         "title": "Details still needed",

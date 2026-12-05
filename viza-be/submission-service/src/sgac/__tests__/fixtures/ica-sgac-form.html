@@ -1,0 +1,205 @@
+<!doctype html>
+<!--
+  Minimal stand-in for ICA's redesigned SG Arrival Card visitor form (Nov 2026),
+  built from read-only inventories of the live portal on 2026-12-04. It keeps the
+  parts the filler depends on: element ids, question text, radio values,
+  three-segment auto-advancing dates, filtering comboboxes, mat-select,
+  follow-up questions that render only after a choice, renumbered radio group
+  names, and a Review page with a declaration checkbox and Submit.
+-->
+<html>
+<head><meta charset="utf-8"><title>SG Arrival Card (fixture)</title>
+<style>.hidden{display:none} label{margin-right:8px} mat-option{display:block;padding:2px;cursor:pointer} mat-select{display:inline-block;min-width:160px;min-height:20px;border:1px solid #999}</style>
+</head>
+<body>
+<div id="landing"><div class="card"><h3>I am a Visitor</h3><button type="button" id="manual">Fill in Manually</button></div></div>
+<div id="app"></div>
+<script>
+const state = { step: 0, answers: {}, radioCounter: 0, groupCounter: 0, submitted: false, declarationTicked: false, postalLocked: false };
+window.__sgac = state;
+const OPTIONS = {
+  nationality: ["CHINESE", "CHINESE TAIPEI", "MALAYSIAN"],
+  placeOfBirth: ["CHINA", "CHINA", "MALAYSIA"],
+  placeOfResidence: ["CHINA, BEIJING, BEIJING", "CHINA, SHANGHAI, SHANGHAI"],
+  countryCode: ["86", "86", "386", "686", "886", "60"],
+  lastCity: ["CHINA, BEIJING, BEIJING", "CHINA, SHANGHAI, SHANGHAI"],
+  purposeOfTravel: ["HOLIDAY/SIGHTSEEING/LEISURE", "BUSINESS/CONFERENCE"],
+  nextCity: ["CHINA, BEIJING, BEIJING", "CHINA, SHANGHAI, SHANGHAI"],
+  flightCode: ["SINGAPORE AIRLINES (SQ)", "SCOOT (TR)", "AIR CHINA (CA)"],
+  nameOfHotel: ["CONRAD SINGAPORE MARINA BAY", "MARINA BAY SANDS", "RAFFLES HOTEL"],
+  cruiseName: ["GENTING DREAM", "SPECTRUM OF THE SEAS"],
+  landTransport: ["BUS", "CAR", "LORRY", "MOTORCYCLE", "RAIL", "VAN"],
+};
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+function radioGroup(key, title, choices) {
+  const name = `mat-radio-group-${state.groupCounter++}`;
+  const items = choices.map(([value, label]) => {
+    const id = `mat-radio-${state.radioCounter++}-input`;
+    const checked = state.answers[key] === value ? "checked" : "";
+    return `<span><input type="radio" id="${id}" name="${name}" value="${value}" ${checked} data-key="${key}"><label for="${id}"><span class="radio-option-label">${label}</span></label></span>`;
+  });
+  return `<div class="form-field-container"><p class="form-field-title">${title}</p><div>${items.join("")}</div></div>`;
+}
+// Like the live form: a known postal code fills these and locks them (disabled).
+const POSTAL_LOOKUP = { "018956": { blockNumber: "10", streetName: "BAYFRONT AVENUE", buildingName: "SANDS EXPO AND CONVENTION CENT" } };
+const LOCKED_BY_POSTAL = ["blockNumber", "streetName", "buildingName"];
+function text(key, label) {
+  const locked = state.postalLocked && LOCKED_BY_POSTAL.includes(key) ? "disabled" : "";
+  return `<div class="form-field-container"><p class="form-field-title">${label}</p><input type="text" id="traveller-0-input-${key}" aria-label="${label}" value="${state.answers[key] ?? ""}" data-key="${key}" ${locked}></div>`;
+}
+function combo(key, label) {
+  return `<div class="form-field-container"><p class="form-field-title">${label}</p><input type="text" role="combobox" placeholder="Select or type to search" id="traveller-0-input-${key}" aria-label="${label}" value="${state.answers[key] ?? ""}" data-combo="${key}"></div>`;
+}
+function select(key, label) {
+  return `<div class="form-field-container"><p class="form-field-title">${label}</p><mat-select role="combobox" id="traveller-0-input-${key}" aria-label="${label}" data-select="${key}">${state.answers[key] ?? ""}</mat-select></div>`;
+}
+function date(key, label) {
+  const [d = "", m = "", y = ""] = (state.answers[key] ?? "").split("/");
+  return `<div class="form-field-container"><app-date-input><p class="form-field-title">${label}</p><div class="hidden-date-picker"><input id="traveller-0-input-${key}" tabindex="-1" style="width:0;height:0;border:0"></div>
+    <app-text-input segmenttype="dd"><input maxlength="2" data-date="${key}" data-seg="0" value="${d}"></app-text-input>
+    <app-text-input segmenttype="mm"><input maxlength="2" data-date="${key}" data-seg="1" value="${m}"></app-text-input>
+    <app-text-input segmenttype="yyyy"><input maxlength="4" data-date="${key}" data-seg="2" value="${y}"></app-text-input></app-date-input></div>`;
+}
+function checkbox(key, label) {
+  const id = `mat-mdc-checkbox-${state.radioCounter++}-input`;
+  return `<span><input type="checkbox" id="${id}" data-check="${key}" ${state.answers[key] ? "checked" : ""}><label for="${id}">${label}</label></span>`;
+}
+function arrivalDays() {
+  const base = new Date(Date.UTC(2026, 11, 4));
+  return [0, 1, 2].map((offset) => {
+    const d = new Date(base.getTime() + offset * 86400000);
+    return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+  });
+}
+function travellerStep() {
+  const a = state.answers;
+  return `<h2>Traveller Details</h2>
+    ${radioGroup("arrival", "Date of Arrival", arrivalDays().map((d) => [d, d]))}
+    ${text("fullName", "Full Name (In Passport)")}${text("passportNumber", "Passport Number")}
+    ${date("dateOfPassportExpiry", "Date of Passport Expiry")}
+    ${radioGroup("sex", "Sex as indicated in Passport", [["F", "FEMALE"], ["M", "MALE"], ["O", "OTHERS"]])}
+    ${date("dateOfBirth", "Date of Birth")}
+    ${combo("nationality", "Nationality/Citizenship")}${combo("placeOfBirth", "Country/Place of Birth")}
+    ${combo("placeOfResidence", "Place of Residence in Home Country")}${text("emailAddress", "Email Address")}
+    ${combo("countryCode", "Country Code")}${text("mobileNumber", "Mobile Number")}
+    ${combo("lastCity", "Last City/Port of Embarkation before Singapore")}${combo("purposeOfTravel", "Purpose of Travel")}
+    ${date("dateOfDeparture", "Date of Departure from Singapore")}
+    ${combo("nextCity", "Next City/ Port of Disembarkation after Singapore")}
+    ${radioGroup("diffName", "Have you ever used a passport under different name to enter Singapore?", [["Y", "YES"], ["N", "NO"]])}
+    <div><h3>Health Declaration</h3>
+    ${radioGroup("health", "Do you currently have fever, cough, shortness of breath, headache, vomiting or dizziness?", [["Yes", "YES"], ["No", "NO"]])}
+    ${a.health ? radioGroup("yellowFever", "Have you visited any of the listed countries^ in Africa or Latin America in the past 6 days prior to your arrival in Singapore?", [["Yes", "YES"], ["No", "NO"]]) : ""}
+    </div>`;
+}
+function visitStep() {
+  const a = state.answers;
+  let transport = "";
+  if (a.mode === "A") {
+    transport += radioGroup("airType", "Mode of Transport", [["CA", "COMMERCIAL FLIGHT"], ["PA", "PRIVATE/CARGO AIRLINE/OTHERS"]]);
+    if (a.airType === "CA") transport += combo("flightCode", "Flight Code") + text("flightNumber", "Flight Number");
+    if (a.airType === "PA") transport += text("carrierName", "Carrier Name/Flight Number");
+  } else if (a.mode === "L") {
+    transport += select("landTransport", "Mode of Transport");
+    if (a.landTransport && a.landTransport !== "RAIL") transport += text("vehicleNumber", "Vehicle Number");
+  } else if (a.mode === "S") {
+    transport += radioGroup("seaType", "Mode of Transport", [["CR", "CRUISE"], ["V", "COMMERCIAL VESSEL"], ["F", "FERRY"], ["PC", "PRIVATE CRAFT"]]);
+    if (a.seaType === "CR") transport += combo("cruiseName", "Cruise Name");
+    else if (a.seaType) transport += text("vesselName", "Vessel Name");
+  }
+  let stay = "";
+  if (a.acco === "H") stay = combo("nameOfHotel", "Name of Hotel");
+  if (a.acco === "P") {
+    stay = text("postalCode", "Postal Code") + text("blockNumber", "Block Number") + text("streetName", "Street Name") + text("buildingName", "Building Name")
+      + `<div>${text("floorNumber", "Floor Number")}${checkbox("floorNA", "Not Applicable")}</div>`
+      + `<div>${text("unitNumber", "Unit Number")}${checkbox("unitNA", "Not Applicable")}</div>`;
+  }
+  return `<h2>Visit Details</h2><div>${a.fullName}</div><h3>Transport</h3>
+    ${radioGroup("mode", "Mode of Travel", [["A", "AIR"], ["L", "LAND"], ["S", "SEA"]])}${transport}
+    <h3>Accommodation</h3>${radioGroup("acco", "Type of Accommodation in Singapore", [["H", "HOTEL"], ["P", "RESIDENTIAL"], ["TRANSIT", "TRANSIT"], ["DAY_TRIP", "DAY TRIP"]])}${stay}`;
+}
+function reviewStep() {
+  const rows = Object.entries(state.answers).map(([k, v]) => `<div data-review="${k}">${k}: ${v}</div>`).join("");
+  return `<h2>Review</h2><p>Please review your details carefully. When everything is correct, click "Submit" to proceed.</p>${rows}
+    <div><input type="checkbox" id="mat-mdc-checkbox-99-input" data-declaration="1"><label for="mat-mdc-checkbox-99-input">I have read and agreed to the declaration.</label></div>
+    <button type="button" id="submit">Submit</button>`;
+}
+const REQUIRED = {
+  1: ["arrival", "fullName", "passportNumber", "dateOfPassportExpiry", "sex", "dateOfBirth", "nationality", "placeOfBirth", "placeOfResidence", "emailAddress", "countryCode", "mobileNumber", "lastCity", "purposeOfTravel", "dateOfDeparture", "nextCity", "diffName", "health", "yellowFever"],
+};
+function missing(step) {
+  const a = state.answers;
+  if (step === 1) return REQUIRED[1].filter((k) => !a[k] || (/^date/.test(k) && !/^\d{2}\/\d{2}\/\d{4}$/.test(a[k])));
+  const need = ["mode", "acco"];
+  if (a.mode === "A") need.push("airType", ...(a.airType === "CA" ? ["flightCode", "flightNumber"] : a.airType === "PA" ? ["carrierName"] : []));
+  if (a.mode === "L") need.push("landTransport", ...(a.landTransport && a.landTransport !== "RAIL" ? ["vehicleNumber"] : []));
+  if (a.mode === "S") need.push("seaType", a.seaType === "CR" ? "cruiseName" : "vesselName");
+  if (a.acco === "H") need.push("nameOfHotel");
+  if (a.acco === "P") {
+    need.push("postalCode", "blockNumber", "streetName");
+    if (!a.floorNA) need.push("floorNumber");
+    if (!a.unitNA) need.push("unitNumber");
+  }
+  return need.filter((k) => !a[k]);
+}
+function render(errors = []) {
+  const app = document.getElementById("app");
+  const body = state.step === 1 ? travellerStep() : state.step === 2 ? visitStep() : reviewStep();
+  const nav = state.step < 3 ? `<button type="button" id="prev">Previous</button><button type="button" id="next">Next</button>` : "";
+  app.innerHTML = `${body}${errors.map((e) => `<mat-error>${e}</mat-error>`).join("")}<div id="popup"></div>${nav}`;
+}
+document.getElementById("manual").addEventListener("click", () => {
+  document.getElementById("landing").classList.add("hidden");
+  setTimeout(() => { state.step = 1; render(); }, 200);
+});
+document.addEventListener("change", (event) => {
+  const t = event.target;
+  if (t.matches("input[type=radio][data-key]")) {
+    state.answers[t.dataset.key] = t.value;
+    setTimeout(() => render(), 50); // re-render renumbers radio groups, like Angular Material
+  }
+  if (t.matches("input[type=checkbox][data-check]")) { state.answers[t.dataset.check] = t.checked; }
+  if (t.matches("input[data-declaration]")) state.declarationTicked = t.checked;
+  if (t.dataset.key === "postalCode" && POSTAL_LOOKUP[t.value]) {
+    setTimeout(() => { Object.assign(state.answers, POSTAL_LOOKUP[t.value]); state.postalLocked = true; render(); }, 300);
+  }
+});
+document.addEventListener("input", (event) => {
+  const t = event.target;
+  if (t.dataset.key) state.answers[t.dataset.key] = t.value;
+  if (t.dataset.date) {
+    const inputs = Array.from(document.querySelectorAll(`input[data-date="${t.dataset.date}"]`));
+    if (t.value.length >= Number(t.maxLength)) inputs[Number(t.dataset.seg) + 1]?.focus();
+    const v = inputs.map((i) => i.value);
+    state.answers[t.dataset.date] = v.every(Boolean) ? v.join("/") : "";
+  }
+  if (t.dataset.combo) showOptions(t, t.dataset.combo, t.value);
+});
+// Like the live widget, programmatic value setting on a date segment is ignored (fill times out there).
+function showOptions(anchor, key, query) {
+  const popup = document.getElementById("popup");
+  const q = query.trim().toUpperCase();
+  const list = OPTIONS[key].filter((o) => !q || o.includes(q));
+  popup.innerHTML = `<div role="listbox">${list.map((o) => `<mat-option role="option" data-for="${key}">${o}</mat-option>`).join("")}</div>`;
+}
+document.addEventListener("click", (event) => {
+  const t = event.target.closest("mat-option, mat-select, #next, #prev, #submit");
+  if (!t) return;
+  if (t.matches("mat-select")) showOptions(t, t.dataset.select, "");
+  else if (t.matches("mat-option")) {
+    state.answers[t.dataset.for] = t.textContent;
+    const input = document.getElementById(`traveller-0-input-${t.dataset.for}`);
+    if (input && "value" in input && input.tagName === "INPUT") input.value = t.textContent; else if (input) input.textContent = t.textContent;
+    document.getElementById("popup").innerHTML = "";
+    if (t.dataset.for === "landTransport") setTimeout(() => render(), 50);
+  } else if (t.id === "next") {
+    const gaps = missing(state.step);
+    if (gaps.length) { render(gaps.map((k) => `${k} is required`)); return; }
+    state.step += 1;
+    setTimeout(() => render(), 100);
+  } else if (t.id === "submit") {
+    state.submitted = true;
+  }
+});
+</script>
+</body>
+</html>

@@ -140,6 +140,8 @@ export async function createBrowserbaseCloudSession(options: {
   fetchImpl?: FetchLike;
   keepAlive?: boolean;
   timeoutSeconds?: number;
+  /** Default true. Applicant handoffs pass false so the applicant's own verification is never solved. */
+  solveCaptchas?: boolean;
 }): Promise<BrowserbaseCloudSession> {
   const apiKey = process.env.BROWSERBASE_API_KEY?.trim();
   if (!apiKey) {
@@ -174,7 +176,7 @@ export async function createBrowserbaseCloudSession(options: {
     timeout,
     region,
     browserSettings: {
-      solveCaptchas: true,
+      solveCaptchas: options.solveCaptchas ?? true,
       ...(verifiedEnabled ? { verified: true } : {}),
     },
     userMetadata: {
@@ -650,6 +652,7 @@ export async function connectBrowserbaseCloudBrowser(options: {
   prefix: string;
   keepAlive?: boolean;
   timeoutSeconds?: number;
+  solveCaptchas?: boolean;
   /** Test-only transport injection; production callers omit this. */
   fetchImpl?: FetchLike;
   /** Test-only CDP injection; production callers use Playwright directly. */

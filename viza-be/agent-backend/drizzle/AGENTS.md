@@ -903,3 +903,10 @@ service_role only. Keep `20261121120000_official_handoff_runner_job.sql`
 byte-identical. Applied to production on 2026-11-21 as supabase version
 `20261121120000`; renumbered from 0213 (collided with France 0213) to 0243 on
 2026-12-05 with the SQL unchanged, so it must not be re-run.
+
+`0244_official_handoff_sgac_provider.sql` only replaces
+`official_handoff_job_provider()` to add `singapore`/`sgac` ->
+`sg_arrival_card_live` (the taiwan entry is kept). The SG runner stops on ICA's
+Review page with the declaration unticked and Browserbase CAPTCHA solving off;
+the applicant submits within 15 minutes. Keep
+`20261205120000_official_handoff_sgac_provider.sql` byte-identical.
