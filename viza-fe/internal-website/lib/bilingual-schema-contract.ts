@@ -11,6 +11,7 @@ import {
   translateUsRegionName,
 } from "./ds160-translations";
 import { TW_CITY_OPTIONS, TW_DISTRICTS_BY_CITY } from "./taiwan-administrative-units";
+import { TW_CONTACT_ADDRESS_TEXT_FIELD } from "./translation/translation-field-rules";
 import countryRegionData from "country-region-data/data.json";
 
 export const US_STATE_FORM_OPTIONS: Exclude<VisaFormFieldOption, string>[] =
@@ -32,6 +33,14 @@ type FieldLike = Pick<
 
 export function usesBilingualAnswerPair(field: FieldLike): boolean {
   if (field.fieldName === "full_name_native_alphabet") return false;
+  // Taiwan's official form needs the Chinese name itself (Traditional
+  // characters). Translating it would store a Latin "English" value as the
+  // official answer, which the runner correctly rejects.
+  if (field.fieldName === "name_chinese") return false;
+  // The Taiwan contact address is typed into the official form exactly as the
+  // applicant wrote it (Chinese or Latin). A machine translation would replace
+  // the official answer and can exceed the official input's limits.
+  if (TW_CONTACT_ADDRESS_TEXT_FIELD.test(field.fieldName)) return false;
   // Identity numbers have one literal value in every interface language.
   // Historical translated companions must not override a later correction.
   if (field.visaType === "DS160" && field.fieldName === "national_id_number") return false;

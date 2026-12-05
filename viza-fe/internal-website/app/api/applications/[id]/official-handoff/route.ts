@@ -1,8 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getApplicationApiApplicantProfileId } from "@/lib/application-api-auth";
 import { getImpersonationSession } from "@/lib/impersonation-session";
 import { isAllowedBrowserbaseLiveViewUrl } from "@/lib/browserbase-live-view-url";
+import { wakeCloudSubmissionWorker } from "@/lib/submission-worker-wake.server";
+import { officialHandoffOwnerFromResult } from "./owner";
 
 export const dynamic = "force-dynamic";
 
@@ -76,11 +78,15 @@ export async function POST(
     return NextResponse.json({ error: "Official handoff expired", code: "handoff_expired" }, { status: 410 });
   }
 
-  const { data, error } = await admin.rpc("claim_official_applicant_handoff", {
-    p_takeover_id: result.handoffId,
-    p_application_id: applicationId,
-    p_applicant_id: profileId,
-  });
+  const owner = officialHandoffOwnerFromResult(result);
+  const { data, error } = await admin.rpc(
+    owner === "runner_job" ? "claim_official_applicant_job_handoff" : "claim_official_applicant_handoff",
+    {
+      p_takeover_id: result.handoffId,
+      p_application_id: applicationId,
+      p_applicant_id: profileId,
+    },
+  );
   const claim = error ? null : singleRow(data);
   if (
     !claim ||
@@ -101,6 +107,13 @@ export async function POST(
   }
   if (!isAllowedBrowserbaseLiveViewUrl(claim.live_view_url)) {
     return NextResponse.json({ error: "Official handoff URL is unavailable" }, { status: 503 });
+  }
+
+  if (owner === "runner_job") {
+    // Runner-pool handoffs are watched by the sticky official-handoff worker
+    // (viza-runner-indonesia), which idles out. Wake it so it records the
+    // applicant's own official submit. Best effort; never blocks the reply.
+    after(() => wakeCloudSubmissionWorker(null, { target: "indonesia" }).then(() => undefined, () => undefined));
   }
 
   return NextResponse.json(

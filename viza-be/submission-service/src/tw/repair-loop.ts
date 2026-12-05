@@ -1,5 +1,4 @@
 import type { Page } from "@playwright/test";
-import type { TwCaptchaSolveWithTelemetry } from "./captcha";
 import {
   TwFieldVerificationError,
   TwFileUploadError,
@@ -7,7 +6,6 @@ import {
   TwUnexpectedPageError,
   type TwError,
 } from "./errors";
-import type { TwOfficialReceiptEvidence } from "./receipt";
 
 export type TwRepairFailureCategory = "retryable" | "repairable" | "integrity_fatal";
 export type TwRepairOperationKind = "text" | "select" | "radio" | "checkbox" | "date" | "file" | "button" | "section";
@@ -41,42 +39,32 @@ export interface TwRepairPlanItem {
   category: Exclude<TwRepairFailureCategory, "integrity_fatal">;
 }
 
-export interface TwRepairSubmissionResult {
-  status: "submitted";
-  receipt: TwOfficialReceiptEvidence;
-  captchaSolve: TwCaptchaSolveWithTelemetry;
+/**
+ * Product policy (2026-11): the loop fills and repairs fields until the
+ * official page shows no non-CAPTCHA validation issue, then confirms the
+ * official final CAPTCHA is still empty. It never solves that CAPTCHA and never
+ * clicks the official "確認資料" submit; the applicant does both themselves.
+ */
+export interface TwRepairReadyResult {
+  status: "ready_for_applicant";
   rounds: number;
   repairPlan: TwRepairPlanItem[];
   failures: TwRepairFailure[];
 }
 
-export interface TwRepairPreSubmitResult {
-  status: "ready_to_submit";
-  captchaSolve: TwCaptchaSolveWithTelemetry;
-  rounds: number;
-  repairPlan: TwRepairPlanItem[];
-  failures: TwRepairFailure[];
-}
-
-export type TwRepairLoopResult = TwRepairSubmissionResult | TwRepairPreSubmitResult;
-
-export interface TwRepairSubmissionOptions {
+export interface TwRepairLoopOptions {
   page: Page;
   operations: TwRepairOperation[];
-  mode?: "submit" | "pre_submit";
-  prepareSubmit?: () => Promise<TwCaptchaSolveWithTelemetry>;
-  submit(): Promise<TwCaptchaSolveWithTelemetry>;
-  readReceipt(): Promise<TwOfficialReceiptEvidence | null>;
   validate(): Promise<TwOfficialValidationIssue[]>;
+  /** Confirms the official final CAPTCHA is visible and empty. Must not solve or submit. */
+  assertReadyForApplicant(): Promise<void>;
   maxRounds?: number;
 }
 
-export async function runTwRepairSubmissionLoop(options: TwRepairSubmissionOptions): Promise<TwRepairLoopResult> {
+export async function runTwRepairLoop(options: TwRepairLoopOptions): Promise<TwRepairReadyResult> {
   const maxRounds = options.maxRounds ?? 3;
-  const mode = options.mode ?? "submit";
   const failures: TwRepairFailure[] = [];
   let repairPlan: TwRepairPlanItem[] = [];
-  let lastCaptchaSolve: TwCaptchaSolveWithTelemetry | null = null;
 
   for (let round = 1; round <= maxRounds; round += 1) {
     const roundOps = round === 1 ? options.operations : operationsForPlan(options.operations, repairPlan);
@@ -97,49 +85,13 @@ export async function runTwRepairSubmissionLoop(options: TwRepairSubmissionOptio
     const validationFailures = issuesAsFailures(validationIssues, options.operations);
     throwIfIntegrityFatalValidation(validationFailures, options.page, round);
     repairPlan = buildTwRepairPlan([...roundFailures, ...validationFailures]);
-    if (repairPlan.length > 0 && round < maxRounds) {
-      continue;
-    }
     if (repairPlan.length > 0) {
+      if (round < maxRounds) continue;
       break;
     }
 
-    if (mode === "pre_submit") {
-      const prepareSubmit = options.prepareSubmit;
-      if (!prepareSubmit) {
-        throw new TwUnexpectedPageError("Taiwan pre-submit mode requires a prepareSubmit CAPTCHA step", {
-          url: options.page.url(),
-          details: { round },
-        });
-      }
-      lastCaptchaSolve = await prepareSubmit();
-      const finalValidationIssues = (await options.validate()).filter((issue) => issue.errorType !== "captcha");
-      const finalValidationFailures = issuesAsFailures(finalValidationIssues, options.operations);
-      throwIfIntegrityFatalValidation(finalValidationFailures, options.page, round);
-      repairPlan = buildTwRepairPlan(finalValidationFailures);
-      if (repairPlan.length > 0) {
-        if (round < maxRounds) continue;
-        break;
-      }
-      return { status: "ready_to_submit", captchaSolve: lastCaptchaSolve, rounds: round, repairPlan, failures };
-    }
-
-    lastCaptchaSolve = await options.submit();
-    const receipt = await options.readReceipt();
-    if (receipt?.caseNumber) {
-      return { status: "submitted", receipt, captchaSolve: lastCaptchaSolve, rounds: round, repairPlan, failures };
-    }
-
-    const postSubmitIssues = await options.validate();
-    const postSubmitFailures = issuesAsFailures(postSubmitIssues, options.operations);
-    throwIfIntegrityFatalValidation(postSubmitFailures, options.page, round);
-    repairPlan = buildTwRepairPlan(postSubmitFailures);
-    if (repairPlan.length === 0) {
-      throw new TwUnexpectedPageError(
-        "Taiwan final submit produced neither official receipt evidence nor recognizable validation errors",
-        { url: options.page.url(), details: { round } },
-      );
-    }
+    await options.assertReadyForApplicant();
+    return { status: "ready_for_applicant", rounds: round, repairPlan, failures };
   }
 
   const planSummary = repairPlan
@@ -147,7 +99,7 @@ export async function runTwRepairSubmissionLoop(options: TwRepairSubmissionOptio
     .slice(0, 8)
     .join(",");
   throw new TwUnexpectedPageError(
-    `Taiwan repair loop exhausted without official receipt evidence${planSummary ? ` (${planSummary})` : ""}`,
+    `Taiwan repair loop exhausted before the official page was ready for the applicant${planSummary ? ` (${planSummary})` : ""}`,
     {
     url: options.page.url(),
     details: {
@@ -158,7 +110,6 @@ export async function runTwRepairSubmissionLoop(options: TwRepairSubmissionOptio
         errorType: item.errorType,
         category: item.category,
       })),
-      captchaAttempts: lastCaptchaSolve?.telemetry.length ?? 0,
     },
     },
   );
@@ -302,7 +253,9 @@ function classifyTwRepairFailure(operation: TwRepairOperation, err: unknown): Tw
 
 function classifyCategory(operation: TwRepairOperation, err: unknown, message: string): TwRepairFailureCategory {
   if (err instanceof TwFieldVerificationError || err instanceof TwFileUploadError) {
-    if (/missing required VIZA value|missing required local file/i.test(message)) return "integrity_fatal";
+    if (/missing required VIZA value|missing required local file|exceeds official input limit/i.test(message)) {
+      return "integrity_fatal";
+    }
     if (/not found|not present|not visible|not available/i.test(message)) return "retryable";
     return "repairable";
   }
@@ -317,6 +270,7 @@ function classifyCategory(operation: TwRepairOperation, err: unknown, message: s
 
 function errorTypeFromMessage(message: string): string {
   if (/missing required VIZA value|missing required local file/i.test(message)) return "integrity_fatal";
+  if (/exceeds official input limit/i.test(message)) return "exceeds_official_limit";
   if (/not found|not present|not visible|not available/i.test(message)) return "missing_control";
   if (/does not match|was not selected|was not checked/i.test(message)) return "value_mismatch";
   if (/upload/i.test(message)) return "upload_failed";

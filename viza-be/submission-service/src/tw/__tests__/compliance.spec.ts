@@ -11,43 +11,45 @@ async function readTwSource(file: string): Promise<string> {
 }
 
 describe("Taiwan runner compliance boundary", () => {
-  it("uses the shared CAPTCHA client and never persists solved CAPTCHA text", async () => {
-    const [applySource, indexSource, captchaSource, haltRunnerSource] = await Promise.all([
+  it("never solves the official final CAPTCHA or clicks 確認資料 (product policy 2026-11)", async () => {
+    const [applySource, indexSource, captchaSource, repairSource, haltRunnerSource] = await Promise.all([
       readTwSource("apply.ts"),
       readTwSource("index.ts"),
       readTwSource("captcha.ts"),
+      readTwSource("repair-loop.ts"),
       readFile(join(SRC_DIR, "queue", "halt-runners.ts"), "utf8"),
     ]);
-    const runtimeSource = `${applySource}\n${indexSource}\n${captchaSource}`;
+    const runtimeSource = `${applySource}\n${indexSource}\n${captchaSource}\n${repairSource}\n${haltRunnerSource}`;
 
-    assert.match(captchaSource, /from "\.\.\/captcha"/);
-    assert.match(captchaSource, /solveImageCaptcha/);
-    assert.match(captchaSource, /reportBadCaptcha/);
-    assert.match(indexSource, /solveTwCaptchaAndSubmitWithRetry/);
-    assert.match(indexSource, /solveTwCaptchaForSubmitWithRetry/);
-    assert.match(captchaSource, /solveAndFillTwCaptchaOnce/);
-    assert.match(captchaSource, /clickTwFinalSubmit/);
-    assert.match(applySource, /prepareSubmit:\s*\(\)\s*=>\s*solveTwCaptchaForSubmitWithRetry\(page\)/);
-    assert.match(applySource, /beforeFinalSubmit:\s*\(\)\s*=>\s*options\.executionContext\?\.checkpoint\("taiwan final official submit"\)/);
+    assert.doesNotMatch(
+      runtimeSource,
+      /clickTwFinalSubmit|solveTwCaptchaAndSubmit|solveTwCaptchaForSubmit|solveAndFillTwCaptchaOnce|readReceipt:|mode:\s*"submit"/,
+    );
+    assert.match(captchaSource, /export async function assertTwFinalCaptchaLeftForApplicant/);
+    assert.match(applySource, /assertReadyForApplicant:\s*\(\)\s*=>\s*assertTwFinalCaptchaLeftForApplicant\(page\)/);
+    const readyCheck = captchaSource.slice(
+      captchaSource.indexOf("export async function assertTwFinalCaptchaLeftForApplicant"),
+      captchaSource.indexOf("async function isTwCaptchaBoundaryVisible"),
+    );
+    assert.doesNotMatch(readyCheck, /solveImageCaptcha|\.fill\(|\.click\(|press/);
     assert.equal(runtimeSource.includes("../captcha/two-captcha"), false);
-    assert.match(haltRunnerSource, /text:\s*"\[redacted\]"/);
   });
 
-  it("records the CAPTCHA boundary, solves it, submits, and closes the local session", async () => {
-    const applySource = await readTwSource("apply.ts");
+  it("stops with the final CAPTCHA empty and keeps the Browserbase session only for a handoff", async () => {
+    const [applySource, sessionSource] = await Promise.all([readTwSource("apply.ts"), readTwSource("session.ts")]);
 
-    assert.match(applySource, /runTwRepairSubmissionLoop/);
+    assert.match(applySource, /runTwRepairLoop/);
     assert.match(applySource, /collectTwOfficialValidationIssues\(page\)/);
-    assert.match(applySource, /readReceipt:\s*\(\)\s*=>\s*readTwOfficialReceiptEvidence\(page\)/);
-    assert.match(applySource, /"captcha_solved"/);
-    assert.match(applySource, /"final_submit"/);
-    assert.match(applySource, /"ready_to_submit"/);
-    assert.match(applySource, /stopBeforeFinalSubmit/);
-    assert.match(applySource, /status:\s*"submitted"/);
-    assert.match(applySource, /finally\s*{[\s\S]*session\.close\(\)/);
+    assert.match(applySource, /status:\s*"stopped_at_captcha"/);
+    assert.match(applySource, /"ready_for_applicant"/);
+    assert.match(applySource, /finally\s*{[\s\S]*session\.close\(\)[\s\S]*if \(!applicantHandoff\) await session\.release\(\)/);
+    assert.match(sessionSource, /keepAlive:\s*true/);
+    assert.match(sessionSource, /prefix:\s*"TW_ENTRY_PERMIT"/);
+    // Closing the context would close the page the applicant takes over.
+    assert.match(sessionSource, /close: sessionId \? makeDisconnector\(browser\)/);
   });
 
-  it("canonical dispatch metadata exposes Taiwan as an automatic runner_job submit path", async () => {
+  it("canonical dispatch metadata exposes Taiwan as a runner_job applicant handoff path", async () => {
     const [registrySource, dispatchSource, runnerSource] = await Promise.all([
       readFile(join(SRC_DIR, "country-submissions", "registry.ts"), "utf8"),
       readFile(join(SRC_DIR, "queue", "dispatch.ts"), "utf8"),
@@ -61,11 +63,10 @@ describe("Taiwan runner compliance boundary", () => {
     assert.match(taiwanRegistryBlock, /realSubmitAvailable:\s*true/);
     assert.match(taiwanRegistryBlock, /routeStatus:\s*"runner_job_dispatched"/);
     assert.match(taiwanRegistryBlock, /fail-closed official receipt capture/);
-    assert.doesNotMatch(taiwanRegistryBlock, /halting at the CAPTCHA/i);
+    assert.match(taiwanRegistryBlock, /hands the live session to the applicant/);
     assert.match(dispatchSource, /taiwan:\s*\(a,\s*j,\s*execution\)\s*=>\s*runTaiwan\(a,\s*j,\s*execution\)/);
     assert.match(dispatchSource, /official receipt/);
     assert.match(runnerSource, /fillTwEntryPermitApplication/);
-    assert.doesNotMatch(runnerSource, /stopped_at_captcha.*halted_before_pay/);
   });
 
   it("uses application email verification by default and gates official login only when a login page appears", async () => {
@@ -111,7 +112,7 @@ describe("Taiwan runner compliance boundary", () => {
     assert.doesNotMatch(haltRunnerSource, /haggstorm\.com/);
   });
 
-  it("keeps email CAPTCHA solving separate from final CAPTCHA submission", async () => {
+  it("solves only the email send-code CAPTCHA", async () => {
     const [applySource, captchaSource] = await Promise.all([
       readTwSource("apply.ts"),
       readTwSource("captcha.ts"),
@@ -128,25 +129,13 @@ describe("Taiwan runner compliance boundary", () => {
     assert.doesNotMatch(
       captchaSource.slice(
         captchaSource.indexOf("export async function solveTwEmailCaptchaAndSendCodeOnce"),
-        captchaSource.indexOf("export async function solveTwCaptchaAndSubmitOnce"),
+        captchaSource.indexOf("Product policy (2026-11): the applicant solves the official final CAPTCHA"),
       ),
-      /確認資料|submitButtonText|solveTwCaptchaAndSubmitWithRetry/,
+      /確認資料|submitButtonText/,
     );
     assert.ok(
       applySource.indexOf("solveTwEmailCaptchaAndSendCodeWithRetry(page") <
         applySource.indexOf("otpProvider.waitForEmailOtp"),
-    );
-    assert.ok(
-      applySource.indexOf("solveTwCaptchaAndSubmitWithRetry(page, {") >
-        applySource.indexOf("runTwRepairSubmissionLoop"),
-    );
-    assert.ok(
-      captchaSource.indexOf("solveAndFillTwCaptchaOnce") <
-        captchaSource.indexOf("clickTwFinalSubmit"),
-    );
-    assert.ok(
-      captchaSource.indexOf("solveTwCaptchaForSubmitWithRetry") >
-        captchaSource.indexOf("clickTwFinalSubmit"),
     );
   });
 
@@ -162,7 +151,7 @@ describe("Taiwan runner compliance boundary", () => {
     assert.match(diagnosticsSource, /mask:\s*\[/);
   });
 
-  it("guards Taiwan prepare with submitted and active-job state without legacy handoff blocking", async () => {
+  it("guards Taiwan prepare with submitted, active-job, and open-handoff state", async () => {
     const [haltRunnerSource, guardSource] = await Promise.all([
       readFile(join(SRC_DIR, "queue", "halt-runners.ts"), "utf8"),
       readTwSource("prepare-guard.ts"),
@@ -173,13 +162,13 @@ describe("Taiwan runner compliance boundary", () => {
     assert.match(haltRunnerSource, /\.eq\("application_id", applicationId\)/);
     assert.match(haltRunnerSource, /\.eq\("country", "taiwan"\)/);
     assert.match(haltRunnerSource, /TW_ACTIVE_RUNNER_JOB_STATUSES/);
+    assert.match(haltRunnerSource, /\.eq\("handoff_kind", "official_applicant_final_submit"\)/);
     assert.match(guardSource, /result\?\.country === "TW" && result\.status === "submitted"/);
     assert.match(guardSource, /job\.id !== snapshot\.currentJobId/);
-    assert.doesNotMatch(guardSource, /activeHandoffs|takeover_session|handoff/i);
-    assert.doesNotMatch(guardSource, /stopped_at_captcha[^\n]+throw/);
+    assert.match(guardSource, /activeHandoffs/);
   });
 
-  it("requires both audited VIZA terms authorizations before canonical final submit", async () => {
+  it("requires both audited VIZA terms authorizations and opens a runner_job handoff", async () => {
     const [haltRunnerSource, consentSource, termsSource, applySource] = await Promise.all([
       readFile(join(SRC_DIR, "queue", "halt-runners.ts"), "utf8"),
       readTwSource("official-terms-consent.ts"),
@@ -188,8 +177,11 @@ describe("Taiwan runner compliance boundary", () => {
     ]);
 
     assert.match(haltRunnerSource, /loadTwOfficialTermsConsent\(identity\.jobId, applicationId\)/);
-    assert.match(haltRunnerSource, /mode:\s*"submit"/);
+    assert.match(haltRunnerSource, /applicantHandoff:\s*true/);
     assert.match(haltRunnerSource, /officialTermsConsent/);
+    assert.match(haltRunnerSource, /openOfficialApplicantJobHandoff\(supabase/);
+    assert.match(haltRunnerSource, /if \(!opened\) await releaseBrowserbaseCloudSession\(handoff\.sessionId\)/);
+    assert.match(applySource, /if \(options\.applicantHandoff\) \{[\s\S]*assertTwOfficialTermsConsentAudit/);
     assert.match(applySource, /if \(err instanceof RunnerJobOwnershipLostError\) throw err/);
     assert.match(consentSource, /entryPromptAccepted !== true/);
     assert.match(consentSource, /termsModalAccepted !== true/);
@@ -201,26 +193,31 @@ describe("Taiwan runner compliance boundary", () => {
     );
   });
 
-  it("does not depend on the legacy Taiwan Browserbase applicant handoff runtime", async () => {
-    const [sessionSource, indexSource, flyTemplate, secretSync] = await Promise.all([
+  it("uses the shared official handoff, not the legacy Taiwan handoff runtime", async () => {
+    const [sessionSource, indexSource, haltRunnerSource, flyTemplate, deployCountry, secretSync] = await Promise.all([
       readTwSource("session.ts"),
       readTwSource("index.ts"),
+      readFile(join(SRC_DIR, "queue", "halt-runners.ts"), "utf8"),
       readFile(join(process.cwd(), "deploy", "fly", "fly.country.toml.template"), "utf8"),
+      readFile(join(process.cwd(), "scripts", "fly", "deploy-country.sh"), "utf8"),
       readFile(join(process.cwd(), "scripts", "fly", "sync-runtime-secrets.sh"), "utf8"),
     ]);
 
-    assert.doesNotMatch(sessionSource, /applicantHandoff|handoffTimeoutSeconds|Browserbase/i);
     assert.doesNotMatch(indexSource, /registerTwApplicantHandoff|waitForTwApplicantSubmission/);
-    assert.doesNotMatch(flyTemplate, /TW_ENTRY_PERMIT_BROWSERBASE|TW_ENTRY_PERMIT_HANDOFF/);
+    assert.doesNotMatch(haltRunnerSource, /open_tw_applicant_handoff|taiwan_applicant_final_submit/);
+    assert.doesNotMatch(sessionSource, /handoffTimeoutSeconds/);
+    assert.match(sessionSource, /OFFICIAL_HANDOFF_SESSION_TIMEOUT_SECONDS/);
+    assert.match(flyTemplate, /TW_ENTRY_PERMIT_BROWSERBASE_ENABLED = "__TW_ENTRY_PERMIT_BROWSERBASE_ENABLED__"/);
+    assert.match(deployCountry, /if \[\[ "\$country" == "taiwan" \]\]; then tw_browserbase="true"; fi/);
     const taiwanSecrets = secretSync.slice(
       secretSync.indexOf("taiwan)"),
       secretSync.indexOf("united_states)"),
     );
-    assert.doesNotMatch(taiwanSecrets, /BROWSERBASE_API_KEY/);
+    assert.match(taiwanSecrets, /BROWSERBASE_API_KEY/);
     assert.match(taiwanSecrets, /TWOCAPTCHA_API_KEY/);
   });
 
-  it("exposes a no-job formal pre-submit CLI without enabling runner pre-submit mode", async () => {
+  it("exposes a no-job local pre-submit CLI that never opens a handoff", async () => {
     const [scriptSource, haltRunnerSource] = await Promise.all([
       readFile(join(process.cwd(), "scripts", "run-tw-pre-submit-e2e.ts"), "utf8"),
       readFile(join(SRC_DIR, "queue", "halt-runners.ts"), "utf8"),
@@ -228,9 +225,16 @@ describe("Taiwan runner compliance boundary", () => {
 
     assert.match(scriptSource, /prepareTwEntryPermitApplication/);
     assert.match(scriptSource, /fillTwEntryPermitApplication/);
-    assert.match(scriptSource, /stopBeforeFinalSubmit:\s*true/);
+    assert.doesNotMatch(scriptSource, /applicantHandoff/);
     assert.match(scriptSource, /new tw\.TwInboxEmailOtpProvider\(\{\s*markProcessed:\s*false\s*\}\)/);
     assert.doesNotMatch(scriptSource, /runner_job|writeSubmissionResult|insert\(/);
-    assert.doesNotMatch(haltRunnerSource, /stopBeforeFinalSubmit:\s*true/);
+    assert.doesNotMatch(haltRunnerSource, /stopBeforeFinalSubmit/);
+    // The dry-run-only bypass must never reach the production runner.
+    const runnerBody = haltRunnerSource.slice(
+      haltRunnerSource.indexOf("export const runTwHalt"),
+      haltRunnerSource.indexOf("export async function prepareTwEntryPermitApplication"),
+    );
+    assert.doesNotMatch(runnerBody, /localDryRunIgnoreEarlierSubmit/);
+    assert.doesNotMatch(scriptSource, /openOfficialApplicantJobHandoff|applicantHandoff:\s*true/);
   });
 });

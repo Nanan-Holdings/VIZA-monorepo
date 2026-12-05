@@ -6,6 +6,12 @@ export interface TwPrepareGuardSnapshot {
   submissionResultStatus?: string | null;
   submissionResult?: Record<string, unknown> | null;
   activeRunnerJobs: Array<{ id: string }>;
+  /**
+   * Unexpired official applicant handoffs (queued/claimed). While one is open
+   * the applicant may be confirming that filled page on the official site, so
+   * a new fill would create a second official application.
+   */
+  activeHandoffs?: Array<{ id: string }>;
   currentJobId?: string;
 }
 
@@ -17,6 +23,12 @@ export function assertTwPrepareGuard(snapshot: TwPrepareGuardSnapshot): void {
         blocker: "submitted",
         submissionResultStatus: snapshot.submissionResultStatus ?? null,
       },
+    });
+  }
+
+  if ((snapshot.activeHandoffs ?? []).length > 0) {
+    throw new TwDuplicateRunError("taiwan: duplicate run blocked; an official applicant handoff is still open", {
+      details: { blocker: "active_applicant_handoff" },
     });
   }
 

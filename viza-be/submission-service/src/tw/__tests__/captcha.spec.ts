@@ -4,11 +4,10 @@ import { chromium, type Browser, type Page } from "@playwright/test";
 
 import { TwoCaptchaApiError, type CaptchaSolveResult } from "../../captcha";
 import {
-  clickTwFinalSubmit,
+  assertTwFinalCaptchaLeftForApplicant,
   inspectTwCaptchaPng,
   solveTwEmailCaptchaAndSendCodeWithRetry,
 } from "../captcha";
-import { RunnerJobOwnershipLostError } from "../../queue/execution-context";
 
 let browser: Browser;
 
@@ -78,18 +77,33 @@ function solved(id: string): CaptchaSolveResult {
 }
 
 describe("Taiwan email CAPTCHA image and refresh contract", () => {
-  it("blocks the irreversible final click when ownership is lost", async () => {
+  it("leaves the official final CAPTCHA and 確認資料 for the applicant", async () => {
     const page = await browser.newPage();
     await page.setContent(`
+      <img class="captcha" alt="驗證碼" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" width="120" height="40">
+      <input id="captchaToken" name="captchaToken">
       <button type="submit">確認資料</button>
       <script>window.finalSubmitClicks = 0; document.querySelector('button').addEventListener('click', () => { window.finalSubmitClicks += 1; });</script>
     `);
     try {
-      await assert.rejects(
-        () => clickTwFinalSubmit(page, () => { throw new RunnerJobOwnershipLostError(); }),
-        RunnerJobOwnershipLostError,
-      );
+      await assertTwFinalCaptchaLeftForApplicant(page);
+      assert.equal(await page.locator("#captchaToken").inputValue(), "");
       assert.equal(await page.evaluate(() => (window as unknown as { finalSubmitClicks: number }).finalSubmitClicks), 0);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("fails closed when the final CAPTCHA is missing or already has text", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<input id="captchaToken" name="captchaToken"><button type="submit">確認資料</button>`);
+      await assert.rejects(() => assertTwFinalCaptchaLeftForApplicant(page), /not visible/);
+      await page.setContent(`
+        <img class="captcha" alt="驗證碼" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" width="120" height="40">
+        <input id="captchaToken" name="captchaToken" value="AB12">
+      `);
+      await assert.rejects(() => assertTwFinalCaptchaLeftForApplicant(page), /not empty/);
     } finally {
       await page.close();
     }

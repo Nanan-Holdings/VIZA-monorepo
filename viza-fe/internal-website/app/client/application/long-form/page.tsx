@@ -1333,8 +1333,8 @@ function FinalConfirmationPanel({
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-[#3d5878]">
               {isZh
-                ? "两项授权会分别记录。确认后，VIZA 将在后台自动完成官网填写、验证码和「确认资料」提交；只有取得官方申请编号才会显示提交成功。若官网后续需要人工处理，系统会在状态中提示下一步。"
-                : "Each authorization is recorded separately. VIZA will complete the official form, CAPTCHA, and final confirmation in the background. Success is shown only after an official application number is verified. If the official portal needs attention later, the status page will show the next step."}
+                ? "两项授权会分别记录。确认后，VIZA 会在后台填写台湾官网申请表并上传文件，然后停在最后一步：由你本人在官网输入验证码并点击「确认资料」送出。VIZA 不会替你提交或付款；取得官方申请编号后，这里才会显示已提交。"
+                : "Each authorization is recorded separately. VIZA then fills the official Taiwan form and uploads your files in the background, and stops at the last step: you type the verification code and click “確認資料” on the official site yourself. VIZA never submits or pays for you; this page shows submitted only after the official application number appears."}
             </p>
           </div>
           <ApplicationCheckbox

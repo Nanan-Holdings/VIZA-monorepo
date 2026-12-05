@@ -46,7 +46,11 @@ export function officialHandoffExpiresAt(sessionCreatedAtMs: number, nowMs = Dat
 /** A handoff shorter than this is not worth giving the applicant. */
 export const OFFICIAL_HANDOFF_MIN_WINDOW_SECONDS = 15 * 60;
 
-export type OfficialHandoffProvider = "indonesia_c1_live" | "indonesia_b1_evoa_live" | "vietnam_evisa_live";
+export type OfficialHandoffProvider =
+  | "indonesia_c1_live"
+  | "indonesia_b1_evoa_live"
+  | "vietnam_evisa_live"
+  | "taiwan_entry_permit_live";
 
 export interface OfficialHandoffSession {
   /** Browserbase session id; the live-view URL is fetched separately. */
@@ -123,16 +127,66 @@ export async function openOfficialApplicantHandoff(
   return { takeoverId: row.takeover_id, expiresAt: row.expires_at };
 }
 
+/**
+ * Open a handoff for a shared runner-pool job (migration 0243). The runner
+ * still owns its live `runner_job` lease; the RPC records the handoff and the
+ * applicant-visible result without touching the job, and the pool then
+ * completes the job normally so its machine is released. Watching happens on
+ * the official-handoff watcher, never on the runner machine.
+ */
+export async function openOfficialApplicantJobHandoff(
+  client: OfficialHandoffRpcClient,
+  input: {
+    jobId: string;
+    workerId: string;
+    applicationId: string;
+    applicantId: string;
+    session: OfficialHandoffSession;
+    stoppedResult: Record<string, unknown>;
+  },
+): Promise<{ takeoverId: string; expiresAt: string } | null> {
+  const { data, error } = await client.rpc("open_official_applicant_job_handoff", {
+    p_job_id: input.jobId,
+    p_worker_id: input.workerId,
+    p_application_id: input.applicationId,
+    p_applicant_id: input.applicantId,
+    p_browserbase_session_id: input.session.sessionId,
+    p_live_view_url: input.session.liveViewUrl,
+    p_expires_at: input.session.expiresAt,
+    p_stopped_result: {
+      ...input.stoppedResult,
+      status: "awaiting_applicant_official_submit",
+      handoffOwner: "runner_job",
+    },
+  });
+  if (error) throw new Error(`open_official_applicant_job_handoff failed: ${error.message}`);
+  const row = firstRow<{ opened: boolean; takeover_id: string; expires_at: string }>(data);
+  if (!row?.opened || !row.takeover_id) return null;
+  return { takeoverId: row.takeover_id, expiresAt: row.expires_at };
+}
+
 export interface LeasedOfficialHandoff {
   takeover_id: string;
-  submission_queue_id: string;
+  /** Set for legacy submission_queue handoffs (0209). */
+  submission_queue_id: string | null;
+  /** Set for runner_job-owned handoffs (0243). */
+  runner_job_id?: string | null;
   application_id: string;
   applicant_id: string;
   provider: string;
   browserbase_session_ref: string;
   handoff_status: "queued" | "claimed";
+  /**
+   * Queue handoffs: the queue row status (`<prefix>applicant_handoff` or
+   * `<prefix>applicant_submitted`). Job handoffs: the session's own stage
+   * (`applicant_handoff` or `applicant_submitted`).
+   */
   queue_status: string;
   expires_at: string;
+}
+
+export function isApplicantSubmittedStage(stage: string): boolean {
+  return stage === "applicant_submitted" || stage.endsWith("_applicant_submitted");
 }
 
 export function browserbaseSessionIdFromRef(ref: string): string | null {
@@ -158,6 +212,26 @@ export async function settleOfficialApplicantHandoff(
     p_submission_result: input.submissionResult ?? null,
   });
   if (error) throw new Error(`settle_official_applicant_handoff failed: ${error.message}`);
+  const row = firstRow<{ settled: boolean; handoff_status: string }>(data);
+  return row?.settled ? row.handoff_status : null;
+}
+
+export async function settleOfficialApplicantJobHandoff(
+  client: OfficialHandoffRpcClient,
+  input: {
+    takeoverId: string;
+    workerId: string;
+    outcome: "pending" | "submitted" | "closed" | "abandoned" | "lost";
+    submissionResult?: Record<string, unknown> | null;
+  },
+): Promise<string | null> {
+  const { data, error } = await client.rpc("settle_official_applicant_job_handoff", {
+    p_takeover_id: input.takeoverId,
+    p_worker_id: input.workerId,
+    p_outcome: input.outcome,
+    p_submission_result: input.submissionResult ?? null,
+  });
+  if (error) throw new Error(`settle_official_applicant_job_handoff failed: ${error.message}`);
   const row = firstRow<{ settled: boolean; handoff_status: string }>(data);
   return row?.settled ? row.handoff_status : null;
 }
@@ -232,27 +306,44 @@ async function disconnect(browser: Browser): Promise<void> {
 export async function runOfficialHandoffWatchTick(deps: OfficialHandoffWatchDeps): Promise<number> {
   const log = deps.log ?? (() => undefined);
   const now = deps.now ?? (() => new Date());
-  const { data, error } = await deps.client.rpc("lease_official_applicant_handoff_watch", {
+  const leaseArgs = {
     p_worker_id: deps.workerId,
     p_limit: deps.limit ?? 3,
     p_lease_seconds: 180,
     p_min_recheck_seconds: 60,
-  });
+  };
+  const { data, error } = await deps.client.rpc("lease_official_applicant_handoff_watch", leaseArgs);
   if (error) throw new Error(`lease_official_applicant_handoff_watch failed: ${error.message}`);
   const handoffs = (Array.isArray(data) ? data : []) as LeasedOfficialHandoff[];
+  // Runner-pool handoffs (0243) carry their own watch lease on the session
+  // row. A failure here must not drop the queue handoffs already leased above.
+  const jobLease = await deps.client.rpc("lease_official_applicant_job_handoff_watch", leaseArgs);
+  if (jobLease.error) {
+    log(`[official-handoff] job handoff lease failed: ${jobLease.error.message}`.slice(0, 300));
+  } else if (Array.isArray(jobLease.data)) {
+    handoffs.push(...(jobLease.data as LeasedOfficialHandoff[]));
+  }
 
   for (const handoff of handoffs) {
+    const queueId = handoff.submission_queue_id;
     const settle = (
       outcome: "pending" | "submitted" | "closed" | "abandoned" | "lost",
       submissionResult?: Record<string, unknown>,
     ) =>
-      settleOfficialApplicantHandoff(deps.client, {
-        takeoverId: handoff.takeover_id,
-        queueId: handoff.submission_queue_id,
-        workerId: deps.workerId,
-        outcome,
-        submissionResult: submissionResult ?? null,
-      });
+      queueId
+        ? settleOfficialApplicantHandoff(deps.client, {
+            takeoverId: handoff.takeover_id,
+            queueId,
+            workerId: deps.workerId,
+            outcome,
+            submissionResult: submissionResult ?? null,
+          })
+        : settleOfficialApplicantJobHandoff(deps.client, {
+            takeoverId: handoff.takeover_id,
+            workerId: deps.workerId,
+            outcome,
+            submissionResult: submissionResult ?? null,
+          });
     const sessionId = browserbaseSessionIdFromRef(handoff.browserbase_session_ref);
     const release = async () => {
       if (sessionId) await (deps.releaseSession ?? releaseBrowserbaseCloudSession)(sessionId).catch(() => undefined);
@@ -260,7 +351,7 @@ export async function runOfficialHandoffWatchTick(deps: OfficialHandoffWatchDeps
 
     try {
       const expired = new Date(handoff.expires_at).getTime() <= now().getTime();
-      const alreadySubmitted = handoff.queue_status.endsWith("_applicant_submitted");
+      const alreadySubmitted = isApplicantSubmittedStage(handoff.queue_status);
       const inspector = deps.inspectors[handoff.provider];
 
       // Every open session is checked (and kept alive) so a portal logout is

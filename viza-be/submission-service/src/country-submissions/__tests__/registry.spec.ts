@@ -280,14 +280,15 @@ test("from-records: maps Korea passport name keys before provider validation", (
   assert.equal(mapped.answers.given_name, "ALEX");
 });
 
-test("registry: Taiwan routes to canonical runner_job live submit path", () => {
+test("registry: Taiwan routes to the runner_job applicant official-site handoff", () => {
   const provider = getCountrySubmissionProvider("taiwan", "TW_ENTRY_PERMIT");
   assert.ok(provider);
   assert.equal(provider.realSubmitAvailable, true);
   assert.equal(provider.routeStatus, "runner_job_dispatched");
-  assert.match(provider.notes, /2captcha final CAPTCHA solve/);
+  assert.match(provider.notes, /hands the live session to the applicant/);
+  assert.match(provider.notes, /never solves the final CAPTCHA, submits, or pays/);
   assert.match(provider.notes, /fail-closed official receipt capture/);
-  assert.doesNotMatch(provider.notes, /halting at the CAPTCHA/i);
+  assert.doesNotMatch(provider.notes, /2captcha final CAPTCHA solve/);
 });
 
 test("registry: Philippines eTravel does not require removed questionnaire answers", () => {

@@ -61,6 +61,14 @@ ports directly.
   under impersonation). VIZA never submits or pays. Supported: Indonesia C1/B1 and Vietnam e-Visa; a
   Vietnam submitted result keeps status `submitted_pending_email` with
   `submittedBy: applicant_on_official_portal` and stays claimable for payment.
+  When the stored result has
+  `handoffOwner: "runner_job"` (runner-pool flows such as Taiwan, migration
+  0243), `official-handoff/owner.ts` routes all three to the `_job_` RPCs
+  (`claim_official_applicant_job_handoff`,
+  `request_official_applicant_job_handoff_regeneration`,
+  `cancel_official_applicant_job_handoff`); a successful claim wakes the
+  official-handoff watcher worker (`indonesia` target) via `after()`, and a
+  regeneration wakes the runner pool for the new job.
 - `viza-fe/internal-website/app/api/applications/[id]/taiwan-handoff/route.ts`
   claims the authoritative Taiwan handoff through
   `claim_tw_applicant_handoff` with the exact application, applicant, and

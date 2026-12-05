@@ -228,7 +228,7 @@ describe("Taiwan official login provider wiring", () => {
     assert.equal(loginResult.method, "approved_module_adapter");
   });
 
-  it("routes Taiwan through the canonical runner_job path and requires official receipt evidence", async () => {
+  it("routes Taiwan through the canonical runner_job path and hands the official page to the applicant", async () => {
     const dispatchSource = await readFile(join(process.cwd(), "src", "queue", "dispatch.ts"), "utf8");
     const runnerSource = await readFile(join(process.cwd(), "src", "tw", "runner.ts"), "utf8");
     const haltRunnerSource = await readFile(join(process.cwd(), "src", "queue", "halt-runners.ts"), "utf8");
@@ -239,11 +239,14 @@ describe("Taiwan official login provider wiring", () => {
     assert.match(haltRunnerSource, /requirePoolExecutionIdentity\(execution, jobId, "taiwan runner"\)/);
     assert.match(haltRunnerSource, /currentJobId:\s*identity\.jobId/);
     assert.doesNotMatch(haltRunnerSource, /if \(!jobId\)/);
-    assert.match(haltRunnerSource, /mode:\s*"submit"/);
+    assert.match(haltRunnerSource, /applicantHandoff:\s*true/);
+    assert.doesNotMatch(haltRunnerSource, /mode:\s*"submit"/);
     assert.match(haltRunnerSource, /loadTwOfficialTermsConsent\(identity\.jobId, applicationId\)/);
     assert.match(haltRunnerSource, /executionContext,/);
     assert.doesNotMatch(haltRunnerSource, /registerTwApplicantHandoff/);
-    assert.match(haltRunnerSource, /officialReceipt:\s*result\.officialReceipt/);
+    // Submitted is recorded only by the official-handoff watcher from official evidence.
+    assert.match(haltRunnerSource, /openOfficialApplicantJobHandoff\(supabase/);
+    assert.doesNotMatch(haltRunnerSource, /officialReceipt:\s*result\.officialReceipt/);
   });
 
   it("lets the normal email-verification entry continue without an official-login adapter", async () => {

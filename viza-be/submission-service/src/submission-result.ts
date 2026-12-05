@@ -228,14 +228,23 @@ export interface TwSubmissionResult {
     source: "viza_final_confirmation";
   };
   submittedAt?: string;
+  /** Applicant-handoff rows (2026-11): the applicant clicked the official submit themselves. */
+  submittedBy?: "applicant_on_official_portal";
   officialReceipt?: {
-    source: "official_success_page_with_application_number";
+    /**
+     * `official_portal_after_applicant_submit`: read by the official-handoff
+     * watcher after the applicant's own submit (current). The other value is
+     * kept readable for historical VIZA-submitted rows only.
+     */
+    source: "official_portal_after_applicant_submit" | "official_success_page_with_application_number";
     capturedAt: string;
     portalUrl: string;
     caseNumber: string;
+    reference?: string;
+    officialState?: string;
     confirmationText?: string;
   };
-  /** Whether the CAPTCHA was auto-solved and final submit was attempted. */
+  /** Historical rows only: VIZA no longer solves the final CAPTCHA or submits. */
   captchaAutoFilled?: boolean;
   captchaSolve?: {
     solve: {

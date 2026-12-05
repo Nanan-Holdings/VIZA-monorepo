@@ -1,5 +1,11 @@
+/** Taiwan contact-address text answers are kept exactly as the applicant typed them. */
+export const TW_CONTACT_ADDRESS_TEXT_FIELD =
+  /^tw_contact_(?:road|building_number|village|neighborhood|lane|alley)(?:_|$)/i;
+
 const NON_TRANSLATABLE_FIELD_PATTERNS = [
   /(?:^|_)full_name_native_alphabet(?:_|$)/i,
+  /^name_chinese(?:_|$)/i,
+  TW_CONTACT_ADDRESS_TEXT_FIELD,
   /(?:^|_)(passport|document|confirmation|application)_?(?:no|num|number|id|code)(?:_|$)/i,
   /(?:^|_)(date|dob|expiry|expiration|issued_at|issue_date)(?:_|$)/i,
   /(?:^|_)(email|phone|telephone|mobile|wechat|url)(?:_|$)/i,

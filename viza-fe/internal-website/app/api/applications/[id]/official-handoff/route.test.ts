@@ -9,6 +9,15 @@ const { createAdminClient, getApplicationApiApplicantProfileId, getImpersonation
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient }));
 vi.mock("@/lib/application-api-auth", () => ({ getApplicationApiApplicantProfileId }));
 vi.mock("@/lib/impersonation-session", () => ({ getImpersonationSession }));
+const { wakeCloudSubmissionWorker, afterCallbacks } = vi.hoisted(() => ({
+  wakeCloudSubmissionWorker: vi.fn(async () => ({ ok: true })),
+  afterCallbacks: [] as Array<() => unknown>,
+}));
+vi.mock("@/lib/submission-worker-wake.server", () => ({ wakeCloudSubmissionWorker }));
+vi.mock("next/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/server")>();
+  return { ...actual, after: (callback: () => unknown) => { afterCallbacks.push(callback); } };
+});
 
 import { POST } from "./route";
 import { POST as REGENERATE } from "./regenerate/route";
@@ -131,6 +140,42 @@ describe("official handoff route", () => {
       },
     });
     expect((await POST(request(), context)).status).toBe(503);
+  });
+
+  it("routes a runner_job (Taiwan) handoff to the 0243 claim RPC and wakes the watcher", async () => {
+    afterCallbacks.length = 0;
+    const { rpc } = setupAdmin({ resultPatch: { targetCountry: "TW", handoffOwner: "runner_job" } });
+    const response = await POST(request(), context);
+    expect(response.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("claim_official_applicant_job_handoff", {
+      p_takeover_id: "takeover-id",
+      p_application_id: "application-id",
+      p_applicant_id: "profile-id",
+    });
+    expect(rpc).not.toHaveBeenCalledWith("claim_official_applicant_handoff", expect.anything());
+    expect(afterCallbacks).toHaveLength(1);
+    await afterCallbacks[0]();
+    expect(wakeCloudSubmissionWorker).toHaveBeenCalledWith(null, { target: "indonesia" });
+  });
+
+  it("does not wake the watcher for legacy queue handoffs", async () => {
+    afterCallbacks.length = 0;
+    setupAdmin({});
+    expect((await POST(request(), context)).status).toBe(200);
+    expect(afterCallbacks).toHaveLength(0);
+  });
+
+  it("regenerates a runner_job handoff through the 0243 RPC and wakes the pool", async () => {
+    const { rpc } = setupAdmin({
+      resultPatch: { targetCountry: "TW", handoffOwner: "runner_job" },
+      claim: { data: [{ requested: true, runner_job_id: "job-2" }], error: null },
+    });
+    expect((await REGENERATE(request(), context)).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("request_official_applicant_job_handoff_regeneration", {
+      p_application_id: "application-id",
+      p_applicant_id: "profile-id",
+    });
+    expect(wakeCloudSubmissionWorker).toHaveBeenCalledWith("job-2", { target: "pool" });
   });
 
   it("regeneration is scoped to the signed-in applicant and reports refusals", async () => {

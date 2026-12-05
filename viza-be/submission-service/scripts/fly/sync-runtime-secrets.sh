@@ -69,7 +69,9 @@ case "$country" in
   taiwan)
     # Taiwan email verification reads the application-scoped alias from
     # inbound_email through Supabase. It does not use the legacy IMAP poller.
-    capability=(TWOCAPTCHA_API_KEY)
+    # Browserbase hosts the keepAlive session handed to the applicant; 2Captcha
+    # solves only the email send-code CAPTCHA, never the final one.
+    capability=(BROWSERBASE_API_KEY TWOCAPTCHA_API_KEY)
     ;;
   united_states)
     capability=(BROWSERBASE_API_KEY TWOCAPTCHA_API_KEY)
