@@ -14,8 +14,8 @@ const STEPS = [
     image: { src: "/guides/indonesia/check.webp", width: 953, height: 83 },
   },
   {
-    zh: "滚到最底部的 “Terms of Condition”，勾上两个声明框，然后点右下角蓝色的 “Save”。如果弹出 “Are you sure want to continue application?”，点 “Yes”。",
-    en: "At the bottom, under “Terms of Condition”, tick both declarations, then click the blue “Save”. If “Are you sure want to continue application?” appears, click “Yes”.",
+    zh: "滚到最底部的 “Terms of Condition”，确认两个声明框都已勾选（你在 VIZA 同意过的，VIZA 已帮你勾上；没勾的请自己勾上），然后点右下角蓝色的 “Save”。如果弹出 “Are you sure want to continue application?”，点 “Yes”。",
+    en: "At the bottom, under “Terms of Condition”, make sure both declarations are ticked (VIZA ticks the ones you accepted in VIZA; tick any that aren’t), then click the blue “Save”. If “Are you sure want to continue application?” appears, click “Yes”.",
     image: { src: "/guides/indonesia/decl.webp", width: 953, height: 288 },
   },
   {
