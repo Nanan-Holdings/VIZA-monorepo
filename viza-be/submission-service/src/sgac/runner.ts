@@ -4,6 +4,12 @@ import * as path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { type Browser, type BrowserContext, type Page, type Response } from "@playwright/test";
 import { createArrivalCardBrowserSession } from "../arrival-card-browser";
+import {
+  connectBrowserbaseCloudBrowser,
+  getBrowserbaseLiveViewUrl,
+  releaseBrowserbaseCloudSession,
+} from "../browserbase-session";
+import { OFFICIAL_HANDOFF_SESSION_GRACE_SECONDS, type OfficialHandoffSession } from "../official-handoff";
 import type { SgacLongTermPassPortalPayload, SgacPortalPayload } from "./normalize";
 import { fillSgacFormToReview, SgacFormFieldError } from "./portal-form";
 import {
@@ -47,6 +53,13 @@ export interface RunSgacPortalOptions {
   timeoutMs?: number;
   /** Queue ownership cancellation checkpoint. */
   executionContext?: RunnerExecutionContext;
+  /**
+   * Fill inside a keepAlive Browserbase session (SG proxy, Browserbase CAPTCHA
+   * solving off) and, on Review, return it as `applicantHandoff` instead of
+   * releasing it. The caller must register that session for the applicant or
+   * release it. Every other exit releases the session here.
+   */
+  applicantHandoff?: boolean;
 }
 
 export interface SgacPortalRunResult {
@@ -60,12 +73,20 @@ export interface SgacPortalRunResult {
   screenshots: string[];
   pdfs: string[];
   logs: string[];
+  /**
+   * Set only in applicant-handoff mode when the kept-alive session is ready.
+   * `liveViewUrl` is a bearer link: never log, persist in a result, or print it.
+   */
+  applicantHandoff?: OfficialHandoffSession;
 }
 
 interface Handles {
   browser: Browser;
   context: BrowserContext;
   page: Page;
+  /** Set for a keepAlive Browserbase session (applicant-handoff mode). */
+  browserbaseSessionId?: string;
+  createdAtMs?: number;
 }
 
 async function screenshot(page: Page, artifactDir: string, name: string): Promise<string> {
@@ -259,6 +280,69 @@ async function waitForReviewStep(page: Page, artifactDir: string): Promise<void>
   });
 }
 
+/**
+ * SG Arrival Card handoff timing (owner decision 2026-12-05). The applicant
+ * gets exactly 15 minutes on ICA's Review page to tick the declaration, pass
+ * the security verification and submit; never less (no handoff then) and
+ * never more. Filling takes about a minute, so the fill budget is short and
+ * the Browserbase session (which counts from creation) stays small.
+ */
+export const SGAC_HANDOFF_TTL_SECONDS = 15 * 60;
+export const SGAC_HANDOFF_FILL_BUDGET_SECONDS = 10 * 60;
+export const SGAC_HANDOFF_SESSION_TIMEOUT_SECONDS =
+  SGAC_HANDOFF_FILL_BUDGET_SECONDS + SGAC_HANDOFF_TTL_SECONDS + OFFICIAL_HANDOFF_SESSION_GRACE_SECONDS;
+
+/** Keeps the Browserbase session alive past this run so the applicant can take it over. */
+async function launchForApplicantHandoff(): Promise<Handles> {
+  const createdAtMs = Date.now();
+  const cloud = await connectBrowserbaseCloudBrowser({
+    prefix: "SGAC",
+    keepAlive: true,
+    timeoutSeconds: SGAC_HANDOFF_SESSION_TIMEOUT_SECONDS,
+    // ICA's security verification on Review is the applicant's to complete.
+    solveCaptchas: false,
+  });
+  try {
+    await cloud.page.setViewportSize({ width: 1365, height: 950 });
+    cloud.page.setDefaultTimeout(30_000);
+  } catch (error) {
+    await cloud.browser.close().catch(() => undefined);
+    await releaseBrowserbaseCloudSession(cloud.sessionId);
+    throw error;
+  }
+  return { browser: cloud.browser, context: cloud.context, page: cloud.page, browserbaseSessionId: cloud.sessionId, createdAtMs };
+}
+
+/**
+ * Turns a kept-alive session that reached Review into an applicant handoff,
+ * or explains in `note` why not (the caller then releases the session).
+ * Never returns or logs the live-view URL anywhere but `handoff`.
+ */
+export async function prepareSgacApplicantHandoff(input: {
+  sessionId: string;
+  createdAtMs: number;
+  nowMs?: number;
+  getLiveViewUrl?: (sessionId: string) => Promise<string>;
+}): Promise<{ handoff: OfficialHandoffSession | null; note: string }> {
+  const nowMs = input.nowMs ?? Date.now();
+  // The session must still have the full 15 minutes plus the grace period left.
+  const sessionDeadlineMs =
+    input.createdAtMs + (SGAC_HANDOFF_SESSION_TIMEOUT_SECONDS - OFFICIAL_HANDOFF_SESSION_GRACE_SECONDS) * 1_000;
+  const expiresAt = new Date(nowMs + SGAC_HANDOFF_TTL_SECONDS * 1_000);
+  if (expiresAt.getTime() > sessionDeadlineMs) {
+    return { handoff: null, note: "sgac_applicant_handoff_window_too_short" };
+  }
+  try {
+    const liveViewUrl = await (input.getLiveViewUrl ?? getBrowserbaseLiveViewUrl)(input.sessionId);
+    return {
+      handoff: { sessionId: input.sessionId, liveViewUrl, expiresAt: expiresAt.toISOString(), readyAt: "official_final_review" },
+      note: "sgac_applicant_handoff_prepared readyAt=official_final_review",
+    };
+  } catch {
+    return { handoff: null, note: "sgac_applicant_handoff_live_view_failed" };
+  }
+}
+
 async function launch(headless: boolean): Promise<Handles> {
   const session = await createArrivalCardBrowserSession({ prefix: "SGAC", headless });
   try {
@@ -322,21 +406,30 @@ async function withSgacBrowser(
   const screenshots: string[] = [];
   const logs: string[] = [];
   const headless = options.headless ?? process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false";
+  const handoffMode = options.applicantHandoff === true;
   const handles = await launchAbortableResource(
     options.executionContext?.signal,
-    () => launch(headless),
-    async (resource) => {
-      await resource.context.close().catch(() => undefined);
-      await resource.browser.close().catch(() => undefined);
-    },
+    () => (handoffMode ? launchForApplicantHandoff() : launch(headless)),
+    async (resource) => closeHandles(resource, false),
   );
+  let keepSessionForApplicant = false;
   const abortListener = (): void => {
     void handles.browser.close().catch(() => undefined);
   };
   try {
     options.executionContext?.signal.addEventListener("abort", abortListener, { once: true });
     options.executionContext?.assertOwned();
-    return await work(handles.page, screenshots, logs);
+    const result = await work(handles.page, screenshots, logs);
+    if (!handoffMode || !handles.browserbaseSessionId) return result;
+    options.executionContext?.assertOwned();
+    const prepared = await prepareSgacApplicantHandoff({
+      sessionId: handles.browserbaseSessionId,
+      createdAtMs: handles.createdAtMs ?? Date.now(),
+    });
+    logs.push(prepared.note);
+    if (!prepared.handoff) return result;
+    keepSessionForApplicant = true;
+    return { ...result, applicantHandoff: prepared.handoff };
   } catch (err) {
     const isAbortError = err instanceof Error && err.name === "AbortError";
     if (err instanceof RunnerJobOwnershipLostError || isAbortError || options.executionContext?.signal.aborted) {
@@ -370,9 +463,23 @@ async function withSgacBrowser(
     });
   } finally {
     options.executionContext?.signal.removeEventListener("abort", abortListener);
+    await closeHandles(handles, keepSessionForApplicant);
+  }
+}
+
+/**
+ * Local browsers close. A keepAlive Browserbase browser is only disconnected
+ * (closing its context would close the applicant's page) and the cloud session
+ * is released unless it was handed to the applicant.
+ */
+async function closeHandles(handles: Handles, keepSessionForApplicant: boolean): Promise<void> {
+  if (!handles.browserbaseSessionId) {
     await handles.context.close().catch(() => undefined);
     await handles.browser.close().catch(() => undefined);
+    return;
   }
+  await handles.browser.close().catch(() => undefined);
+  if (!keepSessionForApplicant) await releaseBrowserbaseCloudSession(handles.browserbaseSessionId);
 }
 
 /**
