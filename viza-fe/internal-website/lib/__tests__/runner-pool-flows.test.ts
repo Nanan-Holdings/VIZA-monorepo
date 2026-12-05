@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isSharedRunnerPoolCountry,
   resolveRunnerPoolFlow,
+  resolveSubmissionQueueWakeTarget,
   shouldUseSharedRunnerPool,
 } from "@/lib/queue/flows";
 
@@ -56,4 +57,22 @@ describe("shouldUseSharedRunnerPool", () => {
       expect(shouldUseSharedRunnerPool(flowKey, true)).toBe(true);
     },
   );
+});
+
+describe("resolveSubmissionQueueWakeTarget", () => {
+  it("wakes the legacy worker for Vietnam e-Visa, not the runner pool", () => {
+    expect(resolveSubmissionQueueWakeTarget("vietnam", "VN_E_VISA")).toBe("legacy");
+  });
+
+  it.each([
+    ["vietnam", "VN_PREARRIVAL_DECLARATION", "vietnam"],
+    ["singapore", "SG_ARRIVAL_CARD", "singapore"],
+    ["indonesia", "ID_B1_EVOA", "indonesia"],
+  ])("keeps the country target for %s/%s", (country, visaType, expected) => {
+    expect(resolveSubmissionQueueWakeTarget(country, visaType)).toBe(expected);
+  });
+
+  it("falls back to legacy when the country is unknown", () => {
+    expect(resolveSubmissionQueueWakeTarget(null, null)).toBe("legacy");
+  });
 });
