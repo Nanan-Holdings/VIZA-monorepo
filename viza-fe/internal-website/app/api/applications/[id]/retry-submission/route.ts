@@ -30,6 +30,7 @@ import {
 } from "@/lib/queue/flows";
 import {
   evaluateSgacSubmissionWindow,
+  SGAC_UTC_OFFSET_HOURS,
   validateSgacTravelDates,
 } from "@/features/sgac/date-window";
 import { koreaSeoulMidnightIso } from "@/features/kr-arrival-card/date-window";
@@ -1507,7 +1508,9 @@ async function decideSgacLiveSchedule(input: {
     };
   }
 
-  const window = evaluateSgacSubmissionWindow(travelDates.arrivalDate, new Date(input.now));
+  const window = evaluateSgacSubmissionWindow(travelDates.arrivalDate, new Date(input.now), {
+    utcOffsetHours: SGAC_UTC_OFFSET_HOURS,
+  });
   if (window.status === "invalid") {
     return {
       action: "reject",
@@ -1525,38 +1528,16 @@ async function decideSgacLiveSchedule(input: {
     };
   }
   if (window.status === "scheduled") {
-    const result = {
-      country: "SG",
-      visaType: "SG_ARRIVAL_CARD",
-      status: "scheduled",
-      mode: "live_assisted",
-      provider: "sg_arrival_card_live",
-      applicationId: input.applicationId,
-      submitted: false,
-      confirmationNumber: null,
-      referenceNumber: null,
-      portalUrl: "https://eservices.ica.gov.sg/sgarrivalcard/fvipa",
-      portalResponseSummary:
-        `ICA accepts SG Arrival Card submissions within three days including arrival day. This application is scheduled for ${window.earliestSubmissionDate}.`,
-      scheduledFor: window.earliestSubmissionDate,
-      arrivalDate: travelDates.arrivalDate,
-      departureDate: travelDates.departureDate,
-      artifacts: { screenshots: [], pdfs: [], logs: [], traces: [] },
-      payloadSummary: {
-        arrivalDate: travelDates.arrivalDate,
-        purposeOfTravel: null,
-        modeOfTravel: null,
-        transportNumber: null,
-        accommodationAddressProvided: false,
-      },
-    };
+    // ICA only accepts Date of Arrival within today + 2 days (Singapore time), and the
+    // applicant now submits on the official site themselves, so VIZA no longer schedules
+    // an unattended future run. The applicant comes back once the window is open.
     return {
-      action: "schedule",
-      arrivalDate: travelDates.arrivalDate,
-      departureDate: travelDates.departureDate,
-      earliestSubmissionDate: window.earliestSubmissionDate,
-      daysUntilOpen: window.daysUntilOpen,
-      result,
+      action: "reject",
+      status: 422,
+      code: "sgac_arrival_outside_window",
+      message:
+        `SG Arrival Card can only be submitted within 3 days before arrival (Singapore time). ` +
+        `Please come back on or after ${window.earliestSubmissionDate}, or update the arrival date.`,
     };
   }
 

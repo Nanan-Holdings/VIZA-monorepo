@@ -107,7 +107,16 @@ export const SGAC_FORM_FIELDS: SgacFieldDef[] = [
   { field_name: "recent_country_visit_history", label: "Have you visited countries/places in Africa or Latin America identified for Yellow Fever risk in the six days before arrival?", field_type: "radio", required: true, step_number: 1, step_name: "Traveller Information", display_order: 14, options: YES_NO, conditional_logic: showIf("has_health_symptoms === no"), validation_rules: rules("抵达前六天内是否到访黄热病风险国家或地区？", { official: true }) },
   { field_name: "recent_high_risk_region_visit_history", label: "Have you visited Bangladesh, India, Africa, the Middle East or Latin America in the past 21 days prior to your arrival in Singapore?", field_type: "radio", required: true, step_number: 1, step_name: "Traveller Information", display_order: 15, options: YES_NO, conditional_logic: showIf("has_health_symptoms === yes"), validation_rules: rules("抵达新加坡前 21 天内是否到访孟加拉国、印度、非洲、中东或拉丁美洲？", { official: true }) },
 
-  { field_name: "arrival_date", label: "Date of Arrival", field_type: "date", required: true, step_number: 2, step_name: "Trip Information", display_order: 1, validation_rules: rules("抵达日期", { format: "YYYY-MM-DD", inline_group: "sgac_travel_dates", official: true }) },
+  { field_name: "arrival_date", label: "Date of Arrival", field_type: "date", required: true, step_number: 2, step_name: "Trip Information", display_order: 1, validation_rules: rules("抵达日期", {
+    format: "YYYY-MM-DD",
+    inline_group: "sgac_travel_dates",
+    official: true,
+    // ICA only offers today and the next two days (Singapore time) as Date of Arrival.
+    min_date: "today",
+    max_days_from_today: 2,
+    submission_window_hours: 72,
+    official_control: "radio_date_window",
+  }) },
   { field_name: "departure_date", label: "Date of Departure from Singapore", field_type: "date", required: true, step_number: 2, step_name: "Trip Information", display_order: 2, validation_rules: rules("离开新加坡日期", { format: "YYYY-MM-DD", inline_group: "sgac_travel_dates", official: true }) },
   { field_name: "last_city_or_port_before_singapore", label: "Last City/Port of Embarkation Before Singapore", field_type: "select", required: true, step_number: 2, step_name: "Trip Information", display_order: 3, options: CITY_PORTS, validation_rules: rules("抵达新加坡前最后出发的城市/港口", { source: "ICA_SGAC_CITY", official: true }) },
   { field_name: "purpose_of_travel", label: "Purpose of Travel", field_type: "select", required: true, step_number: 2, step_name: "Trip Information", display_order: 4, options: PURPOSES, validation_rules: rules("旅行目的", { official: true }) },

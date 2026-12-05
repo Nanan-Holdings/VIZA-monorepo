@@ -749,7 +749,13 @@
         "description": "你可以查看这份已提交申请的历史对话和完成进度。",
         "emptyConversation": "这份申请提交前没有保存表单填写助手对话。",
         "notice": "申请已提交。表单填写助手现为只读状态，无法继续修改答案或发送新消息。",
-        "composerPlaceholder": "申请已提交，无法继续发送"
+        "composerPlaceholder": "申请已提交，无法继续发送",
+        "submitting": {
+          "description": "申请正在提交中。你可以查看历史对话，但提交完成前无法修改答案。",
+          "emptyConversation": "开始提交前没有保存表单填写助手对话。",
+          "notice": "申请正在提交中，提交完成前答案已锁定。如果提交未能完成，表单会自动解锁，你可以继续修改。",
+          "composerPlaceholder": "正在提交，暂时无法发送"
+        }
       },
       "missing": {
         "title": "仍需补充的信息",

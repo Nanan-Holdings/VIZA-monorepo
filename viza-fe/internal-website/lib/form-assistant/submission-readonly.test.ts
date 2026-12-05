@@ -180,6 +180,12 @@ describe("isSubmissionInFlight", () => {
     expect(isSubmissionInFlight({ submissionResultStatus: "submitted", submissionResult: null })).toBe(false);
   });
 
+  it("unlocks when the job ended without success but the column was never released", () => {
+    expect(isSubmissionInFlight({ submissionResultStatus: "waiting", submissionResult: { status: "failed" } })).toBe(false);
+    expect(isSubmissionInFlight({ submissionResultStatus: "processing", submissionResult: { status: "needs_human" } })).toBe(false);
+    expect(isSubmissionInFlight({ submissionResultStatus: "waiting", submissionResult: { status: "running" } })).toBe(true);
+  });
+
   it("falls back to the payload status when no stored status exists", () => {
     expect(isSubmissionInFlight({ submissionResultStatus: null, submissionResult: { status: "running" } })).toBe(true);
     expect(isSubmissionInFlight({ submissionResultStatus: null, submissionResult: { status: "failed" } })).toBe(false);

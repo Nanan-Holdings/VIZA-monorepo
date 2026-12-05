@@ -310,6 +310,7 @@ import {
 } from "./official-handoff/index.js";
 import { indonesiaHandoffInspector } from "./indonesia/handoff.js";
 import { taiwanHandoffInspector } from "./tw/handoff.js";
+import { sgacHandoffInspector } from "./sgac/handoff.js";
 import { vietnamHandoffInspector } from "./vietnam/handoff.js";
 import {
   hasCountryRunnerWork,
@@ -7151,7 +7152,6 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
     try {
       portalResult = await runSgacPortalSubmission(portalPayload, {
         headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-        stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
       });
     } finally {
       stopPortalHeartbeat();
@@ -7176,7 +7176,7 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
         : {
             code: "sgac_stopped_before_submit",
             message:
-              "ICA SGAC runner reached Review, but final submit was disabled by SGAC_STOP_BEFORE_SUBMIT.",
+              "ICA SGAC runner reached Review and stopped; the applicant must submit the official card.",
           },
       confirmationPdfStoragePath: pdfArtifacts[0] ?? null,
       artifacts: { screenshots: screenshotArtifacts, pdfs: pdfArtifacts, logs: portalResult.logs, traces: [] },
@@ -9296,6 +9296,25 @@ function officialHandoffSubmittedResult(
       handoffOwner: "runner_job",
     };
   }
+  if (handoff.provider === "sg_arrival_card_live") {
+    return {
+      country: "SG",
+      visaType: "SG_ARRIVAL_CARD",
+      status: "submitted",
+      mode: "live_assisted",
+      provider: handoff.provider,
+      applicationId: handoff.application_id,
+      submitted: true,
+      confirmationNumber: receipt.reference,
+      referenceNumber: receipt.reference,
+      portalUrl: receipt.portalUrl,
+      portalResponseSummary: "Submitted by the applicant on ICA.",
+      submittedAt: receipt.capturedAt,
+      ...applicantSubmit,
+      // Lets the website route a reopen of this session to the runner_job RPCs (0243).
+      handoffOwner: "runner_job",
+    };
+  }
   return {
     country: "ID",
     status: "submitted",
@@ -9321,6 +9340,9 @@ async function watchOfficialApplicantHandoffs(): Promise<void> {
         // official page and hands it over; this sticky worker records the
         // applicant's own official submit.
         taiwan_entry_permit_live: taiwanHandoffInspector,
+        // Runner-pool handoff (0244): the applicant ticks ICA's declaration
+        // and submits; this worker records the DE number read-only.
+        sg_arrival_card_live: sgacHandoffInspector,
       },
       submittedResult: officialHandoffSubmittedResult,
       onSubmitted: async (handoff) => {
