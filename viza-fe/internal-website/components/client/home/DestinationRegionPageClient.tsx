@@ -11,6 +11,7 @@ import {
   getVisaDestinationKey,
   getVisaDestinationRegionName,
   getVisaDestinationVisaName,
+  isVisaDestinationSelectable,
   matchesVisaDestinationSearch,
   type PopularVisaDestination,
   type VisaDestinationRegionGroup,
@@ -97,6 +98,7 @@ export function DestinationRegionPageClient({
 
   function handleSelect(destination: PopularVisaDestination) {
     if (pendingDestinationId) return;
+    if (!isVisaDestinationSelectable(destination)) return;
     setSelectionError(null);
 
     if (destination.href) {
@@ -168,6 +170,7 @@ export function DestinationRegionPageClient({
               const selected = isSelectedDestination(destination, initialSelectedPackages);
               const loading = pendingDestinationId === destination.id;
               const isGroup = destination.kind === "group";
+              const comingSoon = !isVisaDestinationSelectable(destination);
               const applicationHref = destination.href
                 ?? (isGroup
                   ? null
@@ -175,7 +178,9 @@ export function DestinationRegionPageClient({
                       country: destination.country,
                       visaType: destination.visaType,
                     }));
-              const actionLabel = isGroup
+              const actionLabel = comingSoon
+                ? (isZh ? "即将开放" : "Coming soon")
+                : isGroup
                 ? destinationMessages("chooseCategory")
                 : selected
                   ? (isZh ? "打开" : "Open")
@@ -191,18 +196,21 @@ export function DestinationRegionPageClient({
                   type="button"
                   onClick={() => handleSelect(destination)}
                   onFocus={() => {
-                    if (applicationHref) router.prefetch(applicationHref);
+                    if (applicationHref && !comingSoon) router.prefetch(applicationHref);
                   }}
                   onMouseEnter={() => {
-                    if (applicationHref) router.prefetch(applicationHref);
+                    if (applicationHref && !comingSoon) router.prefetch(applicationHref);
                   }}
-                  disabled={loading}
+                  disabled={loading || comingSoon}
+                  aria-disabled={comingSoon}
                   className={[
                     "group flex min-h-[144px] flex-col justify-between rounded-[16px] border bg-white p-4 text-left transition sm:min-h-[164px] sm:p-5",
                     selected
                       ? "border-[#03346E] shadow-[0_12px_30px_rgba(3,52,110,0.12)]"
-                      : "border-[#efefef] hover:border-[#c7d5e8] hover:shadow-[0_10px_26px_rgba(15,23,42,0.08)]",
-                    loading ? "cursor-wait opacity-80" : "cursor-pointer",
+                      : comingSoon
+                        ? "border-[#efefef]"
+                        : "border-[#efefef] hover:border-[#c7d5e8] hover:shadow-[0_10px_26px_rgba(15,23,42,0.08)]",
+                    comingSoon ? "cursor-not-allowed opacity-50" : loading ? "cursor-wait opacity-80" : "cursor-pointer",
                   ].join(" ")}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -241,7 +249,7 @@ export function DestinationRegionPageClient({
                         {loading ? (isZh ? "正在开始" : "Starting") : actionLabel}
                         {loading ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
+                        ) : comingSoon ? null : (
                           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                         )}
                       </span>

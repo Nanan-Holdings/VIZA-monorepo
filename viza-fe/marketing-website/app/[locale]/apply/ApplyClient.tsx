@@ -230,12 +230,15 @@ function ReviewField({
  * list or stays past 60 days. Facts: imigrasi.go.id B1 and C1 pages, Dec 2026.
  */
 const INDONESIA_VISA_ROUTES = [
-  { visaType: "ID_B1_EVOA", titleKey: "idVoaTitle", whoKey: "idVoaWho", primary: true },
-  { visaType: "ID_C1_TOURIST", titleKey: "idC1Title", whoKey: "idC1Who", primary: false },
+  { visaType: "ID_B1_EVOA", titleKey: "idVoaTitle", whoKey: "idVoaWho", primary: true, comingSoon: false },
+  // C1 stays listed but not selectable until its official account step is
+  // verified end to end in production; flip comingSoon to reopen it.
+  { visaType: "ID_C1_TOURIST", titleKey: "idC1Title", whoKey: "idC1Who", primary: false, comingSoon: true },
 ] as const;
 
 function IndonesiaVisaChoice({ portalCountry }: { portalCountry: string }) {
   const tA = useTranslations("apply");
+  const tCommon = useTranslations("common");
   return (
     <div style={{ display: 'grid', gap: '12px', maxWidth: '520px' }}>
       <p style={{ fontSize: '13px', color: 'var(--fg-2)', margin: 0, lineHeight: '1.5' }}>{tA("idChooseIntro")}</p>
@@ -244,14 +247,24 @@ function IndonesiaVisaChoice({ portalCountry }: { portalCountry: string }) {
           key={route.visaType}
           style={{ display: 'grid', gap: '8px', padding: '14px', borderRadius: '12px', border: '1px solid var(--line, #e5e7eb)' }}
         >
-          <strong style={{ fontSize: '14px' }}>{tA(route.titleKey)}</strong>
+          <strong style={{ fontSize: '14px', color: route.comingSoon ? 'var(--fg-2)' : undefined }}>{tA(route.titleKey)}</strong>
           <span style={{ fontSize: '13px', color: 'var(--fg-2)', lineHeight: '1.5' }}>{tA(route.whoKey)}</span>
-          <StartApplicationButton
-            country={portalCountry}
-            visaType={route.visaType}
-            label={tA(route.primary ? "idStartVoa" : "idStartC1")}
-            variant={route.primary ? "primary" : "secondary"}
-          />
+          {route.comingSoon ? (
+            <span
+              aria-disabled="true"
+              data-visa-type={route.visaType}
+              className="inline-flex items-center justify-center w-full rounded-full px-5 py-3 text-sm font-medium border border-gray-300 text-gray-400 cursor-not-allowed select-none"
+            >
+              {tCommon("comingSoon")}
+            </span>
+          ) : (
+            <StartApplicationButton
+              country={portalCountry}
+              visaType={route.visaType}
+              label={tA(route.primary ? "idStartVoa" : "idStartC1")}
+              variant={route.primary ? "primary" : "secondary"}
+            />
+          )}
         </div>
       ))}
     </div>
