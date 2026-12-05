@@ -7,6 +7,7 @@ import { solveCaptcha } from "../captcha";
 import {
   fillPhEtravelOfficialDeclaration,
   isPhEtravelPublicLandingText,
+  PH_ETRAVEL_OCCUPATION_LABELS,
   PhEtravelFormFillError,
 } from "./form-filler";
 import { PH_ETRAVEL_OFFICIAL_PORTAL_URL, type PhEtravelPortalPayload } from "./normalize";
@@ -527,11 +528,25 @@ function sexOptionPattern(value: string): RegExp {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 }
 
-function occupationOptionPattern(value: string): RegExp {
-  if (/software|engineer|developer|programmer|it|technology/i.test(value)) {
-    return /software|engineer|information technology|it|professional/i;
+/**
+ * The visible eGovPH option for an occupation answer. Answers store the
+ * official code (`OCC007`); a raw code matches no option, and the profile
+ * form then keeps its first option (Agriculture).
+ */
+export function phEtravelOccupationOptionText(value: string): string {
+  const normalized = value.trim();
+  const byCode = PH_ETRAVEL_OCCUPATION_LABELS[normalized.toUpperCase()];
+  if (byCode) return byCode;
+  if (/software|engineer|developer|programmer|\bit\b|technology/i.test(normalized)) {
+    return PH_ETRAVEL_OCCUPATION_LABELS.OCC001;
   }
-  return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  if (/student|minor/i.test(normalized)) return PH_ETRAVEL_OCCUPATION_LABELS.OCC007;
+  return normalized;
+}
+
+function occupationOptionPattern(value: string): RegExp {
+  const text = phEtravelOccupationOptionText(value);
+  return new RegExp(`^\\s*${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
 }
 
 async function clickFirstAvailable(page: Page, locators: Array<ReturnType<Page["locator"]>>): Promise<boolean> {
@@ -899,28 +914,42 @@ async function fillVisibleTextField(page: Page, label: string, value: string): P
   return false;
 }
 
+/**
+ * True when the phone widget holds exactly the applicant's dial code and
+ * number. Digits only; a value with a different prefix (63 instead of 65)
+ * is not committed.
+ */
+export function isPhEtravelMobileValueCommitted(digits: string, countryCode: string, nationalNumber: string): boolean {
+  if (!nationalNumber) return false;
+  return countryCode ? digits === `${countryCode}${nationalNumber}` : digits.endsWith(nationalNumber);
+}
+
 async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobileNumber: string): Promise<boolean> {
   const normalized = mobileNumber.replace(/[^\d]/g, "");
   const countryCode = mobileCountryCode.replace(/[^\d]/g, "");
   const fullInternationalNumber = `${countryCode ? `+${countryCode}` : ""}${normalized}`;
-  const numberForSelectedCountry = countryCode === "86" ? normalized : fullInternationalNumber;
+  const numberForSelectedCountry = countryCode ? normalized : fullInternationalNumber;
   if (!normalized) return false;
 
-  if (countryCode === "86") {
+  // The phone widget starts on PH (+63) and keeps that prefix when a full
+  // "+65…" number is typed, which saves +63 65…. Pick the dial code first,
+  // then type the national number.
+  let countrySelected = !countryCode;
+  if (countryCode) {
     const flag = page.locator(".react-tel-input .selected-flag").first();
     if (await flag.isVisible({ timeout: 1_000 }).catch(() => false)) {
       await flag.click({ timeout: 10_000, force: true });
       await page.waitForTimeout(500);
       const searchBox = page.locator(".react-tel-input .search-box").first();
       if (await searchBox.isVisible({ timeout: 1_000 }).catch(() => false)) {
-        await searchBox.fill("China", { timeout: 5_000 });
-      } else {
-        await page.keyboard.type("China", { delay: 30 }).catch(() => undefined);
+        await searchBox.fill(countryCode, { timeout: 5_000 }).catch(() => undefined);
+        await page.waitForTimeout(500);
       }
-      await page.waitForTimeout(500);
-      await clickFirstAvailable(page, [
-        page.locator(".react-tel-input .country-list .country").filter({ hasText: /China/i }),
-        page.locator(".react-tel-input li").filter({ hasText: /China/i }),
+      countrySelected = await clickFirstAvailable(page, [
+        page.locator(`.react-tel-input .country-list .country[data-dial-code="${countryCode}"]`),
+        page.locator(".react-tel-input .country-list .country").filter({
+          has: page.locator(".dial-code", { hasText: new RegExp(`^\\s*\\+${countryCode}\\s*$`) }),
+        }),
       ]);
       await page.waitForTimeout(500);
     }
@@ -931,12 +960,25 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
   for (let index = 0; index < telCount; index += 1) {
     const telInput = telInputs.nth(index);
     if (!await telInput.isVisible({ timeout: 500 }).catch(() => false)) continue;
-    await telInput.fill(numberForSelectedCountry, { timeout: 10_000 }).catch(() => undefined);
-    await telInput.dispatchEvent("input").catch(() => undefined);
-    await telInput.dispatchEvent("change").catch(() => undefined);
-    await page.waitForTimeout(500);
-    const value = await telInput.inputValue().catch(() => "");
-    if (value.replace(/[^\d]/g, "").includes(normalized)) return true;
+    for (const typed of countrySelected ? [numberForSelectedCountry, fullInternationalNumber] : [fullInternationalNumber]) {
+      await telInput.fill(typed, { timeout: 10_000 }).catch(() => undefined);
+      await telInput.dispatchEvent("input").catch(() => undefined);
+      await telInput.dispatchEvent("change").catch(() => undefined);
+      await page.waitForTimeout(500);
+      const digits = (await telInput.inputValue().catch(() => "")).replace(/[^\d]/g, "");
+      if (isPhEtravelMobileValueCommitted(digits, countryCode, normalized)) return true;
+      // Some layouts show only the national number in the input; then the
+      // selected flag's title ("Singapore: + 65") is the prefix evidence.
+      const flagTitle = await page.locator(".react-tel-input .selected-flag").first()
+        .getAttribute("title").catch(() => null) ?? "";
+      if (
+        countrySelected && digits === normalized &&
+        flagTitle.replace(/[^\d]/g, "") === countryCode
+      ) return true;
+    }
+    // A visible phone input that keeps the wrong prefix must not fall through
+    // to the looser fallbacks below.
+    return false;
   }
 
   const directFilled = await page.evaluate(({ fullValue }) => {
@@ -984,7 +1026,7 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
       }
       return null;
     }).catch(() => null);
-    if (box) {
+    if (box && countryCode === "86") {
       await page.mouse.click(box.x + 42, box.y + box.height * 0.62);
       await page.waitForTimeout(500);
       await page.keyboard.type("China", { delay: 30 }).catch(() => undefined);
@@ -1535,8 +1577,8 @@ async function completeEgovPermanentResidenceOnboarding(
   }
 
   const clickedContinue = await clickFirstEnabledAvailable(page, [
-    page.getByRole("button", { name: /continue|next|submit|save/i }),
-    page.locator("button").filter({ hasText: /continue|next|submit|save/i }),
+    page.getByRole("button", { name: /continue|next|submit|save|update/i }),
+    page.locator("button").filter({ hasText: /continue|next|submit|save|update/i }),
   ], 60_000);
   if (!clickedContinue) {
     screenshots.push(await saveScreenshot(page, "egov-residence-continue-disabled", logs));
@@ -1709,6 +1751,53 @@ export function isPhEtravelMpinRejectedText(value: string): boolean {
   );
 }
 
+/**
+ * Re-save the eGov profile through the dashboard's Edit link. Declarations
+ * copy their personal details from the profile, so a profile saved with
+ * the form's defaults is only fixed here, not in the declaration wizard.
+ */
+async function repairEgovProfilePersonalInformation(
+  page: Page,
+  payload: PhEtravelPortalPayload,
+  options: PhEtravelRunnerOptions,
+  logs: string[],
+  screenshots: string[],
+): Promise<void> {
+  await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.waitForFunction(
+    () => /new travel declaration|travel history/i.test(document.body?.innerText ?? ""),
+    undefined,
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  const openedEdit = await clickFirstAvailable(page, [
+    page.getByRole("link", { name: /^\s*edit\s*$/i }),
+    page.getByRole("button", { name: /^\s*edit\s*$/i }),
+    page.getByText(/^\s*edit\s*$/i),
+  ]);
+  const editLoaded = openedEdit && await page.waitForFunction(
+    () => /country of birth|passport issuing authority|occupation/i.test(document.body?.innerText ?? ""),
+    undefined,
+    { timeout: 30_000 },
+  ).then(() => true).catch(() => false);
+  if (!editLoaded) {
+    screenshots.push(await saveScreenshot(page, "egov-profile-edit-unavailable", logs));
+    throw new PhEtravelPortalError(
+      "Official eGovPH profile Edit page did not open, so the profile details could not be corrected.",
+      {
+        code: "ph_etravel_profile_repair_unavailable",
+        screenshotPaths: screenshots,
+        portalSummary: (await bodyText(page)).slice(0, 700),
+      },
+    );
+  }
+  logs.push("ph_etravel_profile_repair_started");
+  screenshots.push(await saveScreenshot(page, "egov-profile-edit", logs));
+  await completeEgovPersonalInformationOnboarding(page, payload, options, logs, screenshots);
+  await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.waitForTimeout(2_000);
+  logs.push("ph_etravel_profile_repair_saved");
+}
+
 async function completeEgovPersonalInformationOnboarding(
   page: Page,
   payload: PhEtravelPortalPayload,
@@ -1725,7 +1814,10 @@ async function completeEgovPersonalInformationOnboarding(
     ).catch(() => undefined);
     return bodyText(page);
   }
-  if (/permanent country of residence|address information|no\.?\/bldg/i.test(text)) {
+  if (
+    /permanent country of residence|address information|no\.?\/bldg/i.test(text) &&
+    !/country of birth|passport issuing authority/i.test(text)
+  ) {
     return completeEgovPermanentResidenceOnboarding(page, payload, logs, screenshots);
   }
   if (!/onboarding|personal information|foreign passport holder|first name|citizenship/i.test(text)) {
@@ -1767,23 +1859,44 @@ async function completeEgovPersonalInformationOnboarding(
     citizenshipText,
     countryOptionPattern(payload.nationality),
   );
-  const choseCountryOfBirth = await chooseDropdownOption(
+  // These are headless comboboxes named like Citizenship's. The generic
+  // dropdown fallback stays for older layouts. Type the visible option text:
+  // answers store codes (CN, OCC007) that match no option.
+  const countryOfBirthText = phEtravelCountryOptionText(payload.countryOfBirth);
+  const choseCountryOfBirth = await chooseHeadlessComboboxByInputName(
+    page,
+    "country_of_birth_code",
+    countryOfBirthText,
+    countryOptionPattern(payload.countryOfBirth),
+  ) || await chooseDropdownOption(
     page,
     /country of birth/i,
     countryOptionPattern(payload.countryOfBirth),
-    payload.countryOfBirth,
+    countryOfBirthText,
   );
-  const chosePassportIssuingAuthority = await chooseDropdownOption(
+  const issuingAuthorityText = phEtravelCountryOptionText(payload.passportIssuingAuthority);
+  const chosePassportIssuingAuthority = await chooseHeadlessComboboxByInputName(
+    page,
+    "passport_issued_country_code",
+    issuingAuthorityText,
+    countryOptionPattern(payload.passportIssuingAuthority),
+  ) || await chooseDropdownOption(
     page,
     /passport issuing authority/i,
     countryOptionPattern(payload.passportIssuingAuthority),
-    payload.passportIssuingAuthority,
+    issuingAuthorityText,
   );
-  const choseOccupation = await chooseDropdownOption(
+  const occupationText = phEtravelOccupationOptionText(payload.occupation);
+  const choseOccupation = await chooseHeadlessComboboxByInputName(
+    page,
+    "occupation_code",
+    occupationText,
+    occupationOptionPattern(payload.occupation),
+  ) || await chooseDropdownOption(
     page,
     /occupation/i,
     occupationOptionPattern(payload.occupation),
-    /software|engineer|developer|programmer|it|technology/i.test(payload.occupation) ? "Professional" : payload.occupation,
+    occupationText,
   );
   await page.keyboard.press("Escape").catch(() => undefined);
   await page.waitForTimeout(500);
@@ -1813,11 +1926,23 @@ async function completeEgovPersonalInformationOnboarding(
       uploadedPhoto,
       selectedPassportHolder,
     })}`);
+    // Continuing would save the form's defaults (Philippines, the first
+    // occupation, +63) into the applicant's eGov profile, and every
+    // declaration copies its personal details from that profile.
+    screenshots.push(await saveScreenshot(page, "egov-onboarding-precheck-incomplete", logs));
+    throw new PhEtravelPortalError(
+      "Official eGovPH profile form could not be filled with the applicant's answers; stopped before saving defaults.",
+      {
+        code: "ph_etravel_egov_onboarding_precheck_incomplete",
+        screenshotPaths: screenshots,
+        portalSummary: (await bodyText(page)).slice(0, 700),
+      },
+    );
   }
 
   const clickedContinue = await clickFirstEnabledAvailable(page, [
-    page.getByRole("button", { name: /continue|next|submit|save/i }),
-    page.locator("button").filter({ hasText: /continue|next|submit|save/i }),
+    page.getByRole("button", { name: /continue|next|submit|save|update/i }),
+    page.locator("button").filter({ hasText: /continue|next|submit|save|update/i }),
   ], 60_000);
   if (!clickedContinue) {
     screenshots.push(await saveScreenshot(page, "egov-onboarding-continue-disabled", logs));
@@ -2638,28 +2763,39 @@ async function runPhEtravelPortalSubmissionWithBrowser(
       try {
         formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
       } catch (error) {
-        // The session can drop right after eGov onboarding and land on the
-        // public chooser, whose Continue stays disabled; that surfaces as
-        // selector drift. Sign in again once and refill from the dashboard.
-        // Nothing can be submitted while signed out, so this cannot duplicate.
-        if (
-          !(error instanceof PhEtravelFormFillError) ||
-          error.code !== "ph_etravel_selector_drift" ||
-          !await isPhEtravelSignedOutPage(page)
-        ) {
-          throw error;
+        // The summary showed personal details that differ from the answers.
+        // They come from the eGov profile (saved with the form's defaults by
+        // an older onboarding), so fix the profile once and refill. Nothing
+        // was submitted: the mismatch check runs before Submit.
+        if (error instanceof PhEtravelFormFillError && error.code === "ph_etravel_profile_mismatch") {
+          logs.push(`ph_etravel_profile_mismatch_repairing fields=${error.portalSummary}`);
+          screenshots.push(await saveScreenshot(page, "summary-profile-mismatch", logs).catch(() => ""));
+          await repairEgovProfilePersonalInformation(page, payload, options, logs, screenshots);
+          formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
+        } else {
+          // The session can drop right after eGov onboarding and land on the
+          // public chooser, whose Continue stays disabled; that surfaces as
+          // selector drift. Sign in again once and refill from the dashboard.
+          // Nothing can be submitted while signed out, so this cannot duplicate.
+          if (
+            !(error instanceof PhEtravelFormFillError) ||
+            error.code !== "ph_etravel_selector_drift" ||
+            !await isPhEtravelSignedOutPage(page)
+          ) {
+            throw error;
+          }
+          logs.push("ph_etravel_form_signed_out_retrying_login");
+          screenshots.push(await saveScreenshot(page, "form-signed-out", logs).catch(() => ""));
+          await reachAuthenticatedPhEtravelSession(
+            page,
+            payload,
+            options,
+            logs,
+            screenshots,
+            browserSession.nativeCloudflareUnblock,
+          );
+          formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
         }
-        logs.push("ph_etravel_form_signed_out_retrying_login");
-        screenshots.push(await saveScreenshot(page, "form-signed-out", logs).catch(() => ""));
-        await reachAuthenticatedPhEtravelSession(
-          page,
-          payload,
-          options,
-          logs,
-          screenshots,
-          browserSession.nativeCloudflareUnblock,
-        );
-        formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
       }
     } catch (error) {
       if (error instanceof PhEtravelFormFillError) {

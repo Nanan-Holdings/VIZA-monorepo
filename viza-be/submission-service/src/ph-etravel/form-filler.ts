@@ -68,6 +68,113 @@ export function isPhEtravelReviewSummaryText(portalText: string): boolean {
     /new travel declaration summary|kindly double check the information before submitting|travel declaration summary/i.test(portalText);
 }
 
+/** Official eGovPH occupation codes (`/api/v1/common/occupations`). */
+export const PH_ETRAVEL_OCCUPATION_LABELS: Record<string, string> = {
+  OCC001: "Professional/Technical/Administrative",
+  OCC002: "Clerical/Sales",
+  OCC003: "Agriculture",
+  OCC004: "Worker/Laborer",
+  OCC005: "Military/Government Personnel",
+  OCC006: "Housewife",
+  OCC007: "Student/Minor",
+  OCC008: "Retired/Pensioner",
+  OCC009: "Seaman",
+  OCC010: "Airline Crew",
+  OCC011: "Diplomat",
+  OCC012: "Entertainer",
+  OCC013: "Domestic Helper",
+  OCC014: "Unemployed",
+  OCC015: "Businessman",
+};
+
+export interface PhEtravelSummaryExpectation {
+  label: string;
+  /** Any of these, compared case- and punctuation-insensitively. */
+  accepted: string[];
+  /** Copied from the eGov profile rather than entered in the declaration. */
+  profileOwned: boolean;
+  /** Compare digits only (phone numbers). */
+  digitsOnly?: boolean;
+}
+
+export interface PhEtravelSummaryMismatch {
+  label: string;
+  profileOwned: boolean;
+}
+
+const summaryComparable = (value: string): string =>
+  value.normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+
+/**
+ * The value shown for a label on the official summary, which renders each
+ * field as "Label\nValue" or inline as "Label (Pcs): Value".
+ */
+export function readPhEtravelSummaryValue(summaryText: string, label: string): string | null {
+  const lines = summaryText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const wanted = summaryComparable(label);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] as string;
+    if (!summaryComparable(line).startsWith(wanted)) continue;
+    const colon = line.lastIndexOf(":");
+    if (colon >= 0 && line.slice(colon + 1).trim()) return line.slice(colon + 1).trim();
+    if (summaryComparable(line) === wanted) return lines[index + 1] ?? null;
+  }
+  return null;
+}
+
+/** Labels whose shown value differs from the applicant's answer. */
+export function phEtravelSummaryMismatches(
+  summaryText: string,
+  expectations: readonly PhEtravelSummaryExpectation[],
+): PhEtravelSummaryMismatch[] {
+  return expectations.flatMap((expectation) => {
+    const shown = readPhEtravelSummaryValue(summaryText, expectation.label);
+    if (shown === null) return [];
+    const normalize = expectation.digitsOnly
+      ? (value: string) => value.replace(/[^\d]/g, "")
+      : summaryComparable;
+    const accepted = expectation.accepted.map(normalize).filter(Boolean);
+    if (accepted.length === 0 || accepted.includes(normalize(shown))) return [];
+    return [{ label: expectation.label, profileOwned: expectation.profileOwned }];
+  });
+}
+
+let summaryRegionNames: Intl.DisplayNames | null = null;
+
+function countrySummaryNames(value: string | null, officialLabels: Record<string, string>): string[] {
+  if (!value) return [];
+  const trimmed = value.trim();
+  const names = [trimmed, officialLabels[trimmed] ?? ""];
+  if (/^[a-z]{2}$/i.test(trimmed)) {
+    summaryRegionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
+    names.push(summaryRegionNames.of(trimmed.toUpperCase()) ?? "");
+  }
+  if (/^(cn|chn|china|chinese)$/i.test(trimmed)) names.push("China");
+  return names.filter(Boolean);
+}
+
+export function phEtravelSummaryExpectations(
+  payload: PhEtravelPortalPayload,
+  officialLabels: Record<string, string>,
+): PhEtravelSummaryExpectation[] {
+  const dialCode = payload.mobileCountryCode.replace(/[^\d]/g, "");
+  const nationalNumber = payload.mobileNumber.replace(/[^\d]/g, "");
+  const occupation = payload.occupation.trim();
+  const expectations: PhEtravelSummaryExpectation[] = [
+    { label: "Passport Issuing Authority", accepted: countrySummaryNames(payload.passportIssuingAuthority, officialLabels), profileOwned: true },
+    { label: "Country of Birth", accepted: countrySummaryNames(payload.countryOfBirth, officialLabels), profileOwned: true },
+    { label: "Occupation", accepted: [officialLabels[occupation] ?? PH_ETRAVEL_OCCUPATION_LABELS[occupation.toUpperCase()] ?? optionLabel(occupation) ?? occupation], profileOwned: true },
+    { label: "Mobile Number", accepted: [`${dialCode}${nationalNumber}`], profileOwned: true, digitsOnly: true },
+    { label: "Hand-carried (pcs)", accepted: [payload.customs.handcarryBaggageCount ?? "0"], profileOwned: false },
+    { label: "Checked-in (pcs)", accepted: [payload.customs.checkedBaggageCount ?? "0"], profileOwned: false },
+  ];
+  const firstVisit = yesNo(payload.firstTimeVisitingPhilippines);
+  if (firstVisit) {
+    expectations.push({ label: "First time visiting Philippines", accepted: [firstVisit], profileOwned: false });
+  }
+  return expectations;
+}
+
 export type PhEtravelSeaCustomsPageKind =
   | "manual_forms_notice"
   | "electronic_customs_confirmation"
@@ -926,8 +1033,8 @@ function customsDeclarationPlan(payload: PhEtravelPortalPayload): PhEtravelField
     recipient: payload.customs.currencyRecipient,
   });
   const baggagePlan: PhEtravelFieldPlanItem[] = [
-    { key: "checked_baggage", labels: ["Checked-in (pcs)", "Checked Baggage"], kind: "choice", value: payload.customs.checkedBaggageCount ?? "0" },
-    { key: "handcarry_baggage", labels: ["Hand-carried (pcs)", "Hand Carry Baggage"], kind: "choice", value: payload.customs.handcarryBaggageCount ?? "0" },
+    { key: "checked_baggage", portalName: "no_of_checked_in_baggages", labels: ["Checked-in (pcs)", "Checked Baggage"], kind: "choice", value: payload.customs.checkedBaggageCount ?? "0" },
+    { key: "handcarry_baggage", portalName: "no_of_hand_carried_baggages", labels: ["Hand-carried (pcs)", "Hand Carry Baggage"], kind: "choice", value: payload.customs.handcarryBaggageCount ?? "0" },
   ];
   const hasElectronicCustomsSignals =
     payload.customs.hasBaggageOrCurrencyToDeclare ||
@@ -1125,7 +1232,7 @@ export function buildPhEtravelFieldPlan(
     { key: "return_date", portalName: "return_date", labels: ["Date of Return", "Return Date"], kind: "date", value: payload.returnDate, required: Boolean(payload.returnDate) },
     { key: "under_18_count", labels: ["Below 18 yrs. old"], kind: "choice", value: payload.accompaniedUnder18Count ?? "0" },
     { key: "adult_count", labels: ["18 yrs. old and above"], kind: "choice", value: payload.accompanied18PlusCount ?? "0" },
-    { key: "first_visit", labels: ["First time visiting Philippines"], kind: "choice", value: yesNo(payload.firstTimeVisitingPhilippines) },
+    { key: "first_visit", portalName: "first_time_visit", labels: ["First time visiting Philippines"], kind: "choice", value: yesNo(payload.firstTimeVisitingPhilippines) },
     { key: "health_recent_travel", portalName: "meta.with_recent_travel_history", labels: ["recent travel history in the last 30 days"], kind: "choice", value: yesNo(payload.hasRecentTravelHistory30d), required: true },
     ...(payload.visitedCountries30d ?? []).map((country, index) => ({ key: `visited_country_${index}`, labels: ["Country(ies) worked, visited and transited in the last 30 days"], kind: "choice" as const, value: resolvedOptionLabel(country, officialLabels) })),
     { key: "health_exposure", portalName: "is_with_history_exposure", labels: ["history of exposure to a person who is sick"], kind: "choice", value: yesNo(payload.hasExposureToSickPerson30d), required: true },
@@ -1467,6 +1574,30 @@ async function setFormikChoiceFromSiblingFiber(
     .catch(() => false);
 }
 
+/**
+ * Counts such as `no_of_hand_carried_baggages` render as a plain input or a
+ * native select rather than a combobox. Set them by name and confirm the
+ * value stuck.
+ */
+async function fillNamedPlainControl(page: Page, item: PhEtravelFieldPlanItem): Promise<boolean> {
+  if (!item.portalName || typeof item.value !== "string") return false;
+  const value = item.value;
+  const select = page.locator(`select[name="${item.portalName}"]`).first();
+  if (await select.isVisible({ timeout: 300 }).catch(() => false)) {
+    const chosen = await select.selectOption({ label: value }, { timeout: 5_000 }).catch(() => null)
+      ?? await select.selectOption(value, { timeout: 5_000 }).catch(() => null);
+    return Boolean(chosen && chosen.length > 0);
+  }
+  const input = page.locator(`input[name="${item.portalName}"]:visible`).first();
+  if (!await input.isVisible({ timeout: 300 }).catch(() => false)) return false;
+  const type = (await input.getAttribute("type").catch(() => null) ?? "text").toLowerCase();
+  const role = await input.getAttribute("role").catch(() => null);
+  if (role === "combobox" || !["text", "number", "tel"].includes(type)) return false;
+  await input.fill(value, { timeout: 5_000 }).catch(() => undefined);
+  await input.blur().catch(() => undefined);
+  return (await input.inputValue().catch(() => "")).trim() === value;
+}
+
 async function selectChoice(page: Page, item: PhEtravelFieldPlanItem): Promise<boolean> {
   if (typeof item.value !== "string" || !item.value) return false;
   const valuePattern = new RegExp(`^\\s*${escapeRegex(item.value)}\\s*$`, "i");
@@ -1492,6 +1623,7 @@ async function selectChoice(page: Page, item: PhEtravelFieldPlanItem): Promise<b
     }
   }
   if (item.portalName && await selectNamedCombobox(page, item)) return true;
+  if (item.portalName && await fillNamedPlainControl(page, item)) return true;
   if (
     item.portalName === "transit_port_code" &&
     await setFormikChoiceFromSiblingFiber(
@@ -1682,7 +1814,8 @@ export async function fillPhEtravelOfficialDeclaration(
       seaPortFlow.code,
     );
   }
-  const plan = buildPhEtravelFieldPlan(payload, await loadOfficialLabels());
+  const officialLabels = await loadOfficialLabels();
+  const plan = buildPhEtravelFieldPlan(payload, officialLabels);
   const structuredCustomsGate = phEtravelStructuredCustomsActionRequired(payload, seaPortFlow);
   if (structuredCustomsGate.length > 0) {
     throw new PhEtravelFormFillError(
@@ -1893,6 +2026,18 @@ export async function fillPhEtravelOfficialDeclaration(
       isPhEtravelReviewSummaryText(portalText);
     if (review) {
       await options.onStep?.("review");
+      // Never submit a declaration whose summary differs from the answers.
+      // Personal details come from the eGov profile, so a mismatch there is
+      // reported separately for the runner to repair the profile.
+      const mismatches = phEtravelSummaryMismatches(portalText, phEtravelSummaryExpectations(payload, officialLabels));
+      if (mismatches.length > 0) {
+        const labels = mismatches.map((mismatch) => mismatch.label).join(", ");
+        throw new PhEtravelFormFillError(
+          `Official eTravel summary does not match the applicant answers: ${labels}.`,
+          mismatches.some((mismatch) => mismatch.profileOwned) ? "ph_etravel_profile_mismatch" : "ph_etravel_summary_mismatch",
+          labels,
+        );
+      }
       if (options.stopBeforeSubmit || postSignatureGuard?.status === "review_stop_only") {
         return { reachedReview: true, submitted: false, portalText, filledFields: [...completed] };
       }

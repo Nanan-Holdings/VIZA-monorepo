@@ -11,6 +11,10 @@ import {
   isPhEtravelPublicLandingText,
   isPhEtravelReviewSummaryText,
   phEtravelStructuredCustomsActionRequired,
+  phEtravelSummaryExpectations,
+  phEtravelSummaryMismatches,
+  PH_ETRAVEL_OCCUPATION_LABELS,
+  readPhEtravelSummaryValue,
 } from "../form-filler";
 import {
   buildPhEtravelAttachmentActionContract,
@@ -28,7 +32,9 @@ import {
   buildPhEtravelSuccessFromPortalText,
   extractPhEtravelRegistrationId,
   extractPhEtravelRegistrationReference,
+  isPhEtravelMobileValueCommitted,
   PhEtravelPortalError,
+  phEtravelOccupationOptionText,
 } from "../runner";
 
 const payload: PhEtravelPortalPayload = {
@@ -1236,4 +1242,94 @@ test("E14 Owner N/A clears party actions and does not alter physical or courier 
   assert.equal(plan.actions.some((action) => action.selector.includes("owner_") || action.selector.includes("recipient_")), false);
   assert.ok(plan.actions.some((action) => action.selector === "input[name='courier_name']"));
   assert.equal(plan.actions.some((action) => /next|signature|submit/i.test(`${action.kind} ${action.selector}`)), false);
+});
+
+test("summary guard: reads values shown as label/value lines and inline counts", () => {
+  const summary = [
+    "New Travel Declaration Summary",
+    "Passport Issuing Authority",
+    "Philippines",
+    "Country of Birth",
+    "🇵🇭 Philippines",
+    "Occupation",
+    "Agriculture",
+    "Mobile Number",
+    "+636586215099",
+    "First time visiting Philippines?",
+    "NO",
+    "No. of Baggage:",
+    "Checked-in (pcs) (Pcs): 0",
+    "Hand-carried (pcs) (Pcs): 0",
+  ].join("\n");
+  assert.equal(readPhEtravelSummaryValue(summary, "Country of Birth"), "🇵🇭 Philippines");
+  assert.equal(readPhEtravelSummaryValue(summary, "Hand-carried (pcs)"), "0");
+  assert.equal(readPhEtravelSummaryValue(summary, "Suffix"), null);
+});
+
+test("summary guard: flags the defaulted profile fields and wrong declaration answers", () => {
+  const applicant: PhEtravelPortalPayload = {
+    ...payload,
+    passportIssuingAuthority: "CN",
+    countryOfBirth: "CN",
+    occupation: "OCC007",
+    mobileCountryCode: "+65",
+    mobileNumber: "86215099",
+    firstTimeVisitingPhilippines: true,
+    customs: { ...payload.customs, checkedBaggageCount: "0", handcarryBaggageCount: "1" },
+  };
+  const wrong = [
+    "Passport Issuing Authority", "Philippines",
+    "Country of Birth", "🇵🇭 Philippines",
+    "Occupation", "Agriculture",
+    "Mobile Number", "+636586215099",
+    "First time visiting Philippines?", "NO",
+    "Checked-in (pcs) (Pcs): 0",
+    "Hand-carried (pcs) (Pcs): 0",
+  ].join("\n");
+  const mismatches = phEtravelSummaryMismatches(wrong, phEtravelSummaryExpectations(applicant, {}));
+  assert.deepEqual(mismatches.map((item) => item.label), [
+    "Passport Issuing Authority",
+    "Country of Birth",
+    "Occupation",
+    "Mobile Number",
+    "Hand-carried (pcs)",
+    "First time visiting Philippines",
+  ]);
+  assert.deepEqual(mismatches.filter((item) => item.profileOwned).map((item) => item.label), [
+    "Passport Issuing Authority",
+    "Country of Birth",
+    "Occupation",
+    "Mobile Number",
+  ]);
+
+  const right = [
+    "Passport Issuing Authority", "China",
+    "Country of Birth", "🇨🇳 China",
+    "Occupation", "Student/Minor",
+    "Mobile Number", "+6586215099",
+    "First time visiting Philippines?", "YES",
+    "Checked-in (pcs) (Pcs): 0",
+    "Hand-carried (pcs) (Pcs): 1",
+  ].join("\n");
+  assert.deepEqual(phEtravelSummaryMismatches(right, phEtravelSummaryExpectations(applicant, {})), []);
+});
+
+test("profile onboarding: occupation codes resolve to the visible eGov option", () => {
+  assert.equal(phEtravelOccupationOptionText("OCC007"), "Student/Minor");
+  assert.equal(phEtravelOccupationOptionText("Software Engineer"), "Professional/Technical/Administrative");
+  assert.equal(PH_ETRAVEL_OCCUPATION_LABELS.OCC003, "Agriculture");
+});
+
+test("profile onboarding: a phone value only counts with the applicant's own dial code", () => {
+  assert.equal(isPhEtravelMobileValueCommitted("6586215099", "65", "86215099"), true);
+  assert.equal(isPhEtravelMobileValueCommitted("636586215099", "65", "86215099"), false);
+  assert.equal(isPhEtravelMobileValueCommitted("6386215099", "65", "86215099"), false);
+});
+
+test("field plan: first visit and baggage counts carry their official control names", () => {
+  const plan = buildPhEtravelFieldPlan(payload, {});
+  const byKey = new Map(plan.map((item) => [item.key, item]));
+  assert.equal(byKey.get("first_visit")?.portalName, "first_time_visit");
+  assert.equal(byKey.get("handcarry_baggage")?.portalName, "no_of_hand_carried_baggages");
+  assert.equal(byKey.get("checked_baggage")?.portalName, "no_of_checked_in_baggages");
 });
