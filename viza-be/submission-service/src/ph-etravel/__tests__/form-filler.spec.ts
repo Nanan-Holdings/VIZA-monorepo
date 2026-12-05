@@ -10,6 +10,7 @@ import {
   isPhEtravelConfirmationText,
   isPhEtravelPublicLandingText,
   isPhEtravelReviewSummaryText,
+  isPhEtravelSubmittedRecordText,
   phEtravelStructuredCustomsActionRequired,
   phEtravelSummaryExpectations,
   phEtravelSummaryMismatches,
@@ -1332,4 +1333,10 @@ test("field plan: first visit and baggage counts carry their official control na
   assert.equal(byKey.get("first_visit")?.portalName, "first_time_visit");
   assert.equal(byKey.get("handcarry_baggage")?.portalName, "no_of_hand_carried_baggages");
   assert.equal(byKey.get("checked_baggage")?.portalName, "no_of_checked_in_baggages");
+});
+
+test("submitted record: only an accepted declaration counts, not a draft", () => {
+  assert.equal(isPhEtravelSubmittedRecordText("Travel History\nFOR IMMIGRATION CLEARANCE\nView/Manage\nQRCode"), true);
+  assert.equal(isPhEtravelSubmittedRecordText("Travel History\nINCOMPLETE\nView/Manage\nDelete"), false);
+  assert.equal(isPhEtravelSubmittedRecordText("New Travel Declaration\nNo Record Found!"), false);
 });

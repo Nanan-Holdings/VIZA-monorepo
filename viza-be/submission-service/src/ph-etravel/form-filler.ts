@@ -35,6 +35,10 @@ export interface PhEtravelFormFillResult {
   submitted: boolean;
   portalText: string;
   filledFields: string[];
+  /** The trip was already submitted before this run; nothing was filled. */
+  alreadySubmitted?: boolean;
+  /** Declaration answers that differ on the submitted card (not profile fields). */
+  declarationMismatches?: string[];
 }
 
 export class PhEtravelFormFillError extends Error {
@@ -86,6 +90,71 @@ export const PH_ETRAVEL_OCCUPATION_LABELS: Record<string, string> = {
   OCC014: "Unemployed",
   OCC015: "Businessman",
 };
+
+/** The dashboard lists a declaration that eTravel already accepted. */
+export function isPhEtravelSubmittedRecordText(portalText: string): boolean {
+  return /for immigration clearance/i.test(portalText) && !/\bincomplete\b/i.test(portalText);
+}
+
+/**
+ * Open the already-submitted declaration for this trip and compare it with
+ * the answers. Profile mismatches throw so the runner repairs the eGov
+ * profile; otherwise open its QR route so the runner can read the reference.
+ * Returns null when the submitted record is for another trip.
+ */
+async function readSubmittedPhEtravelDeclaration(
+  page: Page,
+  payload: PhEtravelPortalPayload,
+  officialLabels: Record<string, string>,
+  options: { onStep?: (name: string) => Promise<void> },
+): Promise<PhEtravelFormFillResult | null> {
+  const view = await firstVisible([page.getByText(/^view\s*\/\s*manage$/i).first()]);
+  if (!view) return null;
+  await view.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+  await page.waitForFunction(
+    () => {
+      const text = document.body?.innerText ?? "";
+      return /view travel details/i.test(text) && /flight information/i.test(text) && !/loading\.\.\./i.test(text);
+    },
+    undefined,
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  await page.waitForTimeout(1_000);
+  const viewText = await page.locator("body").innerText().catch(() => "");
+  await options.onStep?.("submitted-declaration-view");
+  const flight = payload.flightNumber.replace(/\s+/g, "").toUpperCase();
+  if (!flight || !viewText.replace(/\s+/g, "").toUpperCase().includes(flight)) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    return null;
+  }
+  const mismatches = phEtravelSummaryMismatches(viewText, phEtravelSummaryExpectations(payload, officialLabels));
+  const profileMismatches = mismatches.filter((mismatch) => mismatch.profileOwned).map((mismatch) => mismatch.label);
+  if (profileMismatches.length > 0) {
+    throw new PhEtravelFormFillError(
+      `Submitted eTravel declaration shows profile details that differ from the applicant answers: ${profileMismatches.join(", ")}.`,
+      "ph_etravel_profile_mismatch",
+      profileMismatches.join(", "),
+    );
+  }
+  await page.keyboard.press("Escape").catch(() => undefined);
+  await page.waitForTimeout(500);
+  const qrLink = await firstVisible([
+    page.getByRole("link", { name: /^\s*qr\s*code/i }),
+    page.getByText(/^\s*qr\s*code\s*$/i),
+  ]);
+  if (qrLink) {
+    await qrLink.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+    await page.waitForLoadState("domcontentloaded", { timeout: 30_000 }).catch(() => undefined);
+  }
+  return {
+    reachedReview: true,
+    submitted: true,
+    portalText: viewText,
+    filledFields: [],
+    alreadySubmitted: true,
+    declarationMismatches: mismatches.filter((mismatch) => !mismatch.profileOwned).map((mismatch) => mismatch.label),
+  };
+}
 
 export interface PhEtravelSummaryExpectation {
   label: string;
@@ -1829,6 +1898,14 @@ export async function fillPhEtravelOfficialDeclaration(
   const postSignatureSemantics: PhEtravelPostSignatureSemantic[] = [];
   const hasNoAccompaniedFamily = payload.accompaniedUnder18Count === "0" &&
     payload.accompanied18PlusCount === "0";
+
+  if (
+    isPhEtravelSubmittedRecordText(portalText) &&
+    /dashboard|etravel registration|travel declaration|my travel/i.test(portalText)
+  ) {
+    const submitted = await readSubmittedPhEtravelDeclaration(page, payload, officialLabels, options);
+    if (submitted) return submitted;
+  }
 
   if (/dashboard|etravel registration|travel declaration|my travel/i.test(portalText)) {
     const newestIncompleteDraft = await firstVisible([
