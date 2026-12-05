@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FailureCard } from "../FailureCard";
+import { APPLICANT_CANCELLED_MESSAGE } from "@/lib/official-cancel-message";
 
 vi.mock("next-intl", () => ({
   useLocale: () => "zh",
@@ -128,5 +129,26 @@ describe("FailureCard", () => {
     expect(screen.queryByText(/haggstorm\.com/u)).not.toBeInTheDocument();
   });
 
+  it("shows an applicant cancel as a neutral cancel, not an official-site error", () => {
+    const { container } = render(
+      <FailureCard applicationId="a" errorMessage={APPLICANT_CANCELLED_MESSAGE} onRetry={vi.fn()} />,
+    );
 
+    expect(screen.getByText("你已取消本次提交")).toBeInTheDocument();
+    expect(screen.getByText("官网上没有提交任何内容。你的资料已保存，可以随时重新提交。")).toBeInTheDocument();
+    expect(screen.queryByText("提交没有完成")).not.toBeInTheDocument();
+    expect(screen.queryByText(/官网在填写申请时返回错误/u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/云端任务未能完成/u)).not.toBeInTheDocument();
+    expect(container.querySelector(".border-destructive\\/40")).toBeNull();
+    expect(container.querySelector(".text-destructive")).toBeNull();
+    expect(screen.getByRole("button")).toBeInTheDocument();
+  });
+
+  it("keeps the red error card for a real failure", () => {
+    const { container } = render(<FailureCard errorMessage="boom" />);
+
+    expect(screen.getByText("提交没有完成")).toBeInTheDocument();
+    expect(screen.getByText(/云端任务未能完成/u)).toBeInTheDocument();
+    expect(container.querySelector(".border-destructive\\/40")).not.toBeNull();
+  });
 });
