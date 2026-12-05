@@ -89,6 +89,29 @@ describe("bilingual schema contract", () => {
     expect(usesBilingualAnswerPair(field({ fieldName: "surname", visaType: "DS160" }))).toBe(true);
     expect(shouldSkipTranslation("surname", "张", "text")).toBe(false);
   });
+
+  it("keeps the Taiwan Chinese name in Chinese characters", () => {
+    expect(usesBilingualAnswerPair(field({ fieldName: "name_chinese", visaType: "TW_ENTRY_PERMIT" }))).toBe(false);
+    expect(shouldSkipTranslation("name_chinese", "王小明", "text")).toBe(true);
+    expect(usesBilingualAnswerPair(field({ fieldName: "name_english", visaType: "TW_ENTRY_PERMIT" }))).toBe(true);
+  });
+  it("keeps Taiwan contact-address text exactly as typed", () => {
+    for (const fieldName of [
+      "tw_contact_road",
+      "tw_contact_building_number",
+      "tw_contact_village",
+      "tw_contact_neighborhood",
+      "tw_contact_lane",
+      "tw_contact_alley",
+    ]) {
+      expect(usesBilingualAnswerPair(field({ fieldName, visaType: "TW_ENTRY_PERMIT" }))).toBe(false);
+    }
+    expect(shouldSkipTranslation("tw_contact_road", "忠孝東路一段", "text")).toBe(true);
+    expect(shouldSkipTranslation("tw_contact_road_zh", "忠孝東路一段", "text")).toBe(true);
+    expect(shouldSkipTranslation("tw_contact_building_number", "VIZA Test Hotel", "text")).toBe(true);
+    // Other address-like fields keep their bilingual behaviour.
+    expect(usesBilingualAnswerPair(field({ fieldName: "overseas_address", visaType: "TW_ENTRY_PERMIT" }))).toBe(true);
+  });
   it("expands long declaration fields into clear Chinese labels and helpers", () => {
     const normalized = normalizeBilingualFormField(field({
       fieldName: "declaration_fee_not_refunded_awareness",

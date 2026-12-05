@@ -15,9 +15,17 @@ import { POST } from "./route";
 const context = { params: Promise.resolve({ id: "application-id" }) };
 const request = () => new Request("http://localhost/api/applications/application-id/official-handoff/cancel", { method: "POST" });
 
-function setupRpc(result: { data: unknown; error: { message: string } | null }) {
+function setupRpc(
+  result: { data: unknown; error: { message: string } | null },
+  submissionResult: Record<string, unknown> = { status: "awaiting_applicant_official_submit", targetCountry: "ID" },
+) {
   const rpc = vi.fn(async () => result);
-  createAdminClient.mockReturnValue({ rpc });
+  const builder = {
+    select: vi.fn(() => builder),
+    eq: vi.fn(() => builder),
+    maybeSingle: vi.fn(async () => ({ data: { submission_result: submissionResult }, error: null })),
+  };
+  createAdminClient.mockReturnValue({ rpc, from: vi.fn(() => builder) });
   return rpc;
 }
 
@@ -34,6 +42,18 @@ describe("official submission cancel route", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ outcome: "cancelled" });
     expect(rpc).toHaveBeenCalledWith("cancel_official_applicant_submission", {
+      p_application_id: "application-id",
+      p_applicant_id: "profile-id",
+    });
+  });
+
+  it("closes a runner_job (Taiwan) handoff through the 0243 cancel RPC", async () => {
+    const rpc = setupRpc(
+      { data: [{ outcome: "cancelled", takeover_id: "t" }], error: null },
+      { status: "awaiting_applicant_official_submit", targetCountry: "TW", handoffOwner: "runner_job" },
+    );
+    expect((await POST(request(), context)).status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("cancel_official_applicant_job_handoff", {
       p_application_id: "application-id",
       p_applicant_id: "profile-id",
     });

@@ -127,10 +127,11 @@ export const DISPATCH: Record<string, RunOne> = {
   saudi_arabia: (a, j) => runSaudi(a, j),
   // RUN-JP-001: Japan paper-pack runner (paper_ready terminal, no online submit).
   japan: (a, j) => runJapan(a, j),
-  // Taiwan Online Entry Permit: canonical runner_job path. The runner owns a
-  // single continuous session, solves email/final CAPTCHA through shared
-  // providers, clicks official "確認資料", then requires official receipt
-  // evidence before reporting submitted. No payment occurs in this session.
+  // Taiwan Online Entry Permit: canonical runner_job path. The runner fills
+  // one keepAlive Browserbase session (solving only the email send-code
+  // CAPTCHA), stops with the official final CAPTCHA empty, and opens an
+  // official applicant handoff. The applicant clicks "確認資料" themselves;
+  // the handoff watcher records submitted only from the official receipt.
   taiwan: (a, j, execution) => runTaiwan(a, j, execution),
   // PH eTravel ordinary arrival: canonical runner_job is deliberately
   // preflight/recovery-first and always keeps official final Submit disabled.

@@ -3,13 +3,16 @@ import test from "node:test";
 import type { Browser, Page } from "@playwright/test";
 import {
   browserbaseSessionIdFromRef,
+  isApplicantSubmittedStage,
   openOfficialApplicantHandoff,
+  openOfficialApplicantJobHandoff,
   runOfficialHandoffWatchTick,
   type LeasedOfficialHandoff,
   type OfficialHandoffInspection,
   type OfficialHandoffRpcClient,
 } from "../index";
 import { inspectIndonesiaHandoffSnapshot, isIndonesiaLoggedOutSnapshot } from "../../indonesia/handoff";
+import { inspectTaiwanHandoffSnapshot } from "../../tw/handoff";
 
 type Call = { fn: string; args: Record<string, unknown> };
 
@@ -299,4 +302,123 @@ test("Indonesia logout detection only matches home, selection, and sign-in pages
     inspectIndonesiaHandoffSnapshot({ url: "https://evisa.imigrasi.go.id/web/visa-selection", text: "Passport/Country/Region", capturedAt: "t" }).outcome,
     "lost",
   );
+});
+
+test("job handoff open marks the result as runner_job-owned awaiting the applicant", async () => {
+  const { client, calls } = fakeClient({
+    open_official_applicant_job_handoff: [[{ opened: true, takeover_id: "t-9", expires_at: "2026-01-01T01:00:00Z" }]],
+  });
+  const opened = await openOfficialApplicantJobHandoff(client, {
+    jobId: "j-1",
+    workerId: "w",
+    applicationId: "a",
+    applicantId: "p",
+    session: { sessionId: "s", liveViewUrl: "https://live", expiresAt: "2026-01-01T01:00:00Z", readyAt: "official_final_review" },
+    stoppedResult: { status: "stopped_at_captcha", targetCountry: "TW" },
+  });
+  assert.deepEqual(opened, { takeoverId: "t-9", expiresAt: "2026-01-01T01:00:00Z" });
+  assert.equal(calls[0].fn, "open_official_applicant_job_handoff");
+  assert.equal(calls[0].args.p_job_id, "j-1");
+  const stopped = calls[0].args.p_stopped_result as Record<string, unknown>;
+  assert.equal(stopped.status, "awaiting_applicant_official_submit");
+  assert.equal(stopped.handoffOwner, "runner_job");
+  assert.equal(JSON.stringify(stopped).includes("https://live"), false);
+});
+
+test("watcher settles a runner_job handoff through the job settle RPC", async () => {
+  const { client, calls } = fakeClient({
+    lease_official_applicant_job_handoff_watch: [[leased({
+      takeover_id: "t-tw",
+      submission_queue_id: null,
+      runner_job_id: "j-1",
+      provider: "taiwan_entry_permit_live",
+      queue_status: "applicant_handoff",
+    })]],
+    settle_official_applicant_job_handoff: [[{ settled: true, handoff_status: "submitted" }]],
+  });
+  const closed = { value: false };
+  const inspection = inspectTaiwanHandoffSnapshot({
+    url: "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china/apply/success",
+    text: "申請資料已送出成功 申請案號：TW1234567890",
+    capturedAt: "2026-11-21T00:00:00Z",
+  });
+  const examined = await runOfficialHandoffWatchTick({
+    client,
+    workerId: "w",
+    inspectors: { taiwan_entry_permit_live: { inspect: async () => inspection } },
+    submittedResult: (_h, receipt) => ({ status: "submitted", officialReceipt: receipt }),
+    resolveConnectUrl: async () => "wss://connect",
+    connect: async () => fakeBrowser(closed),
+  });
+  assert.equal(examined, 1);
+  assert.equal(closed.value, true);
+  assert.equal(calls.some((call) => call.fn === "settle_official_applicant_handoff"), false);
+  const settle = calls.find((call) => call.fn === "settle_official_applicant_job_handoff");
+  assert.equal(settle?.args.p_takeover_id, "t-tw");
+  assert.equal(settle?.args.p_outcome, "submitted");
+});
+
+test("a failing job-handoff lease does not stop queue handoffs", async () => {
+  const calls: Call[] = [];
+  const client: OfficialHandoffRpcClient = {
+    rpc(fn, args) {
+      calls.push({ fn, args });
+      if (fn === "lease_official_applicant_job_handoff_watch") {
+        return Promise.resolve({ data: null, error: { message: "function does not exist" } });
+      }
+      if (fn === "lease_official_applicant_handoff_watch") return Promise.resolve({ data: [leased()], error: null });
+      return Promise.resolve({ data: [{ settled: true, handoff_status: "claimed" }], error: null });
+    },
+  };
+  const logs: string[] = [];
+  const examined = await runOfficialHandoffWatchTick({
+    client,
+    workerId: "w",
+    inspectors: { indonesia_c1_live: { inspect: async () => ({ outcome: "pending", note: "x" }) } },
+    submittedResult: () => ({}),
+    resolveConnectUrl: async () => null,
+    log: (message) => logs.push(message),
+  });
+  assert.equal(examined, 1);
+  assert.equal(calls.find((c) => c.fn === "settle_official_applicant_handoff")?.args.p_outcome, "pending");
+  assert.ok(logs.some((line) => line.includes("job handoff lease failed")));
+});
+
+test("applicant-submitted stage is recognized for queue and job handoffs", () => {
+  assert.equal(isApplicantSubmittedStage("id_c1_applicant_submitted"), true);
+  assert.equal(isApplicantSubmittedStage("applicant_submitted"), true);
+  assert.equal(isApplicantSubmittedStage("applicant_handoff"), false);
+});
+
+test("Taiwan inspector accepts only the official success page with a case number", () => {
+  const base = { capturedAt: "2026-11-21T00:00:00Z" };
+  const form = inspectTaiwanHandoffSnapshot({
+    ...base,
+    url: "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china/apply",
+    text: "驗證碼 請輸入驗證碼 確認資料",
+  });
+  assert.equal(form.outcome, "pending");
+  const offSite = inspectTaiwanHandoffSnapshot({
+    ...base,
+    url: "https://example.com/success",
+    text: "申請資料已送出成功 申請案號：TW1234567890",
+  });
+  assert.equal(offSite.outcome, "pending");
+  const done = inspectTaiwanHandoffSnapshot({
+    ...base,
+    url: "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china/apply/success",
+    text: "申請資料已送出成功 申請案號：TW1234567890",
+  });
+  assert.equal(done.outcome, "submitted");
+  if (done.outcome === "submitted") {
+    assert.equal(done.receipt.reference, "TW1234567890");
+    assert.equal(done.receipt.source, "official_portal_after_applicant_submit");
+    assert.equal(done.final, true);
+  }
+  const unpaid = inspectTaiwanHandoffSnapshot({
+    ...base,
+    url: "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china/apply/success",
+    text: "申請資料已送出成功 申請案號：TW1234567890 請於期限內繳費",
+  });
+  assert.equal(unpaid.outcome === "submitted" && unpaid.final, false);
 });

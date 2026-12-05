@@ -25,8 +25,8 @@ import {
 } from "../ceac/index.js";
 import { resumeUkApplication, normalizeUkAnswers, UkNormalizationError } from "../uk/index.js";
 import { registerUkAccount } from "../uk/register.js";
-import { writeRunnerPoolSubmissionResult, writeSubmissionResult } from "../result-writer.js";
-import type { UkSubmissionResult, TwSubmissionResult } from "../submission-result.js";
+import { writeSubmissionResult } from "../result-writer.js";
+import type { UkSubmissionResult } from "../submission-result.js";
 import { deriveUkBiometricsCountryIso3 } from "../uk/country-iso3.js";
 import { mapUkResumeResult } from "../uk/managed-result.js";
 import {
@@ -59,6 +59,8 @@ import {
   type TwOfficialTermsConsentAudit,
 } from "../tw/index.js";
 import { resolveApplicationDocumentPaths } from "../documents/resolve-application-documents.js";
+import { releaseBrowserbaseCloudSession } from "../browserbase-session.js";
+import { openOfficialApplicantJobHandoff } from "../official-handoff/index.js";
 import {
   assertTwPrepareGuard,
   TW_ACTIVE_RUNNER_JOB_STATUSES,
@@ -369,12 +371,22 @@ export interface PreparedTwEntryPermitApplication {
   cleanupDocuments: () => Promise<void>;
 }
 
+export const TW_OFFICIAL_PORTAL_URL = "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china";
+
 /**
  * Taiwan Online Entry Permit (旅居海外大陸地區人民申請來臺觀光入境許可). VIZA does
  * not create Taiwan official accounts. Every run uses a deterministic,
  * application-scoped VIZA managed inbox alias for the official email OTP.
  * The optional official-login hook is only used if the NIA page actually
  * presents a username/password login page. See src/tw/AGENTS.md.
+ *
+ * Product policy (2026-11): the applicant submits on the official site. The
+ * runner fills every field and file inside a keepAlive Browserbase session,
+ * stops with the official final CAPTCHA empty, and opens a runner_job-owned
+ * official applicant handoff (migration 0243). The applicant types the
+ * CAPTCHA and clicks "確認資料" themselves; the official-handoff watcher
+ * records the case number from the official success page. VIZA never solves
+ * that CAPTCHA or clicks that button.
  */
 export const runTwHalt: RunOne = async (applicationId, jobId, execution) => {
   const identity = requirePoolExecutionIdentity(execution, jobId, "taiwan runner");
@@ -401,7 +413,7 @@ export const runTwHalt: RunOne = async (applicationId, jobId, execution) => {
         ...applyOptions,
         headless: true,
         runId,
-        mode: "submit",
+        applicantHandoff: true,
         officialTermsConsent,
         executionContext,
         officialLoginProvider: createTwOfficialLoginProviderFromEnvironment(),
@@ -415,44 +427,57 @@ export const runTwHalt: RunOne = async (applicationId, jobId, execution) => {
     throw err;
   }
 
-  if (result.status === "ready_to_submit") {
-    throw new RetryableRunnerError("taiwan unexpectedly stopped in pre-submit mode during runner execution");
-  }
-  if (result.status === "stopped_at_captcha") {
-    throw new RetryableRunnerError(
-      "taiwan formal submission stopped before final confirmation without official receipt evidence",
-    );
-  }
-  if (result.status === "submitted") {
-    const twPayload: TwSubmissionResult & { runMetadata: typeof result.runMetadata } = {
-      country: "TW",
-      status: "submitted",
-      portalUrl: result.portalUrl,
-      pagesFilled: result.pagesFilled,
-      capturedAt: result.capturedAt,
-      submittedAt: result.submittedAt,
-      officialReceipt: result.officialReceipt,
-      runMetadata: result.runMetadata,
-      captchaSolve: {
-        telemetry: result.captchaSolve.telemetry,
-        solve: {
-          solveId: result.captchaSolve.solve.solveId,
-          durationMs: result.captchaSolve.solve.durationMs,
-          text: "[redacted]",
-          ...(result.captchaSolve.solve.userAgent ? { userAgent: result.captchaSolve.solve.userAgent } : {}),
-        },
-      },
-      captchaAutoFilled: true,
-      officialTermsConsent,
-      ...(result.caseNumber ? { caseNumber: result.caseNumber } : {}),
-    };
-    await writeRunnerPoolSubmissionResult(executionContext, twPayload, "completed");
-    return HALTED("submitted");
-  }
   if (result.status === "failed") {
     throw new RetryableRunnerError(`taiwan failed: ${result.error}`);
   }
-  throw new Error(`unexpected taiwan status: ${(result as { status: string }).status}`);
+  const handoff = result.applicantHandoff;
+  if (!handoff) {
+    // Filled but not handed over (session window too short or live view
+    // unavailable). The session was already released; nothing was submitted.
+    throw new RetryableRunnerError(
+      `taiwan official page filled but the applicant handoff was unavailable (${result.handoffUnavailableReason ?? "unknown"})`,
+    );
+  }
+
+  // The live-view URL is a bearer link: it goes only to the handoff row, never
+  // into the applicant-visible result.
+  let opened: Awaited<ReturnType<typeof openOfficialApplicantJobHandoff>> = null;
+  try {
+    executionContext.assertOwned();
+    opened = await openOfficialApplicantJobHandoff(supabase, {
+      jobId: identity.jobId,
+      workerId: executionContext.workerId,
+      applicationId,
+      applicantId: input.applicantId,
+      session: handoff,
+      stoppedResult: {
+        country: "GENERIC",
+        targetCountry: "TW",
+        provider: "taiwan_entry_permit_live",
+        officialPortalUrl: TW_OFFICIAL_PORTAL_URL,
+        handoffReadyAt: handoff.readyAt,
+        stoppedAt: "official_final_captcha",
+        pagesFilled: result.pagesFilled,
+        capturedAt: result.capturedAt,
+        repairRounds: result.repairRounds,
+        fieldAudit: result.fieldAudit,
+        runMetadata: result.runMetadata,
+        officialTermsConsent,
+      },
+    });
+  } finally {
+    // Any failure to register the handoff must not leak the kept-alive session.
+    if (!opened) await releaseBrowserbaseCloudSession(handoff.sessionId).catch(() => undefined);
+  }
+  if (!opened) {
+    throw new RetryableRunnerError(
+      "taiwan applicant handoff could not be opened; the runner lease was lost, another handoff is active, or the application changed",
+    );
+  }
+  console.log(
+    `[taiwan] handed official session to applicant job=${identity.jobId} expiresAt=${opened.expiresAt}`,
+  );
+  return HALTED("applicant_handoff");
   } finally {
     await prepared.cleanupDocuments();
   }
@@ -460,9 +485,19 @@ export const runTwHalt: RunOne = async (applicationId, jobId, execution) => {
 
 export async function prepareTwEntryPermitApplication(
   applicationId: string,
-  options: { currentJobId?: string } = {},
+  options: {
+    currentJobId?: string;
+    /**
+     * Local no-job dry run only (scripts/run-tw-pre-submit-e2e.ts): lets a
+     * test re-fill an application that was already submitted, to exercise the
+     * fill on the real site. Safe because that run never submits, never opens a
+     * handoff, and writes nothing to the database. Active jobs and open
+     * handoffs still block. The production runner never sets it.
+     */
+    localDryRunIgnoreEarlierSubmit?: boolean;
+  } = {},
 ): Promise<PreparedTwEntryPermitApplication> {
-  await assertTwPrepareIsAllowed(applicationId, options.currentJobId);
+  await assertTwPrepareIsAllowed(applicationId, options.currentJobId, options.localDryRunIgnoreEarlierSubmit === true);
   const { applicantId, profile } = await loadProfileAndApp(applicationId);
   const answerMap = buildAnswerMap(await loadRawAnswers(applicationId));
   const answers = normalizeTwAnswers({ answers: answerMap, profile });
@@ -545,7 +580,11 @@ function normalizeTwInboxDomain(domain: string): string {
   return normalized.startsWith("@") ? normalized.slice(1) : normalized;
 }
 
-async function assertTwPrepareIsAllowed(applicationId: string, currentJobId?: string): Promise<void> {
+async function assertTwPrepareIsAllowed(
+  applicationId: string,
+  currentJobId?: string,
+  localDryRunIgnoreEarlierSubmit = false,
+): Promise<void> {
   const { data, error } = await supabase
     .from("applications")
     .select("submission_result_status, submission_result")
@@ -562,10 +601,20 @@ async function assertTwPrepareIsAllowed(applicationId: string, currentJobId?: st
     .in("status", [...TW_ACTIVE_RUNNER_JOB_STATUSES]);
   if (activeJobError) throw new Error(`taiwan active-job guard lookup failed: ${activeJobError.message}`);
 
+  const { data: activeHandoffs, error: activeHandoffError } = await supabase
+    .from("takeover_session")
+    .select("id")
+    .eq("application_id", applicationId)
+    .eq("handoff_kind", "official_applicant_final_submit")
+    .in("status", ["queued", "claimed"])
+    .gt("expires_at", new Date().toISOString());
+  if (activeHandoffError) throw new Error(`taiwan active-handoff guard lookup failed: ${activeHandoffError.message}`);
+
   assertTwPrepareGuard({
     submissionResultStatus: row?.submission_result_status ?? null,
-    submissionResult: row?.submission_result ?? null,
+    submissionResult: localDryRunIgnoreEarlierSubmit ? null : row?.submission_result ?? null,
     activeRunnerJobs: ((activeRunnerJobs ?? []) as Array<{ id: string }>),
+    activeHandoffs: ((activeHandoffs ?? []) as Array<{ id: string }>),
     ...(currentJobId ? { currentJobId } : {}),
   });
 }

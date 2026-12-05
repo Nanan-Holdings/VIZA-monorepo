@@ -309,6 +309,7 @@ import {
   type OfficialReceiptEvidence,
 } from "./official-handoff/index.js";
 import { indonesiaHandoffInspector } from "./indonesia/handoff.js";
+import { taiwanHandoffInspector } from "./tw/handoff.js";
 import { vietnamHandoffInspector } from "./vietnam/handoff.js";
 import {
   hasCountryRunnerWork,
@@ -9281,6 +9282,20 @@ function officialHandoffSubmittedResult(
       ...applicantSubmit,
     };
   }
+  if (handoff.provider === "taiwan_entry_permit_live") {
+    return {
+      country: "TW",
+      status: "submitted",
+      caseNumber: receipt.reference,
+      portalUrl: receipt.portalUrl,
+      submittedAt: receipt.capturedAt,
+      provider: handoff.provider,
+      ...applicantSubmit,
+      officialReceipt: { ...receipt, caseNumber: receipt.reference },
+      // Lets the website route a reopen of this session to the runner_job RPCs (0243).
+      handoffOwner: "runner_job",
+    };
+  }
   return {
     country: "ID",
     status: "submitted",
@@ -9302,6 +9317,10 @@ async function watchOfficialApplicantHandoffs(): Promise<void> {
         indonesia_c1_live: indonesiaHandoffInspector,
         indonesia_b1_evoa_live: indonesiaHandoffInspector,
         vietnam_evisa_live: vietnamHandoffInspector,
+        // Runner-pool handoff (0243): the shared Taiwan runner fills the
+        // official page and hands it over; this sticky worker records the
+        // applicant's own official submit.
+        taiwan_entry_permit_live: taiwanHandoffInspector,
       },
       submittedResult: officialHandoffSubmittedResult,
       onSubmitted: async (handoff) => {

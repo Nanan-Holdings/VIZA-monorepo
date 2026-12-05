@@ -883,3 +883,23 @@ run; the rollup trigger is INSERT-only, so `portal_health_check_daily` keeps
 every count. The one-off shrink of the existing backlog is a separate manual
 step in `docs/infra/2026-12-04-portal-health-checks-shrink.md`. Keep
 `20261204120000_portal_health_checks_retention.sql` byte-identical.
+
+`0243_official_handoff_runner_job.sql` adds the same applicant handoff for
+shared `runner_job` pool flows (allowlisted in `official_handoff_job_provider()`;
+today only `taiwan`/`tw_entry_permit` -> `taiwan_entry_permit_live`). Handoff
+rows are owned by `takeover_session.job_id` and carry `official_provider`,
+`official_stage` (`applicant_handoff` -> `applicant_submitted`), and their own
+watch lease (`watch_locked_by`/`watch_locked_until`/`watch_checked_at`), because
+a finished job cannot be re-leased. `open_official_applicant_job_handoff`
+requires the exact live `runner_job` lease owner and only locks the job (no
+runner_job mutation, so 0149 lifecycle capabilities are not involved); the pool
+then completes the job normally. `claim_`, `lease_..._watch`, `settle_`
+(same outcomes and receipt-evidence rules as 0209/0210),
+`request_official_applicant_job_handoff_regeneration` (same 3-per-24h cap;
+enqueues one fresh job with the previous job's metadata, which carries the
+audited Taiwan official-terms consent) and `cancel_official_applicant_job_handoff`
+are separate `_job_` RPCs, so no 0209/0210 function is replaced. All are
+service_role only. Keep `20261121120000_official_handoff_runner_job.sql`
+byte-identical. Applied to production on 2026-11-21 as supabase version
+`20261121120000`; renumbered from 0213 (collided with France 0213) to 0243 on
+2026-12-05 with the SQL unchanged, so it must not be re-run.

@@ -121,8 +121,8 @@ const STATUS_META: Record<TwSubmissionStatus, {
     labelEn: "Validating",
     titleZh: "正在校验官网页面",
     titleEn: "Validating the official page",
-    bodyZh: "VIZA 正在核对必填字段、上传状态和官网错误。全部通过后才会处理验证码并点击「确认资料」。",
-    bodyEn: "VIZA is checking required fields, uploads, and official validation errors. Only after they pass will it handle CAPTCHA and click the final confirmation.",
+    bodyZh: "VIZA 正在核对必填字段、上传状态和官网错误。全部通过后会把填好的官网页面交给你，由你本人输入验证码并点击「确认资料」。",
+    bodyEn: "VIZA is checking required fields, uploads, and official validation errors. Once they pass, it hands the filled official page to you to type the verification code and click the final confirmation yourself.",
     badgeZh: "校验中",
     badgeEn: "Validating",
   },
@@ -408,12 +408,12 @@ export function TwResultCard({
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div className="space-y-1">
                 <div className="font-semibold">
-                  {isZh ? "重新执行台湾官网正式提交" : "Run the formal Taiwan submission again"}
+                  {isZh ? "重新填写台湾官网申请" : "Fill the Taiwan official form again"}
                 </div>
                 <p>
                   {isZh
-                    ? "VIZA 会创建一条单次后台任务，自动填写、处理验证码并点击官网「确认资料」。只有取得官方回执编号才会显示提交成功；不会自动付款。"
-                    : "VIZA creates one background job to fill the form, handle CAPTCHA, and click the official final confirmation. Success requires an official receipt number. Payment is never automatic."}
+                    ? "VIZA 会创建一条单次后台任务填写官网申请表，然后停在最后一步，由你本人输入验证码并点击官网「确认资料」。VIZA 不会替你提交或付款；取得官方回执编号后才会显示已提交。"
+                    : "VIZA creates one background job to fill the official form, then stops at the last step for you to type the verification code and click the official final confirmation yourself. VIZA never submits or pays for you; it shows submitted only after an official receipt number appears."}
                 </p>
               </div>
             </div>

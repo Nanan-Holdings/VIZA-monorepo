@@ -765,7 +765,7 @@ const CONFIGS: ProviderConfig[] = [
     schemaFiles: ["../agent-backend/scripts/seed-tw-entry-permit-form-fields.ts"],
     mapperFiles: ["src/country-submissions/from-records.ts", "src/tw/normalize.ts"],
     automationFiles: ["src/tw/apply.ts", "src/tw/runner.ts"],
-    notes: "Single continuous session (no persistent portal account): terms modal, delivery-location tab, application-form tab with inline email OTP verification, every field/file, shared 2captcha final CAPTCHA solve, official \"確認資料\" submit, then fail-closed official receipt capture. No payment in this session — NIA approval + payment happen later on the official site.",
+    notes: "Single continuous keepAlive Browserbase session (no persistent portal account): terms modal, delivery-location tab, application-form tab with inline email OTP verification, every field/file verified, then the run stops with the official final CAPTCHA empty and hands the live session to the applicant (official applicant handoff, migration 0243). The applicant types the CAPTCHA and clicks official \"確認資料\" themselves; the official-handoff watcher records submitted only with fail-closed official receipt capture (case number). VIZA never solves the final CAPTCHA, submits, or pays.",
   },
   {
     countryCode: "ID",

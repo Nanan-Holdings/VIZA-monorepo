@@ -23,7 +23,10 @@ region="$(jq -r '.defaultRegion' "$config")"
 app="viza-runner-${country//_/-}"
 rendered="$(mktemp --suffix=.toml)"
 trap 'rm -f "$rendered"' EXIT
+tw_browserbase="false"
+if [[ "$country" == "taiwan" ]]; then tw_browserbase="true"; fi
 sed -e "s/__APP_NAME__/$app/g" -e "s/__COUNTRY__/$country/g" -e "s/__REGION__/$region/g" \
+  -e "s/__TW_ENTRY_PERMIT_BROWSERBASE_ENABLED__/$tw_browserbase/g" \
   "$root/deploy/fly/fly.country.toml.template" > "$rendered"
 
 if ! fly apps create "$app" --org "$FLY_ORG"; then
