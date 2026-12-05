@@ -7151,7 +7151,6 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
     try {
       portalResult = await runSgacPortalSubmission(portalPayload, {
         headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-        stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
       });
     } finally {
       stopPortalHeartbeat();
@@ -7176,7 +7175,7 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
         : {
             code: "sgac_stopped_before_submit",
             message:
-              "ICA SGAC runner reached Review, but final submit was disabled by SGAC_STOP_BEFORE_SUBMIT.",
+              "ICA SGAC runner reached Review and stopped; the applicant must submit the official card.",
           },
       confirmationPdfStoragePath: pdfArtifacts[0] ?? null,
       artifacts: { screenshots: screenshotArtifacts, pdfs: pdfArtifacts, logs: portalResult.logs, traces: [] },

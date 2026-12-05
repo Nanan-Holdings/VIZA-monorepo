@@ -183,12 +183,10 @@ export async function runOne(
     const portal = await (isLongTermPassHolder
       ? runSgacLongTermPassPortalSubmission(normalizeSgacLongTermPassPortalPayload(payload), {
           headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-          stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
           executionContext: poolExecutionContext,
         })
       : runSgacPortalSubmission(normalizeSgacPortalPayload(payload), {
           headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-          stopBeforeSubmit: process.env.SGAC_STOP_BEFORE_SUBMIT === "1",
           executionContext: poolExecutionContext,
         }));
     poolExecutionContext.assertOwned();
@@ -230,6 +228,8 @@ export async function runOne(
       throw new NeedsHumanError(`sgac: ${error.message}`);
     }
     if (error instanceof SgacPortalError) {
+      // A refused answer needs the applicant; portal/network trouble can be retried.
+      if (!error.retryable) throw new NeedsHumanError(`sgac: ${error.message}`);
       throw new RetryableRunnerError(`sgac: ${error.message}`);
     }
     throw error;
