@@ -49,6 +49,14 @@ describe("Taiwan prepare duplicate-run guard", () => {
     }));
   });
 
+  it("blocks a new fill while an official applicant handoff is still open", () => {
+    assert.throws(() => assertTwPrepareGuard({
+      submissionResult: { country: "GENERIC", targetCountry: "TW", status: "awaiting_applicant_official_submit" },
+      activeRunnerJobs: [],
+      activeHandoffs: [{ id: "open-handoff" }],
+    }), (error) => error instanceof TwDuplicateRunError && /handoff is still open/.test(error.message));
+  });
+
   it("always blocks an already submitted Taiwan result", () => {
     assert.throws(() => assertTwPrepareGuard({
       submissionResultStatus: "completed",

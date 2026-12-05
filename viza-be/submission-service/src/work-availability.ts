@@ -159,7 +159,16 @@ export async function hasIndonesiaWorkerWork(): Promise<boolean> {
     .select("id", { count: "exact", head: true })
     .in("status", ["id_c1_applicant_handoff", "id_b1_evoa_applicant_handoff"]);
   if (handoffError) throw new Error(`Indonesia handoff work check: ${handoffError.message}`);
-  return (handoffCount ?? 0) > 0;
+  if ((handoffCount ?? 0) > 0) return true;
+  // Runner-pool handoffs (0243, Taiwan) are watched by this worker too.
+  const { count: jobHandoffCount, error: jobHandoffError } = await supabase
+    .from("takeover_session")
+    .select("id", { count: "exact", head: true })
+    .eq("handoff_kind", "official_applicant_final_submit")
+    .not("job_id", "is", null)
+    .in("status", ["queued", "claimed"]);
+  if (jobHandoffError) throw new Error(`runner-pool handoff work check: ${jobHandoffError.message}`);
+  return (jobHandoffCount ?? 0) > 0;
 }
 
 export async function hasLegacyWorkerWork(

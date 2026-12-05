@@ -976,10 +976,13 @@ and must fail closed; callers must not perform a direct table settlement.
   stop before final submit unless run with `--submit` and real applicant data.
 - `src/tw/**`: Taiwan Online Entry Permit (`TW_ENTRY_PERMIT`) — real
   DOM-name-attribute-driven fill of the coa.immigration.gov.tw application
-  (no persistent portal account, single continuous session), best-effort
-  CAPTCHA auto-fill via the shared `src/captcha/two-captcha.ts` client, and a
-  hard stop before the real "確認資料" submit button (a genuine POST to the
-  National Immigration Agency — never clicked by automation). See
+  (no persistent portal account, single continuous keepAlive Browserbase
+  session), email send-code CAPTCHA via the shared `src/captcha` client, and a
+  hard stop with the final CAPTCHA empty before the real "確認資料" submit (a
+  genuine POST to the National Immigration Agency — never clicked by
+  automation). The filled session is handed to the applicant through the
+  runner_job official applicant handoff (migration 0243); `src/tw/handoff.ts`
+  lets the official-handoff watcher record their own submit. See
   `docs/tw-entry-permit-auto-submit-plan.md` for the full live-verification
   trail. Supersedes an earlier, unrelated `src/tw-entry-permit/` scaffold
   (Singapore-resident-only, placeholder-draft filler, 2captcha-solved final
@@ -1154,7 +1157,7 @@ and must fail closed; callers must not perform a direct table settlement.
 | Philippines eTravel | Live dispatch scaffold + 72-hour scheduling | Dry-run validates `PH_ETRAVEL_ARRIVAL_CARD`; live worker dispatches to `https://etravel.gov.ph`, defaults to stop-before-submit, stores portal block/error evidence, and must not mark success without official QR/reference evidence. |
 | Vietnam Pre-Arrival | Live dispatch scaffold + 72-hour scheduling | Dry-run validates `VN_PREARRIVAL_DECLARATION`; live worker dispatches to `https://prearrival.immigration.gov.vn/`, records portal mismatch/error evidence, and must not mark success without official QR/reference evidence. |
 | Korea e-Arrival Card | Live dispatch gated + KST scheduling | Dry-run validates `KR_E_ARRIVAL_CARD`; the shared pool injects only a VIZA-managed inbox alias, the pre-submit QA always stops before the official final action, and live success requires both an official confirmation page and issue number before PDF evidence is persisted. |
-| Taiwan Online Entry Permit | `runner_job` dispatch, DOM-verified fill | `TW_ENTRY_PERMIT` fills every field via confirmed-live DOM `name` attributes (see `src/tw/**`), uploads required supporting documents, best-effort auto-fills the CAPTCHA, and halts before the real "確認資料" submit POST — never clicks it. No persistent account; single continuous session with inline email-OTP verification. |
+| Taiwan Online Entry Permit | `runner_job` dispatch, DOM-verified fill | `TW_ENTRY_PERMIT` fills every field via confirmed-live DOM `name` attributes (see `src/tw/**`), uploads required supporting documents, leaves the final CAPTCHA empty, and halts before the real "確認資料" submit POST — never clicks it; the live session is handed to the applicant (migration 0243). No persistent account; single continuous session with inline email-OTP verification. |
 | UK Standard Visitor | Application-scoped assisted handoff | Pre-auth registration is explicitly gated; the bound resume runner fills only verified answer bindings, stops before declaration/legal acknowledgement or payment, and records needs-attention checkpoints. UK radio-fill timing may include only a fixed diagnostic code; never expose raw portal errors, labels, answers, or URLs. No real-portal completion is claimed without terminal evidence. |
 | India/Sri Lanka/Cambodia/Laos/South Africa | Smoke/scaffold | Use per-country smoke scripts and status docs before promoting. |
 | Italy/Egypt/Indonesia/Japan/Canada | Recon/docs or document renderer scope | Requires official-form recon and schema/runner acceptance before queue enablement. |

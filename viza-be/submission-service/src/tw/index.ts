@@ -108,13 +108,13 @@ export {
 
 export {
   collectTwOfficialValidationIssues,
-  runTwRepairSubmissionLoop,
+  runTwRepairLoop,
   type TwOfficialValidationIssue,
   type TwRepairFailure,
   type TwRepairFailureCategory,
   type TwRepairOperation,
   type TwRepairPlanItem,
-  type TwRepairSubmissionResult,
+  type TwRepairReadyResult,
 } from "./repair-loop";
 
 export {
@@ -126,18 +126,18 @@ export {
 
 export {
   TW_CAPTCHA_BOUNDARY,
-  clickTwFinalSubmit,
+  assertTwFinalCaptchaLeftForApplicant,
   getTwCaptchaMaxAttempts,
   getTwCaptchaTimeoutMs,
-  solveAndFillTwCaptchaOnce,
-  solveTwCaptchaAndSubmitOnce,
-  solveTwCaptchaAndSubmitWithRetry,
-  solveTwCaptchaForSubmitWithRetry,
-  type TwCaptchaClickSubmitOutcome,
-  type TwCaptchaFillOutcome,
-  type TwCaptchaSubmitOutcome,
   type TwCaptchaSolveWithTelemetry,
 } from "./captcha";
+
+export {
+  inspectTaiwanHandoffPage,
+  inspectTaiwanHandoffSnapshot,
+  taiwanHandoffInspector,
+  type TaiwanHandoffSnapshot,
+} from "./handoff";
 
 export {
   tryCaptureTwScreenshot,

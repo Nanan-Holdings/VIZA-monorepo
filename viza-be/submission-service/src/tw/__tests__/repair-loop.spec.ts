@@ -3,7 +3,7 @@ import { after, before, describe, it } from "node:test";
 import { chromium, type Browser, type Page } from "@playwright/test";
 
 import {
-  runTwRepairSubmissionLoop,
+  runTwRepairLoop,
   type TwOfficialValidationIssue,
   type TwRepairOperation,
 } from "../repair-loop";
@@ -13,8 +13,7 @@ import {
   TwOfficialValidationError,
   TwUnexpectedPageError,
 } from "../errors";
-import type { TwCaptchaSolveWithTelemetry } from "../captcha";
-import type { TwOfficialReceiptEvidence } from "../receipt";
+import { twFillByNameStrict } from "../fillers";
 
 let browser: Browser;
 
@@ -41,118 +40,77 @@ function operation(
   return { fieldKey, controlName, kind, run };
 }
 
-function captchaSolve(attempt: number): TwCaptchaSolveWithTelemetry {
-  return {
-    solve: { text: "ABCD", solveId: `solve-${attempt}`, durationMs: 10 },
-    telemetry: [{ solveId: `solve-${attempt}`, durationMs: 10, attempt, outcome: "solved" }],
-  };
-}
-
-function receipt(caseNumber: string): TwOfficialReceiptEvidence {
-  return {
-    source: "official_success_page_with_application_number",
-    capturedAt: new Date().toISOString(),
-    portalUrl: "https://coa.immigration.gov.tw/coa-frontend/overseas-foreign-china/apply",
-    caseNumber,
-  };
-}
-
-describe("Taiwan same-session repair submission loop", () => {
-  it("submits directly when the first full pass is valid and receipt appears", async () => {
+describe("Taiwan same-session repair loop (stops for the applicant)", () => {
+  it("is ready for the applicant after one valid pass and never submits", async () => {
     const page = await newPage();
     const calls: string[] = [];
     try {
-      const result = await runTwRepairSubmissionLoop({
+      const result = await runTwRepairLoop({
         page,
         operations: [operation("name_chinese", "traveller.chineseName", async () => { calls.push("name"); })],
         validate: async () => [],
-        submit: async () => { calls.push("submit"); return captchaSolve(1); },
-        readReceipt: async () => receipt("TW12345678"),
+        assertReadyForApplicant: async () => { calls.push("ready-check"); },
       });
-      assert.equal(result.status, "submitted");
-      assert.equal(result.receipt.caseNumber, "TW12345678");
-      assert.deepEqual(calls, ["name", "submit"]);
+      assert.equal(result.status, "ready_for_applicant");
+      assert.equal(result.rounds, 1);
+      assert.deepEqual(calls, ["name", "ready-check"]);
     } finally {
       await page.close();
     }
   });
 
-  it("pre-submit mode prepares CAPTCHA and never clicks final submit", async () => {
-    const page = await newPage();
-    const calls: string[] = [];
-    try {
-      const result = await runTwRepairSubmissionLoop({
-        page,
-        mode: "pre_submit",
-        operations: [operation("name_chinese", "traveller.chineseName", async () => { calls.push("name"); })],
-        validate: async () => [],
-        prepareSubmit: async () => { calls.push("prepare-submit"); return captchaSolve(1); },
-        submit: async () => { calls.push("submit"); return captchaSolve(99); },
-        readReceipt: async () => receipt("TW-SHOULD-NOT-READ"),
-      });
-      assert.equal(result.status, "ready_to_submit");
-      assert.deepEqual(calls, ["name", "prepare-submit"]);
-    } finally {
-      await page.close();
-    }
-  });
-
-  it("revalidates after CAPTCHA preparation and repairs before declaring ready", async () => {
+  it("does not run the ready check while validation issues remain", async () => {
     const page = await newPage();
     let runs = 0;
-    let prepares = 0;
+    let readyChecks = 0;
     try {
-      const result = await runTwRepairSubmissionLoop({
+      const result = await runTwRepairLoop({
         page,
-        mode: "pre_submit",
         operations: [operation("kin_father_name", "kinships[0].chineseName", async () => { runs += 1; })],
         validate: async () =>
-          prepares === 1 && runs === 1
-            ? [{
-                fieldKey: "kin_father_name",
-                controlName: "kinships[0].chineseName",
-                errorType: "official_required",
-              }]
+          runs === 1
+            ? [{ fieldKey: "kin_father_name", controlName: "kinships[0].chineseName", errorType: "official_required" }]
             : [],
-        prepareSubmit: async () => {
-          prepares += 1;
-          return captchaSolve(prepares);
-        },
-        submit: async () => captchaSolve(99),
-        readReceipt: async () => null,
+        assertReadyForApplicant: async () => { readyChecks += 1; },
       });
-
-      assert.equal(result.status, "ready_to_submit");
+      assert.equal(result.status, "ready_for_applicant");
       assert.equal(result.rounds, 2);
       assert.equal(runs, 2);
-      assert.equal(prepares, 2);
+      assert.equal(readyChecks, 1);
     } finally {
       await page.close();
     }
   });
 
-  it("fails closed on an official format error discovered after CAPTCHA preparation", async () => {
+  it("ignores the empty final CAPTCHA as a validation issue", async () => {
     const page = await newPage();
-    let prepared = false;
+    try {
+      const result = await runTwRepairLoop({
+        page,
+        operations: [operation("name_chinese", "traveller.chineseName", async () => undefined)],
+        validate: async (): Promise<TwOfficialValidationIssue[]> => [{ errorType: "captcha" }],
+        assertReadyForApplicant: async () => undefined,
+      });
+      assert.equal(result.status, "ready_for_applicant");
+      assert.equal(result.rounds, 1);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("fails closed on an official format error", async () => {
+    const page = await newPage();
     try {
       await assert.rejects(
-        () => runTwRepairSubmissionLoop({
+        () => runTwRepairLoop({
           page,
-          mode: "pre_submit",
           operations: [operation("company_name", "careersInformations[0].unitTitle", async () => undefined)],
-          validate: async () => prepared
-            ? [{
-                fieldKey: "company_name",
-                controlName: "careersInformations[0].unitTitle",
-                errorType: "official_invalid",
-              }]
-            : [],
-          prepareSubmit: async () => {
-            prepared = true;
-            return captchaSolve(1);
-          },
-          submit: async () => captchaSolve(99),
-          readReceipt: async () => null,
+          validate: async () => [{
+            fieldKey: "company_name",
+            controlName: "careersInformations[0].unitTitle",
+            errorType: "official_invalid",
+          }],
+          assertReadyForApplicant: async () => undefined,
         }),
         (error) => error instanceof TwOfficialValidationError && error.validationKeys.includes("company_name"),
       );
@@ -161,12 +119,12 @@ describe("Taiwan same-session repair submission loop", () => {
     }
   });
 
-  it("continues after a missing control, repairs it, and succeeds on the second submit path", async () => {
+  it("continues after a missing control and repairs it", async () => {
     const page = await newPage();
     let first = true;
     const calls: string[] = [];
     try {
-      const result = await runTwRepairSubmissionLoop({
+      const result = await runTwRepairLoop({
         page,
         operations: [
           operation("name_chinese", "traveller.chineseName", async () => {
@@ -181,13 +139,10 @@ describe("Taiwan same-session repair submission loop", () => {
           operation("passport_number", "traveller.passportNo", async () => { calls.push("passport"); }),
         ],
         validate: async () => [],
-        submit: async () => { calls.push("submit"); return captchaSolve(1); },
-        readReceipt: async () => receipt("TW87654321"),
+        assertReadyForApplicant: async () => { calls.push("ready-check"); },
       });
-      assert.equal(result.status, "submitted");
       assert.equal(result.rounds, 2);
-      assert.equal(result.receipt.caseNumber, "TW87654321");
-      assert.deepEqual(calls, ["name", "passport", "name", "submit"]);
+      assert.deepEqual(calls, ["name", "passport", "name", "ready-check"]);
     } finally {
       await page.close();
     }
@@ -198,7 +153,7 @@ describe("Taiwan same-session repair submission loop", () => {
     let ready = false;
     let runs = 0;
     try {
-      const result = await runTwRepairSubmissionLoop({
+      const result = await runTwRepairLoop({
         page,
         operations: [operation("embassy_office", "overseaOfficeId", async () => {
           runs += 1;
@@ -210,8 +165,7 @@ describe("Taiwan same-session repair submission loop", () => {
           }
         }, "select")],
         validate: async () => [],
-        submit: async () => captchaSolve(1),
-        readReceipt: async () => receipt("TW11112222"),
+        assertReadyForApplicant: async () => undefined,
       });
       assert.equal(result.rounds, 2);
       assert.equal(runs, 2);
@@ -224,7 +178,7 @@ describe("Taiwan same-session repair submission loop", () => {
     const page = await newPage();
     let runs = 0;
     try {
-      const result = await runTwRepairSubmissionLoop({
+      const result = await runTwRepairLoop({
         page,
         operations: [operation("photo", "documents[0].attachs[0]", async () => {
           runs += 1;
@@ -235,8 +189,7 @@ describe("Taiwan same-session repair submission loop", () => {
           }
         }, "file")],
         validate: async () => [],
-        submit: async () => captchaSolve(1),
-        readReceipt: async () => receipt("TW22223333"),
+        assertReadyForApplicant: async () => undefined,
       });
       assert.equal(result.rounds, 2);
       assert.equal(runs, 2);
@@ -245,59 +198,37 @@ describe("Taiwan same-session repair submission loop", () => {
     }
   });
 
-  it("re-submits with a refreshed CAPTCHA when official validation reports CAPTCHA", async () => {
-    const page = await newPage();
-    let submits = 0;
-    try {
-      const result = await runTwRepairSubmissionLoop({
-        page,
-        operations: [operation("name_chinese", "traveller.chineseName", async () => undefined)],
-        validate: async (): Promise<TwOfficialValidationIssue[]> => submits === 1 ? [{ errorType: "captcha" }] : [],
-        submit: async () => {
-          submits += 1;
-          return captchaSolve(submits);
-        },
-        readReceipt: async () => submits >= 2 ? receipt("TW33334444") : null,
-      });
-      assert.equal(result.status, "submitted");
-      assert.equal(result.receipt.caseNumber, "TW33334444");
-      assert.equal(submits, 2);
-    } finally {
-      await page.close();
-    }
-  });
-
-  it("fails after three repair rounds without a receipt", async () => {
+  it("propagates a failed ready check (final CAPTCHA missing or filled)", async () => {
     const page = await newPage();
     try {
       await assert.rejects(
-        () => runTwRepairSubmissionLoop({
+        () => runTwRepairLoop({
           page,
           operations: [operation("name_chinese", "traveller.chineseName", async () => undefined)],
-          validate: async () => [{ fieldKey: "name_chinese", controlName: "traveller.chineseName", errorType: "official_required" }],
-          submit: async () => captchaSolve(1),
-          readReceipt: async () => null,
-          maxRounds: 3,
+          validate: async () => [],
+          assertReadyForApplicant: async () => {
+            throw new TwUnexpectedPageError("Taiwan official final CAPTCHA input is not empty");
+          },
         }),
-        (error) => error instanceof TwUnexpectedPageError && /exhausted/.test(error.message),
+        (error) => error instanceof TwUnexpectedPageError && /not empty/.test(error.message),
       );
     } finally {
       await page.close();
     }
   });
 
-  it("fails closed on unknown post-submit state with no receipt and no validation errors", async () => {
+  it("fails after three repair rounds that never become ready", async () => {
     const page = await newPage();
     try {
       await assert.rejects(
-        () => runTwRepairSubmissionLoop({
+        () => runTwRepairLoop({
           page,
           operations: [operation("name_chinese", "traveller.chineseName", async () => undefined)],
-          validate: async () => [],
-          submit: async () => captchaSolve(1),
-          readReceipt: async () => null,
+          validate: async () => [{ fieldKey: "name_chinese", controlName: "traveller.chineseName", errorType: "official_required" }],
+          assertReadyForApplicant: async () => undefined,
+          maxRounds: 3,
         }),
-        (error) => error instanceof TwUnexpectedPageError && /neither official receipt/.test(error.message),
+        (error) => error instanceof TwUnexpectedPageError && /exhausted/.test(error.message),
       );
     } finally {
       await page.close();
@@ -308,7 +239,7 @@ describe("Taiwan same-session repair submission loop", () => {
     const page = await newPage();
     try {
       await assert.rejects(
-        () => runTwRepairSubmissionLoop({
+        () => runTwRepairLoop({
           page,
           operations: [
             operation("name_chinese", "traveller.chineseName", async () => {
@@ -323,11 +254,40 @@ describe("Taiwan same-session repair submission loop", () => {
             }, "file"),
           ],
           validate: async () => [],
-          submit: async () => captchaSolve(1),
-          readReceipt: async () => null,
+          assertReadyForApplicant: async () => undefined,
         }),
         (error) => error instanceof TwUnexpectedPageError && /integrity-fatal/.test(error.message),
       );
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("stops at once when a value is longer than the official input allows", async () => {
+    const page = await browser.newPage();
+    let runs = 0;
+    try {
+      await page.setContent("<!doctype html><form><input name='traveller.road' maxlength='20'></form>");
+      await assert.rejects(
+        () => runTwRepairLoop({
+          page,
+          operations: [
+            operation("tw_contact_road", "traveller.road", async () => {
+              runs += 1;
+              await twFillByNameStrict(page, "tw_contact_road", "traveller.road", "Section 1, Zhongxiao East Road", []);
+            }),
+          ],
+          validate: async () => [],
+          assertReadyForApplicant: async () => undefined,
+        }),
+        (error) =>
+          error instanceof TwUnexpectedPageError &&
+          /integrity-fatal/.test(error.message) &&
+          /tw_contact_road:traveller\.road:exceeds_official_limit/.test(error.message) &&
+          !/Zhongxiao/.test(JSON.stringify(error)),
+      );
+      assert.equal(runs, 1);
+      assert.equal(await page.inputValue("input[name='traveller.road']"), "");
     } finally {
       await page.close();
     }

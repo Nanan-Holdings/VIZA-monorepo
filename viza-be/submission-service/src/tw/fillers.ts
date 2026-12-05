@@ -157,13 +157,23 @@ export async function twFillByNameStrict(
     return;
   }
   const input = await requireVisibleControl(scope, name, fieldName, "text");
+  // The browser silently truncates input past `maxlength`, which used to show
+  // up only as a value mismatch on every repair round. Fail clearly instead;
+  // lengths only, never the applicant's value.
+  const maxLength = Number.parseInt((await input.getAttribute("maxlength", { timeout: SHORT_TIMEOUT }).catch(() => null)) ?? "", 10);
+  if (maxLength > 0 && value.length > maxLength) {
+    throw new TwFieldVerificationError(fieldName, `value exceeds official input limit (${value.length} > ${maxLength} characters)`, {
+      url: rootPage(scope).url(),
+      details: { controlName: name, kind: "text", valueLength: value.length, maxLength },
+    });
+  }
   await input.fill(value, { timeout: SHORT_TIMEOUT });
   await settle(rootPage(scope));
   const actual = await input.inputValue({ timeout: SHORT_TIMEOUT }).catch(() => "");
   if (actual !== value) {
     throw new TwFieldVerificationError(fieldName, "actual text value does not match normalized VIZA value", {
       url: rootPage(scope).url(),
-      details: { controlName: name, kind: "text" },
+      details: { controlName: name, kind: "text", valueLength: value.length, actualLength: actual.length },
     });
   }
   pushMatched(audit, { fieldName, controlName: name, kind: "text", required });

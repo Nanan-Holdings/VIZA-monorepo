@@ -11,12 +11,14 @@ import {
   type CaptchaSolveResult,
   type CaptchaSolveTelemetry,
 } from "../captcha";
+import { TwUnexpectedPageError } from "./errors";
 
 export const TW_CAPTCHA_BOUNDARY = {
   imageSelector: 'img.captcha[alt="驗證碼"]',
   inputSelector: "input#captchaToken, input[name='captchaToken']",
   imagePath: "/coa-frontend/captcha",
   inputPlaceholder: "請輸入驗證碼",
+  /** Official final-confirmation button. Only the applicant clicks it. */
   submitButtonText: "確認資料",
 } as const;
 
@@ -27,22 +29,6 @@ export const TW_EMAIL_CAPTCHA_BOUNDARY = {
   sendButtonText: "寄送驗證碼",
   otpVerifyButtonText: "驗證",
 } as const;
-
-export type TwCaptchaSubmitOutcome =
-  | { status: "submitted"; solve: CaptchaSolveResult }
-  | { status: "wrong_answer"; solve: CaptchaSolveResult; validationHint: string }
-  | { status: "no_captcha" }
-  | { status: "failed"; reason: string };
-
-export type TwCaptchaFillOutcome =
-  | { status: "filled"; solve: CaptchaSolveResult }
-  | { status: "no_captcha" }
-  | { status: "failed"; reason: string };
-
-export type TwCaptchaClickSubmitOutcome =
-  | { status: "submitted" }
-  | { status: "wrong_answer"; validationHint: string }
-  | { status: "failed"; reason: string };
 
 export type TwEmailCaptchaSendOutcome =
   | { status: "sent"; solve?: CaptchaSolveResult; image?: TwCaptchaImageDiagnostic }
@@ -333,185 +319,40 @@ export async function solveTwEmailCaptchaAndSendCodeOnce(
   return { status: "sent", solve, image: image?.diagnostic };
 }
 
-export async function solveTwCaptchaAndSubmitOnce(
-  page: Page,
-  timeoutMs?: number,
-  beforeFinalSubmit?: () => void,
-): Promise<TwCaptchaSubmitOutcome> {
-  const fillOutcome = await solveAndFillTwCaptchaOnce(page, timeoutMs);
-  if (fillOutcome.status !== "filled") return fillOutcome;
-
-  const submitOutcome = await clickTwFinalSubmit(page, beforeFinalSubmit);
-  if (submitOutcome.status === "submitted") {
-    return { status: "submitted", solve: fillOutcome.solve };
-  }
-  if (submitOutcome.status === "wrong_answer") {
-    return { status: "wrong_answer", solve: fillOutcome.solve, validationHint: submitOutcome.validationHint };
-  }
-  return submitOutcome;
-}
-
-export async function solveAndFillTwCaptchaOnce(
-  page: Page,
-  timeoutMs?: number,
-): Promise<TwCaptchaFillOutcome> {
-  const captchaImage = page.locator(TW_CAPTCHA_BOUNDARY.imageSelector).first();
-  if ((await captchaImage.count().catch(() => 0)) === 0) {
-    return { status: "no_captcha" };
-  }
-
-  const image = await captureVisibleTwCaptcha(captchaImage, "Taiwan CAPTCHA");
-  if (typeof image === "string") return { status: "failed", reason: image };
-
-  let solve: CaptchaSolveResult;
-  try {
-    solve = await solveImageCaptcha(image.buffer, getTwCaptchaTimeoutMs(timeoutMs), {
-      case: true,
-      minLength: 4,
-      maxLength: 8,
-      comment: "Taiwan NIA entry permit CAPTCHA",
+/**
+ * Product policy (2026-11): the applicant solves the official final CAPTCHA
+ * and clicks the official "確認資料" button themselves, inside the live
+ * session VIZA hands over. VIZA never solves, fills, refreshes, or submits the
+ * final CAPTCHA. This only confirms the final CAPTCHA is on the page and still
+ * empty, so the handed-over page is the official final-confirmation step.
+ */
+export async function assertTwFinalCaptchaLeftForApplicant(page: Page): Promise<void> {
+  const image = page.locator(TW_CAPTCHA_BOUNDARY.imageSelector).first();
+  const visible = await image
+    .waitFor({ state: "visible", timeout: 15_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!visible || !(await isTwCaptchaBoundaryVisible(page))) {
+    throw new TwUnexpectedPageError("Taiwan official final CAPTCHA is not visible; the page is not ready for the applicant", {
+      url: page.url(),
     });
-  } catch (err) {
-    return {
-      status: "failed",
-      reason: `2captcha solve failed: ${err instanceof Error ? err.message : String(err)}`,
-    };
   }
-
   const input = page.locator(TW_CAPTCHA_BOUNDARY.inputSelector).first();
   if ((await input.count().catch(() => 0)) === 0) {
-    return { status: "failed", reason: "Taiwan CAPTCHA input not found" };
+    throw new TwUnexpectedPageError("Taiwan official final CAPTCHA input not found", { url: page.url() });
   }
-  await input.fill(solve.text.trim(), { timeout: 10_000 });
-
-  return { status: "filled", solve };
-}
-
-export async function clickTwFinalSubmit(
-  page: Page,
-  beforeFinalSubmit?: () => void,
-): Promise<TwCaptchaClickSubmitOutcome> {
-  const submit = page
-    .getByRole("button", { name: TW_CAPTCHA_BOUNDARY.submitButtonText, exact: false })
-    .or(page.locator("form#traveller-apply-form button[type='submit'], button[type='submit']"))
-    .first();
-  if ((await submit.count().catch(() => 0)) === 0) {
-    return { status: "failed", reason: "Taiwan final submit button not found after CAPTCHA fill" };
+  const value = await input.inputValue({ timeout: 5_000 }).catch(() => null);
+  if (value === null || value.trim() !== "") {
+    throw new TwUnexpectedPageError("Taiwan official final CAPTCHA input is not empty; VIZA must leave it for the applicant", {
+      url: page.url(),
+    });
   }
-
-  beforeFinalSubmit?.();
-  await Promise.all([
-    page.waitForLoadState("domcontentloaded", { timeout: 45_000 }).catch(() => undefined),
-    submit.click({ timeout: 10_000 }),
-  ]);
-  await page.waitForTimeout(2_000);
-
-  if ((await isTwCaptchaBoundaryVisible(page))) {
-    const validationHint = await readTwValidationHint(page);
-    return {
-      status: "wrong_answer",
-      validationHint: validationHint || "Taiwan CAPTCHA boundary remained visible after submit",
-    };
-  }
-
-  return { status: "submitted" };
-}
-
-export async function solveTwCaptchaForSubmitWithRetry(
-  page: Page,
-  options: { timeoutMs?: number; maxAttempts?: number } = {},
-): Promise<TwCaptchaSolveWithTelemetry> {
-  const telemetry: CaptchaSolveTelemetry[] = [];
-  const maxAttempts = getTwCaptchaMaxAttempts(options.maxAttempts);
-  let lastOutcome: TwCaptchaFillOutcome | null = null;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const outcome = await solveAndFillTwCaptchaOnce(page, options.timeoutMs);
-    lastOutcome = outcome;
-
-    if (outcome.status === "filled") {
-      telemetry.push({
-        solveId: outcome.solve.solveId,
-        durationMs: outcome.solve.durationMs,
-        attempt,
-        outcome: "solved",
-      });
-      return { solve: outcome.solve, telemetry };
-    }
-
-    telemetry.push({ solveId: "", durationMs: 0, attempt, outcome: "failed" });
-    if (attempt < maxAttempts) {
-      await refreshTwCaptcha(page);
-      continue;
-    }
-  }
-
-  const detail = lastOutcome?.status === "failed" ? lastOutcome.reason : lastOutcome?.status ?? "unknown";
-  throw new Error(`Taiwan CAPTCHA solve/fill failed after ${maxAttempts} attempt(s): ${detail}`);
-}
-
-export async function solveTwCaptchaAndSubmitWithRetry(
-  page: Page,
-  options: { timeoutMs?: number; maxAttempts?: number; beforeFinalSubmit?: () => void } = {},
-): Promise<TwCaptchaSolveWithTelemetry> {
-  const telemetry: CaptchaSolveTelemetry[] = [];
-  const maxAttempts = getTwCaptchaMaxAttempts(options.maxAttempts);
-  let lastOutcome: TwCaptchaSubmitOutcome | null = null;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const outcome = await solveTwCaptchaAndSubmitOnce(page, options.timeoutMs, options.beforeFinalSubmit);
-    lastOutcome = outcome;
-
-    if (outcome.status === "submitted") {
-      telemetry.push({
-        solveId: outcome.solve.solveId,
-        durationMs: outcome.solve.durationMs,
-        attempt,
-        outcome: "solved",
-      });
-      return { solve: outcome.solve, telemetry };
-    }
-
-    if (outcome.status === "wrong_answer") {
-      telemetry.push({
-        solveId: outcome.solve.solveId,
-        durationMs: outcome.solve.durationMs,
-        attempt,
-        outcome: "wrong_answer_retry",
-      });
-      await reportBadCaptcha(outcome.solve.solveId).catch(() => undefined);
-      if (attempt < maxAttempts) {
-        await refreshTwCaptcha(page);
-        continue;
-      }
-    } else {
-      telemetry.push({ solveId: "", durationMs: 0, attempt, outcome: "failed" });
-    }
-
-    break;
-  }
-
-  const detail =
-    lastOutcome?.status === "failed" ? lastOutcome.reason :
-    lastOutcome?.status === "wrong_answer" ? lastOutcome.validationHint :
-    lastOutcome?.status ?? "unknown";
-  throw new Error(`Taiwan CAPTCHA solve/submit failed after ${maxAttempts} attempt(s): ${detail}`);
 }
 
 async function isTwCaptchaBoundaryVisible(page: Page): Promise<boolean> {
   return (await page.locator(TW_CAPTCHA_BOUNDARY.imageSelector).first().isVisible().catch(() => false)) ||
     (await page.locator(TW_CAPTCHA_BOUNDARY.inputSelector).first().isVisible().catch(() => false)) ||
     (await page.getByText("換下一組", { exact: false }).first().isVisible().catch(() => false));
-}
-
-async function refreshTwCaptcha(page: Page): Promise<void> {
-  const refresh = page.locator("a.reload-captcha").or(page.getByText("換下一組", { exact: false })).first();
-  if (await refresh.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    await refresh.click({ timeout: 5_000 }).catch(() => undefined);
-  }
-  const input = page.locator(TW_CAPTCHA_BOUNDARY.inputSelector).first();
-  await input.fill("", { timeout: 3_000 }).catch(() => undefined);
-  await page.waitForTimeout(1_000);
 }
 
 async function refreshTwEmailCaptcha(
