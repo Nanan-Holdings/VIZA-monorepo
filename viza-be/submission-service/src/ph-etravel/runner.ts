@@ -373,6 +373,23 @@ async function bodyText(page: Page): Promise<string> {
   return page.locator("body").innerText({ timeout: 10_000 }).catch(() => "");
 }
 
+/**
+ * The public eTravel landing now renders the same Travel Registration chooser
+ * as the signed-in dashboard, so its text alone cannot tell the two apart.
+ * A visible "Sign in" control without a visible "Logout" means the session is
+ * gone and nothing on the page can be submitted.
+ */
+async function isPhEtravelSignedOutPage(page: Page): Promise<boolean> {
+  const visible = (pattern: RegExp) =>
+    page.locator("a, button, [role='button'], [role='menuitem']")
+      .filter({ hasText: pattern })
+      .first()
+      .isVisible()
+      .catch(() => false);
+  const [signIn, logout] = await Promise.all([visible(/^\s*sign\s*in\s*$/i), visible(/^\s*log\s*out\s*$/i)]);
+  return signIn && !logout;
+}
+
 async function firstSuccessful<T>(promises: Array<Promise<T>>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     let pending = promises.length;
@@ -2561,7 +2578,7 @@ async function runPhEtravelPortalSubmissionWithBrowser(
       }
     }
     let authenticatedText = await bodyText(page);
-    if (isPhEtravelPublicLandingText(authenticatedText)) {
+    if (isPhEtravelPublicLandingText(authenticatedText) || await isPhEtravelSignedOutPage(page)) {
       logs.push("ph_etravel_post_auth_landing_detected_retrying_login");
       await reachAuthenticatedPhEtravelSession(
         page,
@@ -2584,9 +2601,7 @@ async function runPhEtravelPortalSubmissionWithBrowser(
       );
     }
     screenshots.push(await saveScreenshot(page, "after-auth", logs));
-    let formResult;
-    try {
-      formResult = await fillPhEtravelOfficialDeclaration(page, payload, {
+    const fillOptions: Parameters<typeof fillPhEtravelOfficialDeclaration>[2] = {
         // Safe by default. Only an explicit caller option such as the smoke
         // runner's --submit flag or the live queue's operator gate may turn
         // off the Review stop.
@@ -2617,7 +2632,35 @@ async function runPhEtravelPortalSubmissionWithBrowser(
             }
           }
         },
-      });
+    };
+    let formResult;
+    try {
+      try {
+        formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
+      } catch (error) {
+        // The session can drop right after eGov onboarding and land on the
+        // public chooser, whose Continue stays disabled; that surfaces as
+        // selector drift. Sign in again once and refill from the dashboard.
+        // Nothing can be submitted while signed out, so this cannot duplicate.
+        if (
+          !(error instanceof PhEtravelFormFillError) ||
+          error.code !== "ph_etravel_selector_drift" ||
+          !await isPhEtravelSignedOutPage(page)
+        ) {
+          throw error;
+        }
+        logs.push("ph_etravel_form_signed_out_retrying_login");
+        screenshots.push(await saveScreenshot(page, "form-signed-out", logs).catch(() => ""));
+        await reachAuthenticatedPhEtravelSession(
+          page,
+          payload,
+          options,
+          logs,
+          screenshots,
+          browserSession.nativeCloudflareUnblock,
+        );
+        formResult = await fillPhEtravelOfficialDeclaration(page, payload, fillOptions);
+      }
     } catch (error) {
       if (error instanceof PhEtravelFormFillError) {
         screenshots.push(await saveScreenshot(page, "form-fill-error", logs).catch(() => ""));
