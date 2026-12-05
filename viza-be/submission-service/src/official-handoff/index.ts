@@ -50,7 +50,8 @@ export type OfficialHandoffProvider =
   | "indonesia_c1_live"
   | "indonesia_b1_evoa_live"
   | "vietnam_evisa_live"
-  | "taiwan_entry_permit_live";
+  | "taiwan_entry_permit_live"
+  | "sg_arrival_card_live";
 
 export interface OfficialHandoffSession {
   /** Browserbase session id; the live-view URL is fetched separately. */

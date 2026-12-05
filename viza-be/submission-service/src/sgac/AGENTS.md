@@ -35,9 +35,11 @@ Scope: Singapore `SG_ARRIVAL_CARD` official ICA portal automation only.
   `SGAC_HANDOFF_TTL_SECONDS`), session timeout 35 min; less than 15 min left
   means no handoff. Never log or persist its `liveViewUrl`. `handoff.ts` is the
   read-only watcher inspector: only ICA's confirmation with a DE/reference
-  number settles (final; SGAC has no login and no fee). Opening the handoff
-  (runner_job RPC) is wired in `src/sg/runner.ts` after Taiwan's shared
-  runner_job handoff lands on main.
+  number settles (final; SGAC has no login and no fee). `src/sg/runner.ts`
+  opens it with `openOfficialApplicantJobHandoff` (provider
+  `sg_arrival_card_live`, allowlisted by migration 0244) and halts the job;
+  the watcher in `src/index.ts` registers `sgacHandoffInspector` and writes the
+  submitted SG result. Foreign visitors only; the LTP route never hands off.
 - The Long-Term Pass route (`runSgacLongTermPassPortalSubmission`) still uses
   pre-redesign selectors and has not been re-verified on the live LTP form.
 - Shared-pool runs receive a `RunnerExecutionContext`; check ownership before declaration/final verification clicks and abort the browser on lease loss. Do not wrap ownership-loss/abort errors as portal failures.
