@@ -20,6 +20,11 @@ export type PopularVisaDestination = {
   searchAliases?: string[];
   /** False for legacy catalogue rows that must remain displayable in history but not recommended. */
   recommendable?: boolean;
+  /**
+   * Listed in pickers but not selectable yet ("coming soon"). Existing
+   * applications for this package still open normally; only new picks are blocked.
+   */
+  comingSoon?: boolean;
 };
 
 export type VisaDestinationRegionId =
@@ -323,6 +328,9 @@ export const NON_SCHENGEN_VISA_DESTINATIONS: PopularVisaDestination[] = sortDest
     region: "Asia",
     supportLabel: "Indonesia eVisa",
     searchAliases: ["Indonesia C1", "Tourist Single Entry", "evisa.imigrasi.go.id"],
+    // Shown but not selectable until the C1 official account step is verified
+    // end to end in production. Remove to reopen C1.
+    comingSoon: true,
   }),
   destination({
     country: "indonesia",
@@ -1037,6 +1045,11 @@ export function isVisaDestinationLaunched(destinationItem: PopularVisaDestinatio
     return groupMemberDestinations(destinationItem).some((member) => isCountryLaunched(member.country));
   }
   return isCountryLaunched(destinationItem.country);
+}
+
+/** Whether a client can start a new application for this destination now. */
+export function isVisaDestinationSelectable(destinationItem: PopularVisaDestination): boolean {
+  return isVisaDestinationLaunched(destinationItem) && !destinationItem.comingSoon;
 }
 
 /**
