@@ -13,3 +13,5 @@ export {
   SgacPortalError,
   type SgacPortalRunResult,
 } from "./runner";
+export { prepareSgacApplicantHandoff } from "./runner";
+export { inspectSgacHandoffSnapshot, inspectSgacHandoffPage, sgacHandoffInspector } from "./handoff";

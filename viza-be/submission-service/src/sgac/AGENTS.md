@@ -28,6 +28,16 @@ Scope: Singapore `SG_ARRIVAL_CARD` official ICA portal automation only.
   vehicle (not RAIL).
   `__tests__/fixtures/ica-sgac-form.html` is a local stand-in for the live form;
   update it together with `portal-form.ts` when ICA changes the form.
+- Applicant handoff (plan B): `runSgacPortalSubmission(..., { applicantHandoff: true })`
+  fills inside a keepAlive Browserbase session (SG proxy, `solveCaptchas: false`)
+  and returns `applicantHandoff` on Review; every other exit releases the
+  session. The applicant window is exactly 15 minutes (owner, 2026-12-05;
+  `SGAC_HANDOFF_TTL_SECONDS`), session timeout 35 min; less than 15 min left
+  means no handoff. Never log or persist its `liveViewUrl`. `handoff.ts` is the
+  read-only watcher inspector: only ICA's confirmation with a DE/reference
+  number settles (final; SGAC has no login and no fee). Opening the handoff
+  (runner_job RPC) is wired in `src/sg/runner.ts` after Taiwan's shared
+  runner_job handoff lands on main.
 - The Long-Term Pass route (`runSgacLongTermPassPortalSubmission`) still uses
   pre-redesign selectors and has not been re-verified on the live LTP form.
 - Shared-pool runs receive a `RunnerExecutionContext`; check ownership before declaration/final verification clicks and abort the browser on lease loss. Do not wrap ownership-loss/abort errors as portal failures.
