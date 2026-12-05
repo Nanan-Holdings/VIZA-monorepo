@@ -408,10 +408,14 @@ describe("add destination ordering", () => {
     expect(cardHitAreas[0]).toBeEnabled();
   });
 
-  it("offers only launched destinations, with no coming-soon cards", () => {
+  it("offers only launched destinations; the only coming-soon entry is a package marked comingSoon", () => {
     render(<AddDestinationSection startedKeys={[]} />);
 
-    expect(screen.queryByText("comingSoon")).not.toBeInTheDocument();
+    const comingSoonPackages = LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS
+      .flatMap((group) => group.destinations)
+      .filter((destination) => destination.comingSoon);
+    expect(comingSoonPackages.map((destination) => destination.visaType)).toEqual(["ID_C1_TOURIST"]);
+    expect(screen.getAllByText("comingSoon")).toHaveLength(comingSoonPackages.length);
     expect(screen.queryByText(/^Argentina$/)).not.toBeInTheDocument();
     expect(screen.getByText(/^France$/)).toBeInTheDocument();
     for (const group of LAUNCHED_VISA_DESTINATION_COUNTRY_GROUPS) {

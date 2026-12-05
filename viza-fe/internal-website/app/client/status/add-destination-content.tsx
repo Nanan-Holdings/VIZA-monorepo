@@ -130,6 +130,7 @@ export function AddDestinationContent({
 
   function handleSelect(destinationItem: PopularVisaDestination) {
     if (pendingDestinationId) return;
+    if (destinationItem.comingSoon) return;
     setSelectionError(null);
 
     // Group entries (Schengen) drill into their own picker before a form exists.
@@ -229,7 +230,7 @@ export function AddDestinationContent({
             const primaryDestination = group.destinations.find(
               (destinationItem) =>
                 destinationItem.kind === "group" ||
-                isCountryLaunched(destinationItem.country)
+                (isCountryLaunched(destinationItem.country) && !destinationItem.comingSoon)
             );
             const groupStatus = !groupAvailable
               ? t("comingSoon")
@@ -293,14 +294,17 @@ export function AddDestinationContent({
                   {group.destinations.map((destinationItem) => {
                     const isGroup = destinationItem.kind === "group";
                     const launched =
-                      isGroup || isCountryLaunched(destinationItem.country);
+                      isGroup ||
+                      (isCountryLaunched(destinationItem.country) && !destinationItem.comingSoon);
                     const loading = pendingDestinationId === destinationItem.id;
                     const action = loading ? (
                       <>
                         {t("starting")}
                         <Loader2 className="h-4 w-4 animate-spin" />
                       </>
-                    ) : null;
+                    ) : launched ? null : (
+                      t("comingSoon")
+                    );
 
                     return (
                       <button
