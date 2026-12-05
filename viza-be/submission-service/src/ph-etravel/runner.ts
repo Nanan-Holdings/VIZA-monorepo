@@ -2810,6 +2810,11 @@ async function runPhEtravelPortalSubmissionWithBrowser(
       throw error;
     }
 
+    if (formResult.alreadySubmitted) {
+      logs.push(
+        `ph_etravel_already_submitted_declaration declaration_mismatches=${(formResult.declarationMismatches ?? []).join("|") || "none"}`,
+      );
+    }
     if (formResult.reachedReview && !formResult.submitted) {
       throw new PhEtravelPortalError(
         "Philippines eTravel form was filled and reached Review; final submit was intentionally not clicked.",
