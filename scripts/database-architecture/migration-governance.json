@@ -395,6 +395,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0242_portal_health_checks_retention.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261204120000_portal_health_checks_retention.sql",
       "sha256": "5052f1ccb05366f77c6b0da6a9e895d1ad45bbc99844e706582a8e3711aa0f3c"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0243_official_handoff_runner_job.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261121120000_official_handoff_runner_job.sql",
+      "sha256": "caac1b1d9c4f2283f945599fc4852eedc8aa41eff26db5bbc673cf4564e264ad"
     }
   ],
   "no_mirror": [

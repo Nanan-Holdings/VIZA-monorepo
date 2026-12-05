@@ -60,7 +60,7 @@ describe("TwResultCard", () => {
       />,
     );
 
-    expect(screen.getByText("重新执行台湾官网正式提交")).toBeInTheDocument();
+    expect(screen.getByText("重新填写台湾官网申请")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "打开已填写的台湾官网" })).not.toBeInTheDocument();
 
     const retry = screen.getByRole("button", { name: "重新正式提交" });

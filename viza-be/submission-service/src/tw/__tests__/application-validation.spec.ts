@@ -169,10 +169,11 @@ describe("Taiwan formal application mapping and validation gate", () => {
     }
   });
 
-  it("runs official validation before the formal submit stage", async () => {
+  it("runs official validation before the applicant-ready check and never submits", async () => {
     const source = await readFile(join(process.cwd(), "src", "tw", "apply.ts"), "utf8");
     const gate = source.indexOf("validate: () => collectTwOfficialValidationIssues(page)");
-    const submit = source.indexOf("submit: () => solveTwCaptchaAndSubmitWithRetry(page, {");
-    assert.ok(gate > 0 && submit > gate);
+    const ready = source.indexOf("assertReadyForApplicant: () => assertTwFinalCaptchaLeftForApplicant(page)");
+    assert.ok(gate > 0 && ready > gate);
+    assert.doesNotMatch(source, /solveTwCaptchaAndSubmit|clickTwFinalSubmit|solveTwCaptchaForSubmit/);
   });
 });

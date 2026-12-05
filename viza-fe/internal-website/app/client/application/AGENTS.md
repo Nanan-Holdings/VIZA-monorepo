@@ -86,6 +86,10 @@ Before changing this route, read:
   canonical `/ui-components` controls and assigns one shared conditional panel
   owner before the steps reach the renderer.
 - `app/actions/application-lifecycle.ts`: creates and reads per-user application progress summaries.
+- `app/client/application/_components/result-cards/TaiwanOfficialSubmitGuide.tsx`:
+  text-only bilingual guide shown on `OfficialHandoffResultCard` for Taiwan
+  (`targetCountry: "TW"`): the applicant reviews, types the final CAPTCHA, and
+  clicks the official "確認資料" themselves; no fee step.
 - `app/client/application/_components/result-cards/__tests__`: focused regression tests for confirmation/result cards.
   `DigitalArrivalCardResultCard.test.tsx` verifies that Vietnam Pre-Arrival QR
   and confirmation PDF artifacts are rendered as authenticated downloads.

@@ -238,6 +238,8 @@ describe("Taiwan controlled first-step smoke guard", () => {
           browser,
           context,
           page,
+          createdAtMs: Date.now(),
+          release: async () => undefined,
           close: async () => {
             closeCount += 1;
             await context.close();

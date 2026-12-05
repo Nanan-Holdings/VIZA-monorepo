@@ -43,6 +43,8 @@ async function makeSession(html: string): Promise<TwSession> {
     browser,
     context,
     page,
+    createdAtMs: Date.now(),
+    release: async () => undefined,
     close: async () => {
       await context.close();
     },

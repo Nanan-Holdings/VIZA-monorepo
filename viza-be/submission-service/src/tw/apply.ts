@@ -5,7 +5,12 @@
  * entry flow is application-level email verification: VIZA enters the
  * controlled Taiwan mailbox configured for this runner, solves the send-code
  * CAPTCHA, receives the official email OTP over dedicated IMAP, verifies the
- * mailbox, fills/uploads, then submits.
+ * mailbox, fills/uploads, and stops on the official final-confirmation step.
+ *
+ * Product policy (2026-11): VIZA never solves the official final CAPTCHA and
+ * never clicks the official "確認資料" submit. With `applicantHandoff` the
+ * filled page stays open in a keepAlive Browserbase session that the
+ * applicant takes over to type the CAPTCHA and confirm themselves.
  *
  * A replaceable TwOfficialLoginProvider is retained only as a future branch
  * for a real username/password login page. The ordinary email verification
@@ -54,19 +59,16 @@ import {
 } from "./auth";
 import { buildTwRunMetadata, type TwRunMetadata } from "./run-metadata";
 import {
-  solveTwCaptchaForSubmitWithRetry,
-  solveTwCaptchaAndSubmitWithRetry,
+  assertTwFinalCaptchaLeftForApplicant,
   solveTwEmailCaptchaAndSendCodeWithRetry,
-  type TwCaptchaSolveWithTelemetry,
 } from "./captcha";
-import { readTwOfficialReceiptEvidence, type TwOfficialReceiptEvidence } from "./receipt";
 import { isTwHouseholdRevokedRequiredFromAnswers } from "./normalize";
 import { acceptTermsModal } from "./terms-modal";
 import { dismissTwPhotoSpecModalIfPresent } from "./photo-spec-modal";
 import { fillTwDeliveryLocationTabStrict } from "./delivery-location";
 import {
   collectTwOfficialValidationIssues,
-  runTwRepairSubmissionLoop,
+  runTwRepairLoop,
   type TwRepairOperation,
 } from "./repair-loop";
 import { writeTwContractFixture } from "./contract-fixture";
@@ -78,6 +80,12 @@ import {
   RunnerJobOwnershipLostError,
   type RunnerExecutionContext,
 } from "../queue/execution-context";
+import { getBrowserbaseLiveViewUrl } from "../browserbase-session";
+import {
+  OFFICIAL_HANDOFF_MIN_WINDOW_SECONDS,
+  officialHandoffExpiresAt,
+  type OfficialHandoffSession,
+} from "../official-handoff";
 
 export interface TwApplyInput {
   applicantId: string;
@@ -106,11 +114,12 @@ export interface TwApplyOptions {
   diagnosticsOutputDir?: string;
   /** Directory for redacted official DOM contract fixtures on failures. */
   contractFixtureOutputDir?: string;
-  /** France/Vietnam-style safe test mode: fill/verify through final CAPTCHA
-   * readiness, but do not click the official final "確認資料" submit control. */
-  stopBeforeFinalSubmit?: boolean;
-  /** @deprecated use stopBeforeFinalSubmit. Kept temporarily for local callers. */
-  mode?: "submit" | "pre_submit";
+  /**
+   * Fill inside a keepAlive Browserbase session and, once the official page is
+   * ready, return it as `applicantHandoff` for the applicant to take over.
+   * Without it (local tests) the run stops at the same point and closes.
+   */
+  applicantHandoff?: boolean;
   /** Auditable VIZA confirmation of the two distinct official terms actions. */
   officialTermsConsent?: TwOfficialTermsConsentAudit;
   /** Live runner lease used to abort the browser and fence final submission. */
@@ -153,38 +162,26 @@ export interface TwApplyOptions {
  *  tagged `TwSubmissionResult` (mirrors UkResumeResult vs UkSubmissionResult). */
 export type TwFillResult =
   | {
+      /** Every field and file verified; the official final CAPTCHA is visible and empty. */
       status: "stopped_at_captcha";
-      caseNumber?: string;
-      portalUrl: string;
-      pagesFilled: string[];
-      capturedAt: string;
-      runMetadata: TwRunMetadata;
-    }
-  | {
-      status: "submitted";
-      checkpoint: TwPortalCheckpoint;
-      caseNumber?: string;
-      portalUrl: string;
-      pagesFilled: string[];
-      capturedAt: string;
-      submittedAt: string;
-      officialReceipt: TwOfficialReceiptEvidence;
-      runMetadata: TwRunMetadata;
-      captchaSolve: TwCaptchaSolveWithTelemetry;
-    }
-  | {
-      status: "ready_to_submit";
       checkpoint: TwPortalCheckpoint;
       portalUrl: string;
       pagesFilled: string[];
       capturedAt: string;
       runMetadata: TwRunMetadata;
-      captchaSolve: TwCaptchaSolveWithTelemetry;
       repairRounds: number;
       fieldAudit: {
         total: number;
         controls: string[];
       };
+      /**
+       * Set only when the keepAlive Browserbase session is ready to hand to
+       * the applicant. The caller must register it or release the session.
+       * Its live-view URL is a bearer link: never log or persist it in results.
+       */
+      applicantHandoff?: OfficialHandoffSession;
+      /** Why a stopped run could not be handed over (operator diagnostics only). */
+      handoffUnavailableReason?: string;
     }
   | {
       status: "failed";
@@ -202,7 +199,6 @@ export type TwPortalCheckpoint =
   | "email_verify"
   | "form"
   | "captcha_boundary"
-  | "submitted_receipt"
   | "validation_error"
   | "unknown";
 
@@ -992,11 +988,12 @@ export async function fillTwEntryPermitApplication(
   input: TwApplyInput,
   options: TwApplyOptions = {},
 ): Promise<TwFillResult> {
-  const formalSubmit = !options.stopBeforeFinalSubmit && options.mode !== "pre_submit";
-  if (formalSubmit) {
+  if (options.applicantHandoff) {
+    // The runner still accepts the official entry prompt and terms modal for
+    // the applicant, so both VIZA authorizations remain mandatory.
     assertTwOfficialTermsConsentAudit(options.officialTermsConsent);
   }
-  const maxAttempts = options.stopBeforeFinalSubmit || options.mode === "pre_submit" ? 3 : 1;
+  const maxAttempts = 3;
   let lastResult: TwFillResult | null = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const result = await fillTwEntryPermitApplicationOnce(input, {
@@ -1015,8 +1012,6 @@ async function fillTwEntryPermitApplicationOnce(
   options: TwApplyOptions = {},
 ): Promise<TwFillResult> {
   const headless = options.headless ?? true;
-  const stopBeforeFinalSubmit = options.stopBeforeFinalSubmit ?? options.mode === "pre_submit";
-  const mode = stopBeforeFinalSubmit ? "pre_submit" : "submit";
   const emailVerificationTimeoutMs = options.emailVerificationTimeoutMs ?? 120_000;
   const officialLoginProvider = options.officialLoginProvider ?? twFailClosedOfficialLoginProvider;
   const officialLoginOtpProvider = options.officialLoginOtpProvider ?? twFailClosedOfficialLoginOtpProvider;
@@ -1028,11 +1023,13 @@ async function fillTwEntryPermitApplicationOnce(
   let abortListener: (() => void) | null = null;
   let emailVerified = false;
   let checkpoint: TwPortalCheckpoint = "unknown";
+  let applicantHandoff: OfficialHandoffSession | undefined;
 
   try {
     session = await startTwSession({
       headless,
       runId: options.runId,
+      applicantHandoff: options.applicantHandoff === true,
     });
     abortListener = () => {
       void session?.close().catch(() => undefined);
@@ -1097,22 +1094,16 @@ async function fillTwEntryPermitApplicationOnce(
       options.photoFilePath ?? null,
       fieldAudit,
     );
-    const repairResult = await runTwRepairSubmissionLoop({
+    const repairResult = await runTwRepairLoop({
       page,
       operations,
-      mode,
       validate: () => collectTwOfficialValidationIssues(page),
-      prepareSubmit: () => solveTwCaptchaForSubmitWithRetry(page),
-      submit: () => solveTwCaptchaAndSubmitWithRetry(page, {
-        beforeFinalSubmit: () => options.executionContext?.checkpoint("taiwan final official submit"),
-      }),
-      readReceipt: () => readTwOfficialReceiptEvidence(page),
+      assertReadyForApplicant: () => assertTwFinalCaptchaLeftForApplicant(page),
       maxRounds: 3,
     });
-    pagesFilled.push("application_repair_loop", `repair_rounds_${repairResult.rounds}`, "captcha_solved");
-    if (repairResult.status === "submitted") pagesFilled.push("final_submit");
-    if (repairResult.status === "ready_to_submit") pagesFilled.push("ready_to_submit");
-    checkpoint = repairResult.status === "submitted" ? "submitted_receipt" : "captcha_boundary";
+    pagesFilled.push("application_repair_loop", `repair_rounds_${repairResult.rounds}`, "ready_for_applicant");
+    checkpoint = "captcha_boundary";
+    options.executionContext?.assertOwned();
 
     const runMetadata = await buildTwRunMetadata({
       page,
@@ -1122,36 +1113,41 @@ async function fillTwEntryPermitApplicationOnce(
       diagnosticsOutputDir: options.diagnosticsOutputDir,
     });
 
-    if (repairResult.status === "ready_to_submit") {
-      const readyResult = {
-        status: "ready_to_submit",
-        checkpoint,
-        portalUrl: page.url(),
-        pagesFilled,
-        capturedAt: new Date().toISOString(),
-        runMetadata,
-        captchaSolve: repairResult.captchaSolve,
-        repairRounds: repairResult.rounds,
-        fieldAudit: {
-          total: fieldAudit.length,
-          controls: [...new Set(fieldAudit.map((entry) => entry.controlName))].slice(0, 80),
-        },
-      } as const;
-      return readyResult;
+    let handoffUnavailableReason: string | undefined;
+    if (session.browserbaseSessionId) {
+      const expiresAt = officialHandoffExpiresAt(session.createdAtMs);
+      if (expiresAt.getTime() - Date.now() < OFFICIAL_HANDOFF_MIN_WINDOW_SECONDS * 1_000) {
+        handoffUnavailableReason = "handoff_window_too_short";
+      } else {
+        try {
+          applicantHandoff = {
+            sessionId: session.browserbaseSessionId,
+            liveViewUrl: await getBrowserbaseLiveViewUrl(session.browserbaseSessionId),
+            expiresAt: expiresAt.toISOString(),
+            // Taiwan has no separate review page: the filled form with its
+            // empty final CAPTCHA and 確認資料 button is the final step.
+            readyAt: "official_final_review",
+          };
+        } catch {
+          handoffUnavailableReason = "live_view_unavailable";
+        }
+      }
     }
 
-    const caseNumber = repairResult.receipt.caseNumber;
     return {
-      status: "submitted",
+      status: "stopped_at_captcha",
       checkpoint,
-      ...(caseNumber ? { caseNumber } : {}),
       portalUrl: page.url(),
       pagesFilled,
       capturedAt: new Date().toISOString(),
-      submittedAt: repairResult.receipt.capturedAt,
-      officialReceipt: repairResult.receipt,
       runMetadata,
-      captchaSolve: repairResult.captchaSolve,
+      repairRounds: repairResult.rounds,
+      fieldAudit: {
+        total: fieldAudit.length,
+        controls: [...new Set(fieldAudit.map((entry) => entry.controlName))].slice(0, 80),
+      },
+      ...(applicantHandoff ? { applicantHandoff } : {}),
+      ...(handoffUnavailableReason ? { handoffUnavailableReason } : {}),
     };
   } catch (err) {
     if (err instanceof RunnerJobOwnershipLostError) throw err;
@@ -1182,12 +1178,16 @@ async function fillTwEntryPermitApplicationOnce(
     };
   } finally {
     if (abortListener) options.executionContext?.signal.removeEventListener("abort", abortListener);
-    if (session) await session.close();
+    // Browserbase: close() only disconnects this worker. Keep the session for
+    // the applicant only when a handoff was prepared; release it otherwise.
+    if (session) {
+      await session.close();
+      if (!applicantHandoff) await session.release();
+    }
   }
 }
 
 function isRetryableTwAttemptFailure(result: TwFillResult): boolean {
   if (result.status !== "failed") return false;
-  if (result.checkpoint === "submitted_receipt") return false;
   return /not found|not present|not visible|not available|timeout|animation|re-render|inbox timeout|CAPTCHA input|send-verification-code/i.test(result.error);
 }

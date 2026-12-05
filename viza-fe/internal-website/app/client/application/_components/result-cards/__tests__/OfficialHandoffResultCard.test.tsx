@@ -47,6 +47,27 @@ describe("OfficialHandoffResultCard", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/applications/app-id/official-handoff", expect.objectContaining({ method: "POST" }));
   });
 
+  it("shows Taiwan steps: the applicant types the CAPTCHA and clicks 確認資料, no fee", () => {
+    render(
+      <OfficialHandoffResultCard
+        applicationId="app-id"
+        result={{
+          status: "awaiting_applicant_official_submit",
+          handoffId: "t",
+          handoffExpiresAt: FUTURE,
+          targetCountry: "TW",
+          handoffOwner: "runner_job",
+        }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "前往台湾官网确认并提交" })).toBeInTheDocument();
+    expect(screen.getByText(/由你本人点击官网的 “確認資料” 送出申请/)).toBeInTheDocument();
+    expect(screen.getByText(/请在 30 分钟内在官网送出申请/)).toBeInTheDocument();
+    expect(screen.queryByText(/完成官网提交和付款/)).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "官网操作教程" })).toHaveTextContent("在台湾移民署官网怎么操作");
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
+  });
+
   it("switches to the regenerate action when the server says the session expired", async () => {
     const popup = { location: { replace: vi.fn() }, close: vi.fn() };
     vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);

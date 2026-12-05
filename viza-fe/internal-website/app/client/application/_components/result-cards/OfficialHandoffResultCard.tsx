@@ -16,9 +16,13 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import { openOfficialHandoffWindow } from "./official-handoff-client";
 import { OfficialCancelButton } from "./OfficialCancelButton";
 import { IndonesiaOfficialSubmitGuide } from "./IndonesiaOfficialSubmitGuide";
+import { TaiwanOfficialSubmitGuide } from "./TaiwanOfficialSubmitGuide";
 import { VietnamOfficialSubmitGuide } from "./VietnamOfficialSubmitGuide";
 
-/** Stored result written by open_official_applicant_handoff (migration 0209). */
+/**
+ * Stored result written by open_official_applicant_handoff (0209) or, for
+ * runner-pool flows such as Taiwan, open_official_applicant_job_handoff (0243).
+ */
 export interface OfficialHandoffResult {
   status: "awaiting_applicant_official_submit";
   handoffId: string;
@@ -28,6 +32,8 @@ export interface OfficialHandoffResult {
   officialSessionLost?: boolean;
   handoffReadyAt?: string;
   targetCountry?: string;
+  /** "runner_job" for 0243 handoffs; the API routes pick the matching RPCs. */
+  handoffOwner?: string;
 }
 
 export function isOfficialHandoffResult(value: unknown): value is OfficialHandoffResult {
@@ -45,6 +51,7 @@ export function isOfficialHandoffResult(value: unknown): value is OfficialHandof
 
 const COUNTRY_NAME: Record<string, { en: string; zh: string }> = {
   ID: { en: "Indonesia", zh: "印尼" },
+  TW: { en: "Taiwan", zh: "台湾" },
   VN: { en: "Vietnam", zh: "越南" },
 };
 
@@ -67,6 +74,9 @@ export function OfficialHandoffResultCard({
   const name = COUNTRY_NAME[result.targetCountry ?? ""] ?? { en: "the official", zh: "官方" };
   const countryLabel = isZh ? name.zh : name.en;
   const paymentOnly = result.handoffReadyAt === "official_payment_pending";
+  // Taiwan: no review page and no fee on the official site at this step; the
+  // applicant types the final CAPTCHA and clicks 確認資料.
+  const isTaiwan = result.targetCountry === "TW";
   const expiresAtMs = result.handoffExpiresAt ? Date.parse(result.handoffExpiresAt) : Number.NaN;
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
@@ -158,7 +168,13 @@ export function OfficialHandoffResultCard({
         ) : (
           <>
             <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed text-foreground">
-              {paymentOnly ? (
+              {isTaiwan ? (
+                <>
+                  <li>{isZh ? "打开的是 VIZA 已经帮你填好的台湾官网申请页。" : "The page that opens is your official application, already filled in by VIZA."}</li>
+                  <li>{isZh ? "逐项核对资料，在页面底部输入验证码。" : "Check every answer and type the verification code at the bottom of the page."}</li>
+                  <li>{isZh ? "由你本人点击官网的 “確認資料” 送出申请。" : "Click the official “確認資料” (confirm) button yourself to send the application."}</li>
+                </>
+              ) : paymentOnly ? (
                 <>
                   <li>{isZh ? "申请已在官网提交，正在等待付款。" : "Your application is already submitted on the official site and waiting for payment."}</li>
                   <li>{isZh ? "在官网上用你自己的支付方式缴纳官方费用。" : "Pay the government fee on the official site with your own payment method."}</li>
@@ -173,9 +189,13 @@ export function OfficialHandoffResultCard({
             </ol>
             {minutesLeft !== null ? (
               <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-                {isZh
-                  ? `请在 ${minutesLeft} 分钟内完成官网提交和付款，之后这个官网会话会失效。`
-                  : `Finish submitting and paying on the official site within ${minutesLeft} minutes; the session closes after that.`}
+                {isTaiwan
+                  ? isZh
+                    ? `请在 ${minutesLeft} 分钟内在官网送出申请，之后这个官网会话会失效。`
+                    : `Submit on the official site within ${minutesLeft} minutes; the session closes after that.`
+                  : isZh
+                    ? `请在 ${minutesLeft} 分钟内完成官网提交和付款，之后这个官网会话会失效。`
+                    : `Finish submitting and paying on the official site within ${minutesLeft} minutes; the session closes after that.`}
               </p>
             ) : null}
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -189,6 +209,7 @@ export function OfficialHandoffResultCard({
             </Button>
             {result.targetCountry === "ID" ? <IndonesiaOfficialSubmitGuide isZh={isZh} /> : null}
             {result.targetCountry === "VN" ? <VietnamOfficialSubmitGuide isZh={isZh} /> : null}
+            {isTaiwan ? <TaiwanOfficialSubmitGuide isZh={isZh} /> : null}
           </>
         )}
         {error ? <ClientErrorAlert message={error} /> : null}

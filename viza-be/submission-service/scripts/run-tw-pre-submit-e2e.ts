@@ -23,14 +23,17 @@ async function main(): Promise<void> {
     import("../src/queue/halt-runners.js"),
     import("../src/tw/index.js"),
   ]);
-  const prepared = await prepareTwEntryPermitApplication(applicationId);
+  // --ignore-earlier-submit: re-test the fill on an application that was
+  // already submitted. Safe only because this script never submits.
+  const prepared = await prepareTwEntryPermitApplication(applicationId, {
+    localDryRunIgnoreEarlierSubmit: process.argv.includes("--ignore-earlier-submit"),
+  });
   const result = await tw.fillTwEntryPermitApplication(prepared.input, {
     ...prepared.applyOptions,
     headless: !process.argv.includes("--headed"),
     runId,
     diagnosticsOutputDir: diagnosticsDir,
     contractFixtureOutputDir: diagnosticsDir,
-    stopBeforeFinalSubmit: true,
     officialLoginProvider: tw.createTwOfficialLoginProviderFromEnvironment(),
     officialLoginOtpProvider: tw.createTwOfficialLoginOtpProviderFromEnvironment(),
     emailOtpProvider: new tw.TwInboxEmailOtpProvider({ markProcessed: false }),
@@ -43,7 +46,9 @@ async function main(): Promise<void> {
     diagnosticsDir,
   };
 
-  if (result.status === "ready_to_submit") {
+  // The runner always stops with the official final CAPTCHA empty. This local
+  // run uses its own browser, closes it there, and never opens a handoff.
+  if (result.status === "stopped_at_captcha") {
     console.log(JSON.stringify({
       ...base,
       status: result.status,
@@ -52,7 +57,6 @@ async function main(): Promise<void> {
       repairRounds: result.repairRounds,
       fieldAuditTotal: result.fieldAudit.total,
       controlCount: result.fieldAudit.controls.length,
-      captchaAttempts: result.captchaSolve.telemetry.length,
       portalPath: safePath(result.portalUrl),
     }, null, 2));
     return;
@@ -71,12 +75,6 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.error(JSON.stringify({
-    ...base,
-    status: "failed",
-    error: `unexpected pre-submit result status ${result.status}`,
-  }, null, 2));
-  process.exitCode = 1;
 }
 
 function safePath(url: string): string {
