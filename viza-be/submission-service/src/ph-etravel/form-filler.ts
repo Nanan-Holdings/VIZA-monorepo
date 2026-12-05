@@ -1920,7 +1920,28 @@ export async function fillPhEtravelOfficialDeclaration(
     const newlyFilled = await fillVisibleFields(page, plan, completed);
     await closeHotelLookup(page);
     if (newlyFilled.length > 0) await options.onStep?.(`form-step-${step}`);
-    const advanced = await clickVisibleButton(page, /^next$|^continue$|save and continue|proceed/i);
+    const nextPattern = /^next$|^continue$|save and continue|proceed/i;
+    let advanced = await clickVisibleButton(page, nextPattern);
+    if (!advanced && newlyFilled.length === 0) {
+      // Answers kept from an earlier pass leave nothing new to fill, but the
+      // page may still be saving (Next shows only a spinner, as on Health
+      // Declaration). Give it time to move on or re-enable Next before
+      // calling it selector drift.
+      let pageChanged = false;
+      for (let wait = 0; wait < 20 && !advanced; wait += 1) {
+        await page.waitForTimeout(1_000);
+        const currentText = await page.locator("body").innerText().catch(() => portalText);
+        if (currentText.trim() !== portalText.trim()) {
+          pageChanged = true;
+          break;
+        }
+        advanced = await clickVisibleButton(page, nextPattern);
+      }
+      if (pageChanged) {
+        await page.waitForTimeout(1_500);
+        continue;
+      }
+    }
     if (!advanced) {
       // The customs confirmation flow uses the Yes/No answer itself as the
       // submit action and shows loading spinners instead of a separate Next
