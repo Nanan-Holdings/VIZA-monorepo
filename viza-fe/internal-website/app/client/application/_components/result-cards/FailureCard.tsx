@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { Warning as AlertTriangle, ArrowSquareOut as ExternalLink, Eye, EyeSlash as EyeOff, ArrowClockwise as RotateCw } from "@phosphor-icons/react";
+import { Warning as AlertTriangle, ArrowSquareOut as ExternalLink, Eye, EyeSlash as EyeOff, Info, ArrowClockwise as RotateCw } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertIcon, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import { getDs160PhotoSubmissionErrorMessage } from "@/lib/ds160-photo-contract";
 import type { SubmissionMode } from "@/lib/submission-queue";
 import { translateOfficialImagePortalError } from "@/lib/document-image-validation";
+import { isApplicantCancelledMessage } from "@/lib/official-cancel-message";
+import { cn } from "@/lib/utils";
 
 interface FailureCardProps {
   applicationId?: string;
@@ -242,6 +244,9 @@ export function FailureCard({
   const vnPrearrivalVisaNumberError = isVnPrearrivalVisaNumberError(errorMessage);
   const vnPrearrivalOtpErrorKind = getVnPrearrivalOtpErrorKind(errorMessage);
   const officialImageError = translateOfficialImagePortalError(errorMessage, isZh ? "zh" : "en");
+  // The applicant cancelled the run themselves: not an error, so no red
+  // chrome, no error box, and nothing was submitted on the official site.
+  const cancelledByApplicant = isApplicantCancelledMessage(errorMessage);
   const modes = retryModes && retryModes.length > 0
     ? retryModes
     : [{ mode: "dry_run" as const, label: "Retry submission" }];
@@ -294,11 +299,15 @@ export function FailureCard({
   };
 
   return (
-    <Card className="rounded-xl border-destructive/40">
+    <Card className={cn("rounded-xl", cancelledByApplicant ? "border-border" : "border-destructive/40")}>
       <CardHeader>
         <CardTitle className="flex items-center gap-3 text-foreground">
-          <AlertTriangle className="h-5 w-5 text-destructive" />
-          {vnPrearrivalVisaNumberError
+          {cancelledByApplicant
+            ? <Info className="h-5 w-5 text-muted-foreground" />
+            : <AlertTriangle className="h-5 w-5 text-destructive" />}
+          {cancelledByApplicant
+            ? (isZh ? "你已取消本次提交" : "You cancelled this submission")
+            : vnPrearrivalVisaNumberError
             ? (isZh ? "电子签证号码错误" : "Invalid E-Visa number")
             : vnPrearrivalOtpErrorKind === "consent_required"
             ? (isZh ? "请先授权官方邮件转发" : "Authorize official email forwarding")
@@ -311,7 +320,11 @@ export function FailureCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {vnPrearrivalVisaNumberError
+          {cancelledByApplicant
+            ? (isZh
+                ? "官网上没有提交任何内容。你的资料已保存，可以随时重新提交。"
+                : "Nothing was submitted on the official site. Your answers are saved, and you can submit again at any time.")
+            : vnPrearrivalVisaNumberError
             ? (isZh
                 ? "官网拒绝了当前电子签证号码。请返回“旅客信息”，填写电子签证文件顶部“Số / No.”后的 9 位纯数字；不要填写申请代码、登记码，也不要添加“/EV”。"
                 : "The official portal rejected the current E-Visa number. Return to Passenger Information and enter the 9-digit numeric value shown after “Số / No.”; do not enter the application or registration code, and do not add “/EV”.")
@@ -374,7 +387,7 @@ export function FailureCard({
               ))}
             </ul>
           </div>
-        ) : displayErrorMessage && (
+        ) : !cancelledByApplicant && displayErrorMessage && (
           <pre className="whitespace-pre-wrap break-words rounded-md border border-input bg-muted/50 p-3 text-xs leading-relaxed text-foreground">
             {displayErrorMessage}
           </pre>

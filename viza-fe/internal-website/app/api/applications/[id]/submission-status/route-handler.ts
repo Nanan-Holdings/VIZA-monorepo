@@ -21,6 +21,7 @@ import {
 import { sanitizeCustomerSubmissionResult } from "../../customer-submission-result";
 import { getAutomatedOnlineSubmissionEvidence } from "@/lib/submission-result-evidence";
 import { ds160ProgressForStage } from "@/lib/ds160-progress";
+import { APPLICANT_CANCELLED_MESSAGE } from "@/lib/official-cancel-message";
 
 export const dynamic = "force-dynamic";
 
@@ -1145,8 +1146,7 @@ export function deriveNonTerminalStatus(
   }
 
   if (OFFICIAL_CANCELLED_STATUSES.has(queueStatus)) {
-    const message =
-      "You cancelled this submission. Nothing was submitted on the official site and your answers are saved; you can submit again at any time.";
+    const message = APPLICANT_CANCELLED_MESSAGE;
     return { status: "failed", stage: "failed", progress: 0, message, error: message };
   }
 
