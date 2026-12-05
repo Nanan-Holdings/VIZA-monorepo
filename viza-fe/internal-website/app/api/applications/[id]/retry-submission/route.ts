@@ -25,6 +25,7 @@ import { loadApplicationCompleteness } from "@/lib/application-completeness";
 import { hasSuccessfulArrivalCardSubmission } from "@/features/arrival-cards/application-lifecycle";
 import {
   resolveRunnerPoolFlow,
+  resolveSubmissionQueueWakeTarget,
   shouldUseSharedRunnerPool,
 } from "@/lib/queue/flows";
 import {
@@ -2708,7 +2709,10 @@ export async function POST(
           )
           ? (await ensureFlyMachineStarted("indonesia")).ok
           : (await wakeCloudSubmissionWorker(queueResult.jobId, {
-              target: ownedApplication.country ?? "legacy",
+              target: resolveSubmissionQueueWakeTarget(
+                ownedApplication.country,
+                ownedApplication.visa_type,
+              ),
             })).ok;
 
   return NextResponse.json({

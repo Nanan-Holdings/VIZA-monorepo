@@ -59,6 +59,22 @@ export function shouldUseSharedRunnerPool(
   return true;
 }
 
+/**
+ * Which worker a retry/submit must wake for a submission_queue job.
+ *
+ * Country aliases such as "vietnam" resolve to the shared runner pool, but the
+ * Vietnam e-Visa live queue is claimed only by the sticky legacy worker (see
+ * shouldUseSharedRunnerPool). Waking by country left those jobs queued until
+ * someone hit the legacy worker's /health by hand.
+ */
+export function resolveSubmissionQueueWakeTarget(
+  country: string | null | undefined,
+  visaType: string | null | undefined,
+): string {
+  if (isVietnamEVisaApplication(country, visaType)) return "legacy";
+  return country ?? "legacy";
+}
+
 export function resolveRunnerPoolFlow(
   country: string | null | undefined,
   visaType: string | null | undefined,
