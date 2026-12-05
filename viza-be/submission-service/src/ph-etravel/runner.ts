@@ -1774,11 +1774,27 @@ async function repairEgovProfilePersonalInformation(
     page.getByRole("button", { name: /^\s*edit\s*$/i }),
     page.getByText(/^\s*edit\s*$/i),
   ]);
-  const editLoaded = openedEdit && await page.waitForFunction(
-    () => /country of birth|passport issuing authority|occupation/i.test(document.body?.innerText ?? ""),
-    undefined,
-    { timeout: 30_000 },
-  ).then(() => true).catch(() => false);
+  // Edit opens a read-only "Account Settings" page; the form itself is
+  // behind the pencil icon in the Personal Information section header.
+  const profileFormSelector =
+    'input[name="country_of_birth_code"], input[name="passport_issued_country_code"], input[name="occupation_code"], input[name="nationality_country_code"]';
+  if (openedEdit) {
+    await page.waitForFunction(
+      () => /account settings|personal information/i.test(document.body?.innerText ?? ""),
+      undefined,
+      { timeout: 30_000 },
+    ).catch(() => undefined);
+    const heading = page.getByText(/^\s*personal information\s*$/i).first();
+    const headerRow = heading.locator("xpath=ancestor::*[.//*[local-name()='svg']][1]");
+    await clickFirstAvailable(page, [
+      headerRow.locator("button, a, [role='button']"),
+      headerRow.locator("svg"),
+    ]);
+  }
+  const editLoaded = openedEdit && await page.locator(profileFormSelector).first()
+    .waitFor({ state: "visible", timeout: 30_000 })
+    .then(() => true)
+    .catch(() => false);
   if (!editLoaded) {
     screenshots.push(await saveScreenshot(page, "egov-profile-edit-unavailable", logs));
     throw new PhEtravelPortalError(
@@ -1792,7 +1808,7 @@ async function repairEgovProfilePersonalInformation(
   }
   logs.push("ph_etravel_profile_repair_started");
   screenshots.push(await saveScreenshot(page, "egov-profile-edit", logs));
-  await completeEgovPersonalInformationOnboarding(page, payload, options, logs, screenshots);
+  await completeEgovPersonalInformationOnboarding(page, payload, options, logs, screenshots, profileFormSelector);
   await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.waitForTimeout(2_000);
   logs.push("ph_etravel_profile_repair_saved");
@@ -1804,6 +1820,7 @@ async function completeEgovPersonalInformationOnboarding(
   options: PhEtravelRunnerOptions,
   logs: string[],
   screenshots: string[],
+  profileEditFormSelector?: string,
 ): Promise<string> {
   let text = await bodyText(page);
   if (/profile is complete|onboarding summary/i.test(text)) {
@@ -1954,6 +1971,28 @@ async function completeEgovPersonalInformationOnboarding(
         portalSummary: (await bodyText(page)).slice(0, 700),
       },
     );
+  }
+
+  if (profileEditFormSelector) {
+    // Account Settings edit: saving closes the form and shows the read-only
+    // details again. A form that stays open was not saved.
+    const closed = await page.locator(profileEditFormSelector).first()
+      .waitFor({ state: "hidden", timeout: 30_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!closed) {
+      screenshots.push(await saveScreenshot(page, "egov-profile-edit-not-saved", logs));
+      throw new PhEtravelPortalError(
+        "Official eGovPH profile edit form stayed open after Save; the profile was not updated.",
+        {
+          code: "ph_etravel_profile_repair_not_saved",
+          screenshotPaths: screenshots,
+          portalSummary: (await bodyText(page)).slice(0, 700),
+        },
+      );
+    }
+    screenshots.push(await saveScreenshot(page, "egov-profile-edit-saved", logs));
+    return bodyText(page);
   }
 
   await page.waitForLoadState("domcontentloaded", { timeout: 30_000 }).catch(() => undefined);
