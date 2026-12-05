@@ -182,7 +182,7 @@ export function OfficialHandoffResultCard({
               ) : (
                 <>
                   <li>{isZh ? "打开的是 VIZA 已经帮你填好的官网申请页。" : "The page that opens is your official application, already filled in by VIZA."}</li>
-                  <li>{isZh ? "逐项核对资料，勾选官网声明。" : "Check every answer and accept the official declarations yourself."}</li>
+                  <li>{isZh ? "逐项核对资料，确认官网声明已勾选，没勾的请自己勾上。" : "Check every answer and make sure the official declarations are ticked; tick any that aren’t."}</li>
                   <li>{isZh ? "由你本人点击官网的提交按钮，并在官网缴纳官方费用。" : "Click the official Submit button and pay the government fee on the official site."}</li>
                 </>
               )}
