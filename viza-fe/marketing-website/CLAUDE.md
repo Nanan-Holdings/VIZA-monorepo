@@ -23,6 +23,7 @@ Public marketing site for VIZA. Next.js 16 App Router. Deploys to `viza.com`.
    (`lib/i18n-overlay.ts`, `lib/i18n-content.ts`); zh-CN keeps its hand-written files. Then add the code to `ENABLED_LOCALES` and run `npm run og`.
 6. **No forced language.** `proxy.ts` never redirects by browser language or cookie on deep links, so crawlers get each URL in its own language. The only redirects are the `viza_locale` choice cookie on `/` and the first-visit country rule in `vercel.json` (CN, HK, MO, TW to `/zh-CN`, never for crawlers).
 7. **SEO on every page.** Return `pageMetadata()` from `lib/seo/metadata.ts` (title and description, canonical, hreflang plus x-default, Open Graph and Twitter large card). Link previews are static JPEGs in `public/og/<locale>/<key>.jpg`, made by `npm run og`. `npm run build` runs `scripts/check-copy.mjs`; after a deploy run `npm run verify -- <base-url>`.
+   **Guides** (`/guides/<slug>`) use their own photo preview instead: `public/og/guides/<slug>.jpg` (the guide's hero photo full bleed, VIZA logo top left, 1200x630, all locales). For a new guide run `scripts/og-blog.sh <slug> [photo]` on the laptop and commit the JPEG; `npm run og` does not make them.
 
 ## Visa destination pages
 

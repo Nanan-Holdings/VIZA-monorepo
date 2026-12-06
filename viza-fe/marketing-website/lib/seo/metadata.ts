@@ -62,6 +62,11 @@ export function ogImagePath(key: string, locale: string): string {
   return `/og/${useLocale}/${key}.jpg`;
 }
 
+/** Guide link preview: the guide's own photo with the VIZA logo, 1200x630, one file for every locale (public/og/guides/<slug>.jpg, made by scripts/og-blog.sh). */
+export function guideOgImage(slug: string): string {
+  return `/og/guides/${slug}.jpg`;
+}
+
 export interface PageMetadataInput {
   /** Finished title, brand included (for example "Contact Us | VIZA"). */
   title: string;
