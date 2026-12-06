@@ -9,6 +9,7 @@ import ArticleCards from "@/design-system/sections/ArticleCards";
 import Button from "@/design-system/ui/Button";
 import { ChevronRight } from "@/design-system/ui/Icons";
 import { guideImage } from "@/lib/site-content";
+import { COUNTRIES, isPublished } from "@/lib/countries";
 import ArrivalJsonLd from "@/components/ArrivalJsonLd";
 import { locales } from "@/i18n";
 import { GUIDES, guideBySlug, loadGuide, localizedGuides } from "@/lib/arrival-cards";
@@ -52,6 +53,8 @@ export default async function ArrivalGuidePage({ params }: { params: Promise<{ l
   const others = allGuides.filter((g) => g.slug !== slug);
   const ta = await getTranslations({ locale, namespace: "ds.article" });
   const photo = guideImage([meta.visaSlug ?? "singapore"]);
+  const visaCountry = meta.visaSlug ? COUNTRIES.find((c) => c.slug === meta.visaSlug) : undefined;
+  const visaLive = Boolean(visaCountry && isPublished(visaCountry));
   const used = new Set<string>([photo]);
   const toc = [
     ...guide.sections.map((s) => ({ id: s.id, label: s.heading })),
@@ -159,7 +162,7 @@ export default async function ArrivalGuidePage({ params }: { params: Promise<{ l
               </p>
             </section>
 
-            {meta.visaSlug ? (
+            {meta.visaSlug && visaLive ? (
               <aside className="ds-callout">
                 <h2>{t("visaTitle", { country })}</h2>
                 <p>{t("visaBody", { country })}</p>
