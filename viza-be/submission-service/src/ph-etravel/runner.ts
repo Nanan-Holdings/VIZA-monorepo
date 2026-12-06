@@ -965,13 +965,12 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
     if (await flag.isVisible({ timeout: 1_000 }).catch(() => false)) {
       await flag.click({ timeout: 10_000, force: true });
       await page.waitForTimeout(500);
-      const searchBox = page.locator(".react-tel-input .search-box").first();
-      if (await searchBox.isVisible({ timeout: 1_000 }).catch(() => false)) {
-        await searchBox.fill(countryCode, { timeout: 5_000 }).catch(() => undefined);
-        await page.waitForTimeout(500);
-      }
+      // react-phone-input-2 renders data-dial-code="1" on every list item, so
+      // pick by the ISO code it also renders (data-country-code="sg").
       countrySelected = await clickFirstAvailable(page, [
-        page.locator(`.react-tel-input .country-list .country[data-dial-code="${countryCode}"]`),
+        ...(region
+          ? [page.locator(`.react-tel-input .country-list .country[data-country-code="${region.toLowerCase()}"]`)]
+          : []),
         page.locator(".react-tel-input .country-list .country").filter({
           has: page.locator(".dial-code", { hasText: new RegExp(`^\\s*\\+${countryCode}\\s*$`) }),
         }),
@@ -985,7 +984,9 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
   for (let index = 0; index < telCount; index += 1) {
     const telInput = telInputs.nth(index);
     if (!await telInput.isVisible({ timeout: 500 }).catch(() => false)) continue;
-    for (const typed of countrySelected ? [numberForSelectedCountry, fullInternationalNumber] : [fullInternationalNumber]) {
+    // Full "+65…" first: react-phone-input-2 keeps the chosen country when the
+    // value starts with its dial code, but a bare "86…" can be re-guessed as +86.
+    for (const typed of countrySelected ? [fullInternationalNumber, numberForSelectedCountry] : [fullInternationalNumber]) {
       await telInput.fill(typed, { timeout: 10_000 }).catch(() => undefined);
       await telInput.dispatchEvent("input").catch(() => undefined);
       await telInput.dispatchEvent("change").catch(() => undefined);
