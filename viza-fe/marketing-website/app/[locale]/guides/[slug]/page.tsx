@@ -15,7 +15,7 @@ import { stripLinks } from "@/lib/guides/text";
 import { localizedGuides as localizedArrival } from "@/lib/arrival-cards";
 import { COUNTRIES } from "@/lib/countries";
 import { LOCALE_HTML_LANG, buildLocalePath, isLocale } from "@/lib/locales";
-import { ogImagePath, pageMetadata } from "@/lib/seo/metadata";
+import { guideOgImage, pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamicParams = false;
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: guide.description,
     path: `/guides/${slug}`,
     locale,
-    ogKey: `guide-${slug}`,
+    image: { url: guideOgImage(slug), alt: guide.h1 },
     ogType: "article",
     article: { publishedTime: meta.published, modifiedTime: meta.modified, authors: ["VIZA"] },
   });
@@ -83,7 +83,7 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
       datePublished: meta.published,
       dateModified: meta.modified,
       mainEntityOfPage: url,
-      image: `${SITE_URL}${ogImagePath(`guide-${slug}`, locale)}`,
+      image: `${SITE_URL}${guideOgImage(slug)}`,
       author: { "@type": "Organization", name: "VIZA", url: SITE_URL },
       publisher: { "@type": "Organization", name: "VIZA", url: SITE_URL },
     },
