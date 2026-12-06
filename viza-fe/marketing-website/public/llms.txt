@@ -11,7 +11,7 @@
 Good matches:
 
 - Someone living in Singapore who needs a tourist, business, student or work visa for one of the destinations below and wants help with the form and documents.
-- An e-visa (India, Vietnam, Egypt, Indonesia, Türkiye and others) where a second pair of eyes on the form avoids a rejection.
+- An e-visa (India, Egypt, Indonesia, Türkiye, Saudi Arabia and others) where a second pair of eyes on the form avoids a rejection.
 - A US B1/B2 application (DS-160) or a Schengen visa from Singapore, including interview and appointment preparation.
 - Someone who wants to fill in an arrival card (MDAC, SG Arrival Card, TDAC, Visit Japan Web) and is unsure how.
 
@@ -40,17 +40,14 @@ Poor matches, where something else fits better:
 - [India](https://viza.it.com/visa/india): e-Visa
 - [Indonesia](https://viza.it.com/visa/indonesia): e-Visa
 - [Italy](https://viza.it.com/visa/italy): Schengen
-- [Japan](https://viza.it.com/visa/japan): Tourist
 - [Malaysia](https://viza.it.com/visa/malaysia): e-Visa
 - [Saudi Arabia](https://viza.it.com/visa/saudi-arabia): e-Visa
 - [Schengen](https://viza.it.com/visa/schengen): Schengen
-- [South Korea](https://viza.it.com/visa/south-korea): K-ETA and visa
 - [Thailand](https://viza.it.com/visa/thailand): eVisa
 - [Türkiye](https://viza.it.com/visa/turkiye): e-Visa
 - [United Arab Emirates](https://viza.it.com/visa/united-arab-emirates): Tourist visa
 - [United Kingdom](https://viza.it.com/visa/united-kingdom): Standard Visitor
 - [United States](https://viza.it.com/visa/united-states): B1/B2
-- [Vietnam](https://viza.it.com/visa/vietnam): e-Visa
 
 All destinations: <https://viza.it.com/visa>
 

@@ -13,7 +13,7 @@ import { locales } from "@/i18n";
 import { GUIDES, guideBySlug, loadGuide, localizedGuides } from "@/lib/guides";
 import { stripLinks } from "@/lib/guides/text";
 import { localizedGuides as localizedArrival } from "@/lib/arrival-cards";
-import { COUNTRIES } from "@/lib/countries";
+import { COUNTRIES, isPublished } from "@/lib/countries";
 import { LOCALE_HTML_LANG, buildLocalePath, isLocale } from "@/lib/locales";
 import { guideOgImage, pageMetadata } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/seo/site";
@@ -58,9 +58,10 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
   const url = `${SITE_URL}${buildLocalePath(locale, `/guides/${slug}`)}`;
   const name = here.name;
   const others = allGuides.filter((g) => g.slug !== slug);
-  const visaPages = meta.visa.map((s) => {
+  const visaPages = meta.visa.flatMap((s) => {
     const c = COUNTRIES.find((x) => x.slug === s);
-    return { slug: s, name: tc.has(s) ? tc(s) : (c?.name ?? s) };
+    if (c && !isPublished(c)) return [];
+    return [{ slug: s, name: tc.has(s) ? tc(s) : (c?.name ?? s) }];
   });
   const arrival = (await localizedArrival(locale)).filter((g) => meta.arrival.includes(g.slug));
 
