@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return staticPageMetadata(params, "home", "/");
 }
 
-const PICKS = ["japan", "united-states", "vietnam"] as const;
+const PICKS = ["thailand", "united-states", "indonesia"] as const;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

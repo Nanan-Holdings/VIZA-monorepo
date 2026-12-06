@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import { visaHref } from "@/lib/countries";
 import { useCatalogue } from "@/components/CatalogueProvider";
+import { isPublished } from "@/lib/countries";
 import VisaWorldMap from "@/components/VisaWorldMap";
 import Photo from "../ui/Photo";
 import { Check, ChevronDown, Globe, Grid, Info, MapIcon, Search, Sort } from "../ui/Icons";
@@ -179,7 +180,8 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
   const [showAll, setShowAll] = useState(false);
 
   const countries = useMemo<GalleryCountry[]>(() => {
-    const list = catalogue.map((c) => ({
+    // Only published destinations: a taken-down route (launched false, not consult-only) gets no card.
+    const list = catalogue.filter(isPublished).map((c) => ({
       slug: c.slug,
       name: t.has(`countries.${c.slug}`) ? t(`countries.${c.slug}`) : c.name,
       city: t.has(`cities.${c.slug}`) ? t(`cities.${c.slug}`) : c.city,
