@@ -919,6 +919,18 @@ async function fillVisibleTextField(page: Page, label: string, value: string): P
  * number. Digits only; a value with a different prefix (63 instead of 65)
  * is not committed.
  */
+const PH_ETRAVEL_DIAL_CODE_REGIONS: Record<string, string> = {
+  "1": "US", "7": "RU", "33": "FR", "34": "ES", "39": "IT", "44": "GB", "49": "DE",
+  "60": "MY", "61": "AU", "62": "ID", "63": "PH", "64": "NZ", "65": "SG", "66": "TH",
+  "81": "JP", "82": "KR", "84": "VN", "86": "CN", "91": "IN", "852": "HK", "853": "MO",
+  "886": "TW", "971": "AE",
+};
+
+/** ISO region for a dial code, for the phone widget's country <select>. */
+export function phEtravelDialCodeRegion(countryCode: string): string | null {
+  return PH_ETRAVEL_DIAL_CODE_REGIONS[countryCode.replace(/[^\d]/g, "")] ?? null;
+}
+
 export function isPhEtravelMobileValueCommitted(digits: string, countryCode: string, nationalNumber: string): boolean {
   if (!nationalNumber) return false;
   return countryCode ? digits === `${countryCode}${nationalNumber}` : digits.endsWith(nationalNumber);
@@ -935,7 +947,20 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
   // "+65…" number is typed, which saves +63 65…. Pick the dial code first,
   // then type the national number.
   let countrySelected = !countryCode;
-  if (countryCode) {
+  // The eGov profile form uses a flag button backed by a native country
+  // <select> (react-phone-number-input). Choose the region there first.
+  const region = phEtravelDialCodeRegion(countryCode);
+  const countrySelect = page.locator(
+    "select.PhoneInputCountrySelect, .PhoneInputCountry select, select[name$='Country' i]",
+  ).first();
+  if (countryCode && region && await countrySelect.count().catch(() => 0)) {
+    countrySelected = await countrySelect
+      .selectOption(region, { force: true, timeout: 5_000 })
+      .then((values) => values.includes(region))
+      .catch(() => false);
+    await page.waitForTimeout(500);
+  }
+  if (countryCode && !countrySelected) {
     const flag = page.locator(".react-tel-input .selected-flag").first();
     if (await flag.isVisible({ timeout: 1_000 }).catch(() => false)) {
       await flag.click({ timeout: 10_000, force: true });

@@ -35,6 +35,7 @@ import {
   extractPhEtravelRegistrationReference,
   isPhEtravelMobileValueCommitted,
   PhEtravelPortalError,
+  phEtravelDialCodeRegion,
   phEtravelOccupationOptionText,
 } from "../runner";
 
@@ -1339,4 +1340,10 @@ test("submitted record: only an accepted declaration counts, not a draft", () =>
   assert.equal(isPhEtravelSubmittedRecordText("Travel History\nFOR IMMIGRATION CLEARANCE\nView/Manage\nQRCode"), true);
   assert.equal(isPhEtravelSubmittedRecordText("Travel History\nINCOMPLETE\nView/Manage\nDelete"), false);
   assert.equal(isPhEtravelSubmittedRecordText("New Travel Declaration\nNo Record Found!"), false);
+});
+
+test("profile onboarding: dial codes map to the phone widget's country option", () => {
+  assert.equal(phEtravelDialCodeRegion("+65"), "SG");
+  assert.equal(phEtravelDialCodeRegion("86"), "CN");
+  assert.equal(phEtravelDialCodeRegion("+999"), null);
 });
