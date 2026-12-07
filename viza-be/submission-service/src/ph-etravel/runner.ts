@@ -9,6 +9,8 @@ import {
   isPhEtravelPublicLandingText,
   PH_ETRAVEL_OCCUPATION_LABELS,
   PhEtravelFormFillError,
+  phEtravelSummaryExpectations,
+  phEtravelSummaryMismatches,
 } from "./form-filler";
 import { PH_ETRAVEL_OFFICIAL_PORTAL_URL, type PhEtravelPortalPayload } from "./normalize";
 import { createPhEtravelMailboxProvider, type PhEtravelMailboxProvider } from "./mailbox-provider";
@@ -925,6 +927,38 @@ const PH_ETRAVEL_DIAL_CODE_REGIONS: Record<string, string> = {
   "81": "JP", "82": "KR", "84": "VN", "86": "CN", "91": "IN", "852": "HK", "853": "MO",
   "886": "TW", "971": "AE",
 };
+
+const PH_ETRAVEL_PROFILE_SAVE_LOG_FIELDS = [
+  "nationality_country_code",
+  "country_of_birth_code",
+  "passport_issued_country_code",
+  "occupation_code",
+  "mobile_number",
+] as const;
+
+/** The profile fields the repair changes, as sent in the eGov PUT body. */
+export function phEtravelProfileSaveSummary(body: unknown): Record<string, string | null> {
+  const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
+  return Object.fromEntries(PH_ETRAVEL_PROFILE_SAVE_LOG_FIELDS.map((field) => {
+    const value = record[field];
+    return [field, typeof value === "string" || typeof value === "number" ? String(value) : null];
+  }));
+}
+
+/** A short, single-line error message from an eGov API error body. */
+export function phEtravelResponseMessage(body: unknown): string {
+  if (!body || typeof body !== "object") return "";
+  const record = body as Record<string, unknown>;
+  const parts: string[] = [];
+  if (typeof record.message === "string") parts.push(record.message);
+  if (record.errors && typeof record.errors === "object") {
+    for (const [field, value] of Object.entries(record.errors as Record<string, unknown>)) {
+      const text = Array.isArray(value) ? value.filter((item) => typeof item === "string").join(" ") : String(value);
+      parts.push(`${field}: ${text}`);
+    }
+  }
+  return parts.join("; ").replace(/\s+/g, " ").trim().slice(0, 300);
+}
 
 /** ISO region for a dial code, for the phone widget's country <select>. */
 export function phEtravelDialCodeRegion(countryCode: string): string | null {
@@ -1866,6 +1900,42 @@ async function repairEgovProfilePersonalInformation(
   logs.push("ph_etravel_profile_repair_started");
   screenshots.push(await saveScreenshot(page, "egov-profile-edit", logs));
   await completeEgovPersonalInformationOnboarding(page, payload, options, logs, screenshots, profileFormSelector);
+
+  // Re-open the read-only Account Settings from a fresh page load and confirm
+  // the corrected values are what eGov now stores.
+  await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await page.waitForFunction(
+    () => /new travel declaration|travel history/i.test(document.body?.innerText ?? ""),
+    undefined,
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  await clickFirstAvailable(page, [
+    page.getByRole("link", { name: /^\s*edit\s*$/i }),
+    page.getByRole("button", { name: /^\s*edit\s*$/i }),
+    page.getByText(/^\s*edit\s*$/i),
+  ]);
+  await page.waitForFunction(
+    () => /passport issuing authority/i.test(document.body?.innerText ?? ""),
+    undefined,
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  const settingsText = await bodyText(page);
+  const stillWrong = phEtravelSummaryMismatches(
+    settingsText,
+    phEtravelSummaryExpectations(payload, {}).filter((expectation) =>
+      expectation.label === "Passport Issuing Authority" || expectation.label === "Mobile Number"),
+  ).map((mismatch) => mismatch.label);
+  screenshots.push(await saveScreenshot(page, "egov-profile-after-repair", logs));
+  if (stillWrong.length > 0) {
+    throw new PhEtravelPortalError(
+      `Official eGovPH profile still shows the old ${stillWrong.join(", ")} after the update.`,
+      {
+        code: "ph_etravel_profile_repair_not_persisted",
+        screenshotPaths: screenshots,
+        portalSummary: settingsText.slice(0, 700),
+      },
+    );
+  }
   await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.waitForTimeout(2_000);
   logs.push("ph_etravel_profile_repair_saved");
@@ -2019,6 +2089,15 @@ async function completeEgovPersonalInformationOnboarding(
     );
   }
 
+  // In edit mode, watch the profile save request so a rejected or missing
+  // save is reported instead of being mistaken for success.
+  const profileSave = profileEditFormSelector
+    ? page.waitForResponse(
+        (response) => response.request().method() === "PUT" &&
+          /\/api\/v\d+\/traveller\/profile\b/i.test(response.url()),
+        { timeout: 45_000 },
+      ).catch(() => null)
+    : null;
   const clickedContinue = await clickFirstEnabledAvailable(page, [
     page.getByRole("button", { name: /continue|next|submit|save|update/i }),
     page.locator("button").filter({ hasText: /continue|next|submit|save|update/i }),
@@ -2048,6 +2127,27 @@ async function completeEgovPersonalInformationOnboarding(
         "Official eGovPH profile edit form stayed open after Save; the profile was not updated.",
         {
           code: "ph_etravel_profile_repair_not_saved",
+          screenshotPaths: screenshots,
+          portalSummary: (await bodyText(page)).slice(0, 700),
+        },
+      );
+    }
+    const response = await profileSave;
+    const sent = phEtravelProfileSaveSummary(response?.request().postDataJSON?.() ?? null);
+    logs.push(`ph_etravel_profile_put status=${response?.status() ?? "none"} sent=${JSON.stringify(sent)}`);
+    if (!response || !response.ok()) {
+      const message = response
+        ? await response.json()
+          .then((body: unknown) => phEtravelResponseMessage(body))
+          .catch(() => "")
+        : "";
+      screenshots.push(await saveScreenshot(page, "egov-profile-edit-rejected", logs));
+      throw new PhEtravelPortalError(
+        response
+          ? `Official eGovPH rejected the profile update (HTTP ${response.status()})${message ? `: ${message}` : ""}.`
+          : "Official eGovPH did not send a profile update after Submit; the profile was not updated.",
+        {
+          code: "ph_etravel_profile_repair_rejected",
           screenshotPaths: screenshots,
           portalSummary: (await bodyText(page)).slice(0, 700),
         },
