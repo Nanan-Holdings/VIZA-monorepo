@@ -1716,6 +1716,28 @@ async function fillNamedPlainControl(page: Page, item: PhEtravelFieldPlanItem): 
   return (await input.inputValue().catch(() => "")).trim() === value;
 }
 
+/** Radio values that mean the wanted answer; eTravel uses true/false, others yes/no, y/n or 1/0. */
+export function acceptedRadioValues(wanted: string, expectedValue: string): string[] {
+  if (wanted === "yes") return ["yes", "true", "y", "1"];
+  if (wanted === "no") return ["no", "false", "n", "0"];
+  return [...new Set([wanted, expectedValue])];
+}
+
+/** Click a radio and confirm it is checked; fall back to check() when the click does not stick. */
+async function checkRadio(page: Page, radio: Locator): Promise<boolean> {
+  const waitChecked = async () => {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      if (await radio.isChecked().catch(() => false)) return true;
+      await page.waitForTimeout(100);
+    }
+    return false;
+  };
+  await radio.click({ force: true, timeout: 5_000 }).catch(() => undefined);
+  if (await waitChecked()) return true;
+  await radio.check({ force: true, timeout: 5_000 }).catch(() => undefined);
+  return waitChecked();
+}
+
 async function selectChoice(page: Page, item: PhEtravelFieldPlanItem): Promise<boolean> {
   if (typeof item.value !== "string" || !item.value) return false;
   const valuePattern = new RegExp(`^\\s*${escapeRegex(item.value)}\\s*$`, "i");
@@ -1724,20 +1746,18 @@ async function selectChoice(page: Page, item: PhEtravelFieldPlanItem): Promise<b
     const radioCount = await namedRadios.count().catch(() => 0);
     const wanted = normalizedChoiceText(item.value);
     const expectedValue = expectedRadioValue(item);
+    const acceptedValues = acceptedRadioValues(wanted, expectedValue);
     for (let index = 0; index < radioCount; index += 1) {
       const radio = namedRadios.nth(index);
       const value = normalizedChoiceText(await radio.getAttribute("value").catch(() => "") ?? "");
+      const id = await radio.getAttribute("id").catch(() => null);
       const labelText = normalizedChoiceText(
-        await radio.locator("xpath=ancestor::label[1]").innerText().catch(() => ""),
+        await radio.locator("xpath=ancestor::label[1]").innerText().catch(() => "") ||
+          (id ? await page.locator(`label[for="${id}"]`).first().innerText().catch(() => "") : "") ||
+          await radio.locator("xpath=following-sibling::*[1]").innerText().catch(() => ""),
       );
-      const mappedMatch = value === expectedValue;
-      if (value !== wanted && labelText !== wanted && !mappedMatch) continue;
-      await radio.click({ force: true, timeout: 5_000 });
-      for (let attempt = 0; attempt < 10; attempt += 1) {
-        if (await radio.isChecked().catch(() => false)) return true;
-        await page.waitForTimeout(100);
-      }
-      return false;
+      if (!acceptedValues.includes(value) && labelText !== wanted) continue;
+      return checkRadio(page, radio);
     }
   }
   if (item.portalName && await selectNamedCombobox(page, item)) return true;
