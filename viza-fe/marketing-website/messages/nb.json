@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Fastsatt av myndigheten",
     "priceService": "VIZA-tjeneste",
     "pillPaidToAuthority": "Betales til myndigheten",
-    "priceTotalToViza": "Du betaler VIZA",
     "breadcrumbVisas": "Visumreisemål",
     "serviceDescription": "VIZA hjelper folk som bor i Singapore med å forberede, kontrollere og sende inn søknader om {type} til {country}, med AI-veiledning og kontroll av erfarne rådgivere.",
-    "offerDescription": "VIZAs tjenesteavgift. Statlige visumavgifter kommer i tillegg og betales direkte til myndigheten som utsteder visumet.",
     "dest": {
       "tabGlance": "Kort fortalt",
       "tabPassports": "Pass",
@@ -262,6 +260,18 @@
       "startBody": "Begynn med passet og reisedatoene dine. Hjelpen fra VIZA er gratis, og du betaler den statlige avgiften direkte til myndigheten.",
       "startConsultBody": "Fortell en VIZA-rådgiver hvor du bor, passet ditt og reisedatoene dine. Hjelpen fra VIZA er gratis.",
       "consultCta": "Snakk med en rådgiver"
+    },
+    "priceTotalToViza": "Totalt belastet av VIZA",
+    "offerDescription": "VIZA er i beta og gratis for nå. Statlige visumavgifter kommer i tillegg og betales direkte til myndigheten som utsteder visumet.",
+    "status": {
+      "live": "Direkte overlevering",
+      "assisted": "Med teamhjelp",
+      "consult": "Bare rådgivning"
+    },
+    "statusNote": {
+      "live": "VIZA fyller ut det offisielle skjemaet sammen med deg. Du sender det inn selv og betaler eventuelle statlige avgifter selv på det offisielle nettstedet.",
+      "assisted": "En VIZA-konsulent sjekker svarene og dokumentene dine og sender deretter inn søknaden for deg på det offisielle nettstedet.",
+      "consult": "Vi kan ikke sende inn dette visumet på nett ennå. Snakk med en konsulent, så forteller vi deg hva du skal gjøre."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Last opp fil",
     "segCapture": "Ta et bilde",
     "dzTitle": "Slipp passbildet ditt her",
-    "dzSub": "Eller klikk for å bla. Filen krypteres og deles aldri",
     "dzBrowse": "Velg fil",
     "dzUpTo": "Opptil 10 MB",
     "tip1Title": "Alle fire hjørner synlige",
@@ -316,9 +325,7 @@
     "headsUpBody": "hvis myndighetene i {country} tar en visumavgift, betaler du den direkte til dem. VIZA krever aldri inn eller legger påslag på dette beløpet.",
     "yourApp": "Søknaden din",
     "govFee": "Statlig avgift",
-    "expressUpgrade": "Ekspressoppgradering",
     "total": "Totalt",
-    "footEncrypted": "Kryptert fra ende til ende. VIZA tar ikke betalt av deg for denne søknaden.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
     "failTitle": "Vi kunne ikke lese dokumentet",
@@ -340,7 +347,9 @@
     "vizaService": "VIZA-tjeneste",
     "govFeeSetByAuthority": "Fastsatt av myndigheten",
     "govFeeNote": "Eventuell statlig visumavgift betales direkte til myndigheten som utsteder visumet, ikke til VIZA.",
-    "completeBeforeStart": "Fyll ut punktene som er markert ovenfor før du fortsetter."
+    "completeBeforeStart": "Fyll ut punktene som er markert ovenfor før du fortsetter.",
+    "dzSub": "Eller klikk for å bla. Filen din sendes over en kryptert tilkobling.",
+    "footEncrypted": "Sendt over en kryptert tilkobling og slettet innen 90 dager etter at søknaden din er ferdig. VIZA tar ikke betalt av deg for denne søknaden."
   },
   "explore": {
     "help": "Hjelp",
@@ -359,7 +368,6 @@
     "mapHint": "Hold musen over en markert prikk for å se et reisemål",
     "sectionTitle": "For pass fra {country}",
     "seeAll": "Se alle {n}",
-    "footnote": "VIZA-tjenesten er gratis. Eventuell statlig visumavgift betales direkte til myndigheten som utsteder visumet, og den varierer fra land til land.",
     "fastTrack": "Hurtigspor",
     "cardType": "Type",
     "cardValid": "Gyldig",
@@ -374,7 +382,8 @@
     "noMatch": "Ingen pass samsvarer med «{q}»",
     "filters": {
       "type": "Visumtype"
-    }
+    },
+    "footnote": "VIZA er i beta og gratis for nå. Direkte overlevering: VIZA fyller ut det offisielle skjemaet, og du sender inn og betaler på det offisielle nettstedet. Med teamhjelp: en VIZA-konsulent sender inn for deg. Status sjekket 7. desember 2026. Statlige visumavgifter betales direkte til myndigheten som utsteder visumet."
   },
   "cities": {
     "viza-test": "Test av live betaling",
@@ -468,408 +477,13 @@
     "Visitor visa": "Besøksvisum",
     "Tourist visa": "Turistvisum"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Vi ansetter nå i",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 åpne stillinger",
-      "title": "Hjelp oss å få grenser til å<br></br><em>forsvinne</em> <u>i det stille,</u><br></br>i programvarens tempo.",
-      "lead": "Vi gjør måneder med visumpapirarbeid om til timer med programvare, for millioner av mennesker som bare vil om bord på et fly. Ta med håndverket ditt til et team som leverer mot frister i den virkelige verden.",
-      "ctaRoles": "Se alle åpne stillinger",
-      "ctaWhy": "Hvorfor vi finnes"
-    },
-    "board": {
-      "ariaLabel": "Avgangstavle med åpne stillinger hos VIZA",
-      "head": "Åpne stillinger · live",
-      "live": "I rute",
-      "cols": {
-        "req": "Ref.",
-        "role": "Stilling",
-        "office": "Kontor",
-        "status": "Status"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Dokumentflyt",
-          "status": "Ombordstigning"
-        },
-        {
-          "role": "Produktdesigner",
-          "sub": "Flyter for søkere",
-          "status": "Åpen"
-        },
-        {
-          "role": "Ambassadekontakt",
-          "sub": "Partnerskap med myndigheter",
-          "status": "Siste kall"
-        },
-        {
-          "role": "Kundedrift",
-          "sub": "Eskaleringer på nivå 2",
-          "status": "Åpen"
-        }
-      ],
-      "foot": "+24 stillinger til innen utvikling, drift og design",
-      "browseAll": "Se alle",
-      "chip1Label": "Vi ansetter på",
-      "chip1Value": "4 kontorer",
-      "chip2Label": "Snitt for responstid",
-      "chip2Value": "3.2 dager til første samtale"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Visum utstedt gjennom VIZA i fjor"
-      },
-      {
-        "label": "Reisemål støttet med live behandling"
-      },
-      {
-        "label": "Godkjenningsrate for alle visumtyper i 2025"
-      },
-      {
-        "label": "Folk i Shanghai og Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Historien vår",
-      "title": "Det meste av verden<br></br>reiser fortsatt med<br></br><em>utskrevne papirer.</em>",
-      "kicker1": "Vi startet VIZA i 2021 etter å ha brukt én uke for mye i telefonkø hos ambassader. Systemet for å flytte folk over grenser er eldre enn internett, og menneskene som sitter fast i det fortjener bedre.",
-      "kicker2": "I dag leverer et team på 340 fordelt på fire kontorer programvare, behandler dokumenter og driver virksomhet i 194 land. Vi gjør det kjedelige, slitsomme arbeidet slik at reising kan føles som resten av internett: noen få trykk, og så er du på vei.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Medgründer og daglig leder · Singapore",
-      "beliefs": [
-        {
-          "title": "Vi er et driftsselskap som leverer programvare.",
-          "body": "Halvparten av VIZA er utviklere, designere og produktledere. Den andre halvparten er rådgivere, drift og dokumentspesialister i landene. Ingen av halvdelene vinner uten den andre."
-        },
-        {
-          "title": "Søkeren er alltid kunden.",
-          "body": "Ambassader, partnere og flyselskaper betyr alle noe. Men personen som står i kø klokken 3 om natten og oppdaterer en portal, er den vi jobber for og den vi måler oss mot."
-        },
-        {
-          "title": "Fart bygger seg opp når du er tålmodig med kvaliteten.",
-          "body": "Vi er raske med å levere og trege med beslutninger som ikke kan omgjøres. En feil visumavgjørelse kan ødelegge et bryllup, en jobb, en begravelse. Vi holder den standarden selv når den gjør oss tregere."
-        },
-        {
-          "title": "Avstand er et brukeropplevelsesproblem, ikke en begrensning.",
-          "body": "Teamene våre sitter i fire tidssoner. Skriftlig, asynkron kommunikasjon, tydelig eierskap og god dokumentasjonskultur er hvordan vi bytter tid mot tillit, og hvordan vi leverer over hele verden uten å utmatte noen."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Det vi holder oss til",
-      "title": "Fem ting vi tror på, selv når det koster.",
-      "lead": "Verdier er lette å skrive ned og vanskelige å handle etter. Dette er de fem vi faktisk bruker under ansettelser, vurderinger og de sjeldne vanskelige beslutningene.",
-      "cards": [
-        {
-          "title": "Si sannheten, spesielt når det koster oss.",
-          "body": "Hvis et visum ikke kommer i tide, si det i dag og ikke dagen før flyet går. Vi mister heller et salg enn å levere en løgn.",
-          "kicker": "I praksis → publiserte retningslinjer, endringslogg"
-        },
-        {
-          "title": "Fortjen fart. Ikke bare føl deg opptatt.",
-          "body": "Vi feirer beslutninger og levert arbeid, ikke møter og tråder. Poenget er gjennomstrømning mot oppdraget, ikke bevegelse i kalenderen din.",
-          "kicker": "I praksis → kvartalsvis gjennomgang av gjennomstrømning"
-        },
-        {
-          "title": "Tenk i pass, ikke personas.",
-          "body": "Visumregler er knyttet til nasjonalitet. En «bruker» finnes ikke, men en filippinsk passinnehaver som søker om Schengen gjør det. Vi bygger for virkelige mennesker, ikke gjennomsnitt.",
-          "kicker": "I praksis → produktspesifikasjon med passet først"
-        },
-        {
-          "title": "Skriv ting ned. Beslutninger spesielt.",
-          "body": "Fire kontorer, fire tidssoner. Hvis en beslutning ikke er skrevet ned, har den ikke skjedd. Wikien vår er obligatorisk lesning, morgenmøtene våre er valgfrie.",
-          "kicker": "I praksis → ADR-er, ukentlig notat, asynkron først"
-        },
-        {
-          "title": "Hold deg nær køen.",
-          "body": "Hver utvikler tar ett skift i kvartalet på rådgivergulvet. Du kan ikke designe bort friksjon du aldri har kjent klokken 11 en søndagskveld.",
-          "kicker": "I praksis → roterende køskift"
-        },
-        {
-          "title": "Velg den lange versjonen.",
-          "body": "Svaret på tretti sekunder er som regel feil. Vi investerer i grundig dokumentasjon, solide håndbøker og forklaringer som holder, selv når den enkle versjonen ville duget.",
-          "kicker": "I praksis → håndbok for nyansatte, offentlige håndbøker"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Inne i VIZA",
-      "title": "Slik ser det egentlig ut<br></br>å jobbe her.",
-      "lead": "Vi har kontorer i to byer fordi vi ansetter nær stedene der søknader sendes inn. Vi er høylytte om seire, stille om intern politikk og ærlige om hvor mye vi fortsatt har å bygge.",
-      "photos": [
-        {
-          "label": "bilde · Singapore-kontoret, åpent landskap",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "bilde · rådgivergulvet",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "bilde · tavlesesjon",
-          "mark": "Teknologisamling, Bali"
-        },
-        {
-          "label": "bilde · driftsgulvet i Shanghai",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "bilde · teammiddag",
-          "mark": "Allmøte, Lisboa"
-        },
-        {
-          "label": "bilde · besøk hos ambassadepartner",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "«Vi ansetter folk som har en mening om visum før de begynner. Innen måned to har du en sterkere.»",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA har stor autonomi og mye kontekst. Du får en eier for alt du gjør, reelle budsjetter og en forventning om at du forklarer begrunnelsen for arbeidet ditt til resten av selskapet.",
-      "para2": "Hvis du vil bli fortalt hva du skal gjøre hver dag, er ikke dette riktig sted. Hvis du har ventet på at noen skal gi deg rattet, er det her."
-    },
-    "how": {
-      "eyebrow": "Utvikling og drift hos VIZA",
-      "title": "Slik beveger arbeidet seg egentlig.",
-      "lead": "Hvis du bygger, behandler eller designer her, er dette slik uken din ser ut. Mindre seremoni, mer levert arbeid. Mindre Slack, flere beslutninger skrevet ned.",
-      "cells": [
-        {
-          "title": "Eierskap fra ende til ende",
-          "body": "Du designer det, bygger det, leverer det og eier det i produksjon. Ingen overleveringskøer, ingen veikart skrevet av folk tre ledd unna. Er det ditt, er det faktisk ditt."
-        },
-        {
-          "title": "Utrulling hver dag, som standard",
-          "body": "De fleste teamene leverer flere ganger om dagen. Tilbakemeldingssløyfene er korte med vilje, og en tilbakerulling på tretti minutter foretrekkes fremfor en uenighet på tre uker."
-        },
-        {
-          "title": "Ekte, rotete problemer",
-          "body": "Dette er ikke CRUD. Du jobber med OCR av dokumenter, tidskritisk planlegging mot over 90 statlige portaler og forbrukerflyter som brukes av millioner."
-        },
-        {
-          "title": "Listen ligger høyt, åpent",
-          "body": "Vi parprogrammerer på designgjennomganger. Vi kommenterer linje for linje i PR-er. Vi tror smak kan læres, og vi forventer at folk aktivt hjelper alle rundt seg til å bli bedre."
-        },
-        {
-          "title": "Et reelt læringsbudsjett",
-          "body": "$2,000 per person i året, uten spørsmål, til konferanser, bøker, kurs, alt som kommer arbeidet ditt her til gode."
-        },
-        {
-          "title": "Arkitektur skrevet av deg",
-          "body": "RFC-er er åpne for alle. Nye utviklere har formet kjerneinfrastruktur i sin første måned. Har du en sterkere plan, skriv den ned, så leser vi den."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Åpne stillinger · oppdateres ukentlig",
-      "title": "Bli en del av reisen.",
-      "lead": "28 åpne stillinger på fire kontorer. Vi ansetter innen utvikling, design, drift, rådgivere og partnerskap. Nye stillinger kommer på mandager.",
-      "allDepartments": "Alle avdelinger",
-      "deps": {
-        "eng": "Utvikling",
-        "design": "Design",
-        "ops": "Drift",
-        "consult": "Rådgivere",
-        "data": "Data og ML",
-        "gtm": "Markedsføring og GTM"
-      },
-      "showing": "Viser <strong>{count}</strong> stillinger · alle steder · alle team",
-      "anyLocation": "Hvilket som helst sted",
-      "groupCount": "{count} åpne",
-      "posSub": "{team} · vi ansetter etter håndverk og dømmekraft, ikke bakgrunn",
-      "locationLabel": "Sted",
-      "typeLabel": "Type",
-      "fullTime": "Heltid",
-      "viewRole": "Se stillingen",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior backendutvikler, plattform",
-        "staffDocPipeline": "Staff Engineer: dokumentflyt",
-        "iosApplicant": "iOS-utvikler: søkerappen",
-        "platformInfra": "Plattformutvikler: infrastruktur og sikkerhet",
-        "frontendConsole": "Frontendutvikler: rådgiverkonsollen",
-        "emWeb": "Utviklingsleder: web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android-utvikler",
-        "leadEmbassy": "Teknisk leder: ambassadeintegrasjoner",
-        "productDesignerApplicant": "Senior produktdesigner: søkerflyten",
-        "brandDesigner": "Merkevaredesigner",
-        "designLeadConsultant": "Designleder: rådgiververktøy",
-        "headOpsMe": "Driftssjef, Midtøsten",
-        "visaOpsSchengen": "Leder for visumdrift: Schengen",
-        "logistics": "Leder for logistikk og kurér",
-        "processDocQa": "Prosessingeniør: dokumentkvalitet",
-        "opsAnalyst": "Driftsanalytiker: bestillinger",
-        "consultSchengen": "Visumrådgiver: Schengen",
-        "consultUs": "Visumrådgiver: USA B1/B2",
-        "consultUae": "Visumrådgiver: opphold i De forente arabiske emirater",
-        "consultStudent": "Seniorrådgiver: studentvisum",
-        "consultApac": "Rådgiverleder: Asia og Stillehavet",
-        "consultUk": "Visumrådgiver: Storbritannia",
-        "dataScientist": "Senior dataforsker: modellering av godkjenning",
-        "mlOcr": "ML-ingeniør: OCR og dokument-AI",
-        "perfMarketing": "Leder for resultatmarkedsføring",
-        "contentLead": "Innholdsleder: historiefortelling",
-        "lifecycleCrm": "Leder for livssyklus og CRM"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · program på 12 uker",
-      "title": "Tolv uker. Ett produktteam.<br></br><em>Én sjanse til å levere noe.</em>",
-      "para1": "Launchpad er vårt opplæringsprogram for utviklere, produktledere og designere tidlig i karrieren, folk som ellers ville trengt to år til med «erfaring» før de fikk en reell sjanse.",
-      "para2": "Du jobber sammen med erfarne ledere, eier en reell produktflate fra oppstart til lansering og går ut med noe millioner av mennesker kommer til å bruke. Rundt 60% av kullet får tilbud om fast stilling.",
-      "meta": [
-        {
-          "k": "Varighet",
-          "v": "12 uker"
-        },
-        {
-          "k": "Sted",
-          "v": "På kontoret, på et av hovedkontorene"
-        },
-        {
-          "k": "Stipend",
-          "v": "Over markedsnivå"
-        },
-        {
-          "k": "Neste kull",
-          "v": "sep. 2026"
-        }
-      ],
-      "apply": "Søk på Launchpad",
-      "readCohort": "Les om kullet fra 2025",
-      "projects": [
-        {
-          "k": "2024 · Utvikling",
-          "title": "Omskriving av OCR-flyten",
-          "meta1": "Levert til produksjon",
-          "meta2": "3.2× raskere"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Redesign av Schengen-flyten",
-          "meta1": "14 land live",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Produkt",
-          "title": "Planlegger for ambassadetimer",
-          "meta1": "9 ambassader",
-          "meta2": "40k timer/mnd"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Vi tar vare på deg (på ordentlig)",
-      "title": "Det kjedelige,<br></br>ordnet skikkelig.",
-      "lead": "Vi mener ikke at goder er en bonus. De er grunnlaget som lar folk gjøre sitt beste arbeid. Dette får hver VIZA-ansatt, på hvert kontor, fra første dag.",
-      "items": [
-        {
-          "title": "Omfattende helse, ordnet.",
-          "body": "Full dekning for medisinsk, tannlege og syn fra første dag, for deg, partneren din og barna dine. Vi betaler premien, uten egenandelsspill."
-        },
-        {
-          "title": "Bygg formue, ikke bare lønn.",
-          "body": "Grunnlønn over markedsnivå i hvert marked vi ansetter i, pluss en raus eiertildeling knyttet til milepæler, ikke bare ansiennitet. Vi fornyer hvert andre år."
-        },
-        {
-          "title": "Lær det som faktisk betyr noe.",
-          "body": "Læringsbudsjett på $2,000 i året, månedlige interne undervisningsøkter og tid i kalenderen, ikke bare tillatelse, til å ta kurset eller dra på konferansen."
-        },
-        {
-          "title": "Gled kundene som om det var dine egne penger.",
-          "body": "Hver søker får et budsjett på $100 til velvilje utover det vanlige. Ingen godkjenning, ingen eskalering: rett opp i det, og skriv så ned hva som skjedde."
-        },
-        {
-          "title": "Sinnet > alt.",
-          "body": "Konfidensiell, profesjonell støtte for psykisk helse, uten forsikringsstrev. Pluss tre «møtefrie» dager i måneden, for hele selskapet."
-        },
-        {
-          "title": "Reisegoder (vi måtte).",
-          "body": "Vi driver med visum, så teamet vårt bør reise på husets regning. $4k i året i reisekreditt, og VIZA ordner alle visum du noen gang trenger, umiddelbart og internt."
-        },
-        {
-          "title": "Raus, ekte fri.",
-          "body": "30 dager betalt ferie, pluss landets helligdager, pluss en betalt ukes fri mellom 24. desember og 1. januar. Vi følger med på bruken og oppfordrer folk til å ta mer, ikke mindre."
-        },
-        {
-          "title": "Utstyr, uten spørsmål.",
-          "body": "Velg bærbar PC, skjerm og stol første dag. Hjemmekontorstøtte til oppsettet ditt. Vi stoler på at du vet hva du trenger for å gjøre god jobb."
-        },
-        {
-          "title": "Foreldrepermisjon som faktisk fungerer.",
-          "body": "20 uker for primær omsorgsperson, 12 for sekundær, med full lønn. Pluss en gradvis retur, så du ikke er tilbake på full fart første dag."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Hvor vi jobber",
-      "title": "To kontorer, ett produkt.",
-      "lead": "Vi ansetter nær ambassader, partnere og markedene vi betjener. Hvert kontor har både utviklere og driftsfolk. Vi skiller ikke teamene som bygger fra dem som driver gulvet.",
-      "cards": [
-        {
-          "photo": "bilde · Shanghai",
-          "open": "6 åpne",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Kina (Shanghai) Pilot Free Trade Zone",
-          "tz": "GMT+8 · virksomheten i Kina",
-          "since": "Siden 2023"
-        },
-        {
-          "photo": "bilde · Singapore-kontoret",
-          "open": "12 åpne",
-          "name": "Singapore",
-          "addr1": "Paya Lebar Road 60, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · hovedkontor for Asia og Stillehavet",
-          "since": "Hovedkontor · siden 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Ser du ikke stillingen din,<br></br>men vil inn?",
-      "body": "Hvis du har en uvanlig bakgrunn og tror du kan hjelpe oss å flytte verdens reisende raskere, vil vi gjerne høre fra deg. Vi har ansatt bussjåfører, tidligere ambassadeansatte og jurister. Vi har ingen bestemt type.",
-      "lead": "Generell søknad",
-      "cta": "Send oss historien din",
-      "note": "Vi svarer innen 7 dager, selv om svaret er nei."
-    },
-    "footer": {
-      "tagline": "VIZA hjelper deg med å planlegge, søke og følge opp visum enkelt, over hele verden.",
-      "company": "Selskap",
-      "products": "Produkter",
-      "offices": "Kontorer",
-      "careers": "Karriere",
-      "contact": "Kontakt",
-      "security": "Sikkerhet",
-      "privacy": "Personvern",
-      "terms": "Vilkår",
-      "prodVisaReq": "Visumkrav",
-      "prodSchengen": "Sjekk av Schengen-timer",
-      "prodPhoto": "Visumbilde-lager",
-      "prodHelpline": "VIZAs nødtelefon",
-      "prodStudent": "Studentvisum",
-      "officeSg": "Singapore, hovedkontor",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, alle rettigheter forbeholdt"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Sikkerhet hos VIZA · sist oppdatert mai 2026",
       "title": "Privat. Åpent.<br></br><em>Sikkert som standard.</em>",
-      "lead": "Kunder over hele verden stoler på oss med millioner av sensitive dokumenter: pass, kontoutskrifter og bilder. Her ser du nøyaktig hvordan vi samler dem inn, lagrer dem og viser at vi gjør det riktig.",
       "ctaPrimary": "Slik beskytter vi dataene dine",
-      "ctaVdp": "Meld fra om en sårbarhet"
+      "ctaVdp": "Meld fra om en sårbarhet",
+      "eyebrow": "Sikkerhet hos VIZA · sist oppdatert desember 2026",
+      "lead": "For å søke om visum gir du oss sensitive dokumenter: passet ditt, bilder, noen ganger kontoutskrifter. Her ser du nøyaktig hvordan vi samler dem inn, hvor vi oppbevarer dem og når vi sletter dem."
     },
     "clearance": {
       "republicKey": "Republikken",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Kryptering",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 i hvile"
         },
         "region": {
           "k": "Region",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Revisjonsfrekvens",
-          "v": "Hvert kvartal"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Lagringstid",
           "v": "Maks 90 dager"
+        },
+        "audit": {
+          "k": "Status",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referanse",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Under overføring",
-      "transitVal": "TLS 1.3 fra ende til ende",
       "restLabel": "Lagret",
-      "restVal": "AES-256, låst til region"
+      "restVal": "AES-256, lagret i Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Dokumenter behandlet i 2025, ingen brudd på kundedata"
-      },
       "retention": {
         "unit": "d",
-        "label": "Maksimal lagringstid for kildedokumenter etter utstedelse"
+        "label": "Maksimalt antall dager vi beholder opplastede dokumenter etter at søknaden din er ferdig"
+      },
+      "docs": {
+        "label": "Kortnumre vi ber om eller lagrer. VIZA er gratis og tar ikke imot betalinger."
       },
       "pentests": {
-        "label": "Eksterne penetrasjonstester, alle rapporter publisert internt"
+        "unit": "region",
+        "label": "Søknadsdataene og dokumentene dine lagres ett sted: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "t",
-        "label": "Median tid før en rapportert sårbarhet bekreftes mottatt"
+        "unit": "e-post",
+        "label": "Er alt som skal til for å få dokumentene dine slettet tidligere: skriv til support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Hva vi samler inn",
       "title": "Fem dokumenttyper.<br></br><em>Ikke mer.</em>",
-      "copy1": "En visumsøknad er et papirarbeid. Vi samler bare inn det en ambassade uttrykkelig ber om, og vi anonymiserer der det er mulig. Hvert dokument knyttes til én søknad, krypteres når det mottas og slettes etter en fast tidsplan.",
-      "copy2": "Vi selger aldri dataene dine. Vi deler dem aldri med tredjeparter utover konsulatet eller partneren som er direkte involvert i visumet ditt.",
       "cards": {
         "payment": {
           "name": "Betalingsinformasjon",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Kontoutskrifter",
-          "meta": "maskert · kun pdf"
+          "meta": "hvis skjemaet ber"
         },
         "pastVisas": {
           "name": "Tidligere visum",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Pass",
-          "meta": "MRZ hentet ut"
+          "meta": "leses av KI"
         }
-      }
+      },
+      "copy1": "En visumsøknad er papirarbeid. Vi samler bare inn det myndighetenes skjema for visumet ditt ber om. Hvert dokument er knyttet til én søknad og slettes senest 90 dager etter at søknaden er ferdig.",
+      "copy2": "Vi selger aldri dataene dine. Vi deler dem bare med myndighetenes nettsted du søker via og med tjenestene som driver VIZA, oppført på siden vår med virksomhetsinformasjon. Én av dem er OpenAI, som leser passkanninger for å fylle ut skjemaet ditt."
     },
     "features": {
-      "eyebrow": "Sju kontroller, alltid på",
-      "title": "Slik forblir dataene dine<br></br>dine, fra ende til <em>ende.</em>",
-      "intro": "Standardtilstanden for hver byte hos VIZA er «kryptert, avgrenset og tidsbegrenset». Dette er de sju kontrollene som gjør at det stemmer: ikke ambisjoner, men det som faktisk er bygd inn i plattformen i dag.",
       "cells": {
         "minimise": {
-          "title": "Dataminimering og anonymisering",
-          "body": "Vi samler bare inn det en ambassade eller partner faktisk krever for en bestemt søknad, og anonymiserer der resten av plattformen tillater det. Feltene du ikke ser i skjemaene våre, er felt vi ikke lagrer.",
-          "why": "<strong>Hvorfor:</strong> et brudd kan ikke avsløre data som aldri ble samlet inn."
+          "why": "<strong>Hvorfor:</strong> et brudd kan ikke avsløre data som aldri ble samlet inn.",
+          "title": "Dataminimering",
+          "body": "Vi ber bare om det myndighetenes skjema for visumet ditt trenger. Feltene du ikke ser i skjemaene våre, er felt vi ikke lagrer."
         },
         "payments": {
           "title": "Ingen betalingsdata",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Kryptering av lagrede data",
-          "body": "Hvert dokument, hver melding og hvert metadatafelt på VIZAs servere krypteres med AES-256 før det når disken. Nøklene roteres automatisk og lagres i en maskinvarebasert KMS som ikke engang infrastrukturteamet vårt kan lese direkte.",
-          "why": "<strong>Hvorfor:</strong> stjålne disker eller sikkerhetskopier forblir uleselige uten nøklene."
+          "body": "Dokumenter og søknadsdata lagres hos Supabase i Mumbai, India, og krypteres i hvile med AES-256 av lagringsleverandøren. Filene ligger i privat lagring og åpnes bare via kortvarige signerte lenker.",
+          "why": "<strong>Hvorfor:</strong> en kopiert disk eller sikkerhetskopi er uleselig uten leverandørens nøkler."
         },
         "inTransit": {
-          "title": "Kryptering fra ende til ende",
-          "body": "All trafikk mellom enheten din, serverne våre og partnerkonsulatene bruker TLS 1.3 med streng pinning. Dokumentopplastinger bruker en egen, signert kanal, slik at ikke engang angripere på nettverksnivå kan se hva du sender.",
-          "why": "<strong>Hvorfor:</strong> fiendtlige nettverk, også wifi på flyplasser, kan ikke lese søknaden din."
-        },
-        "audits": {
-          "title": "Jevnlige sikkerhetsrevisjoner",
-          "body": "Vi kjører en ekstern penetrasjonstest hvert kvartal, en årlig SOC 2 Type II-revisjon og kontinuerlig automatisk sårbarhetsskanning. Hvert funn logges med en frist for utbedring, og forfalte punkter varsler utviklingslederen.",
-          "why": "<strong>Hvorfor:</strong> trusler utvikler seg, og forsvaret vårt testes mot dem etter en fast klokke."
+          "why": "<strong>Hvorfor:</strong> fiendtlige nettverk, også wifi på flyplasser, kan ikke lese søknaden din.",
+          "title": "Kryptering under overføring",
+          "body": "All trafikk mellom enheten din og VIZA bruker HTTPS (TLS). Opplastinger går rett til privat lagring over den samme krypterte tilkoblingen."
         },
         "access": {
           "title": "Sikker tilgangskontroll",
-          "body": "Intern tilgang til kundedata er rollebasert, revideres for hver forespørsel og gis med midlertidig utvidet tilgang. Rådgivere ser bare søknaden de jobber med akkurat nå. Hver lesing logges i 12 måneder.",
-          "why": "<strong>Hvorfor:</strong> feil og misbruk fra innsiden holdes avgrenset, kan spores og kan gjennomgås."
+          "body": "Bare VIZA-teamet kan åpne søknader, via en egen administrasjonskonsoll med rollebaserte tillatelser. En konsulent åpner søknaden din bare for å jobbe med den.",
+          "why": "<strong>Hvorfor:</strong> færre personer med tilgang gir færre veier for data å lekke ut."
+        },
+        "audits": {
+          "title": "Kontroller vi gjør",
+          "body": "VIZA er i beta og har ikke hatt noen ekstern sikkerhetsrevisjon eller penetrasjonstest ennå. Vi sier fra her når det skjer. I dag baserer vi oss på en streng Content Security Policy med rapporter om brudd, feilovervåking og kodegjennomgang før hver utgivelse.",
+          "why": "<strong>Hvorfor:</strong> du bør vite nøyaktig hva som er kontrollert og hva som ikke er det."
         },
         "education": {
-          "title": "Opplæring og bevissthet for brukere",
-          "body": "Den vanskeligste delen av sikkerhet er den vi ikke kan levere for deg. Vi sender enkle guider om phishing, svindel med passbilder og falske SMS fra ambassader med en gang du starter en søknad, og viser dem igjen i produktet så snart noe virker rart. Du er den siste forsvarslinjen, og vi vil heller utruste deg enn skylde på deg.",
-          "why": "<strong>Hvorfor:</strong> en godt informert søker er den billigste og mest effektive sikkerhetskontrollen vi har."
+          "title": "Slik oppdager du en falsk VIZA",
+          "body": "VIZA ber aldri om kortnummeret ditt, passordene dine eller en betaling til VIZA. Statlige avgifter betales bare på myndighetenes offisielle nettsted. Hvis noen som utgir seg for å være VIZA ber om penger eller et passord, er det ikke oss: videresend meldingen til support@viza.it.com.",
+          "why": "<strong>Hvorfor:</strong> svindel som kopierer visumtjenester er vanlig, og en tydelig regel er det enkleste forsvaret."
         }
-      }
+      },
+      "intro": "Dette er de sju tingene som beskytter dataene dine hos VIZA i dag. Der noe ikke er på plass ennå, sier vi det.",
+      "eyebrow": "Sju kontroller",
+      "title": "Slik beskytter vi<br></br><em>dataene</em> dine."
     },
     "vdp": {
       "tag": "▲ Varsling om sårbarheter · åpent for alle forskere",
       "title": "Funnet noe?<br></br><em>Vi vil gjerne høre om det.</em>",
       "p1": "Sikkerheten til brukerne og partnerne våre er alt. Hvis du tror du har funnet en reell sårbarhet som påvirker VIZAs tjenester, vil vi at du forteller oss det direkte, så jobber vi respektfullt og raskt sammen med deg for å utbedre den.",
-      "p2": "Send funnene dine på e-post til <strong>hongyu_chen@u.nus.edu</strong>. Vi bekrefter mottak innen én arbeidsdag, selv om det viser seg at det allerede er kjent eller utenfor omfanget.",
       "meta": {
+        "lang": {
+          "k": "Språk"
+        },
         "ack": {
-          "k": "Bekreftet innen",
-          "v": "'<' 24 timer"
+          "k": "Kontakt"
         },
         "triage": {
-          "k": "Vurdert innen",
-          "v": "3 arbeidsdager"
-        },
-        "lang": {
-          "k": "Språk",
-          "v": "EN · ID · AR"
+          "k": "Svar",
+          "v": "På e-post"
         },
         "pgp": {
-          "k": "PGP-nøkkel",
-          "v": "0xVIZA · 2026"
+          "k": "Bug bounty",
+          "v": "Ingen ennå"
         }
       },
-      "ctaEmail": "Send e-post til hongyu_chen@u.nus.edu",
       "ctaScope": "Les omfanget",
       "terminal": {
-        "title": "utkast-rapport · hongyu_chen@u.nus.edu",
         "l1": "# sårbarhetsrapport",
         "typeKey": "type:",
         "typeVal": "omgåelse av autentisering",
@@ -1026,9 +634,11 @@
         "impactKey": "konsekvens:",
         "impactVal": "kontoovertakelse",
         "pocKey": "poc:",
-        "l7": "# ↳ kryptert til 0xVIZA",
-        "send": "send"
-      }
+        "send": "send",
+        "l7": "# ↳ sendt over TLS"
+      },
+      "p2": "Send funnene dine på e-post til <strong>support@viza.it.com</strong>. Vi leser alle rapporter, også de som viser seg å være kjente fra før eller utenfor omfanget.",
+      "ctaEmail": "Send e-post til support@viza.it.com"
     },
     "report": {
       "eyebrow": "Melde fra om en sårbarhet",
@@ -1065,10 +675,10 @@
         "pill": "Innenfor omfanget",
         "heading": "Rapporter vi aktivt vurderer",
         "items": {
-          "web": "VIZAs webapplikasjoner og API-er på <code>*.viza.com</code>, blant annet søkerportalen, rådgiverkonsollen og partnerendepunktene.",
           "infra": "Infrastruktur og tjenester eid av VIZA: innlogging, dokumentflyt og planlegging.",
-          "mobile": "Mobilapper (iOS, Android) publisert under VIZAs utviklerkonto.",
-          "marketing": "Offentlige markedsførings- og innholdssider på domener som VIZA kontrollerer."
+          "marketing": "Offentlige markedsførings- og innholdssider på domener som VIZA kontrollerer.",
+          "web": "VIZAs webapplikasjoner og API-er på <code>viza.it.com</code> og <code>app.viza.it.com</code>, inkludert søkerportalen og administrasjonskonsollen.",
+          "mobile": "VIZAs backend og nettleserautomatiseringen som fyller ut offisielle skjemaer for søkere."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Vi vurderer hver gyldig rapport og svarer innen én arbeidsdag, uansett alvorlighetsgrad.",
           "2": "Vi kommuniserer respektfullt, uten defensivt språk og uten å vifte bort saken med «fungerer som tenkt».",
           "3": "Vi gjør nødvendige utbedringer der det kreves, og forteller deg når rettelsen er levert.",
-          "4": "Vi krediterer deg (med samtykke) i sikkerhetsloggen vår når problemet er løst."
+          "4": "Vi krediterer deg (med samtykke) når problemet er løst."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Oppdateringer av programmet",
-          "body": "VIZA forbeholder seg retten til å endre eller avslutte dette programmet når som helst. Hvis du er usikker på om undersøkelsene dine er i tråd med retningslinjen, ta kontakt på hongyu_chen@u.nus.edu <em>før</em> du går videre.",
-          "meta": "sist revidert · mai 2026"
+          "body": "VIZA forbeholder seg retten til å endre eller avslutte dette programmet når som helst. Hvis du er usikker på om forskningen din passer med retningslinjene, kontakt oss på support@viza.it.com <em>før</em> du fortsetter.",
+          "meta": "sist revidert · desember 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Vi hører heller om et lite funn to ganger enn å gå glipp av et stort én gang. Rapporter går rett til et ekte menneske i sikkerhetsteamet, uten saksportal og uten sorteringsrobot.",
       "lead": "Direkte til sikkerhet",
       "small": "Median responstid under 24 timer, alle dager i uken."
-    },
-    "footer": {
-      "tagline": "VIZA hjelper deg med å planlegge, søke og følge opp visum enkelt, over hele verden.",
-      "company": "Selskap",
-      "careers": "Karriere",
-      "contact": "Kontakt",
-      "security": "Sikkerhet",
-      "privacy": "Personvern",
-      "terms": "Vilkår",
-      "products": "Produkter",
-      "prodVisaReq": "Visumkrav",
-      "prodSchengen": "Sjekk av Schengen-timer",
-      "prodPhoto": "Visumbilde-lager",
-      "prodHelpline": "VIZAs nødtelefon",
-      "prodStudent": "Studentvisum",
-      "offices": "Kontorer",
-      "officeSg": "Singapore, hovedkontor",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, alle rettigheter forbeholdt"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA hjem",
-      "tagline": "Visumsøknader forberedt av VIZAs AI og kontrollert av rådgiverne våre. Gratis å bruke.",
       "explore": "Utforsk",
       "follow": "Følg oss",
       "followOn": "Følg VIZA på {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Vilkår",
       "kelin": "Et Kelin Studio-prosjekt",
       "refunds": "Refusjoner",
-      "business": "Virksomhetsinformasjon"
+      "business": "Virksomhetsinformasjon",
+      "tagline": "Visumsøknader forberedt med VIZAs AI og konsulentene våre. I beta og gratis for nå."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Send melding",
       "sending": "Sender",
       "success": "Takk, meldingen din er mottatt. Vi svarer på e-post.",
-      "error": "Vi kunne ikke sende meldingen din. Prøv igjen, eller send e-post til hongyu_chen@u.nus.edu.",
-      "consent": "Ved å sende godtar du <privacy>personvernerklæringen</privacy> og <terms>vilkårene</terms> våre."
+      "consent": "Ved å sende godtar du <privacy>personvernerklæringen</privacy> og <terms>vilkårene</terms> våre.",
+      "error": "Vi kunne ikke sende meldingen din. Prøv igjen, eller send e-post til support@viza.it.com."
     },
     "gallery": {
       "title": "Reisemål",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Priser",
-      "lede": "To måter å søke på, begge gratis.",
       "cta": "Kontakt oss",
       "criteria": "Sammenlign",
       "guided": "Veiledet",
@@ -1933,7 +1523,8 @@
           "guided": "Enkle søknader",
           "full": "Kompliserte saker eller tidligere avslag"
         }
-      }
+      },
+      "lede": "To måter å søke på, begge gratis under betaperioden."
     },
     "why": {
       "title": "Hvorfor VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Tar VIZA betalt for tjenesten sin?",
-          "a": "Nei. Hjelpen fra VIZA er gratis. Hvis et reisemål krever en statlig visumavgift, betaler du den direkte til den staten."
+          "a": "Nei. VIZA er i beta og gratis for nå. Hvis et reisemål tar en statlig visumavgift, betaler du den direkte til det landet."
         },
         "visas": {
           "q": "Hvilke visum kan VIZA hjelpe med?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Hva er forskjellen på Veiledet og Fullservice?",
-          "a": "Med Veiledet går VIZAs AI gjennom skjemaet og sjekklisten sammen med deg, og du styrer hvert svar selv. Med Fullservice forbereder en rådgiver svarene sammen med deg og sjekker dokumentene dine. Begge er gratis."
+          "a": "Med Veiledet går VIZAs AI gjennom skjemaet og sjekklisten sammen med deg, og du har kontroll over hvert svar. Med Fullservice forbereder en konsulent svarene sammen med deg og sjekker dokumentene dine. Begge er gratis under betaperioden."
         },
         "language": {
           "q": "Hvilke språk støtter dere?",
-          "a": "Engelsk og kinesisk, på WhatsApp, WeChat, telefon og e-post."
+          "a": "Teamet vårt svarer på engelsk og kinesisk, på WhatsApp, WeChat, telefon og e-post. Nettstedet er tilgjengelig på 60 språk."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Om VIZA",
     "intro": {
       "title": "Hva VIZA er",
-      "text": "VIZA forbereder, kontrollerer og sender inn visumsøknader for folk som bor i Singapore. AI-en vår tar papirarbeidet, og rådgiverne våre går gjennom hvert skjema. Tjenesten er gratis."
+      "text": "VIZA hjelper folk som bor i Singapore med å forberede, sjekke og sende inn visumsøknader, med AI og et lite team av konsulenter. VIZA er i beta og gratis for nå."
     },
     "facts": {
       "destinations": "Reisemål",
       "guides": "Visumguider",
       "arrival": "Guider til ankomstkort",
-      "free": "Gratis",
-      "freeLabel": "VIZA-tjenesten"
+      "freeLabel": "VIZA-tjenesten",
+      "free": "Gratis i beta"
     },
     "tiersTitle": "Veiledet eller Fullservice",
-    "tiersLede": "Velg hvor mye hjelp du vil ha. Begge er gratis.",
     "free": {
       "title": "Gratis tjeneste",
-      "text": "VIZA tar ikke betalt for hjelpen. Når et reisemål har en statlig visumavgift, viser VIZA den før du starter, og du betaler den direkte til myndigheten som utsteder visumet. Det finnes ingen betalte oppgraderinger."
+      "text": "VIZA er i beta og gratis for nå. Vi tar ikke betalt for hjelpen vår, og det finnes ingen betalte oppgraderinger. Når et reisemål har en statlig visumavgift, viser VIZA den før du starter, og du betaler den direkte til myndigheten som utsteder visumet."
     },
     "company": {
       "title": "Selskapsopplysninger",
@@ -2033,7 +1623,8 @@
       "phone": "Telefon og WhatsApp",
       "languages": "Språk",
       "languagesValue": "Engelsk og kinesisk"
-    }
+    },
+    "tiersLede": "Velg hvor mye hjelp du vil ha. Begge er gratis under betaperioden."
   },
   "contactPage": {
     "h1": "Kontakt",

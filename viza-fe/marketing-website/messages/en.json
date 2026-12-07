@@ -223,10 +223,10 @@
     "govFeeSetByAuthorityShort": "Set by the authority",
     "priceService": "VIZA service",
     "pillPaidToAuthority": "Paid to the authority",
-    "priceTotalToViza": "You pay VIZA",
+    "priceTotalToViza": "Total charged by VIZA",
     "breadcrumbVisas": "Visa destinations",
     "serviceDescription": "VIZA helps people living in Singapore prepare, review and submit {country} {type} applications with AI guidance and expert human review.",
-    "offerDescription": "VIZA service fee. Government visa fees are separate and paid directly to the issuing authority.",
+    "offerDescription": "VIZA is in beta and free for now. Government visa fees are separate and paid directly to the issuing authority.",
     "dest": {
       "tabGlance": "At a glance",
       "tabPassports": "Passports",
@@ -266,6 +266,16 @@
       "startBody": "Begin with your passport and travel dates. VIZA's help is free and you pay the government fee directly to the authority.",
       "startConsultBody": "Tell a VIZA consultant where you live, your passport and your travel dates. VIZA's help is free.",
       "consultCta": "Talk to a consultant"
+    },
+    "status": {
+      "live": "Live hand-off",
+      "assisted": "Team-assisted",
+      "consult": "Consult only"
+    },
+    "statusNote": {
+      "live": "VIZA fills in the official form with you. You submit it and pay any government fee on the official site yourself.",
+      "assisted": "A VIZA consultant checks your answers and documents, then files the application on the official site for you.",
+      "consult": "We cannot file this visa online yet. Talk to a consultant and we will tell you what to do."
     }
   },
   "apply": {
@@ -280,7 +290,7 @@
     "segUpload": "Upload file",
     "segCapture": "Take a photo",
     "dzTitle": "Drop your passport photo here",
-    "dzSub": "Or click to browse — your file is encrypted and never shared",
+    "dzSub": "Or click to browse. Your file is sent over an encrypted connection.",
     "dzBrowse": "Choose file",
     "dzUpTo": "Up to 10 MB",
     "tip1Title": "All four corners visible",
@@ -320,9 +330,8 @@
     "headsUpBody": "if the {country} government charges a visa fee, you pay it directly to them. VIZA never collects or marks up that amount.",
     "yourApp": "Your application",
     "govFee": "Government fee",
-    "expressUpgrade": "Express upgrade",
     "total": "Total",
-    "footEncrypted": "Encrypted end-to-end. VIZA does not charge you for this application.",
+    "footEncrypted": "Sent over an encrypted connection and deleted within 90 days after your application is finished. VIZA does not charge you for this application.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Free",
     "emailPh": "you@example.com",
@@ -372,7 +381,7 @@
     "mapHint": "Hover a highlighted dot to preview a destination",
     "sectionTitle": "For {country} passports",
     "seeAll": "See all {n}",
-    "footnote": "VIZA's service is free. Any government visa fee is paid directly to the issuing authority and varies by country.",
+    "footnote": "VIZA is in beta and free for now. Live hand-off: VIZA fills in the official form and you submit and pay on the official site. Team-assisted: a VIZA consultant files it for you. Statuses checked 7 December 2026. Any government visa fee is paid directly to the issuing authority.",
     "fastTrack": "Simple online visa",
     "cardType": "Type",
     "cardValid": "Valid",
@@ -485,421 +494,11 @@
     "Visitor visa": "Visitor visa",
     "Tourist visa": "Tourist visa"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Now hiring in",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "sep": "/",
-      "openRoles": "28 open roles",
-      "title": "Help us make borders<br></br><em>disappear</em> — <u>quietly,</u><br></br>at the speed of software.",
-      "lead": "We’re turning months of visa paperwork into hours of software, for millions of people who just want to get on a plane. Bring your craft to a team that ships against real-world deadlines.",
-      "ctaRoles": "See all open roles",
-      "ctaWhy": "Why we exist"
-    },
-    "board": {
-      "ariaLabel": "Departures board listing open roles at VIZA",
-      "head": "Open positions · live",
-      "live": "On time",
-      "cols": {
-        "req": "Req.",
-        "role": "Role",
-        "office": "Office",
-        "status": "Status"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Document pipeline",
-          "status": "Boarding"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Applicant flows",
-          "status": "Open"
-        },
-        {
-          "role": "Embassy Liaison",
-          "sub": "Government partnerships",
-          "status": "Final call"
-        },
-        {
-          "role": "Customer Operations",
-          "sub": "Tier-2 escalations",
-          "status": "Open"
-        }
-      ],
-      "foot": "+24 more roles across engineering, ops & design",
-      "browseAll": "Browse all",
-      "chip1Label": "Hiring across",
-      "chip1Value": "4 offices",
-      "chip2Label": "Avg. response",
-      "chip2Value": "3.2 days to first call"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "suffix": "+",
-        "label": "Visas issued through VIZA last year"
-      },
-      {
-        "value": "194",
-        "suffix": "",
-        "label": "Destinations supported with live processing"
-      },
-      {
-        "value": "96.4",
-        "suffix": "%",
-        "label": "Approval rate across all visa types in 2025"
-      },
-      {
-        "value": "340",
-        "suffix": "",
-        "label": "People across Shanghai & Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Our story",
-      "title": "Most of the world<br></br>still travels with<br></br><em>printed paperwork.</em>",
-      "kicker1": "We started VIZA in 2021 after spending one too many weeks on hold with embassies. The system for moving people across borders is older than the internet, and the people stuck inside it deserve better.",
-      "kicker2": "Today, a team of 340 across four offices ships software, files documents, and runs operations in 194 countries. We do the boring, exhausting work so that travel can feel like the rest of the internet does: a few taps, then you’re moving.",
-      "founderInitials": "MK",
-      "founderName": "Mira Kohli",
-      "founderRole": "Co-founder & CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "We’re an operations company that ships software.",
-          "body": "Half of VIZA is engineers, designers, and PMs. The other half is consultants, ops, and document specialists in country. Neither half wins without the other."
-        },
-        {
-          "title": "The applicant is always the customer.",
-          "body": "Embassies, partners, airlines — they all matter. But the person stuck in line at 3am refreshing a portal is the one we work for, and the one we measure ourselves against."
-        },
-        {
-          "title": "Speed compounds when you’re patient with quality.",
-          "body": "We move fast on shipping, slow on irreversible decisions. A wrong visa decision can wreck a wedding, a job, a funeral. We hold that bar even when it slows us down."
-        },
-        {
-          "title": "Distance is a UX problem, not a constraint.",
-          "body": "Our teams sit in four time zones. Async writing, clear ownership, and good doc culture are how we trade time for trust — and how we ship across the world without exhausting anyone."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "What we hold ourselves to",
-      "title": "Five things we believe, even when it’s expensive.",
-      "lead": "Values are easy to write down and hard to act on. These are the five that we actually use during hiring, during reviews, and during the rare hard decisions.",
-      "cards": [
-        {
-          "title": "Tell the truth, especially when it costs us.",
-          "body": "If a visa won’t come through in time, say so today, not the day before the flight. We’d rather lose a sale than ship a lie.",
-          "kicker": "In practice → published policies, change audit"
-        },
-        {
-          "title": "Earn velocity. Don’t just feel busy.",
-          "body": "We celebrate decisions and shipped work, not meetings and threads. The point is throughput against the mission — not motion against your calendar.",
-          "kicker": "In practice → quarterly throughput review"
-        },
-        {
-          "title": "Think in passports, not personas.",
-          "body": "Visa rules are nationality-specific. A “user” doesn’t exist — a Filipino passport holder applying to Schengen does. We build for real people, not averages.",
-          "kicker": "In practice → passport-first product spec"
-        },
-        {
-          "title": "Write things down. Decisions especially.",
-          "body": "Four offices, four time zones. If a decision isn’t written, it didn’t happen. Our wiki is required reading; our standups are optional.",
-          "kicker": "In practice → ADRs, weekly memo, async-first"
-        },
-        {
-          "title": "Stay close to the queue.",
-          "body": "Every engineer does one shift a quarter on the consultant floor. You can’t design out friction you’ve never felt at 11pm on a Sunday.",
-          "kicker": "In practice → rotational queue shifts"
-        },
-        {
-          "title": "Pick the long version.",
-          "body": "The thirty-second answer is usually wrong. We invest in deep documentation, robust playbooks, and explanations that hold up — even when the easy version would do.",
-          "kicker": "In practice → onboarding handbook, public playbooks"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Inside VIZA",
-      "title": "What it actually<br></br>looks like to work here.",
-      "lead": "We have offices in two cities because we hire close to where applications get filed. We’re loud about wins, quiet about politics, and honest about how much we still have to build.",
-      "photos": [
-        {
-          "label": "photo · singapore HQ — open floor",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "photo · consultant queue floor",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "photo · whiteboard session",
-          "mark": "Tech offsite, Bali"
-        },
-        {
-          "label": "photo · shanghai ops floor",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "photo · team dinner",
-          "mark": "All-hands, Lisbon"
-        },
-        {
-          "label": "photo · embassy partner visit",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“We hire people who have an opinion about visas before they join. By month two, you’ll have a stronger one.”",
-      "pullBy": "— Felix Adekunle, VP Engineering",
-      "para1": "VIZA is high autonomy and high context. You’ll get an owner for everything you do, real budgets, and the expectation that you’ll explain the reasoning behind your work to the rest of the company.",
-      "para2": "If you want to be told what to do every day, this is not the right place. If you’ve been waiting for someone to hand you the steering wheel — it’s right here."
-    },
-    "how": {
-      "eyebrow": "Engineering & ops at VIZA",
-      "title": "How the work actually moves.",
-      "lead": "If you build, file, or design here, this is what your week looks like. Less ceremony, more shipped work. Less Slack, more decisions written down.",
-      "cells": [
-        {
-          "tag": "/own",
-          "title": "End-to-end ownership",
-          "body": "You design it, build it, ship it, and own it in production. No handoff queues, no roadmaps written by people three layers away. If it’s yours, it’s actually yours."
-        },
-        {
-          "tag": "/ship",
-          "title": "Deploys every day, by default",
-          "body": "Most teams ship multiple times a day. Feedback loops are tight by design, and a thirty-minute reversal is preferred to a three-week argument."
-        },
-        {
-          "tag": "/hard",
-          "title": "Real, messy problems",
-          "body": "This isn’t CRUD. You’ll work on document OCR, latency-sensitive scheduling against 90+ government portals, and consumer flows used by millions."
-        },
-        {
-          "tag": "/craft",
-          "title": "The bar is high, openly",
-          "body": "We pair on design reviews. We comment in line on PRs. We believe taste is teachable, and we expect people to actively help everyone around them get better."
-        },
-        {
-          "tag": "/learn",
-          "title": "A real learning budget",
-          "body": "$2,000 per person per year, no questions asked, for conferences, books, courses — anything that compounds back into the work you do here."
-        },
-        {
-          "tag": "/open",
-          "title": "Architecture written by you",
-          "body": "RFCs are open to everyone. New engineers have shaped core infra in their first month. If you have a stronger plan, write it up — we’ll read it."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Open roles · updated weekly",
-      "title": "Be part of the journey.",
-      "lead": "28 open roles across four offices. We hire across engineering, design, operations, consultants, and partnerships. New roles show up on Mondays.",
-      "allDepartments": "All departments",
-      "deps": {
-        "eng": "Engineering",
-        "design": "Design",
-        "ops": "Operations",
-        "consult": "Consultants",
-        "data": "Data & ML",
-        "gtm": "Marketing & GTM"
-      },
-      "showing": "Showing <strong>{count}</strong> roles · all locations · all teams",
-      "anyLocation": "Any location",
-      "groupCount": "{count} open",
-      "posSub": "{team} · we hire on craft and judgement, not pedigree",
-      "locationLabel": "Location",
-      "typeLabel": "Type",
-      "fullTime": "Full-time",
-      "viewRole": "View role",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior Backend Engineer, Platform",
-        "staffDocPipeline": "Staff Engineer — Document Pipeline",
-        "iosApplicant": "iOS Engineer — Applicant App",
-        "platformInfra": "Platform Engineer — Infra & Security",
-        "frontendConsole": "Frontend Engineer — Consultant Console",
-        "emWeb": "Engineering Manager — Web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead — Embassy Integrations",
-        "productDesignerApplicant": "Senior Product Designer — Applicant Flow",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead — Consultant Tools",
-        "headOpsMe": "Head of Operations, Middle East",
-        "visaOpsSchengen": "Visa Operations Lead — Schengen",
-        "logistics": "Logistics & Courier Manager",
-        "processDocQa": "Process Engineer — Document QA",
-        "opsAnalyst": "Operations Analyst — Bookings",
-        "consultSchengen": "Visa Consultant — Schengen",
-        "consultUs": "Visa Consultant — US B1/B2",
-        "consultUae": "Visa Consultant — UAE Residency",
-        "consultStudent": "Senior Consultant — Student Visas",
-        "consultApac": "Consultant Lead — Asia-Pacific",
-        "consultUk": "Visa Consultant — UK",
-        "dataScientist": "Senior Data Scientist — Approval Modeling",
-        "mlOcr": "ML Engineer — OCR & Document AI",
-        "perfMarketing": "Performance Marketing Manager",
-        "contentLead": "Content Lead — Storytelling",
-        "lifecycleCrm": "Lifecycle & CRM Manager"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12-week program",
-      "title": "Twelve weeks. One product team.<br></br><em>One shot to ship something.</em>",
-      "para1": "Launchpad is our resident program for early-career engineers, PMs, and designers — the people who would otherwise need two more years of “experience” before getting a real swing.",
-      "para2": "You’ll pair with senior leads, own a real product surface from kick-off to release, and walk out with something that millions of people will use. Returns full-time offer for ~60% of the cohort.",
-      "meta": [
-        {
-          "k": "Duration",
-          "v": "12 weeks"
-        },
-        {
-          "k": "Location",
-          "v": "In-office, any HQ"
-        },
-        {
-          "k": "Stipend",
-          "v": "Above-market"
-        },
-        {
-          "k": "Next cohort",
-          "v": "Sep 2026"
-        }
-      ],
-      "apply": "Apply to Launchpad",
-      "readCohort": "Read about the 2025 cohort",
-      "projects": [
-        {
-          "k": "2024 · Engineering",
-          "title": "OCR pipeline rewrite",
-          "meta1": "Shipped to prod",
-          "meta2": "3.2× faster"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Schengen flow redesign",
-          "meta1": "14 countries live",
-          "meta2": "↑ 22% conv."
-        },
-        {
-          "k": "2025 · Product",
-          "title": "Embassy-slot scheduler",
-          "meta1": "9 embassies",
-          "meta2": "40k slots/mo"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "We’ve got you (for real)",
-      "title": "The boring stuff,<br></br>handled properly.",
-      "lead": "We don’t think benefits are a perk. They’re the baseline that lets people do their best work. Here’s what every VIZA employee gets, in every office, on day one.",
-      "items": [
-        {
-          "title": "Comprehensive health, sorted.",
-          "body": "Full medical, dental, and vision from your first day — for you, your partner, and your kids. We pay the premium, no deductible games."
-        },
-        {
-          "title": "Build wealth, not just salary.",
-          "body": "Above-market base in every market we hire, plus a generous equity grant tied to milestones — not just years served. We refresh every two years."
-        },
-        {
-          "title": "Learn what actually matters.",
-          "body": "$2,000/yr learning budget, monthly internal teach-ins, and time on the calendar — not just permission — to take that course or attend that conference."
-        },
-        {
-          "title": "Delight customers like it’s your money.",
-          "body": "Every applicant gets a $100 budget for goodwill above and beyond. No approval, no escalation — fix it, then write up what happened."
-        },
-        {
-          "title": "Mind > everything.",
-          "body": "Confidential, professional mental-health support, no insurance hoops. Plus three “no-meeting” days a month, company-wide."
-        },
-        {
-          "title": "Travel perks (we had to).",
-          "body": "We do visas; our team should travel on the house. $4k/yr travel credit, plus VIZA handles every visa you’d ever need — instantly, internally."
-        },
-        {
-          "title": "Generous, real time off.",
-          "body": "30 days PTO, plus your country’s holidays, plus a paid week off between Dec 24 and Jan 1. We track usage and nudge people to take more, not less."
-        },
-        {
-          "title": "Equipment, no questions.",
-          "body": "Pick your laptop, monitor, and chair on day one. WFH stipend for your setup. We trust you to know what you need to do good work."
-        },
-        {
-          "title": "Parental leave that actually works.",
-          "body": "20 weeks for primary caregivers, 12 for secondary, fully paid. Plus a phased return, so you’re not back at full throttle on day one."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Where we work",
-      "title": "Two offices, one product.",
-      "lead": "We hire close to embassies, partners, and the markets we serve. Every office has both engineers and operations — we don’t separate the teams that build from the ones who run the floor.",
-      "cards": [
-        {
-          "photo": "photo · shanghai",
-          "open": "6 open",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "China (Shanghai) Pilot Free Trade Zone",
-          "tz": "GMT+8 · China operations",
-          "since": "Since 2023"
-        },
-        {
-          "photo": "photo · singapore HQ",
-          "open": "12 open",
-          "name": "Singapore",
-          "addr1": "60 Paya Lebar Road, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Asia-Pacific HQ",
-          "since": "HQ · since 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Don’t see your role,<br></br>but want in?",
-      "body": "If you’ve got an unusual background and you think you’d help us move the world’s travelers faster, we want to hear from you. We’ve hired bus drivers, ex-embassy staff, and lawyers. We don’t have a type.",
-      "lead": "General application",
-      "cta": "Send us your story",
-      "note": "We reply within 7 days, even if it’s a no."
-    },
-    "footer": {
-      "tagline": "VIZA helps you plan, apply, and track visas seamlessly across the world.",
-      "company": "Company",
-      "products": "Products",
-      "offices": "Offices",
-      "careers": "Careers",
-      "contact": "Contact",
-      "security": "Security",
-      "privacy": "Privacy",
-      "terms": "Terms",
-      "prodVisaReq": "Visa Requirements",
-      "prodSchengen": "Schengen Appointment Checker",
-      "prodPhoto": "Visa Photo Creator",
-      "prodHelpline": "VIZA Emergency Helpline",
-      "prodStudent": "Student Visa",
-      "officeSg": "Singapore — HQ",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, All rights reserved"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Security at VIZA · last updated May 2026",
+      "eyebrow": "Security at VIZA · last updated December 2026",
       "title": "Private. Transparent.<br></br><em>Secure by default.</em>",
-      "lead": "Customers around the world trust us with millions of sensitive documents — passports, bank statements, photos. Here’s exactly how we collect them, store them, and prove we’re doing it right.",
+      "lead": "To apply for a visa you hand us sensitive documents: your passport, photos, sometimes bank statements. Here is exactly how we collect them, where we keep them and when we delete them.",
       "ctaPrimary": "How we protect your data",
       "ctaVdp": "Report a vulnerability"
     },
@@ -912,15 +511,15 @@
       "grid": {
         "encryption": {
           "k": "Encryption",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 at rest"
         },
         "region": {
           "k": "Region",
-          "v": "SG · US · EU"
+          "v": "Mumbai, India"
         },
         "audit": {
-          "k": "Audit cadence",
-          "v": "Quarterly"
+          "k": "Status",
+          "v": "Beta"
         },
         "retention": {
           "k": "Retention",
@@ -933,37 +532,37 @@
     },
     "chips": {
       "transitLabel": "In transit",
-      "transitVal": "End-to-end TLS 1.3",
+      "transitVal": "TLS (HTTPS)",
       "restLabel": "At rest",
-      "restVal": "AES-256, region-pinned"
+      "restVal": "AES-256, stored in Mumbai"
     },
     "stats": {
       "docs": {
-        "value": "2.4M",
-        "unit": "+",
-        "label": "Documents handled in 2025, zero customer-data breaches"
+        "value": "0",
+        "unit": "",
+        "label": "Card numbers we ask for or store. VIZA is free and takes no payments."
       },
       "retention": {
         "value": "90",
         "unit": "d",
-        "label": "Maximum retention for source documents after issuance"
+        "label": "Maximum days we keep uploaded documents after your application is finished"
       },
       "pentests": {
-        "value": "4×",
-        "unit": "/yr",
-        "label": "External penetration tests, all reports published internally"
+        "value": "1",
+        "unit": "region",
+        "label": "Your application data and documents are stored in one place: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "value": "'<'24",
-        "unit": "hr",
-        "label": "Median time-to-acknowledge for a reported vulnerability"
+        "value": "1",
+        "unit": "email",
+        "label": "Is all it takes to have your documents deleted early: write to support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "What we collect",
       "title": "Five document types.<br></br><em>Nothing more.</em>",
-      "copy1": "A visa application is a paperwork problem. We only collect what an embassy explicitly asks for — and we anonymise wherever possible. Each document is tied to a single application, encrypted on receipt, and purged on a fixed schedule.",
-      "copy2": "We never sell your data. We never share it with third parties beyond the consulate or partner directly involved in your visa.",
+      "copy1": "A visa application is a paperwork problem. We only collect what the government form for your visa asks for. Each document is tied to a single application and deleted no later than 90 days after that application is finished.",
+      "copy2": "We never sell your data. We share it only with the government site you apply to and with the services that run VIZA, listed on our business information page. One of them is OpenAI, which reads passport scans to fill in your form.",
       "seal": "ENCRYPTED",
       "cards": {
         "payment": {
@@ -976,7 +575,7 @@
         },
         "bank": {
           "name": "Bank statements",
-          "meta": "masked · pdf only"
+          "meta": "if the form asks"
         },
         "pastVisas": {
           "name": "Past visas",
@@ -984,19 +583,19 @@
         },
         "passport": {
           "name": "Passport",
-          "meta": "MRZ extracted"
+          "meta": "read by AI"
         }
       }
     },
     "features": {
-      "eyebrow": "Seven controls, always on",
-      "title": "How your data stays<br></br>yours, end to <em>end.</em>",
-      "intro": "The default state of every byte at VIZA is “encrypted, scoped, and time-bounded.” These are the seven controls that make that the case — not aspirations, but what’s actually wired into the platform today.",
+      "eyebrow": "Seven controls",
+      "title": "How we protect<br></br>your <em>data.</em>",
+      "intro": "These are the seven things that protect your data at VIZA today. Where something is not in place yet, we say so.",
       "cells": {
         "minimise": {
           "tag": "/minimise",
-          "title": "Data minimisation & anonymisation",
-          "body": "We collect only what an embassy or partner actually requires for a given application — and anonymise wherever the rest of the platform allows it. The fields you don’t see in our forms are fields we don’t store.",
+          "title": "Data minimisation",
+          "body": "We ask only for what the government form for your visa needs. The fields you don't see in our forms are fields we don't store.",
           "why": "<strong>Why:</strong> a breach can’t reveal data that was never collected."
         },
         "payments": {
@@ -1008,32 +607,32 @@
         "atRest": {
           "tag": "/at-rest",
           "title": "Encryption at rest",
-          "body": "Every document, message, and metadata field on VIZA servers is encrypted with AES-256 before it touches disk. Keys are rotated automatically and stored in a hardware-backed KMS that even our infrastructure team can’t read directly.",
-          "why": "<strong>Why:</strong> stolen drives or backups remain unreadable without the keys."
+          "body": "Documents and application data are stored with Supabase in Mumbai, India, encrypted at rest with AES-256 by the storage provider. Files sit in private storage and open only through short-lived signed links.",
+          "why": "<strong>Why:</strong> a copied disk or backup is unreadable without the provider's keys."
         },
         "inTransit": {
           "tag": "/in-transit",
-          "title": "End-to-end encryption",
-          "body": "All traffic between your device, our servers, and partner consulates uses TLS 1.3 with strict pinning. Document uploads use a separate, signed channel so that even network-level adversaries can’t see what you’re sending.",
+          "title": "Encryption in transit",
+          "body": "All traffic between your device and VIZA uses HTTPS (TLS). Uploads go straight to private storage over the same encrypted connection.",
           "why": "<strong>Why:</strong> hostile networks, including airport Wi-Fi, can’t read your application."
         },
         "audits": {
           "tag": "/audits",
-          "title": "Regular security audits",
-          "body": "We run an external penetration test every quarter, an annual SOC 2 Type II audit, and continuous automated vulnerability scanning. Every finding is logged with a fix-by date, and overdue items page the engineering lead.",
-          "why": "<strong>Why:</strong> threats move; our defences are checked against them on a clock."
+          "title": "Checks we run",
+          "body": "VIZA is in beta and has not had an external security audit or penetration test yet. We will say so here when it does. Today we rely on a strict Content Security Policy with violation reports, error monitoring, and code review before every release.",
+          "why": "<strong>Why:</strong> you should know exactly what has and has not been checked."
         },
         "access": {
           "tag": "/access",
           "title": "Secure access controls",
-          "body": "Internal access to customer data is role-scoped, audited per-request, and granted with just-in-time elevation. Consultants only ever see the application they’re actively working on. Every read is logged for 12 months.",
-          "why": "<strong>Why:</strong> insider mistakes & misuse are contained, attributable, and reviewable."
+          "body": "Only the VIZA team can open applications, through a separate staff console with role-based permissions. A consultant opens your application only to work on it.",
+          "why": "<strong>Why:</strong> fewer people with access means fewer ways for data to leak."
         },
         "education": {
           "tag": "/education",
-          "title": "User education & awareness",
-          "body": "The hardest part of security is the part we can’t ship for you. We send plain-English guides on phishing, passport-photo scams, and fake-embassy SMS the moment you start an application — and surface them again inside the product the second something looks off. You’re the last line of defence; we’d rather equip you than blame you.",
-          "why": "<strong>Why:</strong> a well-informed applicant is the cheapest, most effective security control we have."
+          "title": "How to spot a fake VIZA",
+          "body": "VIZA never asks for your card number, your passwords, or a payment to VIZA. Government fees are paid only on the official government site. If someone claiming to be VIZA asks for money or a password, it is not us: forward the message to support@viza.it.com.",
+          "why": "<strong>Why:</strong> scams that copy visa services are common, and a clear rule is the easiest defence."
         }
       }
     },
@@ -1041,29 +640,29 @@
       "tag": "▲ Vulnerability disclosure · open to all researchers",
       "title": "Found something?<br></br><em>We want to hear about it.</em>",
       "p1": "The security of our users and partners is everything. If you believe you’ve identified a genuine vulnerability affecting VIZA services, we’d like you to tell us about it directly — and we’ll work with you respectfully and quickly to fix it.",
-      "p2": "Email your findings to <strong>hongyu_chen@u.nus.edu</strong>. We read every report, including ones that turn out to be already known or out of scope.",
+      "p2": "Email your findings to <strong>support@viza.it.com</strong>. We read every report, including ones that turn out to be already known or out of scope.",
       "meta": {
         "ack": {
-          "k": "Acknowledged in",
-          "v": "'<' 24 hours"
+          "k": "Contact",
+          "v": "support@viza.it.com"
         },
         "triage": {
-          "k": "Triaged in",
-          "v": "3 business days"
+          "k": "Reply",
+          "v": "By email"
         },
         "lang": {
           "k": "Languages",
-          "v": "EN · ID · AR"
+          "v": "EN · 中文"
         },
         "pgp": {
-          "k": "PGP key",
-          "v": "0xVIZA · 2026"
+          "k": "Bug bounty",
+          "v": "None yet"
         }
       },
-      "ctaEmail": "Email hongyu_chen@u.nus.edu",
+      "ctaEmail": "Email support@viza.it.com",
       "ctaScope": "Read the scope",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
+        "title": "draft-report · support@viza.it.com",
         "l1": "# vulnerability report",
         "typeKey": "type:",
         "typeVal": "authentication-bypass",
@@ -1075,7 +674,7 @@
         "impactVal": "account takeover",
         "pocKey": "poc:",
         "pocVal": "screencast.mp4",
-        "l7": "# ↳ encrypted to 0xVIZA",
+        "l7": "# ↳ sent over TLS",
         "send": "send"
       }
     },
@@ -1115,9 +714,9 @@
         "pill": "In scope",
         "heading": "Reports we’ll actively triage",
         "items": {
-          "web": "VIZA web applications and APIs at <code>*.viza.com</code> — including the applicant portal, consultant console, and partner endpoints.",
+          "web": "VIZA web applications and APIs at <code>viza.it.com</code> and <code>app.viza.it.com</code>, including the applicant portal and the staff console.",
           "infra": "VIZA-owned infrastructure and services: auth, document pipeline, scheduling.",
-          "mobile": "Mobile applications (iOS, Android) published under the VIZA developer account.",
+          "mobile": "The VIZA backend and the browser automation that fills official forms for applicants.",
           "marketing": "Public-facing marketing and content sites under VIZA-controlled domains."
         }
       },
@@ -1156,7 +755,7 @@
           "1": "We will review every valid report and reply to you, whatever the severity.",
           "2": "We will communicate respectfully — no defensive language, no “working as intended” hand-waving.",
           "3": "We will take appropriate remediation actions where required, and tell you when the fix has shipped.",
-          "4": "We will credit you (with consent) in our security changelog when the issue is resolved."
+          "4": "We will credit you (with consent) once the issue is fixed."
         }
       }
     },
@@ -1177,8 +776,8 @@
         },
         "updates": {
           "title": "Program updates",
-          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at hongyu_chen@u.nus.edu <em>before</em> you proceed.",
-          "meta": "last revised · May 2026"
+          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at support@viza.it.com <em>before</em> you proceed.",
+          "meta": "last revised · December 2026"
         }
       }
     },
@@ -1186,27 +785,8 @@
       "title": "See something off?<br></br>Tell our security team.",
       "body": "We’d rather hear about a small finding twice than miss a big one once. Reports come straight to our inbox, with no ticketing portal in between.",
       "lead": "Direct to security",
-      "email": "hongyu_chen@u.nus.edu",
+      "email": "support@viza.it.com",
       "small": "We reply by email."
-    },
-    "footer": {
-      "tagline": "VIZA helps you plan, apply, and track visas seamlessly across the world.",
-      "company": "Company",
-      "careers": "Careers",
-      "contact": "Contact",
-      "security": "Security",
-      "privacy": "Privacy",
-      "terms": "Terms",
-      "products": "Products",
-      "prodVisaReq": "Visa Requirements",
-      "prodSchengen": "Schengen Appointment Checker",
-      "prodPhoto": "Visa Photo Creator",
-      "prodHelpline": "VIZA Emergency Helpline",
-      "prodStudent": "Student Visa",
-      "offices": "Offices",
-      "officeSg": "Singapore — HQ",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, All rights reserved"
     }
   },
   "status": {
@@ -1812,7 +1392,7 @@
     },
     "footer": {
       "home": "VIZA home",
-      "tagline": "Visa applications prepared by VIZA's AI and checked by our consultants. Free to use.",
+      "tagline": "Visa applications prepared with VIZA's AI and our consultants. In beta and free for now.",
       "explore": "Explore",
       "follow": "Follow us",
       "followOn": "Follow VIZA on {platform}",
@@ -1859,7 +1439,7 @@
       "submit": "Send message",
       "sending": "Sending",
       "success": "Thanks, your message is in. We will reply by email.",
-      "error": "We could not send your message. Please try again, or email hongyu_chen@u.nus.edu.",
+      "error": "We could not send your message. Please try again, or email support@viza.it.com.",
       "consent": "By sending, you agree to our <privacy>Privacy Policy</privacy> and <terms>Terms</terms>."
     },
     "gallery": {
@@ -1959,7 +1539,7 @@
     },
     "tiers": {
       "title": "Pricing",
-      "lede": "Two ways to apply, both free.",
+      "lede": "Two ways to apply, both free during the beta.",
       "cta": "Contact us",
       "criteria": "Compare",
       "guided": "Guided",
@@ -2036,7 +1616,7 @@
       "items": {
         "cost": {
           "q": "Does VIZA charge for its service?",
-          "a": "No. VIZA's help is free. If a destination charges a government visa fee, you pay it directly to that government."
+          "a": "No. VIZA is in beta and free for now. If a destination charges a government visa fee, you pay it directly to that government."
         },
         "visas": {
           "q": "Which visas can VIZA help with?",
@@ -2048,11 +1628,11 @@
         },
         "tiers": {
           "q": "What is the difference between Guided and Full-service?",
-          "a": "With Guided, VIZA's AI walks you through the form and the checklist, and you keep control of every answer. With Full-service, a consultant prepares the answers with you and checks your documents. Both are free."
+          "a": "With Guided, VIZA's AI walks you through the form and the checklist, and you keep control of every answer. With Full-service, a consultant prepares the answers with you and checks your documents. Both are free during the beta."
         },
         "language": {
           "q": "Which languages do you support?",
-          "a": "English and Chinese, on WhatsApp, WeChat, phone and email."
+          "a": "Our team replies in English and Chinese, on WhatsApp, WeChat, phone and email. The website is available in 60 languages."
         }
       }
     },
@@ -2073,20 +1653,20 @@
     "h1": "About VIZA",
     "intro": {
       "title": "What VIZA is",
-      "text": "VIZA prepares, checks and files visa applications for people living in Singapore. Our AI does the paperwork and our consultants review every form. The service is free."
+      "text": "VIZA helps people living in Singapore prepare, check and file visa applications, with AI and a small team of consultants. VIZA is in beta and free for now."
     },
     "facts": {
       "destinations": "Destinations",
       "guides": "Visa guides",
       "arrival": "Arrival card guides",
-      "free": "Free",
+      "free": "Free in beta",
       "freeLabel": "VIZA service"
     },
     "tiersTitle": "Guided or Full-service",
-    "tiersLede": "Choose how much help you want. Both are free.",
+    "tiersLede": "Choose how much help you want. Both are free during the beta.",
     "free": {
       "title": "Free service",
-      "text": "VIZA does not charge for its help. When a destination has a government visa fee, VIZA shows it before you start and you pay it directly to the issuing authority. There are no paid upgrades."
+      "text": "VIZA is in beta and free for now. We do not charge for our help, and there are no paid upgrades. When a destination has a government visa fee, VIZA shows it before you start and you pay it directly to the issuing authority."
     },
     "company": {
       "title": "Company details",

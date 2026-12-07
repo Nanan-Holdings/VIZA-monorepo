@@ -27,11 +27,10 @@ mirror):
 | Stage | Window | Action |
 |---|---|---|
 | Hot | 0 – 90 days | Standard reads. Live access from staff portal. |
-| Glacier | 91 – 365 days | Move to cold tier (Supabase: `lifecycle_phase` flag; R2: `Standard-IA` if mirroring). |
-| Expired | > 365 days | Delete unless `legal_hold=true` metadata is present. |
+| Expired | > 90 days after the application is finished | Delete unless `legal_hold=true` metadata is present. |
 
-Aligns with `docs/legal/retention.md` (LEGAL-003): 12-month default
-for submission artefacts, 90-day cap for walker recon.
+Aligns with `docs/legal/retention.md` (LEGAL-003): 90-day maximum
+for uploaded documents, passport scans and submission artefacts, and for walker recon.
 
 ## Helper API
 

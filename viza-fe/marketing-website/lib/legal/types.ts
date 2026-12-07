@@ -21,7 +21,7 @@ export interface LegalDoc {
 }
 
 export type LegalSlug = "terms" | "privacy" | "refunds" | "business-information";
-export const LEGAL_UPDATED = "2026-11-26";
+export const LEGAL_UPDATED = "2026-12-07";
 
 export const p = (text: string): LegalBlock => ({ t: "p", text });
 export const ul = (...items: string[]): LegalBlock => ({ t: "ul", items });

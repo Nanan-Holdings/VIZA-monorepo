@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Určuje úrad",
     "priceService": "Služba VIZA",
     "pillPaidToAuthority": "Platí sa úradu",
-    "priceTotalToViza": "Platíte spoločnosti VIZA",
     "breadcrumbVisas": "Cieľové krajiny víz",
     "serviceDescription": "VIZA pomáha ľuďom žijúcim v Singapure pripraviť, skontrolovať a podať žiadosti: {country}, {type}, s pomocou AI a kontrolou odborníkom.",
-    "offerDescription": "Poplatok za službu VIZA. Správne poplatky za víza sú zvlášť a platia sa priamo vydávajúcemu úradu.",
     "dest": {
       "tabGlance": "Prehľad",
       "tabPassports": "Pasy",
@@ -262,6 +260,18 @@
       "startBody": "Začnite svojím pasom a termínmi cesty. Pomoc služby VIZA je zadarmo a správny poplatok platíte priamo úradu.",
       "startConsultBody": "Povedzte konzultantovi z VIZA, kde bývate, aký máte pas a kedy cestujete. Pomoc služby VIZA je zadarmo.",
       "consultCta": "Porozprávať sa s konzultantom"
+    },
+    "priceTotalToViza": "Celkom účtuje VIZA",
+    "offerDescription": "VIZA je v beta verzii a zatiaľ je zadarmo. Správne poplatky za vízum sú oddelené a platia sa priamo vydávajúcemu orgánu.",
+    "status": {
+      "live": "Podanie naživo",
+      "assisted": "S tímom",
+      "consult": "Len konzultácia"
+    },
+    "statusNote": {
+      "live": "VIZA vyplní oficiálny formulár spolu s vami. Odošlete ho a akýkoľvek správny poplatok zaplatíte sami na oficiálnej stránke.",
+      "assisted": "Konzultant VIZA skontroluje vaše odpovede a dokumenty a potom podá žiadosť na oficiálnej stránke za vás.",
+      "consult": "Toto vízum zatiaľ nevieme podať online. Porozprávajte sa s konzultantom a povieme vám, čo robiť."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Nahrať súbor",
     "segCapture": "Odfotiť",
     "dzTitle": "Presuňte sem fotografiu pasu",
-    "dzSub": "Alebo kliknite a vyberte súbor. Váš súbor je šifrovaný a nikdy sa nezdieľa",
     "dzBrowse": "Vybrať súbor",
     "dzUpTo": "Do 10 MB",
     "tip1Title": "Viditeľné všetky štyri rohy",
@@ -316,9 +325,7 @@
     "headsUpBody": "ak vláda krajiny {country} účtuje poplatok za vízum, platíte ho priamo jej. VIZA túto sumu nikdy nevyberá ani nenavyšuje.",
     "yourApp": "Vaša žiadosť",
     "govFee": "Správny poplatok",
-    "expressUpgrade": "Expresné vylepšenie",
     "total": "Spolu",
-    "footEncrypted": "Šifrované od začiatku do konca. VIZA vám za túto žiadosť nič neúčtuje.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Zadarmo",
     "failTitle": "Tento doklad sa nepodarilo prečítať",
@@ -340,7 +347,9 @@
     "vizaService": "Služba VIZA",
     "govFeeSetByAuthority": "Určuje úrad",
     "govFeeNote": "Prípadný správny poplatok za vízum sa platí priamo vydávajúcemu úradu, nie spoločnosti VIZA.",
-    "completeBeforeStart": "Pred pokračovaním doplňte prosím zvýraznené položky vyššie."
+    "completeBeforeStart": "Pred pokračovaním doplňte prosím zvýraznené položky vyššie.",
+    "dzSub": "Alebo kliknite a vyberte súbor. Váš súbor sa odosiela šifrovaným spojením.",
+    "footEncrypted": "Odoslané šifrovaným spojením a vymazané najneskôr do 90 dní po dokončení vašej žiadosti. VIZA vám za túto žiadosť neúčtuje nič."
   },
   "explore": {
     "help": "Pomoc",
@@ -359,7 +368,6 @@
     "mapHint": "Prejdite myšou na zvýraznený bod a zobrazí sa ukážka krajiny",
     "sectionTitle": "Pre pasy: {country}",
     "seeAll": "Zobraziť všetkých {n}",
-    "footnote": "Služba VIZA je zadarmo. Prípadný správny poplatok za vízum sa platí priamo vydávajúcemu úradu a líši sa podľa krajiny.",
     "fastTrack": "Rýchle vybavenie",
     "cardType": "Typ",
     "cardValid": "Platnosť",
@@ -374,7 +382,8 @@
     "noMatch": "Žiadny pas nezodpovedá hľadaniu „{q}“",
     "filters": {
       "type": "Typ víza"
-    }
+    },
+    "footnote": "VIZA je v beta verzii a zatiaľ je zadarmo. Podanie naživo: VIZA vyplní oficiálny formulár a vy ho odošlete a zaplatíte na oficiálnej stránke. S tímom: konzultant VIZA ho podá za vás. Stavy skontrolované 7. decembra 2026. Akýkoľvek správny poplatok za vízum sa platí priamo vydávajúcemu orgánu."
   },
   "cities": {
     "viza-test": "Test platby naživo",
@@ -468,408 +477,13 @@
     "Visitor visa": "Návštevnícke vízum",
     "Tourist visa": "Turistické vízum"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Práve prijímame v",
-      "cities": [
-        "Šanghaj",
-        "Singapur"
-      ],
-      "openRoles": "28 otvorených pozícií",
-      "title": "Pomôžte nám urobiť hranice<br></br><em>neviditeľnými</em>: <u>potichu,</u><br></br>rýchlosťou softvéru.",
-      "lead": "Menime mesiace vízového papierovania na hodiny softvéru, pre milióny ľudí, ktorí chcú len nastúpiť do lietadla. Prineste svoje remeslo do tímu, ktorý dodáva s reálnymi termínmi.",
-      "ctaRoles": "Všetky otvorené pozície",
-      "ctaWhy": "Prečo existujeme"
-    },
-    "board": {
-      "ariaLabel": "Odletová tabuľa s otvorenými pozíciami vo VIZA",
-      "head": "Otvorené pozície · naživo",
-      "live": "Načas",
-      "cols": {
-        "req": "Č.",
-        "role": "Pozícia",
-        "office": "Kancelária",
-        "status": "Stav"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Tok dokladov",
-          "status": "Nástup"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Toky žiadateľov",
-          "status": "Otvorené"
-        },
-        {
-          "role": "Styčný pracovník pre veľvyslanectvá",
-          "sub": "Partnerstvá s vládami",
-          "status": "Posledná výzva"
-        },
-        {
-          "role": "Zákaznícka prevádzka",
-          "sub": "Eskalácie 2. úrovne",
-          "status": "Otvorené"
-        }
-      ],
-      "foot": "+24 ďalších pozícií vo vývoji, prevádzke a dizajne",
-      "browseAll": "Prezrieť všetky",
-      "chip1Label": "Prijímame v",
-      "chip1Value": "4 kanceláriách",
-      "chip2Label": "Priem. odpoveď",
-      "chip2Value": "3.2 dňa do prvého hovoru"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Víz vydaných cez VIZA minulý rok"
-      },
-      {
-        "label": "Podporovaných krajín so spracovaním naživo"
-      },
-      {
-        "label": "Miera schválenia pri všetkých typoch víz v roku 2025"
-      },
-      {
-        "label": "Ľudí v Šanghaji a Singapure"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Náš príbeh",
-      "title": "Väčšina sveta<br></br>stále cestuje s<br></br><em>papierovými dokladmi.</em>",
-      "kicker1": "VIZA sme založili v roku 2021, keď sme strávili o jeden týždeň čakania na veľvyslanectvách priveľa. Systém presunu ľudí cez hranice je starší ako internet a ľudia, ktorí v ňom uviazli, si zaslúžia lepšie.",
-      "kicker2": "Dnes tím 340 ľudí v štyroch kanceláriách dodáva softvér, podáva doklady a riadi prevádzku v 194 krajinách. Robíme nudnú, vyčerpávajúcu prácu, aby cestovanie fungovalo ako zvyšok internetu: pár klepnutí a ste na ceste.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Spoluzakladateľka a CEO · Singapur",
-      "beliefs": [
-        {
-          "title": "Sme prevádzková spoločnosť, ktorá dodáva softvér.",
-          "body": "Polovica VIZA sú inžinieri, dizajnéri a produktoví manažéri. Druhá polovica sú konzultanti, prevádzka a špecialisti na doklady priamo v krajinách. Ani jedna polovica nevyhrá bez druhej."
-        },
-        {
-          "title": "Žiadateľ je vždy zákazník.",
-          "body": "Veľvyslanectvá, partneri, letecké spoločnosti, všetci sú dôležití. Ale človek, ktorý o 3:00 ráno stojí v rade a obnovuje portál, je ten, pre koho pracujeme a podľa koho sa meriame."
-        },
-        {
-          "title": "Rýchlosť sa násobí, keď ste trpezliví s kvalitou.",
-          "body": "Rýchlo dodávame, pomaly rozhodujeme o nezvratných veciach. Zlé vízové rozhodnutie môže zničiť svadbu, prácu či pohreb. Túto latku držíme, aj keď nás spomaľuje."
-        },
-        {
-          "title": "Vzdialenosť je problém UX, nie obmedzenie.",
-          "body": "Naše tímy sedia v štyroch časových pásmach. Asynchrónne písanie, jasné vlastníctvo a dobrá kultúra dokumentácie sú spôsob, ako vymieňame čas za dôveru, a ako dodávame po celom svete bez vyčerpania ľudí."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Čoho sa držíme",
-      "title": "Päť vecí, v ktoré veríme, aj keď to stojí veľa.",
-      "lead": "Hodnoty sa ľahko zapíšu a ťažko dodržiavajú. Týchto päť naozaj používame pri prijímaní ľudí, pri hodnoteniach a pri zriedkavých ťažkých rozhodnutiach.",
-      "cards": [
-        {
-          "title": "Hovorte pravdu, najmä keď nás to stojí.",
-          "body": "Ak vízum nepríde včas, povedzte to dnes, nie v deň pred letom. Radšej prídeme o predaj, než aby sme dodali lož.",
-          "kicker": "V praxi → zverejnené zásady, audit zmien"
-        },
-        {
-          "title": "Zarábajte tempo. Nebuďte len zaneprázdnení.",
-          "body": "Oslavujeme rozhodnutia a hotovú prácu, nie schôdzky a vlákna. Ide o priepustnosť v prospech poslania, nie o pohyb v kalendári.",
-          "kicker": "V praxi → štvrťročné hodnotenie priepustnosti"
-        },
-        {
-          "title": "Myslite v pasoch, nie v personách.",
-          "body": "Vízové pravidlá závisia od štátnej príslušnosti. „Používateľ“ neexistuje, existuje držiteľ filipínskeho pasu, ktorý žiada o Schengen. Staviame pre skutočných ľudí, nie pre priemery.",
-          "kicker": "V praxi → produktová špecifikácia od pasu"
-        },
-        {
-          "title": "Zapisujte si veci. Hlavne rozhodnutia.",
-          "body": "Štyri kancelárie, štyri časové pásma. Ak rozhodnutie nie je zapísané, nestalo sa. Naša wiki je povinné čítanie, naše standupy sú dobrovoľné.",
-          "kicker": "V praxi → ADR, týždenný memorandum, asynchrónne najprv"
-        },
-        {
-          "title": "Zostaňte blízko frontu.",
-          "body": "Každý inžinier odpracuje jednu zmenu za štvrťrok na poschodí konzultantov. Trenie, ktoré ste nikdy nepocítili v nedeľu o 11 večer, nedokážete vyriešiť dizajnom.",
-          "kicker": "V praxi → rotujúce zmeny vo fronte"
-        },
-        {
-          "title": "Vyberte si dlhú verziu.",
-          "body": "Tridsaťsekundová odpoveď je zvyčajne zlá. Investujeme do hlbokej dokumentácie, spoľahlivých príručiek a vysvetlení, ktoré obstoja, aj keď by stačila jednoduchá verzia.",
-          "kicker": "V praxi → úvodná príručka, verejné príručky"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Vo VIZA",
-      "title": "Ako vyzerá práca<br></br>u nás naozaj.",
-      "lead": "Máme kancelárie v dvoch mestách, pretože prijímame blízko miest, kde sa žiadosti podávajú. O úspechoch hovoríme nahlas, o politikách potichu a úprimne o tom, koľko toho ešte musíme vybudovať.",
-      "photos": [
-        {
-          "label": "fotografia · centrála v Singapure, otvorená kancelária",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "fotografia · poschodie konzultantov",
-          "mark": "Luoshan Rd, Šanghaj"
-        },
-        {
-          "label": "fotografia · stretnutie pri tabuli",
-          "mark": "Technický offsite, Bali"
-        },
-        {
-          "label": "fotografia · prevádzka v Šanghaji",
-          "mark": "Pudong, Šanghaj"
-        },
-        {
-          "label": "fotografia · tímová večera",
-          "mark": "Celofiremné stretnutie, Lisabon"
-        },
-        {
-          "label": "fotografia · návšteva partnera z veľvyslanectva",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "„Prijímame ľudí, ktorí majú názor na víza ešte pred nástupom. Do druhého mesiaca budete mať silnejší.“",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA znamená veľkú samostatnosť a veľa kontextu. Za všetko, čo robíte, dostanete vlastníka, skutočné rozpočty a očakávanie, že vysvetlíte dôvody svojej práce zvyšku firmy.",
-      "para2": "Ak chcete, aby vám niekto každý deň hovoril, čo robiť, toto nie je to pravé miesto. Ak ste čakali, kým vám niekto podá volant, je práve tu."
-    },
-    "how": {
-      "eyebrow": "Vývoj a prevádzka vo VIZA",
-      "title": "Ako sa práca naozaj hýbe.",
-      "lead": "Ak tu staviate, podávate alebo navrhujete, takto vyzerá váš týždeň. Menej ceremónií, viac hotovej práce. Menej Slacku, viac zapísaných rozhodnutí.",
-      "cells": [
-        {
-          "title": "Vlastníctvo od začiatku do konca",
-          "body": "Navrhnete to, postavíte, nasadíte a vlastníte v produkcii. Žiadne fronty odovzdávania, žiadne plány písané ľuďmi o tri vrstvy ďalej. Ak je to vaše, je to naozaj vaše."
-        },
-        {
-          "title": "Nasadzovanie každý deň, predvolene",
-          "body": "Väčšina tímov nasadzuje viackrát denne. Spätné väzby sú úmyselne krátke a polhodinové vrátenie zmeny je lepšie než trojtýždňová hádka."
-        },
-        {
-          "title": "Skutočné, neupratané problémy",
-          "body": "Toto nie je CRUD. Budete pracovať na OCR dokladov, plánovaní citlivom na latenciu voči viac než 90 vládnym portálom a spotrebiteľských tokoch, ktoré používajú milióny ľudí."
-        },
-        {
-          "title": "Latka je vysoká, otvorene",
-          "body": "Navrhujeme spolu pri kontrolách dizajnu. Komentujeme priamo v PR. Veríme, že vkus sa dá naučiť, a očakávame, že ľudia aktívne pomáhajú všetkým naokolo zlepšovať sa."
-        },
-        {
-          "title": "Skutočný rozpočet na vzdelávanie",
-          "body": "$2,000 na osobu ročne, bez otázok, na konferencie, knihy, kurzy, čokoľvek, čo sa zúročí v práci, ktorú tu robíte."
-        },
-        {
-          "title": "Architektúra napísaná vami",
-          "body": "RFC sú otvorené pre každého. Noví inžinieri formovali základnú infraštruktúru už v prvom mesiaci. Ak máte silnejší plán, napíšte ho, prečítame si ho."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Otvorené pozície · aktualizované týždenne",
-      "title": "Staňte sa súčasťou cesty.",
-      "lead": "28 otvorených pozícií v štyroch kanceláriách. Prijímame vo vývoji, dizajne, prevádzke, medzi konzultantmi a v partnerstvách. Nové pozície sa objavujú v pondelok.",
-      "allDepartments": "Všetky oddelenia",
-      "deps": {
-        "eng": "Vývoj",
-        "design": "Dizajn",
-        "ops": "Prevádzka",
-        "consult": "Konzultanti",
-        "data": "Dáta a ML",
-        "gtm": "Marketing a GTM"
-      },
-      "showing": "Zobrazuje sa <strong>{count}</strong> pozícií · všetky miesta · všetky tímy",
-      "anyLocation": "Kdekoľvek",
-      "groupCount": "{count} otvorených",
-      "posSub": "{team} · prijímame podľa remesla a úsudku, nie podľa pôvodu",
-      "locationLabel": "Miesto",
-      "typeLabel": "Typ",
-      "fullTime": "Plný úväzok",
-      "viewRole": "Zobraziť pozíciu",
-      "locations": {
-        "sg": "Singapur",
-        "sf": "Šanghaj",
-        "ldn": "Singapur",
-        "dxb": "Šanghaj"
-      },
-      "jobs": {
-        "backendPayments": "Senior Backend Engineer, platforma",
-        "staffDocPipeline": "Staff Engineer: tok dokladov",
-        "iosApplicant": "iOS Engineer: aplikácia pre žiadateľov",
-        "platformInfra": "Platform Engineer: infraštruktúra a bezpečnosť",
-        "frontendConsole": "Frontend Engineer: konzola konzultantov",
-        "emWeb": "Engineering Manager: web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead: integrácie s veľvyslanectvami",
-        "productDesignerApplicant": "Senior Product Designer: tok žiadateľa",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead: nástroje pre konzultantov",
-        "headOpsMe": "Vedúci prevádzky, Blízky východ",
-        "visaOpsSchengen": "Vedúci vízovej prevádzky: Schengen",
-        "logistics": "Manažér logistiky a kuriérov",
-        "processDocQa": "Process Engineer: kontrola kvality dokladov",
-        "opsAnalyst": "Prevádzkový analytik: rezervácie",
-        "consultSchengen": "Vízový konzultant: Schengen",
-        "consultUs": "Vízový konzultant: USA B1/B2",
-        "consultUae": "Vízový konzultant: pobyt v SAE",
-        "consultStudent": "Senior konzultant: študentské víza",
-        "consultApac": "Vedúci konzultantov: Ázia a Tichomorie",
-        "consultUk": "Vízový konzultant: Spojené kráľovstvo",
-        "dataScientist": "Senior Data Scientist: modelovanie schválení",
-        "mlOcr": "ML Engineer: OCR a AI pre doklady",
-        "perfMarketing": "Manažér výkonnostného marketingu",
-        "contentLead": "Vedúci obsahu: storytelling",
-        "lifecycleCrm": "Manažér lifecycle a CRM"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12-týždňový program",
-      "title": "Dvanásť týždňov. Jeden produktový tím.<br></br><em>Jedna šanca dodať niečo skutočné.</em>",
-      "para1": "Launchpad je náš rezidenčný program pre začínajúcich inžinierov, produktových manažérov a dizajnérov, ľudí, ktorí by inak potrebovali ďalšie dva roky „skúseností“, kým dostanú skutočnú šancu.",
-      "para2": "Budete spolupracovať so skúsenými vedúcimi, vlastniť skutočnú časť produktu od začiatku po vydanie a odídete s niečím, čo budú používať milióny ľudí. Približne 60 % skupiny dostane ponuku plného úväzku.",
-      "meta": [
-        {
-          "k": "Trvanie",
-          "v": "12 týždňov"
-        },
-        {
-          "k": "Miesto",
-          "v": "V kancelárii, v ktorejkoľvek centrále"
-        },
-        {
-          "k": "Štipendium",
-          "v": "Nad trhovým priemerom"
-        },
-        {
-          "k": "Ďalšia skupina",
-          "v": "september 2026"
-        }
-      ],
-      "apply": "Prihlásiť sa do Launchpadu",
-      "readCohort": "Prečítať si o skupine z roku 2025",
-      "projects": [
-        {
-          "k": "2024 · Vývoj",
-          "title": "Prepísanie OCR pipeline",
-          "meta1": "Nasadené do produkcie",
-          "meta2": "3.2× rýchlejšie"
-        },
-        {
-          "k": "2025 · Dizajn",
-          "title": "Prepracovanie toku pre Schengen",
-          "meta1": "14 krajín naživo",
-          "meta2": "↑ 22 % konverzie"
-        },
-        {
-          "k": "2025 · Produkt",
-          "title": "Plánovač termínov na veľvyslanectvách",
-          "meta1": "9 veľvyslanectiev",
-          "meta2": "40 tis. termínov/mes."
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Postaráme sa o vás (naozaj)",
-      "title": "Nudné veci,<br></br>vybavené poriadne.",
-      "lead": "Benefity nepovažujeme za bonus. Sú základom, ktorý ľuďom umožňuje podávať najlepšie výkony. Toto dostane každý zamestnanec VIZA v každej kancelárii hneď prvý deň.",
-      "items": [
-        {
-          "title": "Komplexné zdravotné poistenie, vybavené.",
-          "body": "Plná zdravotná, zubná a očná starostlivosť od prvého dňa, pre vás, vášho partnera a vaše deti. Poistné platíme my, bez hier so spoluúčasťou."
-        },
-        {
-          "title": "Budujte majetok, nie len plat.",
-          "body": "Základ nad trhovým priemerom v každom trhu, kde prijímame, plus štedrý podiel na vlastníctve viazaný na míľniky, nie len na odpracované roky. Obnovujeme ho každé dva roky."
-        },
-        {
-          "title": "Učte sa, na čom naozaj záleží.",
-          "body": "Rozpočet na vzdelávanie $2,000 ročne, mesačné interné školenia a čas v kalendári, nie len povolenie, na ten kurz alebo konferenciu."
-        },
-        {
-          "title": "Potešte zákazníkov, ako keby to boli vaše peniaze.",
-          "body": "Každý žiadateľ dostane rozpočet $100 na ústretovosť navyše. Bez schvaľovania, bez eskalácie: vyriešte to a potom napíšte, čo sa stalo."
-        },
-        {
-          "title": "Myseľ > všetko.",
-          "body": "Dôverná, profesionálna podpora duševného zdravia, bez poistných prekážok. Navyše tri dni mesačne bez schôdzok, v celej firme."
-        },
-        {
-          "title": "Cestovné výhody (museli sme).",
-          "body": "Robíme víza, náš tím má cestovať na náš účet. Cestovný kredit $4k ročne a VIZA vybaví každé vízum, ktoré kedy budete potrebovať, okamžite a interne."
-        },
-        {
-          "title": "Štedrá, skutočná dovolenka.",
-          "body": "30 dní platenej dovolenky, plus sviatky vašej krajiny, plus platený týždeň voľna medzi 24. decembrom a 1. januárom. Sledujeme čerpanie a ľudí povzbudzujeme, aby si brali viac, nie menej."
-        },
-        {
-          "title": "Vybavenie, bez otázok.",
-          "body": "Vyberte si notebook, monitor a stoličku hneď prvý deň. Príspevok na home office pre vaše zázemie. Veríme, že viete, čo potrebujete na dobrú prácu."
-        },
-        {
-          "title": "Rodičovská dovolenka, ktorá naozaj funguje.",
-          "body": "20 týždňov pre hlavných opatrovateľov, 12 pre druhých, plne platených. Plus postupný návrat, aby ste hneď prvý deň nenabehli na plný výkon."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Kde pracujeme",
-      "title": "Dve kancelárie, jeden produkt.",
-      "lead": "Prijímame blízko veľvyslanectiev, partnerov a trhov, ktorým slúžime. Každá kancelária má inžinierov aj prevádzku, tímy, ktoré budujú, neoddeľujeme od tých, ktoré riadia prevádzku.",
-      "cards": [
-        {
-          "photo": "fotografia · Šanghaj",
-          "open": "6 otvorených",
-          "name": "Šanghaj",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Pilotná zóna voľného obchodu, China (Shanghai)",
-          "tz": "GMT+8 · prevádzka pre Čínu",
-          "since": "Od roku 2023"
-        },
-        {
-          "photo": "fotografia · centrála v Singapure",
-          "open": "12 otvorených",
-          "name": "Singapur",
-          "addr1": "60 Paya Lebar Road, #06-28, Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · centrála pre Áziu a Tichomorie",
-          "since": "Centrála · od roku 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Nevidíte svoju pozíciu,<br></br>ale chcete do toho?",
-      "body": "Ak máte nezvyčajné zázemie a myslíte si, že by ste nám pomohli posunúť cestovateľov sveta rýchlejšie, chceme vás počuť. Najímali sme vodičov autobusov, bývalých pracovníkov veľvyslanectiev aj právnikov. Nemáme typ.",
-      "lead": "Všeobecná žiadosť",
-      "cta": "Pošlite nám svoj príbeh",
-      "note": "Odpovedáme do 7 dní, aj keď je to nie."
-    },
-    "footer": {
-      "tagline": "VIZA vám pomáha plánovať, podávať a sledovať víza po celom svete bez starostí.",
-      "company": "Spoločnosť",
-      "products": "Produkty",
-      "offices": "Kancelárie",
-      "careers": "Kariéra",
-      "contact": "Kontakt",
-      "security": "Bezpečnosť",
-      "privacy": "Ochrana súkromia",
-      "terms": "Podmienky",
-      "prodVisaReq": "Vízové požiadavky",
-      "prodSchengen": "Kontrola termínov Schengen",
-      "prodPhoto": "Tvorca fotografií na vízum",
-      "prodHelpline": "Núdzová linka VIZA",
-      "prodStudent": "Študentské vízum",
-      "officeSg": "Singapur: centrála",
-      "officeSf": "Šanghaj",
-      "copyright": "© VIZA, všetky práva vyhradené"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Bezpečnosť vo VIZA · naposledy aktualizované máj 2026",
       "title": "Súkromné. Transparentné.<br></br><em>Bezpečné predvolene.</em>",
-      "lead": "Zákazníci z celého sveta nám zverujú milióny citlivých dokladov: pasy, bankové výpisy, fotografie. Tu presne vysvetľujeme, ako ich zbierame, ukladáme a ako dokazujeme, že to robíme správne.",
       "ctaPrimary": "Ako chránime vaše údaje",
-      "ctaVdp": "Nahlásiť zraniteľnosť"
+      "ctaVdp": "Nahlásiť zraniteľnosť",
+      "eyebrow": "Bezpečnosť vo VIZA · naposledy aktualizované v decembri 2026",
+      "lead": "Pri žiadosti o vízum nám odovzdávate citlivé dokumenty: cestovný pas, fotografie, niekedy bankové výpisy. Tu je presne opísané, ako ich zbierame, kde ich uchovávame a kedy ich mažeme."
     },
     "clearance": {
       "republicKey": "Republika",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Šifrovanie",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 pri uložení"
         },
         "region": {
           "k": "Región",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Frekvencia auditov",
-          "v": "Štvrťročne"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Uchovávanie",
           "v": "Najviac 90 dní"
+        },
+        "audit": {
+          "k": "Stav",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referencia",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Pri prenose",
-      "transitVal": "Šifrovanie TLS 1.3 od začiatku do konca",
       "restLabel": "V pokoji",
-      "restVal": "AES-256, viazané na región"
+      "restVal": "AES-256, uložené v Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Spracovaných dokladov v roku 2025, nulový únik zákazníckych údajov"
-      },
       "retention": {
         "unit": "d",
-        "label": "Maximálne uchovávanie zdrojových dokladov po vydaní"
+        "label": "Maximálny počet dní, počas ktorých uchovávame nahrané dokumenty po dokončení vašej žiadosti"
+      },
+      "docs": {
+        "label": "Čísla kariet, ktoré vyžadujeme alebo ukladáme. VIZA je zadarmo a neprijíma platby."
       },
       "pentests": {
-        "label": "Externé penetračné testy, všetky správy zverejnené interne"
+        "unit": "región",
+        "label": "Údaje a dokumenty vašej žiadosti sú uložené na jednom mieste: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "hod",
-        "label": "Medián času potvrdenia nahlásenej zraniteľnosti"
+        "unit": "e-mail",
+        "label": "To je všetko, čo treba na skoršie vymazanie vašich dokumentov: napíšte na support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Čo zbierame",
       "title": "Päť typov dokladov.<br></br><em>Nič viac.</em>",
-      "copy1": "Žiadosť o vízum je problém papierovania. Zbierame iba to, čo veľvyslanectvo výslovne žiada, a kde sa dá, údaje anonymizujeme. Každý doklad je viazaný na jednu žiadosť, pri prijatí zašifrovaný a vymazaný podľa pevného harmonogramu.",
-      "copy2": "Vaše údaje nikdy nepredávame. Nezdieľame ich s tretími stranami okrem konzulátu alebo partnera, ktorý sa priamo podieľa na vašom víze.",
       "cards": {
         "payment": {
           "name": "Platobné údaje",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Bankové výpisy",
-          "meta": "zamaskované · iba PDF"
+          "meta": "ak sa vyžaduje"
         },
         "pastVisas": {
           "name": "Predchádzajúce víza",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Cestovný pas",
-          "meta": "MRZ načítaná"
+          "meta": "číta AI"
         }
-      }
+      },
+      "copy1": "Žiadosť o vízum je papierovanie. Zbierame len to, čo si pýta vládny formulár pre vaše vízum. Každý dokument je viazaný na jednu žiadosť a vymazaný najneskôr 90 dní po jej dokončení.",
+      "copy2": "Vaše údaje nikdy nepredávame. Zdieľame ich len s vládnou stránkou, na ktorú podávate žiadosť, a so službami, na ktorých VIZA beží, uvedenými na našej stránke s informáciami o spoločnosti. Jednou z nich je OpenAI, ktorá číta skeny pasu, aby vyplnila váš formulár."
     },
     "features": {
-      "eyebrow": "Sedem opatrení, vždy zapnutých",
-      "title": "Ako vaše údaje zostávajú<br></br>vaše, od začiatku do <em>konca.</em>",
-      "intro": "Predvolený stav každého bajtu vo VIZA je „zašifrovaný, ohraničený a časovo obmedzený“. Týchto sedem opatrení to zabezpečuje: nie sú to ašpirácie, ale to, čo je dnes skutočne zabudované do platformy.",
       "cells": {
         "minimise": {
-          "title": "Minimalizácia a anonymizácia údajov",
-          "body": "Zbierame iba to, čo veľvyslanectvo alebo partner pre danú žiadosť skutočne vyžaduje, a kde to zvyšok platformy dovolí, údaje anonymizujeme. Polia, ktoré vo formulároch nevidíte, sú polia, ktoré neukladáme.",
-          "why": "<strong>Prečo:</strong> únik nemôže odhaliť údaje, ktoré sa nikdy nezbierali."
+          "why": "<strong>Prečo:</strong> únik nemôže odhaliť údaje, ktoré sa nikdy nezbierali.",
+          "title": "Minimalizácia údajov",
+          "body": "Pýtame sa len na to, čo potrebuje vládny formulár pre vaše vízum. Polia, ktoré v našich formulároch nevidíte, sú polia, ktoré neukladáme."
         },
         "payments": {
           "title": "Žiadne platobné údaje",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Šifrovanie v pokoji",
-          "body": "Každý doklad, správa a metadátové pole na serveroch VIZA je zašifrované pomocou AES-256 skôr, než sa dostane na disk. Kľúče sa rotujú automaticky a ukladajú v hardvérovo podporovanom KMS, ktorý nedokáže priamo čítať ani náš tím infraštruktúry.",
-          "why": "<strong>Prečo:</strong> ukradnuté disky alebo zálohy zostanú bez kľúčov nečitateľné."
+          "body": "Dokumenty a údaje žiadosti sú uložené v službe Supabase v Mumbai, India, a poskytovateľ úložiska ich pri uložení šifruje pomocou AES-256. Súbory sú v súkromnom úložisku a otvárajú sa len cez krátkodobé podpísané odkazy.",
+          "why": "<strong>Prečo:</strong> skopírovaný disk alebo záloha je bez kľúčov poskytovateľa nečitateľná."
         },
         "inTransit": {
-          "title": "Šifrovanie od začiatku do konca",
-          "body": "Celá komunikácia medzi vaším zariadením, našimi servermi a partnerskými konzulátmi používa TLS 1.3 so striktným pripínaním. Nahrávanie dokladov využíva samostatný, podpísaný kanál, aby ani útočníci na úrovni siete nevideli, čo posielate.",
-          "why": "<strong>Prečo:</strong> nepriateľské siete, vrátane Wi-Fi na letisku, nemôžu čítať vašu žiadosť."
-        },
-        "audits": {
-          "title": "Pravidelné bezpečnostné audity",
-          "body": "Každý štvrťrok robíme externý penetračný test, každý rok audit SOC 2 Type II a priebežné automatické skenovanie zraniteľností. Každé zistenie sa eviduje s termínom opravy a po termíne upozorňujeme vedúceho vývoja.",
-          "why": "<strong>Prečo:</strong> hrozby sa menia a naša obrana sa proti nim overuje podľa hodín."
+          "why": "<strong>Prečo:</strong> nepriateľské siete, vrátane Wi-Fi na letisku, nemôžu čítať vašu žiadosť.",
+          "title": "Šifrovanie pri prenose",
+          "body": "Všetka komunikácia medzi vaším zariadením a VIZA používa HTTPS (TLS). Nahrávané súbory idú priamo do súkromného úložiska tým istým šifrovaným spojením."
         },
         "access": {
           "title": "Zabezpečené riadenie prístupu",
-          "body": "Interný prístup k údajom zákazníkov je viazaný na rolu, auditovaný pri každej požiadavke a udeľovaný s okamžitým navýšením práv. Konzultanti vidia vždy iba žiadosť, na ktorej práve pracujú. Každé čítanie sa eviduje 12 mesiacov.",
-          "why": "<strong>Prečo:</strong> chyby a zneužitie zvnútra sú ohraničené, priraditeľné a preveriteľné."
+          "body": "Žiadosti môže otvoriť len tím VIZA, cez samostatnú konzolu pre zamestnancov s oprávneniami podľa rolí. Konzultant otvorí vašu žiadosť len na to, aby na nej pracoval.",
+          "why": "<strong>Prečo:</strong> menej ľudí s prístupom znamená menej spôsobov, ako môžu údaje uniknúť."
+        },
+        "audits": {
+          "title": "Kontroly, ktoré robíme",
+          "body": "VIZA je v beta verzii a zatiaľ neprešla externým bezpečnostným auditom ani penetračným testom. Keď prejde, uvedieme to tu. Dnes sa spoliehame na prísnu politiku Content Security Policy s hláseniami o porušeniach, monitorovanie chýb a kontrolu kódu pred každým vydaním.",
+          "why": "<strong>Prečo:</strong> mali by ste presne vedieť, čo bolo a čo nebolo skontrolované."
         },
         "education": {
-          "title": "Vzdelávanie a informovanosť používateľov",
-          "body": "Najťažšia časť bezpečnosti je tá, ktorú za vás nedodáme. Hneď po začatí žiadosti vám posielame jednoduché sprievodcov o phishingu, podvodoch s pasovými fotografiami a falošných SMS z veľvyslanectiev a v produkte ich zobrazíme znova, len čo niečo nevyzerá správne. Ste posledná línia obrany, radšej vás vybavíme, než obviníme.",
-          "why": "<strong>Prečo:</strong> dobre informovaný žiadateľ je najlacnejšie a najúčinnejšie bezpečnostné opatrenie, aké máme."
+          "title": "Ako rozpoznať falošnú VIZA",
+          "body": "VIZA nikdy nežiada číslo vašej karty, vaše heslá ani platbu pre VIZA. Správne poplatky sa platia len na oficiálnej vládnej stránke. Ak niekto, kto sa vydáva za VIZA, žiada peniaze alebo heslo, nie sme to my: správu preposlite na support@viza.it.com.",
+          "why": "<strong>Prečo:</strong> podvody napodobňujúce vízové služby sú bežné a jasné pravidlo je najjednoduchšia obrana."
         }
-      }
+      },
+      "intro": "Toto je sedem vecí, ktoré dnes chránia vaše údaje vo VIZA. Ak niečo ešte nie je zavedené, povieme to.",
+      "eyebrow": "Sedem kontrol",
+      "title": "Ako chránime<br></br>vaše <em>údaje.</em>"
     },
     "vdp": {
       "tag": "▲ Nahlasovanie zraniteľností · otvorené pre všetkých výskumníkov",
       "title": "Našli ste niečo?<br></br><em>Chceme o tom vedieť.</em>",
       "p1": "Bezpečnosť našich používateľov a partnerov je pre nás všetko. Ak sa domnievate, že ste našli skutočnú zraniteľnosť služieb VIZA, povedzte nám o nej priamo a my s vami budeme slušne a rýchlo pracovať na oprave.",
-      "p2": "Svoje zistenia pošlite na <strong>hongyu_chen@u.nus.edu</strong>. Prijatie potvrdíme do jedného pracovného dňa, aj keď sa ukáže, že už je známe alebo mimo rozsahu.",
       "meta": {
+        "lang": {
+          "k": "Jazyky"
+        },
         "ack": {
-          "k": "Potvrdenie do",
-          "v": "'<' 24 hodín"
+          "k": "Kontakt"
         },
         "triage": {
-          "k": "Posúdenie do",
-          "v": "3 pracovné dni"
-        },
-        "lang": {
-          "k": "Jazyky",
-          "v": "EN · ID · AR"
+          "k": "Odpoveď",
+          "v": "E-mailom"
         },
         "pgp": {
-          "k": "Kľúč PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Odmena za chyby",
+          "v": "Zatiaľ nie"
         }
       },
-      "ctaEmail": "Napísať na hongyu_chen@u.nus.edu",
       "ctaScope": "Prečítať rozsah",
       "terminal": {
-        "title": "koncept-hlásenia · hongyu_chen@u.nus.edu",
         "l1": "# hlásenie zraniteľnosti",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1026,9 +634,11 @@
         "impactKey": "dopad:",
         "impactVal": "prevzatie účtu",
         "pocKey": "poc:",
-        "l7": "# ↳ zašifrované pre 0xVIZA",
-        "send": "odoslať"
-      }
+        "send": "odoslať",
+        "l7": "# ↳ odoslané cez TLS"
+      },
+      "p2": "Svoje zistenia pošlite e-mailom na <strong>support@viza.it.com</strong>. Čítame každé hlásenie, aj tie, ktoré sa ukážu ako už známe alebo mimo rozsahu.",
+      "ctaEmail": "Napísať na support@viza.it.com"
     },
     "report": {
       "eyebrow": "Nahlasovanie zraniteľnosti",
@@ -1065,10 +675,10 @@
         "pill": "V rozsahu",
         "heading": "Hlásenia, ktoré aktívne posúdime",
         "items": {
-          "web": "Webové aplikácie a API VIZA na <code>*.viza.com</code>, vrátane portálu žiadateľa, konzoly konzultanta a partnerských koncových bodov.",
           "infra": "Infraštruktúra a služby vo vlastníctve VIZA: autentifikácia, spracovanie dokladov, plánovanie.",
-          "mobile": "Mobilné aplikácie (iOS, Android) zverejnené pod vývojárskym účtom VIZA.",
-          "marketing": "Verejné marketingové a obsahové stránky na doménach ovládaných VIZA."
+          "marketing": "Verejné marketingové a obsahové stránky na doménach ovládaných VIZA.",
+          "web": "Webové aplikácie a API VIZA na <code>viza.it.com</code> a <code>app.viza.it.com</code>, vrátane portálu pre žiadateľov a konzoly pre zamestnancov.",
+          "mobile": "Backend VIZA a automatizácia v prehliadači, ktorá vypĺňa oficiálne formuláre za žiadateľov."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Posúdime každé platné hlásenie a odpovieme do jedného pracovného dňa bez ohľadu na závažnosť.",
           "2": "Budeme komunikovať slušne, bez obranného jazyka a bez frázy „funguje tak, ako má“.",
           "3": "Prijmeme primerané nápravné opatrenia, keď to bude potrebné, a povieme vám, keď bude oprava nasadená.",
-          "4": "S vaším súhlasom vás uvedieme v našom bezpečnostnom zázname zmien, keď bude problém vyriešený."
+          "4": "Po oprave problému vás (s vaším súhlasom) uvedieme ako autora nálezu."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Aktualizácie programu",
-          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá politike, kontaktujte nás na hongyu_chen@u.nus.edu <em>pred</em> pokračovaním.",
-          "meta": "naposledy upravené · máj 2026"
+          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá pravidlám, kontaktujte nás na support@viza.it.com <em>skôr</em>, než budete pokračovať.",
+          "meta": "naposledy upravené · december 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Radšej si malé zistenie vypočujeme dvakrát, než aby nám raz ušlo veľké. Hlásenia idú priamo skutočnému človeku v bezpečnostnom tíme, bez tiketového portálu a bez robota na triedenie.",
       "lead": "Priamo na bezpečnosť",
       "small": "Medián odpovede: do 24 hodín, každý deň v týždni."
-    },
-    "footer": {
-      "tagline": "VIZA vám pomáha plánovať, podávať a sledovať víza po celom svete bez starostí.",
-      "company": "Spoločnosť",
-      "careers": "Kariéra",
-      "contact": "Kontakt",
-      "security": "Bezpečnosť",
-      "privacy": "Ochrana súkromia",
-      "terms": "Podmienky",
-      "products": "Produkty",
-      "prodVisaReq": "Vízové požiadavky",
-      "prodSchengen": "Kontrola termínov Schengen",
-      "prodPhoto": "Tvorca fotografií na vízum",
-      "prodHelpline": "Núdzová linka VIZA",
-      "prodStudent": "Študentské vízum",
-      "offices": "Kancelárie",
-      "officeSg": "Singapur: centrála",
-      "officeSf": "Šanghaj",
-      "copyright": "© VIZA, všetky práva vyhradené"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "Domovská stránka VIZA",
-      "tagline": "Žiadosti o víza pripravuje AI služby VIZA a kontrolujú ich naši konzultanti. Používanie je zadarmo.",
       "explore": "Objavujte",
       "follow": "Sledujte nás",
       "followOn": "Sledujte VIZA na {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Podmienky",
       "kelin": "Projekt spoločnosti Kelin Studio",
       "refunds": "Vrátenie peňazí",
-      "business": "Informácie o spoločnosti"
+      "business": "Informácie o spoločnosti",
+      "tagline": "Žiadosti o vízum pripravené s AI od VIZA a našimi konzultantmi. V beta verzii a zatiaľ zadarmo."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Odoslať správu",
       "sending": "Odosiela sa",
       "success": "Ďakujeme, vaša správa dorazila. Odpovieme e-mailom.",
-      "error": "Správu sa nepodarilo odoslať. Skúste to prosím znova alebo napíšte na hongyu_chen@u.nus.edu.",
-      "consent": "Odoslaním súhlasíte s našimi <privacy>Zásadami ochrany súkromia</privacy> a <terms>Podmienkami</terms>."
+      "consent": "Odoslaním súhlasíte s našimi <privacy>Zásadami ochrany súkromia</privacy> a <terms>Podmienkami</terms>.",
+      "error": "Vašu správu sa nepodarilo odoslať. Skúste to znova alebo napíšte na support@viza.it.com."
     },
     "gallery": {
       "title": "Cieľové krajiny",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Ceny",
-      "lede": "Dva spôsoby podania žiadosti, oba zadarmo.",
       "cta": "Kontaktujte nás",
       "criteria": "Porovnať",
       "guided": "S vedením",
@@ -1933,7 +1523,8 @@
           "guided": "Jednoduché žiadosti",
           "full": "Zložité prípady alebo skoršie zamietnutie"
         }
-      }
+      },
+      "lede": "Dva spôsoby, ako podať žiadosť, obidva zadarmo počas bety."
     },
     "why": {
       "title": "Prečo VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Účtuje si VIZA za svoju službu?",
-          "a": "Nie. Pomoc služby VIZA je zadarmo. Ak cieľová krajina účtuje správny poplatok za vízum, platíte ho priamo tamojšej vláde."
+          "a": "Nie. VIZA je v beta verzii a zatiaľ je zadarmo. Ak cieľová krajina účtuje správny poplatok za vízum, zaplatíte ho priamo tejto vláde."
         },
         "visas": {
           "q": "S akými vízami vie VIZA pomôcť?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Aký je rozdiel medzi S vedením a Kompletným servisom?",
-          "a": "Pri možnosti S vedením vás AI služby VIZA prevedie formulárom a kontrolným zoznamom a každú odpoveď máte pod kontrolou. Pri Kompletnom servise konzultant pripraví odpovede spolu s vami a skontroluje vaše doklady. Obe sú zadarmo."
+          "a": "Pri variante S vedením vás AI od VIZA prevedie formulárom a kontrolným zoznamom a každú odpoveď máte pod kontrolou vy. Pri variante Kompletný servis konzultant pripraví odpovede spolu s vami a skontroluje vaše dokumenty. Obe sú zadarmo počas bety."
         },
         "language": {
           "q": "Aké jazyky podporujete?",
-          "a": "Angličtinu a čínštinu, cez WhatsApp, WeChat, telefón a e-mail."
+          "a": "Náš tím odpovedá po anglicky a po čínsky, cez WhatsApp, WeChat, telefón a e-mail. Web je dostupný v 60 jazykoch."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "O službe VIZA",
     "intro": {
       "title": "Čo je VIZA",
-      "text": "VIZA pripravuje, kontroluje a podáva žiadosti o víza pre ľudí žijúcich v Singapure. Papierovú prácu robí naša AI a každý formulár skontrolujú naši konzultanti. Služba je zadarmo."
+      "text": "VIZA pomáha ľuďom, ktorí žijú v Singapure, pripraviť, skontrolovať a podať žiadosti o vízum, s pomocou AI a malého tímu konzultantov. VIZA je v beta verzii a zatiaľ je zadarmo."
     },
     "facts": {
       "destinations": "Cieľové krajiny",
       "guides": "Sprievodcovia vízami",
       "arrival": "Sprievodcovia príchodovými kartami",
-      "free": "Zadarmo",
-      "freeLabel": "Služba VIZA"
+      "freeLabel": "Služba VIZA",
+      "free": "Zadarmo v bete"
     },
     "tiersTitle": "S vedením alebo Kompletný servis",
-    "tiersLede": "Vyberte si, koľko pomoci chcete. Obe možnosti sú zadarmo.",
     "free": {
       "title": "Služba zadarmo",
-      "text": "VIZA si za svoju pomoc neúčtuje nič. Ak má cieľová krajina správny poplatok za vízum, VIZA vám ho ukáže ešte pred začiatkom a zaplatíte ho priamo vydávajúcemu úradu. Nie sú žiadne platené vylepšenia."
+      "text": "VIZA je v beta verzii a zatiaľ je zadarmo. Za našu pomoc si neúčtujeme a neexistujú žiadne platené vylepšenia. Ak cieľová krajina vyžaduje správny poplatok za vízum, VIZA ho zobrazí pred začiatkom a vy ho zaplatíte priamo vydávajúcemu orgánu."
     },
     "company": {
       "title": "Údaje o spoločnosti",
@@ -2033,7 +1623,8 @@
       "phone": "Telefón a WhatsApp",
       "languages": "Jazyky",
       "languagesValue": "Angličtina a čínština"
-    }
+    },
+    "tiersLede": "Vyberte si, koľko pomoci chcete. Obe sú zadarmo počas bety."
   },
   "contactPage": {
     "h1": "Kontakt",

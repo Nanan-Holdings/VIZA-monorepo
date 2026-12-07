@@ -102,10 +102,10 @@
       },
       "steps": {
         "payment": {
-          "title": "Complete service-fee payment",
+          "title": "No VIZA fee",
           "descriptions": {
-            "pending": "Confirm the service-fee payment so VIZA can start preparing your application.",
-            "completed": "Your service-fee payment was confirmed, and VIZA started preparing your application."
+            "pending": "VIZA charges nothing. Government fees, where they apply, are paid by you directly to the issuing authority.",
+            "completed": "VIZA has started preparing your application. VIZA charges nothing."
           }
         },
         "consent": {
@@ -1292,7 +1292,7 @@
     "steps": {
       "payment": {
         "title": "Payment",
-        "description": "Agency-fee payment is confirmed before VIZA prepares the application workflow."
+        "description": "VIZA charges nothing. Government fees, where they apply, are paid by you directly to the issuing authority."
       },
       "consent": {
         "title": "Consent and authorisation",
@@ -1327,7 +1327,7 @@
     },
     "actions": {
       "startApplication": "Start application",
-      "pay": "Pay agency fee",
+      "pay": "Review fees",
       "giveConsent": "Review consent",
       "continueForm": "Continue form",
       "uploadDocuments": "Upload documents",
@@ -1339,7 +1339,7 @@
     "details": {
       "applicationId": "Application ID",
       "payment": "Payment",
-      "agencyFee": "Agency fee",
+      "agencyFee": "VIZA fee",
       "governmentFee": "Government fee",
       "formAnswers": "Saved answers",
       "documents": "Documents received",
@@ -3032,7 +3032,7 @@
       "scanTakePhoto": "Take a photo",
       "scanTakePhotoHint": "Use your camera (mobile)",
       "scanDropTitle": "Drop your passport photo here",
-      "scanDropSubtitle": "Or click to browse — your file is encrypted and never shared",
+      "scanDropSubtitle": "Or click to browse",
       "scanFormatsLimit": "Up to 10 MB",
       "scanReadingDocument": "Reading document",
       "scanExtractingDetails": "Extracting your details",
@@ -3053,7 +3053,7 @@
       "scanUploadedSuccess": "Passport bio page uploaded successfully and saved to your document record.",
       "scanRetry": "Try another photo",
       "scanFallbackManual": "Type it manually instead",
-      "scanPrivacyNote": "Your scan is encrypted in transit, used only for extraction, and removed after submission.",
+      "scanPrivacyNote": "Your scan is sent over an encrypted connection, read by OpenAI to fill in your details, and stored in Mumbai, India. We delete it within 90 days after your application is finished, or sooner if you email support@viza.it.com.",
       "scanNoDraft": "Couldn't start a draft application. Reload the page and try again.",
       "scanWrongFormat": "Please upload a JPG, PNG, WEBP or PDF file.",
       "scanTooLarge": "Image is too large — please use one under 8 MB.",
@@ -4248,7 +4248,7 @@
       },
       "billing": {
         "title": "Receipts and invoices",
-        "description": "Open billing history, receipts, invoice requests, and refund visibility."
+        "description": "Open receipts and invoice records."
       },
       "helpCenter": {
         "title": "Help center",
@@ -4546,8 +4546,8 @@
         "meta": "Passport, photo, file uploads"
       },
       "billing": {
-        "title": "Payments & refunds",
-        "meta": "Payment failures, refunds, invoices"
+        "title": "Fees & receipts",
+        "meta": "Government fees, receipts, invoices"
       },
       "status": {
         "title": "Order status & timing",
@@ -4628,7 +4628,7 @@
     "quickIssues": {
       "stuck": "This step looks stuck",
       "change": "I need to change something",
-      "refund": "I have a payment or refund question",
+      "refund": "I have a fee or payment question",
       "deadline": "I am worried about timing"
     }
   },
@@ -4937,12 +4937,12 @@
         "body": "Monthly plans unlock application entry points for every supported country."
       },
       "threeWays": {
-        "title": "Three payment entries",
-        "body": "Use card, WeChat Pay QR, or Alipay online payment."
+        "title": "No VIZA charge",
+        "body": "VIZA does not charge applicants during the beta."
       },
       "officialFees": {
-        "title": "Clear service pricing",
-        "body": "Prices shown here are VIZA service fees and exclude official or third-party costs."
+        "title": "Free during beta",
+        "body": "VIZA is free for now and never charges the applicant. Government fees are paid by you directly to the issuing authority."
       }
     },
     "monthly": {
@@ -4980,7 +4980,7 @@
       "limitTitle": "One application window",
       "limitBody": "Each purchase covers 1 country. Users should complete form filling and submission preparation within 1 month.",
       "groupTitle": "Core capabilities included",
-      "groupBody": "Pay-per-application includes requirements checks, dynamic checklists, multi-language assistance, AI assistance, group applications, and Travel Agent support.",
+      "groupBody": "Each application includes requirements checks, dynamic checklists, multi-language assistance, AI assistance, group applications, and Travel Agent support.",
       "paymentNote": "Pay-per-application destinations now follow the same region and form-entry grouping as the Home destination browser.",
       "searchPlaceholder": "Search country or visa form",
       "searchResults": "Search results",
@@ -4991,7 +4991,7 @@
       "backToSubscription": "Back to subscription",
       "regionDetailEyebrow": "Pay-per-application region",
       "regionCountSuffix": "items",
-      "feeNote": "All prices are VIZA service fees per application and exclude official visa fees, visa center fees, biometrics, courier fees, or expedited processing.",
+      "feeNote": "VIZA does not charge applicants during the beta. Official visa fees, visa center fees, biometrics, courier fees and expedited processing are paid by you directly to the relevant authority.",
       "countries": {
         "singapore": "Singapore",
         "malaysia": "Malaysia",
@@ -5954,7 +5954,7 @@
   "subscriptionPayment": {
     "back": "Back to subscription plans",
     "title": "WeChat Pay",
-    "description": "Scan the code with WeChat to pay. VIZA only collects the service fee shown in CNY; official visa fees and third-party charges are explained separately.",
+    "description": "VIZA does not charge applicants during the beta, so there is nothing to pay here. Government fees are paid by you directly to the issuing authority. Questions: support@viza.it.com.",
     "qrAlt": "WeChat Pay QR code",
     "notice": "VIZA updates your payment status after confirmation from WeChat Pay. Do not pay the same code twice. If the status has not updated after payment, please wait a moment.",
     "missingQr": "No payment QR code is available. Return to the subscription page to try again.",

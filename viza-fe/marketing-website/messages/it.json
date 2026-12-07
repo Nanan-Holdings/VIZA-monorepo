@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Stabilita dall'autorità",
     "priceService": "Servizio VIZA",
     "pillPaidToAuthority": "Pagata all'autorità",
-    "priceTotalToViza": "Importo da pagare a VIZA",
     "breadcrumbVisas": "Destinazioni e visti",
     "serviceDescription": "VIZA aiuta chi vive a Singapore a preparare, controllare e presentare le richieste di {type} per {country}, con la guida dell'IA e la revisione di esperti.",
-    "offerDescription": "Costo del servizio VIZA. Le tasse governative per il visto sono separate e si pagano direttamente all'autorità che lo rilascia.",
     "dest": {
       "tabGlance": "In breve",
       "tabPassports": "Passaporti",
@@ -262,6 +260,18 @@
       "startBody": "Si parte dal passaporto e dalle date di viaggio. L'aiuto di VIZA è gratuito e la tassa governativa si paga direttamente all'autorità.",
       "startConsultBody": "Si comunicano a un consulente VIZA il luogo di residenza, il passaporto e le date di viaggio. L'aiuto di VIZA è gratuito.",
       "consultCta": "Parla con un consulente"
+    },
+    "priceTotalToViza": "Totale addebitato da VIZA",
+    "offerDescription": "VIZA è in beta e per ora gratuito. Le tasse governative per il visto sono separate e si pagano direttamente all'autorità che rilascia il visto.",
+    "status": {
+      "live": "Passaggio live",
+      "assisted": "Con assistenza del team",
+      "consult": "Solo consulenza"
+    },
+    "statusNote": {
+      "live": "VIZA compila il modulo ufficiale insieme al richiedente. Il modulo si invia e si paga l'eventuale tassa governativa direttamente sul sito ufficiale.",
+      "assisted": "Un consulente VIZA controlla risposte e documenti, poi presenta la domanda sul sito ufficiale al posto del richiedente.",
+      "consult": "Per ora non possiamo presentare questo visto online. Parlare con un consulente e indicheremo cosa fare."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Carica un file",
     "segCapture": "Scatta una foto",
     "dzTitle": "Trascina qui la foto del passaporto",
-    "dzSub": "Oppure clicca per sfogliare: il file è cifrato e non viene mai condiviso",
     "dzBrowse": "Scegli il file",
     "dzUpTo": "Fino a 10 MB",
     "tip1Title": "Tutti e quattro gli angoli visibili",
@@ -316,9 +325,7 @@
     "headsUpBody": "se il governo di {country} applica una tassa per il visto, si paga direttamente a esso. VIZA non riscuote né maggiora mai questo importo.",
     "yourApp": "La tua richiesta",
     "govFee": "Tassa governativa",
-    "expressUpgrade": "Opzione express",
     "total": "Totale",
-    "footEncrypted": "Cifratura end-to-end. VIZA non addebita nulla per questa richiesta.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratuito",
     "failTitle": "Non è stato possibile leggere il documento",
@@ -340,7 +347,9 @@
     "vizaService": "Servizio VIZA",
     "govFeeSetByAuthority": "Stabilita dall'autorità",
     "govFeeNote": "L'eventuale tassa governativa per il visto si paga direttamente all'autorità che lo rilascia, non a VIZA.",
-    "completeBeforeStart": "Completare le voci evidenziate qui sopra prima di continuare."
+    "completeBeforeStart": "Completare le voci evidenziate qui sopra prima di continuare.",
+    "dzSub": "Oppure fare clic per sfogliare. Il file viene inviato tramite una connessione cifrata.",
+    "footEncrypted": "Inviato tramite una connessione cifrata ed eliminato entro 90 giorni dalla conclusione della domanda. VIZA non addebita nulla per questa domanda."
   },
   "explore": {
     "help": "Aiuto",
@@ -359,7 +368,6 @@
     "mapHint": "Passare sopra un punto evidenziato per vedere l'anteprima di una destinazione",
     "sectionTitle": "Per i passaporti: {country}",
     "seeAll": "Vedi tutte ({n})",
-    "footnote": "Il servizio VIZA è gratuito. L'eventuale tassa governativa per il visto si paga direttamente all'autorità che lo rilascia e varia da paese a paese.",
     "fastTrack": "Via rapida",
     "cardType": "Tipo",
     "cardValid": "Validità",
@@ -374,7 +382,8 @@
     "noMatch": "Nessun passaporto corrisponde a «{q}»",
     "filters": {
       "type": "Tipo di visto"
-    }
+    },
+    "footnote": "VIZA è in beta e per ora gratuito. Passaggio live: VIZA compila il modulo ufficiale e il modulo si invia e si paga sul sito ufficiale. Con assistenza del team: un consulente VIZA lo presenta al posto del richiedente. Stati verificati il 7 dicembre 2026. Qualsiasi tassa governativa per il visto si paga direttamente all'autorità che rilascia il visto."
   },
   "cities": {
     "viza-test": "Test di pagamento dal vivo",
@@ -468,408 +477,13 @@
     "Visitor visa": "Visto per visitatori",
     "Tourist visa": "Visto turistico"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Assumiamo a",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 posizioni aperte",
-      "title": "Aiutaci a far<br></br><em>sparire</em> i confini, <u>in silenzio,</u><br></br>alla velocità del software.",
-      "lead": "Trasformiamo mesi di pratiche per i visti in ore di software, per milioni di persone che vogliono solo salire su un aereo. Si porta il proprio mestiere in un team che consegna rispettando scadenze reali.",
-      "ctaRoles": "Vedi tutte le posizioni aperte",
-      "ctaWhy": "Perché esistiamo"
-    },
-    "board": {
-      "ariaLabel": "Tabellone delle partenze con le posizioni aperte in VIZA",
-      "head": "Posizioni aperte · in diretta",
-      "live": "Puntuale",
-      "cols": {
-        "req": "Rif.",
-        "role": "Ruolo",
-        "office": "Sede",
-        "status": "Stato"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Pipeline dei documenti",
-          "status": "Imbarco"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Flussi per i richiedenti",
-          "status": "Aperta"
-        },
-        {
-          "role": "Referente ambasciate",
-          "sub": "Partnership governative",
-          "status": "Ultima chiamata"
-        },
-        {
-          "role": "Operazioni clienti",
-          "sub": "Escalation di livello 2",
-          "status": "Aperta"
-        }
-      ],
-      "foot": "+24 altre posizioni in ingegneria, operazioni e design",
-      "browseAll": "Vedi tutte",
-      "chip1Label": "Assunzioni in",
-      "chip1Value": "4 sedi",
-      "chip2Label": "Risposta media",
-      "chip2Value": "3.2 giorni per la prima chiamata"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Visti rilasciati tramite VIZA lo scorso anno"
-      },
-      {
-        "label": "Destinazioni supportate con elaborazione in tempo reale"
-      },
-      {
-        "label": "Tasso di approvazione per tutti i tipi di visto nel 2025"
-      },
-      {
-        "label": "Persone tra Shanghai e Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "La nostra storia",
-      "title": "Gran parte del mondo<br></br>viaggia ancora con<br></br><em>pratiche su carta.</em>",
-      "kicker1": "Abbiamo fondato VIZA nel 2021, dopo aver passato una settimana di troppo in attesa al telefono con le ambasciate. Il sistema che fa passare le persone da un confine all'altro è più vecchio di internet, e chi ci resta bloccato merita di meglio.",
-      "kicker2": "Oggi un team di 340 persone in quattro sedi sviluppa software, presenta documenti e gestisce le operazioni in 194 paesi. Facciamo il lavoro noioso e faticoso perché viaggiare somigli al resto di internet: pochi tocchi, e si è in movimento.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Co-fondatrice e CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "Siamo un'azienda di operazioni che sviluppa software.",
-          "body": "Metà di VIZA è fatta di ingegneri, designer e product manager. L'altra metà di consulenti, operazioni e specialisti dei documenti nei vari paesi. Nessuna delle due metà vince senza l'altra."
-        },
-        {
-          "title": "Il richiedente è sempre il cliente.",
-          "body": "Ambasciate, partner, compagnie aeree: contano tutti. Ma la persona in coda alle 3 di notte che aggiorna un portale è quella per cui lavoriamo e con cui ci misuriamo."
-        },
-        {
-          "title": "La velocità cresce quando si ha pazienza con la qualità.",
-          "body": "Siamo veloci nel rilasciare, lenti nelle decisioni irreversibili. Una decisione sbagliata su un visto può rovinare un matrimonio, un lavoro, un funerale. Manteniamo questo standard anche quando ci rallenta."
-        },
-        {
-          "title": "La distanza è un problema di UX, non un limite.",
-          "body": "I nostri team lavorano in quattro fusi orari. Scrittura asincrona, responsabilità chiare e una buona cultura della documentazione sono il modo in cui scambiamo tempo con fiducia, e in cui lavoriamo in tutto il mondo senza sfinire nessuno."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Ciò a cui ci impegniamo",
-      "title": "Cinque cose in cui crediamo, anche quando costano.",
-      "lead": "I valori sono facili da scrivere e difficili da mettere in pratica. Questi cinque sono quelli che usiamo davvero nelle assunzioni, nelle valutazioni e nelle rare decisioni difficili.",
-      "cards": [
-        {
-          "title": "Dire la verità, soprattutto quando ci costa.",
-          "body": "Se un visto non arriverà in tempo, lo si dice oggi, non il giorno prima del volo. Meglio perdere una vendita che consegnare una bugia.",
-          "kicker": "Nella pratica → politiche pubblicate, registro delle modifiche"
-        },
-        {
-          "title": "Guadagnare velocità. Non limitarsi a sembrare occupati.",
-          "body": "Celebriamo decisioni e lavoro consegnato, non riunioni e discussioni. Conta la produttività rispetto alla missione, non il movimento rispetto al calendario.",
-          "kicker": "Nella pratica → revisione trimestrale della produttività"
-        },
-        {
-          "title": "Pensare in passaporti, non in personas.",
-          "body": "Le regole sui visti dipendono dalla nazionalità. Un «utente» non esiste: esiste chi ha un passaporto filippino e chiede uno Schengen. Costruiamo per persone reali, non per medie.",
-          "kicker": "Nella pratica → specifiche di prodotto basate sul passaporto"
-        },
-        {
-          "title": "Mettere tutto per iscritto. Soprattutto le decisioni.",
-          "body": "Quattro sedi, quattro fusi orari. Se una decisione non è scritta, non è avvenuta. La nostra wiki è lettura obbligatoria; le riunioni in piedi sono facoltative.",
-          "kicker": "Nella pratica → ADR, memo settimanale, asincrono per primo"
-        },
-        {
-          "title": "Restare vicini alla coda.",
-          "body": "Ogni ingegnere fa un turno a trimestre al piano dei consulenti. Non si può eliminare per progetto un attrito mai sentito alle 11 di sera di domenica.",
-          "kicker": "Nella pratica → turni a rotazione sulla coda"
-        },
-        {
-          "title": "Scegliere la versione lunga.",
-          "body": "La risposta da trenta secondi di solito è sbagliata. Investiamo in documentazione approfondita, playbook solidi e spiegazioni che reggono, anche quando basterebbe la versione facile.",
-          "kicker": "Nella pratica → manuale di onboarding, playbook pubblici"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Dentro VIZA",
-      "title": "Come è davvero<br></br>lavorare qui.",
-      "lead": "Abbiamo sedi in due città perché assumiamo vicino a dove vengono presentate le richieste. Siamo rumorosi sui successi, silenziosi sulle politiche interne e sinceri su quanto c'è ancora da costruire.",
-      "photos": [
-        {
-          "label": "foto · sede di Singapore, open space",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "foto · piano della coda consulenti",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "foto · sessione alla lavagna",
-          "mark": "Ritiro tecnico, Bali"
-        },
-        {
-          "label": "foto · piano operazioni di Shanghai",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "foto · cena di squadra",
-          "mark": "Riunione generale, Lisbona"
-        },
-        {
-          "label": "foto · visita al partner ambasciata",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Assumiamo persone che hanno un'opinione sui visti prima di entrare. Entro il secondo mese ne avranno una più forte.”",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA offre molta autonomia e molto contesto. Per tutto ciò che si fa c'è un responsabile, ci sono budget reali e ci si aspetta che si spieghi il ragionamento dietro al proprio lavoro al resto dell'azienda.",
-      "para2": "Chi vuole sentirsi dire ogni giorno cosa fare, qui non è nel posto giusto. Chi aspettava che qualcuno gli passasse il volante, è proprio qui."
-    },
-    "how": {
-      "eyebrow": "Ingegneria e operazioni in VIZA",
-      "title": "Come si muove davvero il lavoro.",
-      "lead": "Per chi sviluppa, presenta o progetta qui, questa è la settimana tipo. Meno cerimonie, più lavoro consegnato. Meno Slack, più decisioni scritte.",
-      "cells": [
-        {
-          "title": "Responsabilità dall'inizio alla fine",
-          "body": "Si progetta, si costruisce, si rilascia e si gestisce in produzione. Niente code di passaggio, niente roadmap scritte da persone a tre livelli di distanza. Se è proprio, è davvero proprio."
-        },
-        {
-          "title": "Rilasci ogni giorno, per impostazione predefinita",
-          "body": "La maggior parte dei team rilascia più volte al giorno. I cicli di feedback sono brevi per scelta, e un'inversione in trenta minuti è preferita a una discussione di tre settimane."
-        },
-        {
-          "title": "Problemi reali e complicati",
-          "body": "Non è CRUD. Si lavora su OCR dei documenti, pianificazione sensibile alla latenza su oltre 90 portali governativi e flussi per i consumatori usati da milioni di persone."
-        },
-        {
-          "title": "L'asticella è alta, apertamente",
-          "body": "Facciamo le revisioni di design in coppia. Commentiamo le PR riga per riga. Crediamo che il gusto si possa insegnare e ci aspettiamo che ognuno aiuti attivamente chi gli sta intorno a migliorare."
-        },
-        {
-          "title": "Un vero budget di formazione",
-          "body": "$2,000 a persona all'anno, senza domande, per conferenze, libri, corsi: tutto ciò che torna a vantaggio del lavoro che si fa qui."
-        },
-        {
-          "title": "Architettura scritta da chi lavora",
-          "body": "Le RFC sono aperte a tutti. Alcuni nuovi ingegneri hanno plasmato l'infrastruttura di base già nel primo mese. Chi ha un piano migliore lo scriva: lo leggeremo."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Posizioni aperte · aggiornate ogni settimana",
-      "title": "Far parte del viaggio.",
-      "lead": "28 posizioni aperte in quattro sedi. Assumiamo in ingegneria, design, operazioni, consulenza e partnership. Le nuove posizioni compaiono il lunedì.",
-      "allDepartments": "Tutti i reparti",
-      "deps": {
-        "eng": "Ingegneria",
-        "design": "Design",
-        "ops": "Operazioni",
-        "consult": "Consulenti",
-        "data": "Dati e ML",
-        "gtm": "Marketing e GTM"
-      },
-      "showing": "Mostrate <strong>{count}</strong> posizioni · tutte le sedi · tutti i team",
-      "anyLocation": "Qualsiasi sede",
-      "groupCount": "{count} aperte",
-      "posSub": "{team} · assumiamo per mestiere e giudizio, non per pedigree",
-      "locationLabel": "Sede",
-      "typeLabel": "Tipo",
-      "fullTime": "Tempo pieno",
-      "viewRole": "Vedi la posizione",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior Backend Engineer, piattaforma",
-        "staffDocPipeline": "Staff Engineer, pipeline dei documenti",
-        "iosApplicant": "iOS Engineer, app per i richiedenti",
-        "platformInfra": "Platform Engineer, infrastruttura e sicurezza",
-        "frontendConsole": "Frontend Engineer, console dei consulenti",
-        "emWeb": "Engineering Manager, web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead, integrazioni con le ambasciate",
-        "productDesignerApplicant": "Senior Product Designer, flusso dei richiedenti",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead, strumenti per i consulenti",
-        "headOpsMe": "Responsabile operazioni, Medio Oriente",
-        "visaOpsSchengen": "Responsabile operazioni visti, Schengen",
-        "logistics": "Responsabile logistica e corrieri",
-        "processDocQa": "Process Engineer, controllo qualità dei documenti",
-        "opsAnalyst": "Analista operazioni, prenotazioni",
-        "consultSchengen": "Consulente visti, Schengen",
-        "consultUs": "Consulente visti, USA B1/B2",
-        "consultUae": "Consulente visti, residenza negli Emirati",
-        "consultStudent": "Consulente senior, visti di studio",
-        "consultApac": "Responsabile consulenti, Asia-Pacifico",
-        "consultUk": "Consulente visti, Regno Unito",
-        "dataScientist": "Senior Data Scientist, modelli di approvazione",
-        "mlOcr": "ML Engineer, OCR e IA documentale",
-        "perfMarketing": "Performance Marketing Manager",
-        "contentLead": "Content Lead, storytelling",
-        "lifecycleCrm": "Lifecycle e CRM Manager"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · programma di 12 settimane",
-      "title": "Dodici settimane. Un team di prodotto.<br></br><em>Un'occasione per consegnare qualcosa.</em>",
-      "para1": "Launchpad è il nostro programma di residenza per ingegneri, product manager e designer a inizio carriera, persone che altrimenti avrebbero bisogno di altri due anni di «esperienza» prima di avere una vera occasione.",
-      "para2": "Si affianca chi guida il team, si è responsabili di una vera area di prodotto dall'avvio al rilascio e si esce con qualcosa che milioni di persone useranno. Offerta a tempo pieno per ~60% del gruppo.",
-      "meta": [
-        {
-          "k": "Durata",
-          "v": "12 settimane"
-        },
-        {
-          "k": "Sede",
-          "v": "In sede, in qualsiasi HQ"
-        },
-        {
-          "k": "Compenso",
-          "v": "Sopra il mercato"
-        },
-        {
-          "k": "Prossimo gruppo",
-          "v": "Set 2026"
-        }
-      ],
-      "apply": "Candidati a Launchpad",
-      "readCohort": "Leggi del gruppo del 2025",
-      "projects": [
-        {
-          "k": "2024 · Ingegneria",
-          "title": "Riscrittura della pipeline OCR",
-          "meta1": "In produzione",
-          "meta2": "3.2× più veloce"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Nuovo design del flusso Schengen",
-          "meta1": "14 paesi attivi",
-          "meta2": "↑ 22% conv."
-        },
-        {
-          "k": "2025 · Prodotto",
-          "title": "Pianificatore degli slot in ambasciata",
-          "meta1": "9 ambasciate",
-          "meta2": "40k slot/mese"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Ci siamo (davvero)",
-      "title": "Le cose noiose,<br></br>gestite bene.",
-      "lead": "Non pensiamo che i benefit siano un extra. Sono la base che permette alle persone di lavorare al meglio. Ecco cosa ricevono tutti i dipendenti VIZA, in ogni sede, dal primo giorno.",
-      "items": [
-        {
-          "title": "Salute completa, a posto.",
-          "body": "Assistenza medica, dentistica e oculistica complete dal primo giorno, per sé, il partner e i figli. Paghiamo noi il premio, senza giochi sulla franchigia."
-        },
-        {
-          "title": "Costruire patrimonio, non solo stipendio.",
-          "body": "Base sopra il mercato in ogni mercato in cui assumiamo, più una generosa assegnazione di azioni legata a traguardi, non solo agli anni di servizio. La rinnoviamo ogni due anni."
-        },
-        {
-          "title": "Imparare ciò che conta davvero.",
-          "body": "$2,000 l'anno di budget per la formazione, incontri interni mensili e tempo in calendario, non solo il permesso, per seguire quel corso o andare a quella conferenza."
-        },
-        {
-          "title": "Far felici i clienti come se fossero soldi propri.",
-          "body": "Ogni richiedente ha un budget di $100 per un gesto di cortesia in più. Nessuna approvazione, nessuna escalation: si risolve, poi si scrive cosa è successo."
-        },
-        {
-          "title": "La mente prima di tutto.",
-          "body": "Supporto professionale e riservato per la salute mentale, senza ostacoli assicurativi. Più tre giornate «senza riunioni» al mese, per tutta l'azienda."
-        },
-        {
-          "title": "Vantaggi di viaggio (era inevitabile).",
-          "body": "Noi ci occupiamo di visti; il nostro team dovrebbe viaggiare a spese della casa. $4k l'anno di credito viaggio, e VIZA gestisce ogni visto che servirà, subito, internamente."
-        },
-        {
-          "title": "Ferie generose e vere.",
-          "body": "30 giorni di ferie retribuite, più le festività del proprio paese, più una settimana pagata tra il 24 dicembre e il 1 gennaio. Monitoriamo l'uso e invitiamo a prenderne di più, non di meno."
-        },
-        {
-          "title": "Attrezzatura, senza domande.",
-          "body": "Computer, monitor e sedia si scelgono il primo giorno. Indennità per lo smart working per la propria postazione. Ci fidiamo che si sappia cosa serve per lavorare bene."
-        },
-        {
-          "title": "Congedo parentale che funziona davvero.",
-          "body": "20 settimane per chi è il principale caregiver, 12 per l'altro genitore, interamente retribuite. Più un rientro graduale, per non tornare a pieno ritmo il primo giorno."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Dove lavoriamo",
-      "title": "Due sedi, un solo prodotto.",
-      "lead": "Assumiamo vicino ad ambasciate, partner e mercati che serviamo. Ogni sede ha sia ingegneri sia operazioni: non separiamo i team che costruiscono da chi gestisce il lavoro sul campo.",
-      "cards": [
-        {
-          "photo": "foto · Shanghai",
-          "open": "6 aperte",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Cina (Shanghai) Pilot Free Trade Zone",
-          "tz": "GMT+8 · Operazioni Cina",
-          "since": "Dal 2023"
-        },
-        {
-          "photo": "foto · sede di Singapore",
-          "open": "12 aperte",
-          "name": "Singapore",
-          "addr1": "60 Paya Lebar Road, #06-28, Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Sede Asia-Pacifico",
-          "since": "Sede centrale · dal 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Non c'è il ruolo giusto,<br></br>ma si vuole entrare?",
-      "body": "Se si ha un percorso insolito e si pensa di poter aiutare a far muovere più in fretta i viaggiatori del mondo, vogliamo saperne di più. Abbiamo assunto autisti di autobus, ex personale di ambasciate e avvocati. Non abbiamo un tipo.",
-      "lead": "Candidatura spontanea",
-      "cta": "Raccontaci la tua storia",
-      "note": "Rispondiamo entro 7 giorni, anche se è un no."
-    },
-    "footer": {
-      "tagline": "VIZA aiuta a pianificare, richiedere e seguire i visti in tutto il mondo, senza complicazioni.",
-      "company": "Azienda",
-      "products": "Prodotti",
-      "offices": "Sedi",
-      "careers": "Lavora con noi",
-      "contact": "Contatti",
-      "security": "Sicurezza",
-      "privacy": "Privacy",
-      "terms": "Termini",
-      "prodVisaReq": "Requisiti per il visto",
-      "prodSchengen": "Verifica appuntamenti Schengen",
-      "prodPhoto": "Foto per il visto",
-      "prodHelpline": "Linea di emergenza VIZA",
-      "prodStudent": "Visto per studenti",
-      "officeSg": "Singapore, sede centrale",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, tutti i diritti riservati"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Sicurezza in VIZA · ultimo aggiornamento: maggio 2026",
       "title": "Riservato. Trasparente.<br></br><em>Sicuro per impostazione predefinita.</em>",
-      "lead": "Clienti di tutto il mondo ci affidano milioni di documenti sensibili: passaporti, estratti conto, foto. Ecco esattamente come li raccogliamo, li conserviamo e dimostriamo di farlo bene.",
       "ctaPrimary": "Come proteggiamo i dati",
-      "ctaVdp": "Segnala una vulnerabilità"
+      "ctaVdp": "Segnala una vulnerabilità",
+      "eyebrow": "Sicurezza in VIZA · ultimo aggiornamento dicembre 2026",
+      "lead": "Per richiedere un visto si consegnano documenti sensibili: il passaporto, le foto, a volte gli estratti conto. Ecco esattamente come li raccogliamo, dove li conserviamo e quando li eliminiamo."
     },
     "clearance": {
       "republicKey": "Repubblica di",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Cifratura",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 a riposo"
         },
         "region": {
           "k": "Regione",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Cadenza dei controlli",
-          "v": "Trimestrale"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Conservazione",
           "v": "Massimo 90 giorni"
+        },
+        "audit": {
+          "k": "Stato",
+          "v": "Beta"
         }
       },
       "referenceKey": "Riferimento",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "In transito",
-      "transitVal": "TLS 1.3 end-to-end",
       "restLabel": "A riposo",
-      "restVal": "AES-256, legato alla regione"
+      "restVal": "AES-256, archiviati a Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Documenti gestiti nel 2025, nessuna violazione dei dati dei clienti"
-      },
       "retention": {
         "unit": "g",
-        "label": "Conservazione massima dei documenti originali dopo il rilascio"
+        "label": "Giorni massimi di conservazione dei documenti caricati dopo la conclusione della domanda"
+      },
+      "docs": {
+        "label": "Numeri di carta che chiediamo o conserviamo. VIZA è gratuito e non accetta pagamenti."
       },
       "pentests": {
-        "label": "Test di penetrazione esterni, tutti i report pubblicati internamente"
+        "unit": "regione",
+        "label": "I dati e i documenti della domanda sono archiviati in un solo luogo: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "h",
-        "label": "Tempo mediano di conferma di ricezione per una vulnerabilità segnalata"
+        "unit": "e-mail",
+        "label": "Basta questo per far eliminare i documenti in anticipo: scrivere a support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Cosa raccogliamo",
       "title": "Cinque tipi di documento.<br></br><em>Niente di più.</em>",
-      "copy1": "Una richiesta di visto è un problema di pratiche. Raccogliamo solo ciò che un'ambasciata richiede esplicitamente e rendiamo anonimi i dati ovunque sia possibile. Ogni documento è legato a una sola richiesta, cifrato alla ricezione ed eliminato secondo un calendario fisso.",
-      "copy2": "Non vendiamo mai i dati. Non li condividiamo mai con terzi, oltre al consolato o al partner coinvolto direttamente nel visto.",
       "cards": {
         "payment": {
           "name": "Dati di pagamento",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Estratti conto",
-          "meta": "oscurati · solo PDF"
+          "meta": "se richiesto"
         },
         "pastVisas": {
           "name": "Visti precedenti",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Passaporto",
-          "meta": "MRZ estratta"
+          "meta": "letto dall'IA"
         }
-      }
+      },
+      "copy1": "Una domanda di visto è una questione di pratiche. Raccogliamo solo ciò che il modulo governativo per il visto richiede. Ogni documento è collegato a una sola domanda ed eliminato entro 90 giorni dalla conclusione di quella domanda.",
+      "copy2": "Non vendiamo mai i dati. Li condividiamo solo con il sito governativo a cui si fa domanda e con i servizi che fanno funzionare VIZA, elencati nella pagina delle informazioni aziendali. Uno di questi è OpenAI, che legge le scansioni del passaporto per compilare il modulo."
     },
     "features": {
-      "eyebrow": "Sette controlli, sempre attivi",
-      "title": "Come i dati restano<br></br>propri, da un capo a <em>capo.</em>",
-      "intro": "Lo stato predefinito di ogni byte in VIZA è «cifrato, circoscritto e a tempo». Questi sono i sette controlli che lo rendono vero: non aspirazioni, ma ciò che oggi è davvero integrato nella piattaforma.",
       "cells": {
         "minimise": {
-          "title": "Minimizzazione e anonimizzazione dei dati",
-          "body": "Raccogliamo solo ciò che un'ambasciata o un partner richiede davvero per una data richiesta e rendiamo anonimo il resto ovunque la piattaforma lo consenta. I campi che non compaiono nei nostri moduli sono campi che non conserviamo.",
-          "why": "<strong>Perché:</strong> una violazione non può rivelare dati che non sono mai stati raccolti."
+          "why": "<strong>Perché:</strong> una violazione non può rivelare dati che non sono mai stati raccolti.",
+          "title": "Minimizzazione dei dati",
+          "body": "Chiediamo solo ciò che serve al modulo governativo per il visto. I campi che non compaiono nei nostri moduli sono campi che non conserviamo."
         },
         "payments": {
           "title": "Nessun dato di pagamento",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Cifratura a riposo",
-          "body": "Ogni documento, messaggio e campo di metadati sui server VIZA è cifrato con AES-256 prima di toccare il disco. Le chiavi vengono ruotate in automatico e conservate in un KMS con supporto hardware che nemmeno il nostro team infrastrutture può leggere direttamente.",
-          "why": "<strong>Perché:</strong> dischi o backup rubati restano illeggibili senza le chiavi."
+          "body": "I documenti e i dati della domanda sono archiviati con Supabase a Mumbai, India, cifrati a riposo con AES-256 dal fornitore di archiviazione. I file si trovano in uno spazio privato e si aprono solo tramite link firmati di breve durata.",
+          "why": "<strong>Perché:</strong> un disco o un backup copiato è illeggibile senza le chiavi del fornitore."
         },
         "inTransit": {
-          "title": "Cifratura end-to-end",
-          "body": "Tutto il traffico tra il dispositivo, i nostri server e i consolati partner usa TLS 1.3 con pinning rigoroso. Il caricamento dei documenti passa da un canale separato e firmato, così nemmeno chi attacca a livello di rete può vedere cosa viene inviato.",
-          "why": "<strong>Perché:</strong> le reti ostili, compreso il Wi-Fi degli aeroporti, non possono leggere la richiesta."
-        },
-        "audits": {
-          "title": "Audit di sicurezza regolari",
-          "body": "Eseguiamo un test di penetrazione esterno ogni trimestre, un audit SOC 2 Type II annuale e una scansione automatica continua delle vulnerabilità. Ogni risultato è registrato con una data di correzione, e le scadenze superate avvisano il responsabile tecnico.",
-          "why": "<strong>Perché:</strong> le minacce cambiano; le nostre difese vengono verificate contro di esse a scadenze fisse."
+          "why": "<strong>Perché:</strong> le reti ostili, compreso il Wi-Fi degli aeroporti, non possono leggere la richiesta.",
+          "title": "Cifratura in transito",
+          "body": "Tutto il traffico tra il dispositivo e VIZA usa HTTPS (TLS). I caricamenti vanno direttamente nello spazio privato sulla stessa connessione cifrata."
         },
         "access": {
           "title": "Controlli di accesso sicuri",
-          "body": "L'accesso interno ai dati dei clienti è limitato per ruolo, verificato a ogni richiesta e concesso con privilegi temporanei. I consulenti vedono solo la richiesta su cui stanno lavorando. Ogni lettura viene registrata per 12 mesi.",
-          "why": "<strong>Perché:</strong> gli errori e gli abusi interni sono contenuti, attribuibili e verificabili."
+          "body": "Solo il team VIZA può aprire le domande, tramite una console separata per il personale con permessi basati sui ruoli. Un consulente apre la domanda solo per lavorarci.",
+          "why": "<strong>Perché:</strong> meno persone con accesso significano meno modi in cui i dati possano uscire."
+        },
+        "audits": {
+          "title": "Controlli che eseguiamo",
+          "body": "VIZA è in beta e non ha ancora avuto un audit di sicurezza esterno né un penetration test. Lo diremo qui quando succederà. Oggi ci affidiamo a una Content Security Policy rigorosa con segnalazione delle violazioni, al monitoraggio degli errori e alla revisione del codice prima di ogni rilascio.",
+          "why": "<strong>Perché:</strong> è giusto sapere esattamente che cosa è stato controllato e che cosa no."
         },
         "education": {
-          "title": "Formazione e consapevolezza degli utenti",
-          "body": "La parte più difficile della sicurezza è quella che non possiamo consegnare al posto di chi usa il servizio. Inviamo guide in parole semplici su phishing, truffe sulle foto del passaporto e SMS falsi di ambasciate non appena si avvia una richiesta, e le riproponiamo nel prodotto appena qualcosa sembra strano. Chi richiede è l'ultima linea di difesa: preferiamo fornire gli strumenti che dare la colpa.",
-          "why": "<strong>Perché:</strong> un richiedente ben informato è il controllo di sicurezza più economico ed efficace che abbiamo."
+          "title": "Come riconoscere un finto VIZA",
+          "body": "VIZA non chiede mai il numero della carta, le password o un pagamento a VIZA. Le tasse governative si pagano solo sul sito governativo ufficiale. Se qualcuno che dice di essere VIZA chiede denaro o una password, non siamo noi: inoltrare il messaggio a support@viza.it.com.",
+          "why": "<strong>Perché:</strong> le truffe che copiano i servizi per i visti sono comuni, e una regola chiara è la difesa più semplice."
         }
-      }
+      },
+      "intro": "Queste sono le sette misure che oggi proteggono i dati in VIZA. Dove qualcosa non è ancora attivo, lo diciamo.",
+      "eyebrow": "Sette controlli",
+      "title": "Come proteggiamo<br></br>i <em>dati.</em>"
     },
     "vdp": {
       "tag": "▲ Divulgazione delle vulnerabilità · aperta a tutti i ricercatori",
       "title": "Trovato qualcosa?<br></br><em>Vogliamo saperlo.</em>",
       "p1": "La sicurezza di utenti e partner è tutto. Se si ritiene di aver individuato una vera vulnerabilità che riguarda i servizi VIZA, vorremmo saperlo direttamente, e lavoreremo con rispetto e rapidità per risolverla.",
-      "p2": "Inviare i risultati a <strong>hongyu_chen@u.nus.edu</strong>. Confermeremo la ricezione entro un giorno lavorativo, anche se si rivelasse già nota o fuori ambito.",
       "meta": {
+        "lang": {
+          "k": "Lingue"
+        },
         "ack": {
-          "k": "Conferma entro",
-          "v": "'<' 24 ore"
+          "k": "Contatto"
         },
         "triage": {
-          "k": "Valutazione entro",
-          "v": "3 giorni lavorativi"
-        },
-        "lang": {
-          "k": "Lingue",
-          "v": "EN · ID · AR"
+          "k": "Risposta",
+          "v": "Via e-mail"
         },
         "pgp": {
-          "k": "Chiave PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Bug bounty",
+          "v": "Non ancora"
         }
       },
-      "ctaEmail": "Scrivi a hongyu_chen@u.nus.edu",
       "ctaScope": "Leggi l'ambito",
       "terminal": {
-        "title": "bozza-segnalazione · hongyu_chen@u.nus.edu",
         "l1": "# segnalazione di vulnerabilità",
         "typeKey": "tipo:",
         "typeVal": "bypass-autenticazione",
@@ -1026,9 +634,11 @@
         "impactKey": "impatto:",
         "impactVal": "furto di account",
         "pocKey": "poc:",
-        "l7": "# ↳ cifrato per 0xVIZA",
-        "send": "invia"
-      }
+        "send": "invia",
+        "l7": "# ↳ inviato tramite TLS"
+      },
+      "p2": "Inviare le segnalazioni a <strong>support@viza.it.com</strong>. Leggiamo ogni segnalazione, comprese quelle che risultano già note o fuori ambito.",
+      "ctaEmail": "Scrivere a support@viza.it.com"
     },
     "report": {
       "eyebrow": "Segnalare una vulnerabilità",
@@ -1065,10 +675,10 @@
         "pill": "Nell'ambito",
         "heading": "Segnalazioni che valuteremo attivamente",
         "items": {
-          "web": "Applicazioni web e API di VIZA su <code>*.viza.com</code>, compresi il portale dei richiedenti, la console dei consulenti e gli endpoint dei partner.",
           "infra": "Infrastruttura e servizi di proprietà di VIZA: autenticazione, pipeline dei documenti, pianificazione.",
-          "mobile": "App mobili (iOS, Android) pubblicate con l'account sviluppatore di VIZA.",
-          "marketing": "Siti di marketing e contenuti rivolti al pubblico su domini controllati da VIZA."
+          "marketing": "Siti di marketing e contenuti rivolti al pubblico su domini controllati da VIZA.",
+          "web": "Applicazioni web e API di VIZA su <code>viza.it.com</code> e <code>app.viza.it.com</code>, compresi il portale dei richiedenti e la console del personale.",
+          "mobile": "Il backend di VIZA e l'automazione del browser che compila i moduli ufficiali per i richiedenti."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Esamineremo ogni segnalazione valida e risponderemo entro un giorno lavorativo, qualunque sia la gravità.",
           "2": "Comunicheremo con rispetto: niente linguaggio difensivo, niente «funziona come previsto» detto con superficialità.",
           "3": "Prenderemo le misure correttive appropriate dove necessario e avviseremo quando la correzione sarà rilasciata.",
-          "4": "Citeremo chi ha segnalato (con consenso) nel nostro registro delle modifiche di sicurezza quando il problema sarà risolto."
+          "4": "Daremo atto del contributo (con consenso) una volta risolto il problema."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Aggiornamenti del programma",
-          "body": "VIZA si riserva il diritto di modificare o chiudere questo programma in qualsiasi momento. Se non è chiaro se la ricerca rientri nella politica, scrivere a hongyu_chen@u.nus.edu <em>prima</em> di procedere.",
-          "meta": "ultima revisione · maggio 2026"
+          "body": "VIZA si riserva il diritto di modificare o interrompere questo programma in qualsiasi momento. Se non si è sicuri che la propria ricerca rientri nella policy, scrivere a support@viza.it.com <em>prima</em> di procedere.",
+          "meta": "ultima revisione · dicembre 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Preferiamo sentire due volte di un piccolo problema che perderne uno grande una volta sola. Le segnalazioni arrivano direttamente a una persona reale del team di sicurezza: niente portale di ticket, niente robot di valutazione.",
       "lead": "Direttamente alla sicurezza",
       "small": "Risposta mediana in meno di 24 ore, tutti i giorni della settimana."
-    },
-    "footer": {
-      "tagline": "VIZA aiuta a pianificare, richiedere e seguire i visti in tutto il mondo, senza complicazioni.",
-      "company": "Azienda",
-      "careers": "Lavora con noi",
-      "contact": "Contatti",
-      "security": "Sicurezza",
-      "privacy": "Privacy",
-      "terms": "Termini",
-      "products": "Prodotti",
-      "prodVisaReq": "Requisiti per il visto",
-      "prodSchengen": "Verifica appuntamenti Schengen",
-      "prodPhoto": "Foto per il visto",
-      "prodHelpline": "Linea di emergenza VIZA",
-      "prodStudent": "Visto per studenti",
-      "offices": "Sedi",
-      "officeSg": "Singapore, sede centrale",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, tutti i diritti riservati"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "Home di VIZA",
-      "tagline": "Richieste di visto preparate dall'IA di VIZA e controllate dai nostri consulenti. Uso gratuito.",
       "explore": "Esplora",
       "follow": "Seguici",
       "followOn": "Segui VIZA su {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Termini",
       "kelin": "Un'iniziativa di Kelin Studio",
       "refunds": "Rimborsi",
-      "business": "Informazioni sull'azienda"
+      "business": "Informazioni sull'azienda",
+      "tagline": "Domande di visto preparate con l'AI di VIZA e i nostri consulenti. In beta e per ora gratuito."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Invia messaggio",
       "sending": "Invio in corso",
       "success": "Grazie, il messaggio è arrivato. Risponderemo via email.",
-      "error": "Non è stato possibile inviare il messaggio. Riprovare oppure scrivere a hongyu_chen@u.nus.edu.",
-      "consent": "Inviando il messaggio, si accettano la <privacy>Informativa sulla privacy</privacy> e i <terms>Termini</terms>."
+      "consent": "Inviando il messaggio, si accettano la <privacy>Informativa sulla privacy</privacy> e i <terms>Termini</terms>.",
+      "error": "Non è stato possibile inviare il messaggio. Riprovare, oppure scrivere a support@viza.it.com."
     },
     "gallery": {
       "title": "Destinazioni",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Costi",
-      "lede": "Due modi per richiedere, entrambi gratuiti.",
       "cta": "Contattaci",
       "criteria": "Confronta",
       "guided": "Guidato",
@@ -1933,7 +1523,8 @@
           "guided": "Richieste semplici",
           "full": "Casi complessi o un rifiuto precedente"
         }
-      }
+      },
+      "lede": "Due modi per fare domanda, entrambi gratuiti durante la beta."
     },
     "why": {
       "title": "Perché VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "VIZA fa pagare il servizio?",
-          "a": "No. L'aiuto di VIZA è gratuito. Se una destinazione prevede una tassa governativa per il visto, si paga direttamente a quel governo."
+          "a": "No. VIZA è in beta e per ora gratuito. Se una destinazione richiede una tassa governativa per il visto, la si paga direttamente a quel governo."
         },
         "visas": {
           "q": "Con quali visti può aiutare VIZA?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Qual è la differenza tra Guidato e Servizio completo?",
-          "a": "Con il percorso Guidato, l'IA di VIZA accompagna nel modulo e nella lista di controllo, e ogni risposta resta sotto il proprio controllo. Con il Servizio completo, un consulente prepara le risposte insieme e controlla i documenti. Entrambi sono gratuiti."
+          "a": "Con Guidato, l'AI di VIZA accompagna nella compilazione del modulo e della checklist, e ogni risposta resta sotto il proprio controllo. Con Servizio completo, un consulente prepara le risposte insieme al richiedente e controlla i documenti. Entrambi sono gratuiti durante la beta."
         },
         "language": {
           "q": "Quali lingue sono supportate?",
-          "a": "Inglese e cinese, su WhatsApp, WeChat, telefono ed email."
+          "a": "Il nostro team risponde in inglese e in cinese, su WhatsApp, WeChat, telefono ed e-mail. Il sito è disponibile in 60 lingue."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Chi è VIZA",
     "intro": {
       "title": "Cos'è VIZA",
-      "text": "VIZA prepara, controlla e presenta le richieste di visto per chi vive a Singapore. La nostra IA si occupa delle pratiche e i nostri consulenti rivedono ogni modulo. Il servizio è gratuito."
+      "text": "VIZA aiuta le persone che vivono a Singapore a preparare, controllare e presentare le domande di visto, con l'AI e un piccolo team di consulenti. VIZA è in beta e per ora gratuito."
     },
     "facts": {
       "destinations": "Destinazioni",
       "guides": "Guide ai visti",
       "arrival": "Guide alle carte d'arrivo",
-      "free": "Gratuito",
-      "freeLabel": "Servizio VIZA"
+      "freeLabel": "Servizio VIZA",
+      "free": "Gratis in beta"
     },
     "tiersTitle": "Guidato o Servizio completo",
-    "tiersLede": "Si sceglie quanto aiuto avere. Entrambi sono gratuiti.",
     "free": {
       "title": "Servizio gratuito",
-      "text": "VIZA non fa pagare il proprio aiuto. Quando una destinazione prevede una tassa governativa per il visto, VIZA la mostra prima dell'inizio e va pagata direttamente all'autorità che rilascia il visto. Non ci sono upgrade a pagamento."
+      "text": "VIZA è in beta e per ora gratuito. Non addebitiamo il nostro aiuto e non ci sono upgrade a pagamento. Quando una destinazione prevede una tassa governativa per il visto, VIZA la mostra prima di iniziare e si paga direttamente all'autorità che rilascia il visto."
     },
     "company": {
       "title": "Dati dell'azienda",
@@ -2033,7 +1623,8 @@
       "phone": "Telefono e WhatsApp",
       "languages": "Lingue",
       "languagesValue": "Inglese e cinese"
-    }
+    },
+    "tiersLede": "Scegliere quanto aiuto si desidera. Entrambi sono gratuiti durante la beta."
   },
   "contactPage": {
     "h1": "Contatti",

@@ -34,6 +34,7 @@ Categories: **public** (safe in client bundle), **server** (server-only), **secr
 | `VIZA_RUNNER_PD_KEY`               | viza-be                | secret   | —   | ✓ | ✓     | annually         | PagerDuty Events API v2 routing key                     |
 | `ONCALL_RUNBOOK_URL`               | viza-be                | public   | optional | ✓ | ✓ | never        | Defaults to `https://www.viza.app/docs/operations/oncall.md` |
 | `STATUS_CRON_SECRET`               | viza-be / GitHub Actions | secret | ✓ | ✓ | ✓ | quarterly | Shared bearer token that may trigger only bounded synthetic status probes |
+| `RETENTION_PURGE_SECRET`           | viza-be / Postgres `app.retention_purge_secret` | secret | ✓ | ✓ | ✓ | quarterly | Bearer token for `POST /jobs/retention-purge` (hourly document purge). Optional `RETENTION_DOCUMENT_DAYS` can shorten the 90-day window, never lengthen it |
 | `STATUS_PROBE_URL`                 | GitHub Actions         | server   | — | ✓ | ✓ | never | Agent-backend base URL; workflow appends `/api/internal/status/probe` |
 | `STATUS_PROBE_TIMEOUT_MS`          | viza-be                | server   | optional | optional | optional | never | Per-endpoint synthetic check timeout; bounded to 2–30 seconds |
 | `SENTRY_DSN`                       | viza-fe / viza-be      | secret   | —   | ✓ | ✓     | per project      | Don't use the same DSN across envs                      |

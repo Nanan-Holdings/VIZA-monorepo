@@ -11,7 +11,7 @@ plane issue use bounded GitHub Actions schedules and are listed separately.
 | `viza_fee_scraper`       | `0 3 * * 0`      | `/jobs/fee-scraper`      | `viza-be/agent-backend/src/jobs/fee-scraper.ts`                  | `SELECT cron.unschedule('viza_fee_scraper');`                   |
 | `viza_canary_pager`      | `*/5 * * * *`    | `/jobs/canary-pager`     | `viza-be/agent-backend/src/jobs/canary-pager.ts`                 | `SELECT cron.unschedule('viza_canary_pager');`                  |
 | `viza_sla_breach_sweep`  | `15 * * * *`     | `/jobs/sla-breach-sweep` | `viza-be/agent-backend/scripts/sla-breach-sweep.ts`              | `SELECT cron.unschedule('viza_sla_breach_sweep');`              |
-| `viza_retention_purge`   | `0 2 * * *`      | `/jobs/retention-purge`  | runner-side; see migration `0049_retention_purge.sql`            | `SELECT cron.unschedule('viza_retention_purge');`               |
+| `viza_retention_purge`   | `20 * * * *`     | `/jobs/retention-purge`  | `viza-be/agent-backend/src/jobs/retention-purge.ts` (migration `0245`; 90-day rule, hourly) | `SELECT cron.unschedule('viza_retention_purge');`               |
 
 ## External schedules
 
@@ -42,6 +42,8 @@ Set once per environment (Project Settings → Database → Custom Postgres Conf
 app.edge_url    = https://<project-ref>.functions.supabase.co
 app.edge_secret = <random 32-byte hex>
 ```
+
+The retention purge uses its own settings, `app.backend_url` (agent backend base URL) and `app.retention_purge_secret` (same value as the backend's `RETENTION_PURGE_SECRET`).
 
 Each Edge Function verifies the `x-cron-secret` header before invoking the underlying job. Rotate `app.edge_secret` quarterly via `docs/security/secret-rotation.md`.
 

@@ -6,7 +6,7 @@
 
 **Parties:**
 - **Controller:** the corporate client ("Customer").
-- **Processor:** VIZA Pte. Ltd.
+- **Processor:** Kelin Studio Pte. Ltd., Singapore (UEN 202647352G), 60 Paya Lebar Road, #06-28 Paya Lebar Square, Singapore 409051, operating VIZA. Contact: support@viza.it.com.
 
 This DPA forms part of the Master Services Agreement ("MSA") between
 the Customer and VIZA.
@@ -31,7 +31,6 @@ plus any retention windows mandated by law.
 | Translation / normalisation | Adapt data to each country's portal. |
 | Submission | Submit to the destination country's government portal. |
 | Inbox alias | Receive portal correspondence on behalf of the applicant. |
-| Payment processing | Collect agency / government fees through Stripe. |
 
 ## 4. Categories of data subjects and PII
 
@@ -89,7 +88,7 @@ unless instructed in writing.
 Customer may, no more than once per twelve-month period and at
 Customer's expense, audit VIZA's compliance with this DPA. VIZA may
 satisfy this obligation by providing then-current third-party audit
-reports (SOC 2 Type II / ISO 27001) where available. Customer must
+reports where available. Customer must
 provide at least 30 days' notice and keep audit findings confidential.
 
 ## 11. Return / deletion

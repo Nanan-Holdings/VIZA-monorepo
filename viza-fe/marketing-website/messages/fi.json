@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Viranomainen määrittää",
     "priceService": "VIZA-palvelu",
     "pillPaidToAuthority": "Maksetaan viranomaiselle",
-    "priceTotalToViza": "Maksat VIZAlle",
     "breadcrumbVisas": "Viisumikohteet",
     "serviceDescription": "VIZA auttaa Singaporessa asuvia valmistelemaan, tarkistamaan ja jättämään hakemuksia (kohde: {country}, tyyppi: {type}) tekoälyn opastuksella ja asiantuntijan tarkistuksella.",
-    "offerDescription": "VIZAn palvelumaksu. Viisumin viranomaismaksut ovat erillisiä ja maksetaan suoraan myöntävälle viranomaiselle.",
     "dest": {
       "tabGlance": "Pikakatsaus",
       "tabPassports": "Passit",
@@ -262,6 +260,18 @@
       "startBody": "Aloita passillasi ja matkapäivämäärillä. VIZAn apu on ilmaista ja maksat viranomaismaksun suoraan viranomaiselle.",
       "startConsultBody": "Kerro VIZA-konsultille, missä asut, passisi ja matkapäivämääräsi. VIZAn apu on ilmaista.",
       "consultCta": "Puhu konsultille"
+    },
+    "priceTotalToViza": "VIZAn perimä kokonaissumma",
+    "offerDescription": "VIZA on beetavaiheessa ja toistaiseksi ilmainen. Viisumin viranomaismaksut ovat erillisiä, ja ne maksetaan suoraan myöntävälle viranomaiselle.",
+    "status": {
+      "live": "Suora siirto",
+      "assisted": "Tiimin avulla",
+      "consult": "Vain neuvonta"
+    },
+    "statusNote": {
+      "live": "VIZA täyttää virallisen lomakkeen kanssasi. Sinä lähetät sen ja maksat mahdollisen viranomaismaksun itse virallisella sivustolla.",
+      "assisted": "VIZAn konsultti tarkistaa vastauksesi ja asiakirjasi ja jättää sitten hakemuksen puolestasi virallisella sivustolla.",
+      "consult": "Emme voi vielä jättää tätä viisumia verkossa. Keskustele konsultin kanssa, niin kerromme, mitä tehdä."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Lataa tiedosto",
     "segCapture": "Ota kuva",
     "dzTitle": "Pudota passisi kuva tähän",
-    "dzSub": "Tai selaa napsauttamalla. Tiedostosi salataan eikä sitä koskaan jaeta",
     "dzBrowse": "Valitse tiedosto",
     "dzUpTo": "Enintään 10 MB",
     "tip1Title": "Kaikki neljä kulmaa näkyvissä",
@@ -316,9 +325,7 @@
     "headsUpBody": "jos kohdemaa ({country}) perii viisumimaksun, maksat sen suoraan viranomaiselle. VIZA ei koskaan kerää tai korota tätä summaa.",
     "yourApp": "Hakemuksesi",
     "govFee": "Viranomaismaksu",
-    "expressUpgrade": "Pikapäivitys",
     "total": "Yhteensä",
-    "footEncrypted": "Päästä päähän salattu. VIZA ei veloita sinulta tästä hakemuksesta.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Ilmainen",
     "failTitle": "Emme voineet lukea asiakirjaa",
@@ -340,7 +347,9 @@
     "vizaService": "VIZA-palvelu",
     "govFeeSetByAuthority": "Viranomainen määrittää",
     "govFeeNote": "Mahdollinen viisumin viranomaismaksu maksetaan suoraan myöntävälle viranomaiselle, ei VIZAlle.",
-    "completeBeforeStart": "Täydennä yllä korostetut kohdat ennen jatkamista."
+    "completeBeforeStart": "Täydennä yllä korostetut kohdat ennen jatkamista.",
+    "dzSub": "Tai selaa napsauttamalla. Tiedostosi lähetetään salattua yhteyttä pitkin.",
+    "footEncrypted": "Lähetetään salattua yhteyttä pitkin ja poistetaan 90 päivän kuluessa hakemuksesi päättymisestä. VIZA ei veloita sinulta tästä hakemuksesta."
   },
   "explore": {
     "help": "Ohje",
@@ -359,7 +368,6 @@
     "mapHint": "Esikatsele kohdemaata viemällä hiiri korostetun pisteen päälle",
     "sectionTitle": "Passinhaltijoille: {country}",
     "seeAll": "Näytä kaikki {n}",
-    "footnote": "VIZAn palvelu on ilmainen. Mahdollinen viisumin viranomaismaksu maksetaan suoraan myöntävälle viranomaiselle ja vaihtelee maittain.",
     "fastTrack": "Pikakaista",
     "cardType": "Tyyppi",
     "cardValid": "Voimassa",
@@ -374,7 +382,8 @@
     "noMatch": "Mikään passi ei vastaa hakua ”{q}”",
     "filters": {
       "type": "Viisumityyppi"
-    }
+    },
+    "footnote": "VIZA on beetavaiheessa ja toistaiseksi ilmainen. Suora siirto: VIZA täyttää virallisen lomakkeen ja sinä lähetät ja maksat virallisella sivustolla. Tiimin avulla: VIZAn konsultti jättää sen puolestasi. Tilat tarkistettu 7. joulukuuta 2026. Viisumin viranomaismaksu maksetaan suoraan myöntävälle viranomaiselle."
   },
   "cities": {
     "viza-test": "Kassan livetesti",
@@ -468,408 +477,13 @@
     "Visitor visa": "Vierailuviisumi",
     "Tourist visa": "Turistiviisumi"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Rekrytoimme nyt kaupungeissa",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 avointa tehtävää",
-      "title": "Auta meitä saamaan rajat<br></br><em>katoamaan</em>, <u>hiljaa,</u><br></br>ohjelmiston nopeudella.",
-      "lead": "Muutamme kuukausien viisumipaperityöt tunneiksi ohjelmistoa miljoonille ihmisille, jotka haluavat vain nousta koneeseen. Tuo taitosi tiimiin, joka toimittaa todellisten määräaikojen mukaan.",
-      "ctaRoles": "Katso kaikki avoimet tehtävät",
-      "ctaWhy": "Miksi olemme olemassa"
-    },
-    "board": {
-      "ariaLabel": "Lähtötaulu, jossa luetellaan VIZAn avoimet tehtävät",
-      "head": "Avoimet paikat · livenä",
-      "live": "Aikataulussa",
-      "cols": {
-        "req": "Tunn.",
-        "role": "Tehtävä",
-        "office": "Toimisto",
-        "status": "Tila"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Asiakirjaputki",
-          "status": "Koneeseen"
-        },
-        {
-          "role": "Tuotesuunnittelija",
-          "sub": "Hakijan polut",
-          "status": "Avoin"
-        },
-        {
-          "role": "Suurlähetystöyhteyshenkilö",
-          "sub": "Viranomaiskumppanuudet",
-          "status": "Viimeinen kutsu"
-        },
-        {
-          "role": "Asiakaspalvelutoiminta",
-          "sub": "Tason 2 eskaloinnit",
-          "status": "Avoin"
-        }
-      ],
-      "foot": "+24 muuta tehtävää kehityksessä, toiminnassa ja suunnittelussa",
-      "browseAll": "Selaa kaikkia",
-      "chip1Label": "Rekrytointi",
-      "chip1Value": "4 toimistoa",
-      "chip2Label": "Keskim. vastausaika",
-      "chip2Value": "3.2 päivää ensimmäiseen puheluun"
-    },
-    "stats": [
-      {
-        "value": "2.4 milj.",
-        "label": "Viime vuonna VIZAn kautta myönnettyjä viisumeja"
-      },
-      {
-        "label": "Tuettua kohdemaata live-käsittelyllä"
-      },
-      {
-        "label": "Hyväksymisprosentti kaikissa viisumityypeissä vuonna 2025"
-      },
-      {
-        "label": "Ihmisiä Shanghaissa ja Singaporessa"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Tarinamme",
-      "title": "Suurin osa maailmasta<br></br>matkustaa yhä<br></br><em>painettujen paperien kanssa.</em>",
-      "kicker1": "Perustimme VIZAn vuonna 2021 vietettyämme liian monta viikkoa jonossa suurlähetystöjen puhelimissa. Järjestelmä, jolla ihmisiä siirretään rajojen yli, on vanhempi kuin internet, ja siihen jumiin jääneet ansaitsevat parempaa.",
-      "kicker2": "Tänään 340 hengen tiimi neljässä toimistossa toimittaa ohjelmistoja, jättää asiakirjoja ja pyörittää toimintaa 194 maassa. Teemme tylsän, uuvuttavan työn, jotta matkustaminen voi tuntua samalta kuin muu internet: muutama napautus, ja olet liikkeellä.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Perustaja ja toimitusjohtaja · Singapore",
-      "beliefs": [
-        {
-          "title": "Olemme toimintayritys, joka toimittaa ohjelmistoja.",
-          "body": "Puolet VIZAsta on insinöörejä, suunnittelijoita ja tuotepäälliköitä. Toinen puoli on konsultteja, toimintaa ja asiakirja-asiantuntijoita kohdemaissa. Kumpikaan puoli ei voita ilman toista."
-        },
-        {
-          "title": "Hakija on aina asiakas.",
-          "body": "Suurlähetystöt, kumppanit, lentoyhtiöt: kaikki ovat tärkeitä. Mutta ihminen, joka seisoo jonossa kello 3 yöllä ja päivittää portaalia, on se, jonka hyväksi työskentelemme ja jota vastaan mittaamme itseämme."
-        },
-        {
-          "title": "Nopeus kasvaa korkoa, kun olet kärsivällinen laadun suhteen.",
-          "body": "Toimitamme nopeasti, mutta teemme peruuttamattomat päätökset hitaasti. Väärä viisumipäätös voi pilata häät, työpaikan tai hautajaiset. Pidämme tästä tasosta kiinni, vaikka se hidastaisi meitä."
-        },
-        {
-          "title": "Etäisyys on käyttökokemuksen ongelma, ei rajoite.",
-          "body": "Tiimimme istuvat neljällä aikavyöhykkeellä. Asynkroninen kirjoittaminen, selkeä omistajuus ja hyvä dokumentaatiokulttuuri ovat tapamme vaihtaa aikaa luottamukseen ja tapa toimittaa ympäri maailman ketään uuvuttamatta."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Mihin sitoudumme",
-      "title": "Viisi asiaa, joihin uskomme, vaikka se tulisi kalliiksi.",
-      "lead": "Arvot on helppo kirjoittaa ylös ja vaikea toteuttaa. Nämä ovat ne viisi, joita käytämme todella rekrytoinnissa, arvioinneissa ja harvoissa vaikeissa päätöksissä.",
-      "cards": [
-        {
-          "title": "Kerro totuus, varsinkin kun se maksaa meille.",
-          "body": "Jos viisumi ei ehdi ajoissa, sano se tänään, ei päivää ennen lentoa. Menetämme mieluummin kaupan kuin toimitamme valheen.",
-          "kicker": "Käytännössä → julkaistut käytännöt, muutosten auditointi"
-        },
-        {
-          "title": "Ansaitse vauhti. Älä vain tunne olevasi kiireinen.",
-          "body": "Juhlimme päätöksiä ja toimitettua työtä, emme kokouksia ja ketjuja. Pointti on läpimeno tehtävää vasten, ei liike kalenterissasi.",
-          "kicker": "Käytännössä → neljännesvuosittainen läpimenotarkastelu"
-        },
-        {
-          "title": "Ajattele passeissa, älä persoonissa.",
-          "body": "Viisumisäännöt riippuvat kansalaisuudesta. ”Käyttäjää” ei ole olemassa, mutta Schengeniin hakeva Filippiinien passin haltija on. Rakennamme oikeille ihmisille, emme keskiarvoille.",
-          "kicker": "Käytännössä → passi edellä -tuotemäärittely"
-        },
-        {
-          "title": "Kirjoita asiat ylös. Päätökset varsinkin.",
-          "body": "Neljä toimistoa, neljä aikavyöhykettä. Jos päätöstä ei ole kirjoitettu, sitä ei tehty. Wikimme on pakollista luettavaa, päivittäiset palaverit ovat vapaaehtoisia.",
-          "kicker": "Käytännössä → ADR:t, viikkomuistio, asynkroninen ensin"
-        },
-        {
-          "title": "Pysy lähellä jonoa.",
-          "body": "Jokainen insinööri tekee yhden vuoron neljänneksessä konsulttien parissa. Kitkaa, jota et ole koskaan tuntenut sunnuntai-iltana kello 11 illalla, ei voi suunnitella pois.",
-          "kicker": "Käytännössä → kiertävät jonovuorot"
-        },
-        {
-          "title": "Valitse pitkä versio.",
-          "body": "Kolmenkymmenen sekunnin vastaus on yleensä väärä. Panostamme perusteelliseen dokumentaatioon, vankkoihin toimintaohjeisiin ja selityksiin, jotka kestävät, vaikka helppo versio riittäisi.",
-          "kicker": "Käytännössä → perehdytyskäsikirja, julkiset toimintaohjeet"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Sisällä VIZAssa",
-      "title": "Miltä täällä työskentely<br></br>oikeasti näyttää.",
-      "lead": "Meillä on toimistot kahdessa kaupungissa, koska rekrytoimme lähelle paikkoja, joissa hakemukset jätetään. Olemme äänekkäitä voitoista, hiljaisia politiikasta ja rehellisiä siitä, kuinka paljon meillä on vielä rakennettavaa.",
-      "photos": [
-        {
-          "label": "kuva · Singaporen pääkonttori, avokonttori",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "kuva · konsulttien jonolattia",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "kuva · tussitaulutyöpaja",
-          "mark": "Teknologiaretki, Bali"
-        },
-        {
-          "label": "kuva · Shanghain toimintakerros",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "kuva · tiimin illallinen",
-          "mark": "Koko henkilöstön tapaaminen, Lissabon"
-        },
-        {
-          "label": "kuva · suurlähetystökumppanin vierailu",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "”Palkkaamme ihmisiä, joilla on mielipide viisumeista ennen kuin he liittyvät. Toisena kuukautena sinulla on vahvempi.”",
-      "pullBy": "Felix Adekunle, tekniikan varatoimitusjohtaja",
-      "para1": "VIZA on korkean autonomian ja korkean kontekstin paikka. Saat omistajan kaikelle tekemällesi, todelliset budjetit ja odotuksen, että selität työsi perustelut muulle yritykselle.",
-      "para2": "Jos haluat, että sinulle kerrotaan joka päivä, mitä tehdä, tämä ei ole oikea paikka. Jos olet odottanut, että joku ojentaa sinulle ohjauspyörän, se on tässä."
-    },
-    "how": {
-      "eyebrow": "Kehitys ja toiminta VIZAssa",
-      "title": "Miten työ oikeasti etenee.",
-      "lead": "Jos rakennat, jätät tai suunnittelet täällä, näin viikkosi näyttää. Vähemmän seremonioita, enemmän toimitettua työtä. Vähemmän Slackia, enemmän kirjattuja päätöksiä.",
-      "cells": [
-        {
-          "title": "Kokonaisvaltainen omistajuus",
-          "body": "Suunnittelet sen, rakennat sen, toimitat sen ja omistat sen tuotannossa. Ei luovutusjonoja, ei tiekarttoja, joita kirjoittavat kolmen kerroksen päässä olevat ihmiset. Jos se on sinun, se on oikeasti sinun."
-        },
-        {
-          "title": "Julkaisuja joka päivä oletuksena",
-          "body": "Useimmat tiimit julkaisevat useita kertoja päivässä. Palautesilmukat ovat tarkoituksella tiiviitä, ja kolmenkymmenen minuutin peruutus on parempi kuin kolmen viikon kiistely."
-        },
-        {
-          "title": "Oikeita, sotkuisia ongelmia",
-          "body": "Tämä ei ole pelkkää CRUDia. Työskentelet asiakirjojen OCR:n, viiveherkän ajanvarauksen yli 90 viranomaisportaalia vastaan ja miljoonien käyttämien kuluttajapolkujen parissa."
-        },
-        {
-          "title": "Taso on korkea, avoimesti",
-          "body": "Teemme suunnittelukatselmuksia pareittain. Kommentoimme PR:eja rivikohtaisesti. Uskomme, että makua voi opettaa, ja odotamme ihmisten auttavan aktiivisesti kaikkia ympärillään kehittymään."
-        },
-        {
-          "title": "Todellinen oppimisbudjetti",
-          "body": "$2,000 per henkilö vuodessa, kysymättä mitään, konferensseihin, kirjoihin, kursseihin: mihin tahansa, joka kasvaa korkoa työhön, jota teet täällä."
-        },
-        {
-          "title": "Sinun kirjoittamasi arkkitehtuuri",
-          "body": "RFC:t ovat avoimia kaikille. Uudet insinöörit ovat muokanneet ydininfrastruktuuria ensimmäisen kuukautensa aikana. Jos sinulla on parempi suunnitelma, kirjoita se ylös, me luemme sen."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Avoimet tehtävät · päivitetään viikoittain",
-      "title": "Ole osa matkaa.",
-      "lead": "28 avointa tehtävää neljässä toimistossa. Rekrytoimme kehitykseen, suunnitteluun, toimintaan, konsultteihin ja kumppanuuksiin. Uudet tehtävät ilmestyvät maanantaisin.",
-      "allDepartments": "Kaikki osastot",
-      "deps": {
-        "eng": "Kehitys",
-        "design": "Suunnittelu",
-        "ops": "Toiminta",
-        "consult": "Konsultit",
-        "data": "Data ja ML",
-        "gtm": "Markkinointi ja GTM"
-      },
-      "showing": "Näytetään <strong>{count}</strong> tehtävää · kaikki sijainnit · kaikki tiimit",
-      "anyLocation": "Mikä tahansa sijainti",
-      "groupCount": "{count} avointa",
-      "posSub": "{team} · rekrytoimme taidon ja harkintakyvyn, ei taustan perusteella",
-      "locationLabel": "Sijainti",
-      "typeLabel": "Tyyppi",
-      "fullTime": "Kokoaikainen",
-      "viewRole": "Näytä tehtävä",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Vanhempi taustajärjestelmäkehittäjä, alusta",
-        "staffDocPipeline": "Staff Engineer: asiakirjaputki",
-        "iosApplicant": "iOS-kehittäjä: hakijasovellus",
-        "platformInfra": "Alustakehittäjä: infrastruktuuri ja tietoturva",
-        "frontendConsole": "Frontend-kehittäjä: konsulttikonsoli",
-        "emWeb": "Kehityspäällikkö: web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Vanhempi Android-kehittäjä",
-        "leadEmbassy": "Kehitysvastaava: suurlähetystöintegraatiot",
-        "productDesignerApplicant": "Vanhempi tuotesuunnittelija: hakijan polku",
-        "brandDesigner": "Brändisuunnittelija",
-        "designLeadConsultant": "Suunnitteluvastaava: konsulttityökalut",
-        "headOpsMe": "Toimintajohtaja, Lähi-itä",
-        "visaOpsSchengen": "Viisumitoiminnan vastaava: Schengen",
-        "logistics": "Logistiikka- ja kuriiripäällikkö",
-        "processDocQa": "Prosessi-insinööri: asiakirjojen laadunvarmistus",
-        "opsAnalyst": "Toiminta-analyytikko: varaukset",
-        "consultSchengen": "Viisumikonsultti: Schengen",
-        "consultUs": "Viisumikonsultti: USA B1/B2",
-        "consultUae": "Viisumikonsultti: Arabiemiirikuntien oleskelulupa",
-        "consultStudent": "Vanhempi konsultti: opiskeluviisumit",
-        "consultApac": "Konsulttivastaava: Aasia ja Tyynenmeren alue",
-        "consultUk": "Viisumikonsultti: Britannia",
-        "dataScientist": "Vanhempi datatieteilijä: hyväksymismallinnus",
-        "mlOcr": "ML-insinööri: OCR ja asiakirja-tekoäly",
-        "perfMarketing": "Tulosmarkkinointipäällikkö",
-        "contentLead": "Sisältövastaava: tarinankerronta",
-        "lifecycleCrm": "Asiakkuuden elinkaari- ja CRM-päällikkö"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12 viikon ohjelma",
-      "title": "Kaksitoista viikkoa. Yksi tuotetiimi.<br></br><em>Yksi mahdollisuus toimittaa jotain.</em>",
-      "para1": "Launchpad on resident-ohjelmamme uransa alussa oleville insinööreille, tuotepäälliköille ja suunnittelijoille, ihmisille, jotka muuten tarvitsisivat vielä kaksi vuotta ”kokemusta” ennen kuin saavat oikean tilaisuuden.",
-      "para2": "Työskentelet yhdessä vanhempien vastaavien kanssa, omistat oikean tuotealueen aloituksesta julkaisuun ja lähdet mukanasi jotain, mitä miljoonat ihmiset käyttävät. Noin 60 % ryhmästä saa kokoaikatarjouksen.",
-      "meta": [
-        {
-          "k": "Kesto",
-          "v": "12 viikkoa"
-        },
-        {
-          "k": "Sijainti",
-          "v": "Toimistolla, missä tahansa pääkonttorissa"
-        },
-        {
-          "k": "Apuraha",
-          "v": "Markkinatason yläpuolella"
-        },
-        {
-          "k": "Seuraava ryhmä",
-          "v": "Syyskuu 2026"
-        }
-      ],
-      "apply": "Hae Launchpadiin",
-      "readCohort": "Lue vuoden 2025 ryhmästä",
-      "projects": [
-        {
-          "k": "2024 · Kehitys",
-          "title": "OCR-putken uudelleenkirjoitus",
-          "meta1": "Tuotantoon",
-          "meta2": "3.2× nopeampi"
-        },
-        {
-          "k": "2025 · Suunnittelu",
-          "title": "Schengen-polun uudelleensuunnittelu",
-          "meta1": "14 maata livenä",
-          "meta2": "↑ 22 % konv."
-        },
-        {
-          "k": "2025 · Tuote",
-          "title": "Suurlähetystöaikojen ajastin",
-          "meta1": "9 suurlähetystöä",
-          "meta2": "40k aikaa/kk"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Meillä on sinusta huolehdittu (oikeasti)",
-      "title": "Tylsät asiat<br></br>hoidettu kunnolla.",
-      "lead": "Emme pidä etuja ylimääräisinä. Ne ovat perustaso, jonka avulla ihmiset voivat tehdä parasta työtään. Tässä se, mitä jokainen VIZAn työntekijä saa jokaisessa toimistossa ensimmäisestä päivästä.",
-      "items": [
-        {
-          "title": "Kattava terveydenhuolto, hoidettu.",
-          "body": "Täydet lääkäri-, hammas- ja näönhuoltopalvelut ensimmäisestä päivästä, sinulle, kumppanillesi ja lapsillesi. Maksamme vakuutusmaksun, ei omavastuupelejä."
-        },
-        {
-          "title": "Rakenna varallisuutta, älä vain palkkaa.",
-          "body": "Markkinatason ylittävä peruspalkka jokaisella markkinalla, jolla rekrytoimme, sekä anteliaat osakkeet, jotka on sidottu virstanpylväisiin, ei vain työvuosiin. Päivitämme ne kahden vuoden välein."
-        },
-        {
-          "title": "Opi se, mikä oikeasti merkitsee.",
-          "body": "$2,000/v oppimisbudjetti, kuukausittaiset sisäiset opetustuokiot ja aikaa kalenterissa, ei vain lupa, käydä kurssi tai osallistua konferenssiin."
-        },
-        {
-          "title": "Ilahduta asiakkaita kuin se olisi omaa rahaasi.",
-          "body": "Jokaiselle hakijalle on $100 budjetti hyvän tahdon eleisiin. Ei hyväksyntää, ei eskalointia: korjaa asia ja kirjoita sitten ylös, mitä tapahtui."
-        },
-        {
-          "title": "Mieli > kaikki.",
-          "body": "Luottamuksellista, ammattimaista mielenterveystukea ilman vakuutusrimpuilua. Lisäksi kolme ”ei kokouksia” -päivää kuukaudessa koko yrityksessä."
-        },
-        {
-          "title": "Matkaedut (meidän oli pakko).",
-          "body": "Hoidamme viisumeja, joten tiimimme pitäisi matkustaa talon piikkiin. $4k/v matkaetu, ja VIZA hoitaa jokaisen tarvitsemasi viisumin heti, sisäisesti."
-        },
-        {
-          "title": "Antelias, aito vapaa-aika.",
-          "body": "30 päivää palkallista lomaa, maasi pyhäpäivät sekä palkallinen viikko 24. joulukuuta ja 1. tammikuuta välillä. Seuraamme käyttöä ja kannustamme ihmisiä pitämään lisää, ei vähemmän."
-        },
-        {
-          "title": "Välineet, kysymättä.",
-          "body": "Valitse kannettava, näyttö ja tuoli ensimmäisenä päivänä. Etätyöavustus työpisteeseesi. Luotamme siihen, että tiedät, mitä tarvitset hyvään työhön."
-        },
-        {
-          "title": "Vanhempainvapaa, joka oikeasti toimii.",
-          "body": "20 viikkoa ensisijaiselle huoltajalle, 12 toissijaiselle, täysin palkallisena. Lisäksi vaiheittainen paluu, jotta et ole täydessä vauhdissa jo ensimmäisenä päivänä."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Missä työskentelemme",
-      "title": "Kaksi toimistoa, yksi tuote.",
-      "lead": "Rekrytoimme lähelle suurlähetystöjä, kumppaneita ja palvelemiamme markkinoita. Jokaisessa toimistossa on sekä insinöörejä että toimintaa: emme erota rakentavia tiimejä niistä, jotka pyörittävät lattiaa.",
-      "cards": [
-        {
-          "photo": "kuva · Shanghai",
-          "open": "6 avointa",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Kiinan (Shanghain) vapaakauppa-pilottialue",
-          "tz": "GMT+8 · Kiinan toiminnot",
-          "since": "Vuodesta 2023"
-        },
-        {
-          "photo": "kuva · Singaporen pääkonttori",
-          "open": "12 avointa",
-          "name": "Singapore",
-          "addr1": "Paya Lebar Road 60, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Aasian ja Tyynenmeren alueen pääkonttori",
-          "since": "Pääkonttori · vuodesta 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Etkö näe tehtävääsi,<br></br>mutta haluat mukaan?",
-      "body": "Jos sinulla on epätavallinen tausta ja uskot auttavasi meitä viemään maailman matkailijat nopeammin eteenpäin, haluamme kuulla sinusta. Olemme palkanneet bussinkuljettajia, entisiä suurlähetystön työntekijöitä ja juristeja. Meillä ei ole tyyppiä.",
-      "lead": "Yleinen hakemus",
-      "cta": "Lähetä meille tarinasi",
-      "note": "Vastaamme 7 päivän kuluessa, vaikka vastaus olisi ei."
-    },
-    "footer": {
-      "tagline": "VIZA auttaa sinua suunnittelemaan, hakemaan ja seuraamaan viisumeja sujuvasti ympäri maailmaa.",
-      "company": "Yritys",
-      "products": "Tuotteet",
-      "offices": "Toimistot",
-      "careers": "Ura",
-      "contact": "Yhteystiedot",
-      "security": "Tietoturva",
-      "privacy": "Tietosuoja",
-      "terms": "Käyttöehdot",
-      "prodVisaReq": "Viisumivaatimukset",
-      "prodSchengen": "Schengenin ajanvarausten tarkistin",
-      "prodPhoto": "Viisumikuvien tekijä",
-      "prodHelpline": "VIZA-hätäpuhelin",
-      "prodStudent": "Opiskelijaviisumi",
-      "officeSg": "Singapore, pääkonttori",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, kaikki oikeudet pidätetään"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Tietoturva VIZAssa · päivitetty viimeksi toukokuussa 2026",
       "title": "Yksityinen. Läpinäkyvä.<br></br><em>Turvallinen oletuksena.</em>",
-      "lead": "Asiakkaat eri puolilla maailmaa uskovat meille miljoonia arkaluonteisia asiakirjoja: passeja, tiliotteita, valokuvia. Tässä kerrotaan tarkasti, miten keräämme ne, säilytämme ne ja todistamme tekevämme sen oikein.",
       "ctaPrimary": "Miten suojaamme tietosi",
-      "ctaVdp": "Ilmoita haavoittuvuudesta"
+      "ctaVdp": "Ilmoita haavoittuvuudesta",
+      "eyebrow": "Tietoturva VIZAssa · päivitetty viimeksi joulukuussa 2026",
+      "lead": "Viisumia hakiessasi annat meille arkaluonteisia asiakirjoja: passisi, valokuvia ja joskus tiliotteita. Tässä kerromme tarkasti, miten keräämme ne, missä säilytämme ne ja milloin poistamme ne."
     },
     "clearance": {
       "republicKey": "Tasavalta",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Salaus",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 levossa"
         },
         "region": {
           "k": "Alue",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Auditointitiheys",
-          "v": "Neljännesvuosittain"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Säilytys",
           "v": "Enintään 90 päivää"
+        },
+        "audit": {
+          "k": "Tila",
+          "v": "Beeta"
         }
       },
       "referenceKey": "Viite",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Siirrossa",
-      "transitVal": "Päästä päähän TLS 1.3",
       "restLabel": "Levossa",
-      "restVal": "AES-256, sidottu alueeseen"
+      "restVal": "AES-256, tallennettu Mumbaihin"
     },
     "stats": {
-      "docs": {
-        "value": "2.4 milj.",
-        "label": "Käsiteltyjä asiakirjoja vuonna 2025, nolla asiakastietovuotoa"
-      },
       "retention": {
         "unit": "pv",
-        "label": "Lähdeasiakirjojen enimmäissäilytysaika myöntämisen jälkeen"
+        "label": "Enimmäispäivät, jotka säilytämme ladatut asiakirjat hakemuksesi päättymisen jälkeen"
+      },
+      "docs": {
+        "label": "Korttinumerot, joita pyydämme tai tallennamme. VIZA on ilmainen eikä ota vastaan maksuja."
       },
       "pentests": {
-        "label": "Ulkoista tunkeutumistestiä, kaikki raportit julkaistu sisäisesti"
+        "unit": "alue",
+        "label": "Hakemuksesi tiedot ja asiakirjat tallennetaan yhteen paikkaan: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "t",
-        "label": "Ilmoitetun haavoittuvuuden vastaanoton mediaaniaika"
+        "unit": "sähköposti",
+        "label": "Siinä kaikki, mitä tarvitaan asiakirjojesi poistamiseksi aiemmin: kirjoita osoitteeseen support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Mitä keräämme",
       "title": "Viisi asiakirjatyyppiä.<br></br><em>Ei mitään muuta.</em>",
-      "copy1": "Viisumihakemus on paperityöongelma. Keräämme vain sen, mitä suurlähetystö nimenomaisesti pyytää, ja anonymisoimme aina kun mahdollista. Jokainen asiakirja liitetään yhteen hakemukseen, salataan vastaanotettaessa ja poistetaan kiinteän aikataulun mukaan.",
-      "copy2": "Emme myy tietojasi koskaan. Emme jaa niitä kolmansille osapuolille, lukuun ottamatta viisumiisi suoraan liittyvää konsulaattia tai kumppania.",
       "cards": {
         "payment": {
           "name": "Maksutiedot",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Tiliotteet",
-          "meta": "peitetty · vain pdf"
+          "meta": "jos lomake pyytää"
         },
         "pastVisas": {
           "name": "Aiemmat viisumit",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Passi",
-          "meta": "MRZ poimittu"
+          "meta": "tekoäly lukee"
         }
-      }
+      },
+      "copy1": "Viisumihakemus on paperityötä. Keräämme vain sen, mitä viisumisi viranomaislomake pyytää. Jokainen asiakirja liittyy yhteen hakemukseen ja poistetaan viimeistään 90 päivää hakemuksen päättymisen jälkeen.",
+      "copy2": "Emme koskaan myy tietojasi. Jaamme ne vain sen viranomaisen verkkosivustolle, jolle haet, sekä VIZAa pyörittäville palveluille, jotka on lueteltu yritystietosivullamme. Yksi niistä on OpenAI, joka lukee passiskannauksia lomakkeesi täyttämiseksi."
     },
     "features": {
-      "eyebrow": "Seitsemän aina päällä olevaa suojausta",
-      "title": "Miten tietosi pysyvät<br></br>sinun, päästä <em>päähän.</em>",
-      "intro": "Jokaisen VIZAn tavun oletustila on ”salattu, rajattu ja aikarajattu”. Nämä seitsemän suojausta takaavat sen, eivät tavoitteina vaan sellaisina kuin ne on nykyään kytketty alustaan.",
       "cells": {
         "minimise": {
-          "title": "Tietojen minimointi ja anonymisointi",
-          "body": "Keräämme vain sen, mitä suurlähetystö tai kumppani todella vaatii kyseiseen hakemukseen, ja anonymisoimme loput aina kun alusta sen sallii. Kentät, joita et näe lomakkeissamme, ovat kenttiä, joita emme tallenna.",
-          "why": "<strong>Miksi:</strong> tietomurto ei voi paljastaa tietoa, jota ei koskaan kerätty."
+          "why": "<strong>Miksi:</strong> tietomurto ei voi paljastaa tietoa, jota ei koskaan kerätty.",
+          "title": "Tietojen minimointi",
+          "body": "Pyydämme vain sen, mitä viisumisi viranomaislomake tarvitsee. Kentät, joita et näe lomakkeissamme, ovat kenttiä, joita emme tallenna."
         },
         "payments": {
           "title": "Ei maksutietoja",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Salaus levossa",
-          "body": "Jokainen VIZAn palvelimilla oleva asiakirja, viesti ja metatietokenttä salataan AES-256-salauksella ennen kuin se koskettaa levyä. Avaimet kierrätetään automaattisesti ja säilytetään laitteistopohjaisessa KMS:ssä, jota edes infrastruktuuritiimimme ei voi lukea suoraan.",
-          "why": "<strong>Miksi:</strong> varastetut levyt tai varmuuskopiot pysyvät lukukelvottomina ilman avaimia."
+          "body": "Asiakirjat ja hakemustiedot tallennetaan Supabaseen Mumbaihin, Intiaan, ja tallennuspalvelun tarjoaja salaa ne levossa AES-256:lla. Tiedostot ovat yksityisessä tallennustilassa ja aukeavat vain lyhytikäisten allekirjoitettujen linkkien kautta.",
+          "why": "<strong>Miksi:</strong> kopioitu levy tai varmuuskopio on lukukelvoton ilman palveluntarjoajan avaimia."
         },
         "inTransit": {
-          "title": "Päästä päähän -salaus",
-          "body": "Kaikki liikenne laitteesi, palvelimiemme ja kumppanikonsulaattien välillä käyttää TLS 1.3 -protokollaa tiukalla kiinnityksellä. Asiakirjojen lataukset käyttävät erillistä, allekirjoitettua kanavaa, jotta edes verkkotason hyökkääjät eivät näe, mitä lähetät.",
-          "why": "<strong>Miksi:</strong> vihamieliset verkot, lentokentän Wi-Fi mukaan lukien, eivät voi lukea hakemustasi."
-        },
-        "audits": {
-          "title": "Säännölliset tietoturvatarkastukset",
-          "body": "Teemme ulkoisen tunkeutumistestin joka neljännes, vuosittaisen SOC 2 Type II -auditoinnin ja jatkuvaa automaattista haavoittuvuusskannausta. Jokainen havainto kirjataan korjauspäivämäärän kanssa, ja myöhässä olevista asioista hälytetään kehityspäällikölle.",
-          "why": "<strong>Miksi:</strong> uhat muuttuvat, ja puolustustamme tarkistetaan niitä vastaan kellon mukaan."
+          "why": "<strong>Miksi:</strong> vihamieliset verkot, lentokentän Wi-Fi mukaan lukien, eivät voi lukea hakemustasi.",
+          "title": "Salaus siirrossa",
+          "body": "Kaikki laitteesi ja VIZAn välinen liikenne käyttää HTTPS:ää (TLS). Lataukset menevät suoraan yksityiseen tallennustilaan saman salatun yhteyden kautta."
         },
         "access": {
           "title": "Turvalliset käyttöoikeudet",
-          "body": "Sisäinen pääsy asiakastietoihin on roolikohtainen, auditoidaan pyyntökohtaisesti ja myönnetään juuri oikea-aikaisella oikeuksien korotuksella. Konsultit näkevät vain hakemuksen, jonka parissa he aktiivisesti työskentelevät. Jokainen lukukerta kirjataan 12 kuukaudeksi.",
-          "why": "<strong>Miksi:</strong> sisäiset virheet ja väärinkäytökset rajataan, voidaan yhdistää tekijään ja tarkastaa jälkikäteen."
+          "body": "Vain VIZAn tiimi voi avata hakemuksia, erillisen henkilökunnan konsolin kautta, jossa on roolipohjaiset oikeudet. Konsultti avaa hakemuksesi vain työstääkseen sitä.",
+          "why": "<strong>Miksi:</strong> mitä vähemmän ihmisillä on pääsy, sitä vähemmän on tapoja tietojen vuotamiseen."
+        },
+        "audits": {
+          "title": "Tekemämme tarkistukset",
+          "body": "VIZA on beetavaiheessa, eikä sille ole vielä tehty ulkoista tietoturvatarkastusta tai tunkeutumistestiä. Kerromme siitä tässä, kun se on tehty. Tällä hetkellä nojaamme tiukkaan Content Security Policyyn ja sen rikkomusraportteihin, virheseurantaan ja koodikatselmointiin ennen jokaista julkaisua.",
+          "why": "<strong>Miksi:</strong> sinun pitää tietää tarkasti, mitä on tarkistettu ja mitä ei."
         },
         "education": {
-          "title": "Käyttäjien koulutus ja tietoisuus",
-          "body": "Tietoturvan vaikein osa on se, jota emme voi toimittaa puolestasi. Lähetämme selkokieliset oppaat tietojenkalastelusta, passikuvahuijauksista ja väärennetyistä suurlähetystötekstiviesteistä heti, kun aloitat hakemuksen, ja nostamme ne uudelleen esiin tuotteessa heti, kun jokin vaikuttaa epäilyttävältä. Sinä olet viimeinen puolustuslinja, ja varustamme sinut mieluummin kuin syytämme sinua.",
-          "why": "<strong>Miksi:</strong> hyvin informoitu hakija on halvin ja tehokkain tietoturvakeino, joka meillä on."
+          "title": "Näin tunnistat väärän VIZAn",
+          "body": "VIZA ei koskaan pyydä korttinumeroasi, salasanojasi tai maksua VIZAlle. Viranomaismaksut maksetaan vain viranomaisen virallisella sivustolla. Jos joku VIZAksi esittäytyvä pyytää rahaa tai salasanaa, se ei ole me: välitä viesti osoitteeseen support@viza.it.com.",
+          "why": "<strong>Miksi:</strong> viisumipalveluja jäljittelevät huijaukset ovat yleisiä, ja selkeä sääntö on helpoin suoja."
         }
-      }
+      },
+      "intro": "Nämä ovat seitsemän asiaa, jotka suojaavat tietojasi VIZAssa tänään. Jos jokin ei ole vielä käytössä, sanomme sen.",
+      "eyebrow": "Seitsemän kontrollia",
+      "title": "Näin suojaamme<br></br><em>tietosi.</em>"
     },
     "vdp": {
       "tag": "▲ Haavoittuvuuksien ilmoittaminen · avoin kaikille tutkijoille",
       "title": "Löysitkö jotain?<br></br><em>Haluamme kuulla siitä.</em>",
       "p1": "Käyttäjiemme ja kumppaneidemme turvallisuus on kaikki kaikessa. Jos uskot löytäneesi aidon haavoittuvuuden, joka vaikuttaa VIZAn palveluihin, kerro siitä meille suoraan, ja teemme kanssasi yhteistyötä kunnioittavasti ja nopeasti sen korjaamiseksi.",
-      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>hongyu_chen@u.nus.edu</strong>. Vahvistamme vastaanoton yhden arkipäivän kuluessa, vaikka se osoittautuisi jo tunnetuksi tai soveltamisalan ulkopuoliseksi.",
       "meta": {
+        "lang": {
+          "k": "Kielet"
+        },
         "ack": {
-          "k": "Vastaanotto vahvistettu",
-          "v": "'<' 24 tunnissa"
+          "k": "Yhteystieto"
         },
         "triage": {
-          "k": "Luokiteltu",
-          "v": "3 arkipäivässä"
-        },
-        "lang": {
-          "k": "Kielet",
-          "v": "EN · ID · AR"
+          "k": "Vastaus",
+          "v": "Sähköpostitse"
         },
         "pgp": {
-          "k": "PGP-avain",
-          "v": "0xVIZA · 2026"
+          "k": "Bugipalkkio",
+          "v": "Ei vielä"
         }
       },
-      "ctaEmail": "Lähetä sähköposti: hongyu_chen@u.nus.edu",
       "ctaScope": "Lue soveltamisala",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# haavoittuvuusraportti",
         "typeKey": "tyyppi:",
         "typeVal": "authentication-bypass",
@@ -1026,9 +634,11 @@
         "impactKey": "vaikutus:",
         "impactVal": "tilin kaappaus",
         "pocKey": "poc:",
-        "l7": "# ↳ salattu avaimelle 0xVIZA",
-        "send": "lähetä"
-      }
+        "send": "lähetä",
+        "l7": "# ↳ lähetetty TLS:llä"
+      },
+      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>support@viza.it.com</strong>. Luemme jokaisen raportin, myös ne, jotka osoittautuvat jo tunnetuiksi tai soveltamisalan ulkopuolisiksi.",
+      "ctaEmail": "Kirjoita osoitteeseen support@viza.it.com"
     },
     "report": {
       "eyebrow": "Haavoittuvuuden ilmoittaminen",
@@ -1065,10 +675,10 @@
         "pill": "Soveltamisalan sisällä",
         "heading": "Raportit, jotka käsittelemme aktiivisesti",
         "items": {
-          "web": "VIZAn verkkosovellukset ja rajapinnat osoitteessa <code>*.viza.com</code>, mukaan lukien hakijaportaali, konsulttikonsoli ja kumppanien päätepisteet.",
           "infra": "VIZAn omistama infrastruktuuri ja palvelut: tunnistautuminen, asiakirjaputki, ajanvaraus.",
-          "mobile": "VIZAn kehittäjätilin alla julkaistut mobiilisovellukset (iOS, Android).",
-          "marketing": "Julkiset markkinointi- ja sisältösivustot VIZAn hallitsemilla verkkotunnuksilla."
+          "marketing": "Julkiset markkinointi- ja sisältösivustot VIZAn hallitsemilla verkkotunnuksilla.",
+          "web": "VIZAn verkkosovellukset ja rajapinnat osoitteissa <code>viza.it.com</code> ja <code>app.viza.it.com</code>, mukaan lukien hakijan portaali ja henkilökunnan konsoli.",
+          "mobile": "VIZAn taustajärjestelmä ja selainautomaatio, joka täyttää viralliset lomakkeet hakijoille."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Käymme läpi jokaisen pätevän raportin ja vastaamme yhden arkipäivän kuluessa vakavuudesta riippumatta.",
           "2": "Viestimme kunnioittavasti, ilman puolustelevaa kieltä tai ”toimii tarkoitetusti” -vähättelyä.",
           "3": "Ryhdymme tarvittaessa asianmukaisiin korjaustoimiin ja kerromme sinulle, kun korjaus on julkaistu.",
-          "4": "Mainitsemme sinut (suostumuksellasi) tietoturvamuutoslokissamme, kun ongelma on ratkaistu."
+          "4": "Mainitsemme sinut (suostumuksellasi), kun ongelma on korjattu."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Ohjelman päivitykset",
-          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, vastaako tutkimuksesi käytäntöä, ota yhteyttä osoitteessa hongyu_chen@u.nus.edu <em>ennen</em> kuin jatkat.",
-          "meta": "viimeksi tarkistettu · toukokuu 2026"
+          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, sopiiko tutkimuksesi käytäntöön, ota meihin yhteyttä osoitteessa support@viza.it.com <em>ennen</em> jatkamista.",
+          "meta": "viimeksi tarkistettu · joulukuu 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Kuulemme mieluummin pienestä löydöstä kahdesti kuin missaamme ison kerran. Raportit menevät suoraan oikealle ihmiselle tietoturvatiimissä, ei tikettiportaalia, ei luokittelurobottia.",
       "lead": "Suoraan tietoturvatiimille",
       "small": "Mediaanivastaus alle 24 tunnissa, joka päivä viikossa."
-    },
-    "footer": {
-      "tagline": "VIZA auttaa sinua suunnittelemaan, hakemaan ja seuraamaan viisumeja sujuvasti ympäri maailmaa.",
-      "company": "Yritys",
-      "careers": "Ura",
-      "contact": "Yhteystiedot",
-      "security": "Tietoturva",
-      "privacy": "Tietosuoja",
-      "terms": "Käyttöehdot",
-      "products": "Tuotteet",
-      "prodVisaReq": "Viisumivaatimukset",
-      "prodSchengen": "Schengenin ajanvarausten tarkistin",
-      "prodPhoto": "Viisumikuvien tekijä",
-      "prodHelpline": "VIZA-hätäpuhelin",
-      "prodStudent": "Opiskelijaviisumi",
-      "offices": "Toimistot",
-      "officeSg": "Singapore, pääkonttori",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, kaikki oikeudet pidätetään"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA etusivu",
-      "tagline": "VIZAn tekoälyn valmistelemat ja konsulttiemme tarkistamat viisumihakemukset. Ilmainen käyttää.",
       "explore": "Tutustu",
       "follow": "Seuraa meitä",
       "followOn": "Seuraa VIZA-palvelua kanavassa {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Käyttöehdot",
       "kelin": "Kelin Studion yritys",
       "refunds": "Hyvitykset",
-      "business": "Yritystiedot"
+      "business": "Yritystiedot",
+      "tagline": "Viisumihakemukset valmisteltuna VIZAn tekoälyn ja konsulttiemme kanssa. Beetavaiheessa ja toistaiseksi ilmainen."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Lähetä viesti",
       "sending": "Lähetetään",
       "success": "Kiitos, viestisi on perillä. Vastaamme sähköpostitse.",
-      "error": "Viestin lähetys ei onnistunut. Yritä uudelleen tai lähetä sähköpostia osoitteeseen hongyu_chen@u.nus.edu.",
-      "consent": "Lähettämällä hyväksyt <privacy>tietosuojaselosteemme</privacy> ja <terms>käyttöehtomme</terms>."
+      "consent": "Lähettämällä hyväksyt <privacy>tietosuojaselosteemme</privacy> ja <terms>käyttöehtomme</terms>.",
+      "error": "Viestiäsi ei voitu lähettää. Yritä uudelleen tai kirjoita osoitteeseen support@viza.it.com."
     },
     "gallery": {
       "title": "Kohdemaat",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Hinnoittelu",
-      "lede": "Kaksi tapaa hakea, molemmat ilmaisia.",
       "cta": "Ota yhteyttä",
       "criteria": "Vertaa",
       "guided": "Opastettu",
@@ -1933,7 +1523,8 @@
           "guided": "Suoraviivaisiin hakemuksiin",
           "full": "Monimutkaisiin tapauksiin tai aiempaan hylkäykseen"
         }
-      }
+      },
+      "lede": "Kaksi tapaa hakea, molemmat ilmaisia beetan aikana."
     },
     "why": {
       "title": "Miksi VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Veloittaako VIZA palvelustaan?",
-          "a": "Ei. VIZAn apu on ilmaista. Jos kohdemaa perii viisumin viranomaismaksun, maksat sen suoraan kyseiselle valtiolle."
+          "a": "Ei. VIZA on beetavaiheessa ja toistaiseksi ilmainen. Jos kohdemaa perii viisumin viranomaismaksun, maksat sen suoraan kyseiselle valtiolle."
         },
         "visas": {
           "q": "Minkä viisumien kanssa VIZA voi auttaa?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Mitä eroa on Opastetulla ja Täyspalvelulla?",
-          "a": "Opastetussa VIZAn tekoäly opastaa sinut lomakkeen ja tarkistuslistan läpi, ja sinä hallitset jokaista vastausta. Täyspalvelussa konsultti valmistelee vastaukset kanssasi ja tarkistaa asiakirjasi. Molemmat ovat ilmaisia."
+          "a": "Opastetussa vaihtoehdossa VIZAn tekoäly opastaa sinut lomakkeen ja tarkistuslistan läpi, ja sinä hallitset jokaista vastausta. Täyspalvelussa konsultti valmistelee vastaukset kanssasi ja tarkistaa asiakirjasi. Molemmat ovat ilmaisia beetan aikana."
         },
         "language": {
           "q": "Mitä kieliä tuette?",
-          "a": "Englantia ja kiinaa WhatsAppissa, WeChatissa, puhelimessa ja sähköpostissa."
+          "a": "Tiimimme vastaa englanniksi ja kiinaksi WhatsAppissa, WeChatissa, puhelimitse ja sähköpostilla. Verkkosivusto on saatavilla 60 kielellä."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Tietoa VIZAsta",
     "intro": {
       "title": "Mikä VIZA on",
-      "text": "VIZA valmistelee, tarkistaa ja jättää viisumihakemuksia Singaporessa asuville. Tekoälymme hoitaa paperityöt ja konsulttimme tarkistavat jokaisen lomakkeen. Palvelu on ilmainen."
+      "text": "VIZA auttaa Singaporessa asuvia ihmisiä valmistelemaan, tarkistamaan ja jättämään viisumihakemuksia tekoälyn ja pienen konsulttitiimin avulla. VIZA on beetavaiheessa ja toistaiseksi ilmainen."
     },
     "facts": {
       "destinations": "Kohdemaat",
       "guides": "Viisumioppaat",
       "arrival": "Saapumiskorttioppaat",
-      "free": "Ilmainen",
-      "freeLabel": "VIZA-palvelu"
+      "freeLabel": "VIZA-palvelu",
+      "free": "Ilmainen beetassa"
     },
     "tiersTitle": "Opastettu vai Täyspalvelu",
-    "tiersLede": "Valitse, kuinka paljon apua haluat. Molemmat ovat ilmaisia.",
     "free": {
       "title": "Ilmainen palvelu",
-      "text": "VIZA ei veloita avustaan. Jos kohdemaalla on viranomaisen viisumimaksu, VIZA näyttää sen ennen aloitusta ja maksat sen suoraan myöntävälle viranomaiselle. Maksullisia lisäpalveluja ei ole."
+      "text": "VIZA on beetavaiheessa ja toistaiseksi ilmainen. Emme veloita avustamme, eikä maksullisia päivityksiä ole. Kun kohdemaalla on viisumin viranomaismaksu, VIZA näyttää sen ennen aloittamista ja sinä maksat sen suoraan myöntävälle viranomaiselle."
     },
     "company": {
       "title": "Yrityksen tiedot",
@@ -2033,7 +1623,8 @@
       "phone": "Puhelin ja WhatsApp",
       "languages": "Kielet",
       "languagesValue": "Englanti ja kiina"
-    }
+    },
+    "tiersLede": "Valitse, kuinka paljon apua haluat. Molemmat ovat ilmaisia beetan aikana."
   },
   "contactPage": {
     "h1": "Yhteystiedot",

@@ -6,8 +6,9 @@
 
 **Effective date:** _to be set on first counsel-reviewed publish._
 
-**Provider:** VIZA Pte. Ltd. ("VIZA", "we", "us"), a Singapore-incorporated
-private limited company. Contact: support@haggstorm.com.
+**Provider:** Kelin Studio Pte. Ltd. (UEN 202647352G), 60 Paya Lebar Road,
+#06-28 Paya Lebar Square, Singapore 409051, operating VIZA ("VIZA", "we",
+"us"). Contact: support@viza.it.com. Support replies in English and Chinese.
 
 ## 1. Scope of service
 
@@ -21,7 +22,7 @@ VIZA is an AI-assisted visa-application service. The platform:
   the applicant's behalf, where the portal supports automated
   submission. Where it does not, VIZA delivers a print-ready,
   signed-by-the-applicant submission packet.
-- Holds an inbox alias on the applicant's behalf at the haggstorm.com
+- Holds an inbox alias on the applicant's behalf at the viza.it.com
   domain to receive portal correspondence (OTPs, confirmations).
 
 VIZA is **not** a law firm and does **not** provide immigration legal
@@ -51,25 +52,21 @@ submitted by a parent or legal guardian and will be flagged as such.
 
 ## 4. Fees and payment
 
-- The agency fee is collected up front via Stripe Checkout (PAY-002).
-- Electronically payable government fees are handled separately from the
-  agency-fee receipt. When due, VIZA provisions an application-scoped virtual
-  card and pays the official portal on the applicant's behalf. Applicants are
-  not asked to provide card details to the government portal through VIZA.
-- Payment is in the currency displayed at checkout. Stripe applies
-  applicable taxes and currency conversion at the time of charge.
+- VIZA is in beta and free for now. VIZA charges applicants nothing.
+- Government fees are paid directly on the official government site. VIZA
+  does not collect or hold them.
+- If VIZA introduces a fee later, these Terms will be updated and the fee
+  shown before you are asked to pay.
 
 ## 5. Refund policy
 
-- The agency fee is **fully refundable** before VIZA's automation has
-  initiated portal submission.
-- Once submission has started, the agency fee is non-refundable. The
-  government fee follows the destination portal's own refund stance,
+- VIZA charges applicants nothing during the beta, so there is nothing
+  to refund from VIZA.
+- Government fees follow the destination portal's own refund stance,
   which is typically non-refundable on submission.
 - A submission that fails for reasons attributable to VIZA's
   automation (i.e. not an applicant data error and not a portal
-  outage) is eligible for a re-attempt at no additional charge or, at
-  VIZA's option, a full refund of the agency fee.
+  outage) is eligible for a re-attempt at no charge.
 
 ## 6. No guarantee of outcome
 
@@ -81,9 +78,8 @@ unless explicitly contracted as a separate engagement.
 ## 7. Limitation of liability
 
 To the fullest extent permitted by law, VIZA's aggregate liability for
-any claim arising out of or related to the service is limited to the
-amount of agency fees paid by you for the specific application giving
-rise to the claim. VIZA is not liable for indirect, consequential, or
+any claim arising out of or related to the service is limited to SGD 500,
+the same cap as the live terms at viza.it.com/legal/terms. VIZA is not liable for indirect, consequential, or
 incidental damages, including missed travel, lost reservations,
 visa-refusal consequences, or third-party portal outages.
 

@@ -36,6 +36,22 @@ export interface CountryMeta {
   featured?: boolean;
 }
 
+/**
+ * Destinations where VIZA's live official hand-off has worked end to end: VIZA fills in the official form and the
+ * applicant submits and pays on the official site. Checked 7 Dec 2026. Every other launched destination is filed by
+ * a VIZA consultant (the portal's manual hand-off). Add a slug only after a real application has gone through.
+ */
+export const LIVE_HANDOFF = new Set<string>(["indonesia"]);
+
+export type DestinationStatus = "live" | "assisted" | "consult" | "soon";
+
+/** How an applicant actually gets this visa through VIZA today. Shown as a label on cards and destination pages. */
+export function destinationStatus(c: Pick<CountryMeta, "slug" | "launched" | "consultOnly">): DestinationStatus {
+  if (c.consultOnly) return "consult";
+  if (!c.launched) return "soon";
+  return LIVE_HANDOFF.has(c.slug) ? "live" : "assisted";
+}
+
 /** A destination whose /visa/<slug> page is public: it has checkout or it is consult-only. */
 export const isPublished = (c: Pick<CountryMeta, "launched" | "consultOnly">): boolean =>
   c.launched || Boolean(c.consultOnly);

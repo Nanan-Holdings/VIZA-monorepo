@@ -1666,7 +1666,7 @@
       "scanUseDetails": "[VI] Use these details",
       "scanRetry": "[VI] Try another photo",
       "scanFallbackManual": "[VI] Type it manually instead",
-      "scanPrivacyNote": "[VI] Your scan is encrypted in transit, used only for extraction, and removed after submission.",
+      "scanPrivacyNote": "[VI] Your scan is sent over an encrypted connection, read by OpenAI to fill in your details, and stored in Mumbai, India. We delete it within 90 days after your application is finished, or sooner if you email support@viza.it.com.",
       "scanNoDraft": "[VI] Couldn't start a draft application. Reload the page and try again.",
       "scanWrongFormat": "Vui lòng tải lên tệp JPG, PNG, WEBP hoặc PDF.",
       "scanTooLarge": "[VI] Image is too large — please use one under 8 MB.",

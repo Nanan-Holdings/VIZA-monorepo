@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Nosaka iestāde",
     "priceService": "VIZA pakalpojums",
     "pillPaidToAuthority": "Maksā iestādei",
-    "priceTotalToViza": "Jūs maksājat VIZA",
     "breadcrumbVisas": "Vīzu galamērķi",
     "serviceDescription": "VIZA palīdz Singapūrā dzīvojošajiem sagatavot, pārskatīt un iesniegt pieteikumus ({country}, {type}) ar MI atbalstu un cilvēka eksperta pārbaudi.",
-    "offerDescription": "VIZA pakalpojuma maksa. Valsts vīzu nodevas ir atsevišķas, un tās maksā tieši izsniedzējai iestādei.",
     "dest": {
       "tabGlance": "Īsumā",
       "tabPassports": "Pases",
@@ -262,6 +260,18 @@
       "startBody": "Sāciet ar savu pasi un ceļojuma datumiem. VIZA palīdzība ir bezmaksas, un valsts nodevu jūs maksājat tieši iestādei.",
       "startConsultBody": "Pastāstiet VIZA konsultantam, kur dzīvojat, par savu pasi un ceļojuma datumiem. VIZA palīdzība ir bezmaksas.",
       "consultCta": "Runāt ar konsultantu"
+    },
+    "priceTotalToViza": "Kopā VIZA iekasētā summa",
+    "offerDescription": "VIZA ir beta versijā un pagaidām bez maksas. Vīzas valsts nodevas ir atsevišķas, un tās maksā tieši vīzu izsniedzošajai iestādei.",
+    "status": {
+      "live": "Tiešā nodošana",
+      "assisted": "Ar komandas palīdzību",
+      "consult": "Tikai konsultācija"
+    },
+    "statusNote": {
+      "live": "VIZA aizpilda oficiālo veidlapu kopā ar jums. Jūs to iesniedzat un oficiālajā vietnē paši samaksājat jebkuru valsts nodevu.",
+      "assisted": "VIZA konsultants pārbauda jūsu atbildes un dokumentus, pēc tam iesniedz pieteikumu oficiālajā vietnē jūsu vietā.",
+      "consult": "Mēs vēl nevaram iesniegt šo vīzu tiešsaistē. Aprunājieties ar konsultantu, un mēs pateiksim, kas jādara."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Augšupielādēt failu",
     "segCapture": "Uzņemt foto",
     "dzTitle": "Ievelciet pases foto šeit",
-    "dzSub": "Vai noklikšķiniet, lai izvēlētos: jūsu fails ir šifrēts un netiek nodots tālāk",
     "dzBrowse": "Izvēlēties failu",
     "dzUpTo": "Līdz 10 MB",
     "tip1Title": "Visi četri stūri redzami",
@@ -316,9 +325,7 @@
     "headsUpBody": "ja valdība ({country}) ņem vīzas nodevu, jūs to maksājat tieši tai. VIZA šo summu nekad neiekasē un neuzcenojas.",
     "yourApp": "Jūsu pieteikums",
     "govFee": "Valsts nodeva",
-    "expressUpgrade": "Ekspress uzlabojums",
     "total": "Kopā",
-    "footEncrypted": "Šifrēts no gala līdz galam. VIZA par šo pieteikumu jums neprasa maksu.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bezmaksas",
     "failTitle": "Mēs nevarējām nolasīt šo dokumentu",
@@ -340,7 +347,9 @@
     "vizaService": "VIZA pakalpojums",
     "govFeeSetByAuthority": "Nosaka iestāde",
     "govFeeNote": "Jebkura valsts vīzas nodeva tiek maksāta tieši izsniedzējai iestādei, nevis VIZA.",
-    "completeBeforeStart": "Lūdzu, pirms turpināšanas aizpildiet augstāk iezīmētos laukus."
+    "completeBeforeStart": "Lūdzu, pirms turpināšanas aizpildiet augstāk iezīmētos laukus.",
+    "dzSub": "Vai noklikšķiniet, lai izvēlētos. Jūsu fails tiek nosūtīts, izmantojot šifrētu savienojumu.",
+    "footEncrypted": "Nosūtīts, izmantojot šifrētu savienojumu, un izdzēsts 90 dienu laikā pēc pieteikuma pabeigšanas. VIZA neiekasē no jums maksu par šo pieteikumu."
   },
   "explore": {
     "help": "Palīdzība",
@@ -359,7 +368,6 @@
     "mapHint": "Uzvediet kursoru uz iezīmēta punkta, lai priekšskatītu galamērķi",
     "sectionTitle": "{country} pasēm",
     "seeAll": "Skatīt visus {n}",
-    "footnote": "VIZA pakalpojums ir bezmaksas. Jebkura valsts vīzas nodeva tiek maksāta tieši izsniedzējai iestādei un atšķiras pa valstīm.",
     "fastTrack": "Paātrināti",
     "cardType": "Veids",
     "cardValid": "Derīga",
@@ -374,7 +382,8 @@
     "noMatch": "Nav pasu, kas atbilstu “{q}”",
     "filters": {
       "type": "Vīzas veids"
-    }
+    },
+    "footnote": "VIZA ir beta versijā un pagaidām bez maksas. Tiešā nodošana: VIZA aizpilda oficiālo veidlapu, un jūs to iesniedzat un maksājat oficiālajā vietnē. Ar komandas palīdzību: VIZA konsultants to iesniedz jūsu vietā. Statusi pārbaudīti 2026. gada 7. decembrī. Jebkura vīzas valsts nodeva tiek maksāta tieši vīzu izsniedzošajai iestādei."
   },
   "cities": {
     "viza-test": "Dzīvā norēķina pārbaude",
@@ -468,408 +477,13 @@
     "Visitor visa": "Viesa vīza",
     "Tourist visa": "Tūrisma vīza"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Pašlaik pieņemam darbā:",
-      "cities": [
-        "Šanhajā",
-        "Singapūrā"
-      ],
-      "openRoles": "28 atvērti amati",
-      "title": "Palīdziet mums likt robežām<br></br><em>izzust</em>: <u>klusi,</u><br></br>programmatūras ātrumā.",
-      "lead": "Mēs pārvēršam mēnešiem ilgu vīzu papīru darbu stundās ilgā programmatūrā miljoniem cilvēku, kas vienkārši vēlas uzkāpt lidmašīnā. Atnesiet savu meistarību komandai, kas piegādā pret reālās pasaules termiņiem.",
-      "ctaRoles": "Skatīt visus atvērtos amatus",
-      "ctaWhy": "Kāpēc mēs pastāvam"
-    },
-    "board": {
-      "ariaLabel": "Atiešanas tablo ar atvērtajiem amatiem VIZA",
-      "head": "Atvērtie amati · tiešraidē",
-      "live": "Laikā",
-      "cols": {
-        "req": "Nr.",
-        "role": "Amats",
-        "office": "Birojs",
-        "status": "Statuss"
-      },
-      "rows": [
-        {
-          "role": "Vadošais inženieris",
-          "sub": "Dokumentu plūsma",
-          "status": "Iekāpšana"
-        },
-        {
-          "role": "Produktu dizainers",
-          "sub": "Pieteikuma iesniedzēju plūsmas",
-          "status": "Atvērts"
-        },
-        {
-          "role": "Sadarbība ar vēstniecībām",
-          "sub": "Partnerības ar valdībām",
-          "status": "Pēdējais izsaukums"
-        },
-        {
-          "role": "Klientu operācijas",
-          "sub": "2. līmeņa eskalācijas",
-          "status": "Atvērts"
-        }
-      ],
-      "foot": "+24 citi amati inženierijā, operācijās un dizainā",
-      "browseAll": "Skatīt visus",
-      "chip1Label": "Pieņemam darbā",
-      "chip1Value": "4 birojos",
-      "chip2Label": "Vid. atbilde",
-      "chip2Value": "3.2 dienas līdz pirmajam zvanam"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Pērn ar VIZA izsniegtās vīzas"
-      },
-      {
-        "label": "Galamērķi ar apstrādi reāllaikā"
-      },
-      {
-        "label": "Apstiprināšanas līmenis visiem vīzu veidiem 2025. gadā"
-      },
-      {
-        "label": "Cilvēki Šanhajā un Singapūrā"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Mūsu stāsts",
-      "title": "Lielākā daļa pasaules<br></br>joprojām ceļo ar<br></br><em>drukātiem papīriem.</em>",
-      "kicker1": "Mēs izveidojām VIZA 2021. gadā pēc tam, kad pārāk daudz nedēļu pavadījām gaidīšanā pie vēstniecībām. Sistēma cilvēku pārvietošanai pāri robežām ir vecāka par internetu, un cilvēki, kas tajā iestrēguši, ir pelnījuši labāk.",
-      "kicker2": "Šodien 340 cilvēku komanda četros birojos izlaiž programmatūru, iesniedz dokumentus un vada operācijas 194 valstīs. Mēs veicam garlaicīgo, nogurdinošo darbu, lai ceļošana justos kā pārējais internets: dažas pieskaršanās, un jūs jau esat ceļā.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Līdzdibinātāja un izpilddirektore · Singapūra",
-      "beliefs": [
-        {
-          "title": "Mēs esam operāciju uzņēmums, kas izlaiž programmatūru.",
-          "body": "Puse VIZA ir inženieri, dizaineri un produktu vadītāji. Otra puse ir konsultanti, operāciju un dokumentu speciālisti uz vietas. Neviena puse nevar uzvarēt bez otras."
-        },
-        {
-          "title": "Pieteikuma iesniedzējs vienmēr ir klients.",
-          "body": "Vēstniecības, partneri, aviokompānijas: tie visi ir svarīgi. Bet cilvēks, kas pulksten 3 naktī stāv rindā un atsvaidzina portālu, ir tas, kura labā mēs strādājam un pret kuru mērām sevi."
-        },
-        {
-          "title": "Ātrums pieaug, kad esat pacietīgs pret kvalitāti.",
-          "body": "Mēs strauji izlaižam, bet lēni pieņemam neatgriezeniskus lēmumus. Nepareizs vīzas lēmums var sagraut kāzas, darbu, bēres. Mēs ievērojam šo latiņu pat tad, kad tas mūs palēnina."
-        },
-        {
-          "title": "Attālums ir UX problēma, nevis ierobežojums.",
-          "body": "Mūsu komandas atrodas četrās laika joslās. Asinhrona rakstīšana, skaidra atbildība un laba dokumentācijas kultūra ir veids, kā mēs mainām laiku pret uzticību un izlaižam darbu pa visu pasauli, nevienu nenoguldot."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Ko mēs sev pieprasām",
-      "title": "Pieci uzskati, pat ja tie izmaksā dārgi.",
-      "lead": "Vērtības ir viegli pierakstīt un grūti īstenot. Šīs ir piecas, ko mēs patiešām izmantojam pieņemot darbā, vērtēšanā un retajos grūtajos lēmumos.",
-      "cards": [
-        {
-          "title": "Sakiet patiesību, īpaši, kad tas mums izmaksā.",
-          "body": "Ja vīza laikā netiks izsniegta, sakiet to šodien, nevis dienu pirms lidojuma. Mēs labāk zaudēsim pārdošanu, nekā izlaidīsim melus.",
-          "kicker": "Praksē → publicēta politika, izmaiņu audits"
-        },
-        {
-          "title": "Nopelniet ātrumu. Nepaliciet tikai aizņemti.",
-          "body": "Mēs svinam lēmumus un izlaisto darbu, nevis sapulces un pavedienus. Mērķis ir caurlaidspēja pret misiju, nevis kustība pret jūsu kalendāru.",
-          "kicker": "Praksē → ceturkšņa caurlaidspējas pārskats"
-        },
-        {
-          "title": "Domājiet pasēs, nevis personās.",
-          "body": "Vīzu noteikumi ir atkarīgi no pilsonības. “Lietotājs” neeksistē, bet Filipīnu pases īpašnieks, kas piesakās Šengenai, eksistē. Mēs veidojam īstiem cilvēkiem, nevis vidējām vērtībām.",
-          "kicker": "Praksē → produkta specifikācija, sākot ar pasi"
-        },
-        {
-          "title": "Pierakstiet lietas. Īpaši lēmumus.",
-          "body": "Četri biroji, četras laika joslas. Ja lēmums nav pierakstīts, tas nav noticis. Mūsu wiki ir obligāta lasāmviela; mūsu rīta sapulces ir izvēles.",
-          "kicker": "Praksē → ADR, iknedēļas memo, vispirms asinhroni"
-        },
-        {
-          "title": "Esiet tuvu rindai.",
-          "body": "Katrs inženieris reizi ceturksnī nostrādā maiņu konsultantu stāvā. Jūs nevarat novērst berzi, ko nekad neesat just svētdienas vakarā pulksten 11.",
-          "kicker": "Praksē → rotējošas rindas maiņas"
-        },
-        {
-          "title": "Izvēlieties garo versiju.",
-          "body": "Trīsdesmit sekunžu atbilde parasti ir nepareiza. Mēs ieguldām dziļā dokumentācijā, stabilās rokasgrāmatās un skaidrojumos, kas iztur pārbaudi, pat ja pietiktu ar vieglo versiju.",
-          "kicker": "Praksē → iepazīšanās rokasgrāmata, publiskas rokasgrāmatas"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "VIZA iekšienē",
-      "title": "Kā patiesībā<br></br>izskatās šeit strādāt.",
-      "lead": "Mums ir biroji divās pilsētās, jo pieņemam darbā tuvu vietām, kur tiek iesniegti pieteikumi. Mēs skaļi priecājamies par uzvarām, klusējam par politiku un esam godīgi par to, cik daudz mums vēl jāuzbūvē.",
-      "photos": [
-        {
-          "label": "foto · Singapūras galvenā mītne, atvērtā telpa",
-          "mark": "Paya Lebar Square, Singapūra"
-        },
-        {
-          "label": "foto · konsultantu rindas stāvs",
-          "mark": "Luoshan Rd, Šanhaja"
-        },
-        {
-          "label": "foto · baltās tāfeles sesija",
-          "mark": "Tehnoloģiju izbraukums, Bali"
-        },
-        {
-          "label": "foto · Šanhajas operāciju stāvs",
-          "mark": "Pudong, Šanhaja"
-        },
-        {
-          "label": "foto · komandas vakariņas",
-          "mark": "Visu sapulce, Lisabona"
-        },
-        {
-          "label": "foto · vēstniecības partnera vizīte",
-          "mark": "Paya Lebar Square, Singapūra"
-        }
-      ],
-      "pull": "“Mēs pieņemam darbā cilvēkus, kuriem pirms pievienošanās jau ir viedoklis par vīzām. Līdz otrajam mēnesim jums tas būs stiprāks.”",
-      "pullBy": "Felix Adekunle, inženierijas viceprezidents",
-      "para1": "VIZA ir augsta autonomija un augsts konteksts. Jūs saņemsiet īpašnieku visam, ko darāt, reālus budžetus un cerību, ka paskaidrosiet sava darba pamatojumu pārējam uzņēmumam.",
-      "para2": "Ja vēlaties, lai jums katru dienu saka, ko darīt, šī nav piemērota vieta. Ja esat gaidījis, kad kāds jums iedos stūri, tas ir šeit."
-    },
-    "how": {
-      "eyebrow": "Inženierija un operācijas VIZA",
-      "title": "Kā darbs patiesībā virzās.",
-      "lead": "Ja šeit veidojat, iesniedzat vai projektējat, šādi izskatās jūsu nedēļa. Mazāk ceremoniju, vairāk izlaista darba. Mazāk Slack, vairāk pierakstītu lēmumu.",
-      "cells": [
-        {
-          "title": "Atbildība no gala līdz galam",
-          "body": "Jūs to projektējat, veidojat, izlaižat un uzturat produkcijā. Nav nodošanas rindu, nav ceļvežu, ko rakstījuši cilvēki trīs līmeņus tālāk. Ja tas ir jūsu, tas tiešām ir jūsu."
-        },
-        {
-          "title": "Izlaides katru dienu, pēc noklusējuma",
-          "body": "Lielākā daļa komandu izlaiž vairākas reizes dienā. Atgriezeniskās saites cilpas ir ciešas pēc dizaina, un trīsdesmit minūšu atcelšana ir vēlamāka par trīs nedēļu strīdu."
-        },
-        {
-          "title": "Reālas, juceklīgas problēmas",
-          "body": "Šī nav CRUD. Jūs strādāsit pie dokumentu OCR, kavēšanās jutīgas plānošanas pret vairāk nekā 90 valdību portāliem un patērētāju plūsmām, ko izmanto miljoni."
-        },
-        {
-          "title": "Latiņa ir augsta, atklāti",
-          "body": "Mēs strādājam pāros pie dizaina pārskatiem. Mēs komentējam PR rindās. Mēs uzskatām, ka gaumi var iemācīt, un gaidām, ka cilvēki aktīvi palīdz visiem apkārt kļūt labākiem."
-        },
-        {
-          "title": "Īsts mācību budžets",
-          "body": "$2,000 uz cilvēku gadā, bez jautājumiem, konferencēm, grāmatām, kursiem: jebkam, kas atgriežas darbā, ko veicat šeit."
-        },
-        {
-          "title": "Arhitektūra, ko rakstāt jūs",
-          "body": "RFC ir atvērti ikvienam. Jauni inženieri ir veidojuši pamata infrastruktūru jau pirmajā mēnesī. Ja jums ir labāks plāns, uzrakstiet to, mēs izlasīsim."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Atvērtie amati · atjaunina katru nedēļu",
-      "title": "Esiet daļa no ceļojuma.",
-      "lead": "28 atvērti amati četros birojos. Mēs pieņemam darbā inženierijā, dizainā, operācijās, konsultantos un partnerībās. Jauni amati parādās pirmdienās.",
-      "allDepartments": "Visas nodaļas",
-      "deps": {
-        "eng": "Inženierija",
-        "design": "Dizains",
-        "ops": "Operācijas",
-        "consult": "Konsultanti",
-        "data": "Dati un ML",
-        "gtm": "Mārketings un GTM"
-      },
-      "showing": "Rāda amatus: <strong>{count}</strong> · visas atrašanās vietas · visas komandas",
-      "anyLocation": "Jebkura atrašanās vieta",
-      "groupCount": "Atvērti: {count}",
-      "posSub": "{team} · mēs pieņemam darbā pēc meistarības un spriestspējas, nevis izcelsmes",
-      "locationLabel": "Atrašanās vieta",
-      "typeLabel": "Veids",
-      "fullTime": "Pilna laika",
-      "viewRole": "Skatīt amatu",
-      "locations": {
-        "sg": "Singapūra",
-        "sf": "Šanhaja",
-        "ldn": "Singapūra",
-        "dxb": "Šanhaja"
-      },
-      "jobs": {
-        "backendPayments": "Vecākais aizmugures inženieris, platforma",
-        "staffDocPipeline": "Vadošais inženieris: dokumentu plūsma",
-        "iosApplicant": "iOS inženieris: pieteikuma iesniedzēja lietotne",
-        "platformInfra": "Platformas inženieris: infrastruktūra un drošība",
-        "frontendConsole": "Priekšgala inženieris: konsultantu konsole",
-        "emWeb": "Inženierijas vadītājs: tīmeklis",
-        "sre": "Vietnes uzticamības inženieris",
-        "androidSenior": "Vecākais Android inženieris",
-        "leadEmbassy": "Inženierijas vadītājs: integrācijas ar vēstniecībām",
-        "productDesignerApplicant": "Vecākais produktu dizainers: pieteikuma iesniedzēja plūsma",
-        "brandDesigner": "Zīmola dizainers",
-        "designLeadConsultant": "Dizaina vadītājs: konsultantu rīki",
-        "headOpsMe": "Operāciju vadītājs, Tuvie Austrumi",
-        "visaOpsSchengen": "Vīzu operāciju vadītājs: Šengena",
-        "logistics": "Loģistikas un kurjeru vadītājs",
-        "processDocQa": "Procesu inženieris: dokumentu kvalitātes kontrole",
-        "opsAnalyst": "Operāciju analītiķis: rezervācijas",
-        "consultSchengen": "Vīzu konsultants: Šengena",
-        "consultUs": "Vīzu konsultants: ASV B1/B2",
-        "consultUae": "Vīzu konsultants: AAE uzturēšanās atļauja",
-        "consultStudent": "Vecākais konsultants: studenta vīzas",
-        "consultApac": "Konsultantu vadītājs: Āzijas un Klusā okeāna reģions",
-        "consultUk": "Vīzu konsultants: Apvienotā Karaliste",
-        "dataScientist": "Vecākais datu zinātnieks: apstiprināšanas modelēšana",
-        "mlOcr": "ML inženieris: OCR un dokumentu MI",
-        "perfMarketing": "Veiktspējas mārketinga vadītājs",
-        "contentLead": "Satura vadītājs: stāstu stāstīšana",
-        "lifecycleCrm": "Dzīves cikla un CRM vadītājs"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12 nedēļu programma",
-      "title": "Divpadsmit nedēļas. Viena produktu komanda.<br></br><em>Viena iespēja kaut ko izlaist.</em>",
-      "para1": "Launchpad ir mūsu rezidentu programma karjeras sākumā esošiem inženieriem, produktu vadītājiem un dizaineriem: cilvēkiem, kuriem citādi vajadzētu vēl divus gadus “pieredzes”, pirms saņemt īstu iespēju.",
-      "para2": "Jūs strādāsit pārī ar vecākajiem vadītājiem, būsit atbildīgs par īstu produkta virsmu no starta līdz izlaidei un aiziesit ar kaut ko tādu, ko izmantos miljoniem cilvēku. Pilna laika piedāvājums ~60% kohortas.",
-      "meta": [
-        {
-          "k": "Ilgums",
-          "v": "12 nedēļas"
-        },
-        {
-          "k": "Atrašanās vieta",
-          "v": "Birojā, jebkurā galvenajā mītnē"
-        },
-        {
-          "k": "Stipendija",
-          "v": "Virs tirgus līmeņa"
-        },
-        {
-          "k": "Nākamā kohorta",
-          "v": "2026. gada septembris"
-        }
-      ],
-      "apply": "Pieteikties Launchpad",
-      "readCohort": "Lasīt par 2025. gada kohortu",
-      "projects": [
-        {
-          "k": "2024 · Inženierija",
-          "title": "OCR plūsmas pārrakstīšana",
-          "meta1": "Izlaists produkcijā",
-          "meta2": "3.2× ātrāk"
-        },
-        {
-          "k": "2025 · Dizains",
-          "title": "Šengenas plūsmas pārveide",
-          "meta1": "14 valstis darbojas",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Produkts",
-          "title": "Vēstniecību laiku plānotājs",
-          "meta1": "9 vēstniecības",
-          "meta2": "40k laiki/mēn."
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Mēs jūs atbalstām (patiešām)",
-      "title": "Garlaicīgās lietas,<br></br>nokārtotas kārtīgi.",
-      "lead": "Mēs neuzskatām pabalstus par priekšrocību. Tie ir pamats, kas ļauj cilvēkiem strādāt vislabāk. Lūk, ko saņem katrs VIZA darbinieks katrā birojā no pirmās dienas.",
-      "items": [
-        {
-          "title": "Visaptveroša veselības aprūpe, sakārtota.",
-          "body": "Pilna medicīniskā, zobārstniecības un redzes aprūpe no pirmās dienas: jums, jūsu partnerim un bērniem. Mēs maksājam prēmiju, bez atskaitījumu spēlēm."
-        },
-        {
-          "title": "Veidojiet bagātību, ne tikai algu.",
-          "body": "Virs tirgus līmeņa pamatalga katrā tirgū, kurā pieņemam darbā, plus devīgs kapitāla piešķīrums, kas saistīts ar atskaites punktiem, nevis tikai nostrādātajiem gadiem. Mēs to atjaunojam ik pēc diviem gadiem."
-        },
-        {
-          "title": "Mācieties to, kas patiešām ir svarīgi.",
-          "body": "$2,000/gadā mācību budžets, ikmēneša iekšējas apmācības un laiks kalendārā, nevis tikai atļauja, lai apmeklētu kursu vai konferenci."
-        },
-        {
-          "title": "Iepriecinājiet klientus, it kā tā būtu jūsu nauda.",
-          "body": "Katram pieteikuma iesniedzējam ir $100 budžets labā griba pāri prasītajam. Bez apstiprinājuma, bez eskalācijas: salabojiet, tad uzrakstiet, kas notika."
-        },
-        {
-          "title": "Prāts pāri visam.",
-          "body": "Konfidenciāls, profesionāls garīgās veselības atbalsts bez apdrošināšanas šķēršļiem. Plus trīs “bez sapulču” dienas mēnesī visam uzņēmumam."
-        },
-        {
-          "title": "Ceļojumu priekšrocības (mums nācās).",
-          "body": "Mēs nodarbojamies ar vīzām; mūsu komandai jāceļo uz mūsu rēķina. $4k/gadā ceļojumu kredīts, plus VIZA nokārto katru vīzu, kas jums kādreiz būs vajadzīga: uzreiz, iekšēji."
-        },
-        {
-          "title": "Devīgs, īsts atvaļinājums.",
-          "body": "30 dienas apmaksāta atvaļinājuma, plus jūsu valsts svētku dienas, plus apmaksāta brīvdienu nedēļa no 24. decembra līdz 1. janvārim. Mēs sekojam izmantošanai un mudinām cilvēkus ņemt vairāk, nevis mazāk."
-        },
-        {
-          "title": "Aprīkojums, bez jautājumiem.",
-          "body": "Izvēlieties klēpjdatoru, monitoru un krēslu pirmajā dienā. Stipendija darbam no mājām jūsu iekārtošanai. Mēs uzticamies, ka jūs zināt, kas vajadzīgs labam darbam."
-        },
-        {
-          "title": "Vecāku atvaļinājums, kas patiešām darbojas.",
-          "body": "20 nedēļas galvenajiem aprūpētājiem, 12 otrajiem, pilnībā apmaksāts. Plus pakāpeniska atgriešanās, lai pirmajā dienā nebūtu jāstrādā ar pilnu jaudu."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Kur mēs strādājam",
-      "title": "Divi biroji, viens produkts.",
-      "lead": "Mēs pieņemam darbā tuvu vēstniecībām, partneriem un tirgiem, kurus apkalpojam. Katrā birojā ir gan inženieri, gan operāciju darbinieki: mēs neatdalām komandas, kas būvē, no tām, kas vada darba stāvu.",
-      "cards": [
-        {
-          "photo": "foto · Šanhaja",
-          "open": "6 atvērti",
-          "name": "Šanhaja",
-          "addr1": "Luoshan Road 1502. josla,",
-          "addr2": "Ķīnas (Šanhajas) pilotbrīvās tirdzniecības zona",
-          "tz": "GMT+8 · Ķīnas operācijas",
-          "since": "Kopš 2023"
-        },
-        {
-          "photo": "foto · Singapūras galvenā mītne",
-          "open": "12 atvērti",
-          "name": "Singapūra",
-          "addr1": "Paya Lebar Road 60, #06-28 Paya Lebar Square,",
-          "addr2": "Singapūra 409051",
-          "tz": "GMT+8 · Āzijas un Klusā okeāna reģiona galvenā mītne",
-          "since": "Galvenā mītne · kopš 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Neredzat savu amatu,<br></br>bet vēlaties iekšā?",
-      "body": "Ja jums ir neparasta pieredze un domājat, ka varētu palīdzēt mums ātrāk pārvietot pasaules ceļotājus, mēs vēlamies dzirdēt no jums. Esam pieņēmuši darbā autobusu vadītājus, bijušos vēstniecību darbiniekus un juristus. Mums nav konkrēta tipa.",
-      "lead": "Vispārējs pieteikums",
-      "cta": "Atsūtiet mums savu stāstu",
-      "note": "Mēs atbildam 7 dienu laikā, pat ja tas ir nē."
-    },
-    "footer": {
-      "tagline": "VIZA palīdz plānot, pieteikt un izsekot vīzas visā pasaulē bez liekām raizēm.",
-      "company": "Uzņēmums",
-      "products": "Produkti",
-      "offices": "Biroji",
-      "careers": "Karjera",
-      "contact": "Kontakti",
-      "security": "Drošība",
-      "privacy": "Privātums",
-      "terms": "Noteikumi",
-      "prodVisaReq": "Vīzu prasības",
-      "prodSchengen": "Šengenas pierakstu pārbaude",
-      "prodPhoto": "Vīzas foto veidotājs",
-      "prodHelpline": "VIZA ārkārtas palīdzības tālrunis",
-      "prodStudent": "Studenta vīza",
-      "officeSg": "Singapūra, galvenā mītne",
-      "officeSf": "Šanhaja",
-      "copyright": "© VIZA, visas tiesības aizsargātas"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Drošība VIZA · pēdējoreiz atjaunināts 2026. gada maijā",
       "title": "Privāti. Caurskatāmi.<br></br><em>Droši pēc noklusējuma.</em>",
-      "lead": "Klienti visā pasaulē uzticas mums miljoniem sensitīvu dokumentu: pases, bankas izrakstus, fotogrāfijas. Lūk, precīzi, kā mēs tos vācam, glabājam un pierādām, ka darām to pareizi.",
       "ctaPrimary": "Kā mēs aizsargājam jūsu datus",
-      "ctaVdp": "Ziņot par ievainojamību"
+      "ctaVdp": "Ziņot par ievainojamību",
+      "eyebrow": "Drošība VIZA · pēdējoreiz atjaunināts 2026. gada decembrī",
+      "lead": "Lai pieteiktos vīzai, jūs mums iesniedzat jutīgus dokumentus: pasi, fotogrāfijas, dažkārt bankas izrakstus. Lūk, kā tieši mēs tos vācam, kur glabājam un kad dzēšam."
     },
     "clearance": {
       "republicKey": "Republika",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Šifrēšana",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 glabāšanā"
         },
         "region": {
           "k": "Reģions",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Auditu biežums",
-          "v": "Reizi ceturksnī"
+          "v": "Mumbai, Indija"
         },
         "retention": {
           "k": "Glabāšana",
           "v": "Ne vairāk kā 90 dienas"
+        },
+        "audit": {
+          "k": "Statuss",
+          "v": "Beta"
         }
       },
       "referenceKey": "Atsauce",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Pārsūtīšanas laikā",
-      "transitVal": "Pilna TLS 1.3 šifrēšana",
       "restLabel": "Glabāšanas laikā",
-      "restVal": "AES-256, piesaistīts reģionam"
+      "restVal": "AES-256, glabāts Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Dokumenti, kas apstrādāti 2025. gadā, bez klientu datu noplūdēm"
-      },
       "retention": {
         "unit": "d",
-        "label": "Maksimālais avota dokumentu glabāšanas laiks pēc izsniegšanas"
+        "label": "Maksimālais dienu skaits, cik ilgi mēs glabājam augšupielādētos dokumentus pēc jūsu pieteikuma pabeigšanas"
+      },
+      "docs": {
+        "label": "Karšu numuri, ko mēs prasām vai glabājam. VIZA ir bez maksas un nepieņem maksājumus."
       },
       "pentests": {
-        "label": "Ārējie iespiešanās testi, visi ziņojumi publicēti iekšēji"
+        "unit": "reģions",
+        "label": "Jūsu pieteikuma dati un dokumenti tiek glabāti vienā vietā: Mumbai, Indijā (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "st",
-        "label": "Vidējais laiks, līdz apstiprinām saņemšanu ziņojumam par ievainojamību"
+        "unit": "e-pasts",
+        "label": "Ar to pietiek, lai jūsu dokumenti tiktu izdzēsti ātrāk: uzrakstiet uz support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Ko mēs vācam",
       "title": "Pieci dokumentu veidi.<br></br><em>Nekas vairāk.</em>",
-      "copy1": "Vīzas pieteikums ir papīru jautājums. Mēs vācam tikai to, ko vēstniecība skaidri pieprasa, un, kur vien iespējams, anonimizējam. Katrs dokuments ir piesaistīts vienam pieteikumam, tiek šifrēts saņemšanas brīdī un dzēsts pēc noteikta grafika.",
-      "copy2": "Mēs nekad nepārdodam jūsu datus. Mēs nekad nedalāmies ar tiem ar trešajām pusēm, izņemot konsulātu vai partneri, kas tieši iesaistīts jūsu vīzā.",
       "cards": {
         "payment": {
           "name": "Maksājumu informācija",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Bankas izraksti",
-          "meta": "maskēti · tikai pdf"
+          "meta": "ja veidlapa prasa"
         },
         "pastVisas": {
           "name": "Iepriekšējās vīzas",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Pase",
-          "meta": "MRZ izgūta"
+          "meta": "lasa MI"
         }
-      }
+      },
+      "copy1": "Vīzas pieteikums ir papīru darbs. Mēs vācam tikai to, ko prasa jūsu vīzas valsts veidlapa. Katrs dokuments ir saistīts ar vienu pieteikumu un tiek izdzēsts ne vēlāk kā 90 dienas pēc šī pieteikuma pabeigšanas.",
+      "copy2": "Mēs nekad nepārdodam jūsu datus. Mēs tos kopīgojam tikai ar valsts vietni, kurā pieteikjaties, un ar pakalpojumiem, kas nodrošina VIZA darbību, kuri uzskaitīti mūsu uzņēmuma informācijas lapā. Viens no tiem ir OpenAI, kas nolasa pases skenējumus, lai aizpildītu jūsu veidlapu."
     },
     "features": {
-      "eyebrow": "Septiņas kontroles, vienmēr ieslēgtas",
-      "title": "Kā jūsu dati paliek<br></br>jūsu, no gala līdz <em>galam.</em>",
-      "intro": "Katra VIZA baita noklusējuma stāvoklis ir “šifrēts, norobežots un ierobežots laikā”. Šīs ir septiņas kontroles, kas to nodrošina: nevis centieni, bet tas, kas šodien patiešām ir iebūvēts platformā.",
       "cells": {
         "minimise": {
-          "title": "Datu minimizēšana un anonimizēšana",
-          "body": "Mēs vācam tikai to, ko vēstniecība vai partneris konkrētam pieteikumam patiešām pieprasa, un anonimizējam visur, kur platforma to ļauj. Lauki, kurus neredzat mūsu veidlapās, ir lauki, ko mēs neglabājam.",
-          "why": "<strong>Kāpēc:</strong> noplūde nevar atklāt datus, kas nekad nav savākti."
+          "why": "<strong>Kāpēc:</strong> noplūde nevar atklāt datus, kas nekad nav savākti.",
+          "title": "Datu minimizēšana",
+          "body": "Mēs prasām tikai to, kas nepieciešams jūsu vīzas valsts veidlapai. Lauki, ko neredzat mūsu veidlapās, ir lauki, ko mēs neglabājam."
         },
         "payments": {
           "title": "Nav maksājumu datu",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Šifrēšana glabāšanas laikā",
-          "body": "Katrs dokuments, ziņa un metadatu lauks VIZA serveros tiek šifrēts ar AES-256, pirms nonāk uz diska. Atslēgas tiek rotētas automātiski un glabātas aparatūras KMS, ko pat mūsu infrastruktūras komanda nevar tieši nolasīt.",
-          "why": "<strong>Kāpēc:</strong> nozagti diski vai dublējumi bez atslēgām paliek nenolasāmi."
+          "body": "Dokumenti un pieteikuma dati tiek glabāti pie Supabase Mumbai, Indijā, un glabāšanas pakalpojumu sniedzējs tos šifrē ar AES-256. Faili atrodas privātā krātuvē un tiek atvērti tikai ar īslaicīgām parakstītām saitēm.",
+          "why": "<strong>Kāpēc:</strong> nokopēts disks vai dublējums ir nelasāms bez pakalpojumu sniedzēja atslēgām."
         },
         "inTransit": {
-          "title": "Šifrēšana no gala līdz galam",
-          "body": "Visa datplūsma starp jūsu ierīci, mūsu serveriem un partneru konsulātiem izmanto TLS 1.3 ar stingru piesaisti. Dokumentu augšupielādei tiek izmantots atsevišķs, parakstīts kanāls, lai pat tīkla līmeņa uzbrucēji nevarētu redzēt, ko sūtāt.",
-          "why": "<strong>Kāpēc:</strong> naidīgi tīkli, tostarp lidostas Wi-Fi, nevar nolasīt jūsu pieteikumu."
-        },
-        "audits": {
-          "title": "Regulāri drošības auditi",
-          "body": "Mēs katru ceturksni veicam ārēju iespiešanās testu, reizi gadā SOC 2 Type II auditu un nepārtrauktu automatizētu ievainojamību skenēšanu. Katrs konstatējums tiek reģistrēts ar labošanas termiņu, un nokavētie punkti izsauc inženierijas vadītāju.",
-          "why": "<strong>Kāpēc:</strong> draudi mainās; mūsu aizsardzība tiek pārbaudīta pret tiem pēc grafika."
+          "why": "<strong>Kāpēc:</strong> naidīgi tīkli, tostarp lidostas Wi-Fi, nevar nolasīt jūsu pieteikumu.",
+          "title": "Šifrēšana pārsūtīšanas laikā",
+          "body": "Visa datplūsma starp jūsu ierīci un VIZA izmanto HTTPS (TLS). Augšupielādes nonāk tieši privātajā krātuvē pa to pašu šifrēto savienojumu."
         },
         "access": {
           "title": "Drošas piekļuves kontroles",
-          "body": "Iekšējā piekļuve klientu datiem ir ierobežota pēc lomas, tiek auditēta katram pieprasījumam un piešķirta ar īslaicīgu paaugstināšanu. Konsultanti vienmēr redz tikai to pieteikumu, pie kura aktīvi strādā. Katra nolasīšana tiek reģistrēta 12 mēnešus.",
-          "why": "<strong>Kāpēc:</strong> iekšēji pārkāpumi un ļaunprātīga izmantošana tiek ierobežota, piešķirta konkrētai personai un ir pārskatāma."
+          "body": "Pieteikumus var atvērt tikai VIZA komanda, izmantojot atsevišķu darbinieku konsoli ar uz lomām balstītām atļaujām. Konsultants jūsu pieteikumu atver tikai tāpēc, lai ar to strādātu.",
+          "why": "<strong>Kāpēc:</strong> jo mazāk cilvēku ar piekļuvi, jo mazāk veidu, kā datiem noplūst."
+        },
+        "audits": {
+          "title": "Pārbaudes, ko veicam",
+          "body": "VIZA ir beta versijā, un tai vēl nav veikts ārējs drošības audits vai iespiešanās tests. Mēs to norādīsim šeit, kad tas notiks. Šodien mēs paļaujamies uz stingru Content Security Policy ar pārkāpumu ziņojumiem, kļūdu uzraudzību un koda pārskatīšanu pirms katra izlaiduma.",
+          "why": "<strong>Kāpēc:</strong> jums jāzina tieši tas, kas ir pārbaudīts un kas nav."
         },
         "education": {
-          "title": "Lietotāju izglītošana un informētība",
-          "body": "Vissarežģītākā drošības daļa ir tā, ko mēs nevaram nodrošināt jūsu vietā. Mēs nosūtām vienkāršus ceļvežus par pikšķerēšanu, pasu foto krāpšanu un viltus vēstniecību SMS brīdī, kad sākat pieteikumu, un parādām tos atkal produktā, līdzko kaut kas šķiet aizdomīgs. Jūs esat pēdējā aizsardzības līnija; mēs labāk jūs apbruņosim, nekā vainosim.",
-          "why": "<strong>Kāpēc:</strong> labi informēts pieteikuma iesniedzējs ir lētākā un efektīvākā drošības kontrole, kāda mums ir."
+          "title": "Kā atpazīt viltotu VIZA",
+          "body": "VIZA nekad neprasa jūsu kartes numuru, paroles vai maksājumu VIZA. Valsts nodevas maksā tikai oficiālajā valsts vietnē. Ja kāds, kas uzdodas par VIZA, prasa naudu vai paroli, tie neesam mēs: pārsūtiet ziņojumu uz support@viza.it.com.",
+          "why": "<strong>Kāpēc:</strong> krāpšana, kas atdarina vīzu pakalpojumus, ir izplatīta, un skaidrs noteikums ir vienkāršākā aizsardzība."
         }
-      }
+      },
+      "intro": "Šīs ir septiņas lietas, kas šodien aizsargā jūsu datus VIZA. Ja kaut kas vēl nav ieviests, mēs to sakām atklāti.",
+      "eyebrow": "Septiņas kontroles",
+      "title": "Kā mēs aizsargājam<br></br>jūsu <em>datus.</em>"
     },
     "vdp": {
       "tag": "▲ Ievainojamību atklāšana · atvērta visiem pētniekiem",
       "title": "Kaut ko atradāt?<br></br><em>Mēs vēlamies par to uzzināt.</em>",
       "p1": "Mūsu lietotāju un partneru drošība ir viss. Ja uzskatāt, ka esat atklājis īstu ievainojamību, kas ietekmē VIZA pakalpojumus, vēlamies, lai jūs par to pastāstītu mums tieši, un mēs ar jums strādāsim cieņpilni un ātri, lai to novērstu.",
-      "p2": "Nosūtiet savus konstatējumus uz <strong>hongyu_chen@u.nus.edu</strong>. Mēs apstiprināsim saņemšanu vienas darbdienas laikā, pat ja izrādīsies, ka tas jau ir zināms vai ārpus apjoma.",
       "meta": {
+        "lang": {
+          "k": "Valodas"
+        },
         "ack": {
-          "k": "Apstiprināts",
-          "v": "'<' 24 stundās"
+          "k": "Kontakts"
         },
         "triage": {
-          "k": "Izvērtēts",
-          "v": "3 darbdienās"
-        },
-        "lang": {
-          "k": "Valodas",
-          "v": "EN · ID · AR"
+          "k": "Atbilde",
+          "v": "E-pastā"
         },
         "pgp": {
-          "k": "PGP atslēga",
-          "v": "0xVIZA · 2026"
+          "k": "Kļūdu atlīdzība",
+          "v": "Vēl nav"
         }
       },
-      "ctaEmail": "Rakstīt uz hongyu_chen@u.nus.edu",
       "ctaScope": "Lasīt apjomu",
       "terminal": {
-        "title": "ziņojuma melnraksts · hongyu_chen@u.nus.edu",
         "l1": "# ziņojums par ievainojamību",
         "typeKey": "veids:",
         "typeVal": "autentifikācijas apiešana",
@@ -1026,9 +634,11 @@
         "impactKey": "ietekme:",
         "impactVal": "konta pārņemšana",
         "pocKey": "poc:",
-        "l7": "# ↳ šifrēts uz 0xVIZA",
-        "send": "sūtīt"
-      }
+        "send": "sūtīt",
+        "l7": "# ↳ nosūtīts, izmantojot TLS"
+      },
+      "p2": "Nosūtiet savus atklājumus e-pastā uz <strong>support@viza.it.com</strong>. Mēs izlasām katru ziņojumu, arī tos, kas izrādās jau zināmi vai ārpus apjoma.",
+      "ctaEmail": "Rakstīt uz support@viza.it.com"
     },
     "report": {
       "eyebrow": "Ziņošana par ievainojamību",
@@ -1065,10 +675,10 @@
         "pill": "Iekļauts",
         "heading": "Ziņojumi, ko aktīvi izvērtēsim",
         "items": {
-          "web": "VIZA tīmekļa lietojumprogrammas un API vietnē <code>*.viza.com</code>, tostarp pieteikuma iesniedzēja portāls, konsultantu konsole un partneru galapunkti.",
           "infra": "VIZA piederošā infrastruktūra un pakalpojumi: autentifikācija, dokumentu plūsma, plānošana.",
-          "mobile": "Mobilās lietotnes (iOS, Android), kas publicētas ar VIZA izstrādātāja kontu.",
-          "marketing": "Publiski pieejamās mārketinga un satura vietnes VIZA kontrolētos domēnos."
+          "marketing": "Publiski pieejamās mārketinga un satura vietnes VIZA kontrolētos domēnos.",
+          "web": "VIZA tīmekļa lietojumprogrammas un API vietnēs <code>viza.it.com</code> un <code>app.viza.it.com</code>, tostarp pieteicēja portāls un darbinieku konsole.",
+          "mobile": "VIZA aizmugursistēma un pārlūka automatizācija, kas aizpilda oficiālās veidlapas pieteicēju vietā."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Mēs izskatīsim katru derīgu ziņojumu un atbildēsim vienas darbdienas laikā neatkarīgi no nopietnības.",
           "2": "Mēs sazināsimies cieņpilni: bez aizsargājošas valodas, bez “tā ir paredzēts” atrunām.",
           "3": "Mēs veiksim nepieciešamos novēršanas pasākumus, kur tas vajadzīgs, un paziņosim, kad labojums ir izlaists.",
-          "4": "Mēs pieminēsim jūs (ar piekrišanu) savā drošības izmaiņu žurnālā, kad problēma būs atrisināta."
+          "4": "Kad problēma būs novērsta, mēs jūs minēsim (ar jūsu piekrišanu)."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Programmas atjauninājumi",
-          "body": "VIZA patur tiesības jebkurā laikā mainīt vai pārtraukt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums uz hongyu_chen@u.nus.edu <em>pirms</em> turpināt.",
-          "meta": "pēdējoreiz pārskatīts · 2026. gada maijā"
+          "body": "VIZA patur tiesības jebkurā laikā mainīt vai izbeigt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums pa support@viza.it.com <em>pirms</em> turpināt.",
+          "meta": "pēdējoreiz pārskatīts · 2026. gada decembrī"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Mēs labāk dzirdēsim par nelielu atradumu divreiz, nekā reizi palaidīsim garām lielu. Ziņojumi nonāk tieši pie īsta cilvēka drošības komandā: bez biļešu portāla, bez izvērtēšanas robota.",
       "lead": "Tieši drošības komandai",
       "small": "Vidējā atbildes laiks: mazāk par 24 stundām, katru nedēļas dienu."
-    },
-    "footer": {
-      "tagline": "VIZA palīdz plānot, pieteikt un izsekot vīzas visā pasaulē bez liekām raizēm.",
-      "company": "Uzņēmums",
-      "careers": "Karjera",
-      "contact": "Kontakti",
-      "security": "Drošība",
-      "privacy": "Privātums",
-      "terms": "Noteikumi",
-      "products": "Produkti",
-      "prodVisaReq": "Vīzu prasības",
-      "prodSchengen": "Šengenas pierakstu pārbaude",
-      "prodPhoto": "Vīzas foto veidotājs",
-      "prodHelpline": "VIZA ārkārtas palīdzības tālrunis",
-      "prodStudent": "Studenta vīza",
-      "offices": "Biroji",
-      "officeSg": "Singapūra, galvenā mītne",
-      "officeSf": "Šanhaja",
-      "copyright": "© VIZA, visas tiesības aizsargātas"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA sākums",
-      "tagline": "Vīzu pieteikumus sagatavo VIZA MI, un tos pārbauda mūsu konsultanti. Lietošana ir bezmaksas.",
       "explore": "Izpētīt",
       "follow": "Sekojiet mums",
       "followOn": "Sekojiet VIZA platformā {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Noteikumi",
       "kelin": "Kelin Studio uzņēmums",
       "refunds": "Atmaksas",
-      "business": "Informācija par uzņēmumu"
+      "business": "Informācija par uzņēmumu",
+      "tagline": "Vīzu pieteikumi, kas sagatavoti ar VIZA mākslīgo intelektu un mūsu konsultantiem. Beta versijā un pagaidām bez maksas."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Nosūtīt ziņu",
       "sending": "Sūta",
       "success": "Paldies, jūsu ziņa ir saņemta. Atbildēsim pa e-pastu.",
-      "error": "Neizdevās nosūtīt ziņu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz hongyu_chen@u.nus.edu.",
-      "consent": "Nosūtot jūs piekrītat mūsu <privacy>privātuma politikai</privacy> un <terms>noteikumiem</terms>."
+      "consent": "Nosūtot jūs piekrītat mūsu <privacy>privātuma politikai</privacy> un <terms>noteikumiem</terms>.",
+      "error": "Mēs nevarējām nosūtīt jūsu ziņojumu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz support@viza.it.com."
     },
     "gallery": {
       "title": "Galamērķi",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Cenas",
-      "lede": "Divi veidi, kā pieteikties, abi bezmaksas.",
       "cta": "Sazināties ar mums",
       "criteria": "Salīdzināt",
       "guided": "Ar atbalstu",
@@ -1933,7 +1523,8 @@
           "guided": "Vienkāršiem pieteikumiem",
           "full": "Sarežģītiem gadījumiem vai iepriekšējam atteikumam"
         }
-      }
+      },
+      "lede": "Divi pieteikšanās veidi, abi bez maksas beta periodā."
     },
     "why": {
       "title": "Kāpēc VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Vai VIZA par pakalpojumu ņem maksu?",
-          "a": "Nē. VIZA palīdzība ir bezmaksas. Ja galamērķis prasa valsts vīzas nodevu, jūs to maksājat tieši šai valdībai."
+          "a": "Nē. VIZA ir beta versijā un pagaidām bez maksas. Ja galamērķis par vīzu iekasē valsts nodevu, jūs to maksājat tieši šai valstij."
         },
         "visas": {
           "q": "Ar kurām vīzām VIZA var palīdzēt?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Kāda ir atšķirība starp Ar atbalstu un Pilnu servisu?",
-          "a": "Ar atbalstu VIZA MI pavada jūs cauri veidlapai un kontrolsarakstam, un katra atbilde paliek jūsu rokās. Ar pilnu servisu konsultants sagatavo atbildes kopā ar jums un pārbauda jūsu dokumentus. Abi ir bezmaksas."
+          "a": "Ar atbalstu VIZA mākslīgais intelekts vada jūs cauri veidlapai un kontrolsarakstam, un jūs kontrolējat katru atbildi. Pilnā servisā konsultants sagatavo atbildes kopā ar jums un pārbauda jūsu dokumentus. Abi ir bez maksas beta periodā."
         },
         "language": {
           "q": "Kuras valodas jūs atbalstāt?",
-          "a": "Angļu un ķīniešu, WhatsApp, WeChat, pa tālruni un e-pastā."
+          "a": "Mūsu komanda atbild angļu un ķīniešu valodā, WhatsApp, WeChat, pa tālruni un e-pastā. Vietne ir pieejama 60 valodās."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Par VIZA",
     "intro": {
       "title": "Kas ir VIZA",
-      "text": "VIZA sagatavo, pārbauda un iesniedz vīzu pieteikumus Singapūrā dzīvojošajiem. Mūsu MI paveic papīra darbu, un konsultanti pārskata katru veidlapu. Pakalpojums ir bezmaksas."
+      "text": "VIZA palīdz Singapūrā dzīvojošiem cilvēkiem sagatavot, pārbaudīt un iesniegt vīzu pieteikumus ar mākslīgā intelekta un neliela konsultantu komandas palīdzību. VIZA ir beta versijā un pagaidām bez maksas."
     },
     "facts": {
       "destinations": "Galamērķi",
       "guides": "Vīzu ceļveži",
       "arrival": "Ierašanās karšu ceļveži",
-      "free": "Bezmaksas",
-      "freeLabel": "VIZA pakalpojums"
+      "freeLabel": "VIZA pakalpojums",
+      "free": "Bez maksas betā"
     },
     "tiersTitle": "Ar atbalstu vai pilns serviss",
-    "tiersLede": "Izvēlieties, cik lielu palīdzību vēlaties. Abi varianti ir bezmaksas.",
     "free": {
       "title": "Bezmaksas pakalpojums",
-      "text": "VIZA par savu palīdzību neprasa maksu. Ja galamērķim ir valsts vīzas nodeva, VIZA to parāda pirms sākšanas, un jūs to maksājat tieši izsniedzējai iestādei. Maksas uzlabojumu nav."
+      "text": "VIZA ir beta versijā un pagaidām bez maksas. Mēs neiekasējam maksu par savu palīdzību, un maksas uzlabojumu nav. Ja galamērķim ir vīzas valsts nodeva, VIZA to parāda pirms sākšanas, un jūs to maksājat tieši vīzu izsniedzošajai iestādei."
     },
     "company": {
       "title": "Uzņēmuma dati",
@@ -2033,7 +1623,8 @@
       "phone": "Tālrunis un WhatsApp",
       "languages": "Valodas",
       "languagesValue": "Angļu un ķīniešu"
-    }
+    },
+    "tiersLede": "Izvēlieties, cik lielu palīdzību vēlaties. Abi ir bez maksas beta periodā."
   },
   "contactPage": {
     "h1": "Kontakti",

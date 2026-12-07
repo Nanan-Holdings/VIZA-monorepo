@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Bepaald door de instantie",
     "priceService": "VIZA-dienst",
     "pillPaidToAuthority": "Betaald aan de instantie",
-    "priceTotalToViza": "Je betaalt VIZA",
     "breadcrumbVisas": "Visumbestemmingen",
     "serviceDescription": "VIZA helpt mensen die in Singapore wonen om {type}-aanvragen voor {country} voor te bereiden, te controleren en in te dienen, met AI-begeleiding en controle door experts.",
-    "offerDescription": "Servicekosten VIZA. Overheidskosten voor het visum komen apart en worden rechtstreeks aan de uitgevende instantie betaald.",
     "dest": {
       "tabGlance": "In het kort",
       "tabPassports": "Paspoorten",
@@ -262,6 +260,18 @@
       "startBody": "Begin met je paspoort en reisdata. De hulp van VIZA is gratis en je betaalt de overheidskosten rechtstreeks aan de instantie.",
       "startConsultBody": "Vertel een VIZA-consultant waar je woont, wat je paspoort is en wanneer je reist. De hulp van VIZA is gratis.",
       "consultCta": "Praat met een consultant"
+    },
+    "priceTotalToViza": "Totaal in rekening gebracht door VIZA",
+    "offerDescription": "VIZA is in bèta en voorlopig gratis. Overheidskosten voor het visum staan los hiervan en betaal je rechtstreeks aan de uitgevende instantie.",
+    "status": {
+      "live": "Live overdracht",
+      "assisted": "Met teamhulp",
+      "consult": "Alleen advies"
+    },
+    "statusNote": {
+      "live": "VIZA vult het officiële formulier samen met je in. Je dient het zelf in en betaalt eventuele overheidskosten zelf op de officiële site.",
+      "assisted": "Een VIZA-consultant controleert je antwoorden en documenten en dient de aanvraag daarna voor je in op de officiële site.",
+      "consult": "We kunnen dit visum nog niet online indienen. Praat met een consultant, dan vertellen we je wat je moet doen."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Bestand uploaden",
     "segCapture": "Foto maken",
     "dzTitle": "Sleep je paspoortfoto hierheen",
-    "dzSub": "Of klik om te bladeren, je bestand is versleuteld en wordt nooit gedeeld",
     "dzBrowse": "Bestand kiezen",
     "dzUpTo": "Tot 10 MB",
     "tip1Title": "Alle vier de hoeken zichtbaar",
@@ -316,9 +325,7 @@
     "headsUpBody": "als de overheid van {country} kosten voor het visum rekent, betaal je die rechtstreeks aan hen. VIZA int dat bedrag nooit en rekent er geen opslag op.",
     "yourApp": "Je aanvraag",
     "govFee": "Overheidskosten",
-    "expressUpgrade": "Express-upgrade",
     "total": "Totaal",
-    "footEncrypted": "End-to-end versleuteld. VIZA rekent je niets voor deze aanvraag.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratis",
     "failTitle": "We konden dat document niet lezen",
@@ -340,7 +347,9 @@
     "vizaService": "VIZA-dienst",
     "govFeeSetByAuthority": "Bepaald door de instantie",
     "govFeeNote": "Overheidskosten voor het visum betaal je rechtstreeks aan de uitgevende instantie, niet aan VIZA.",
-    "completeBeforeStart": "Vul eerst de gemarkeerde onderdelen hierboven in voordat je doorgaat."
+    "completeBeforeStart": "Vul eerst de gemarkeerde onderdelen hierboven in voordat je doorgaat.",
+    "dzSub": "Of klik om te bladeren. Je bestand wordt via een versleutelde verbinding verzonden.",
+    "footEncrypted": "Verzonden via een versleutelde verbinding en binnen 90 dagen na afronding van je aanvraag verwijderd. VIZA rekent je niets voor deze aanvraag."
   },
   "explore": {
     "help": "Hulp",
@@ -359,7 +368,6 @@
     "mapHint": "Beweeg over een gemarkeerde stip voor een voorbeeld van de bestemming",
     "sectionTitle": "Voor paspoorten van {country}",
     "seeAll": "Bekijk alle {n}",
-    "footnote": "De dienst van VIZA is gratis. Overheidskosten voor het visum betaal je rechtstreeks aan de uitgevende instantie en ze verschillen per land.",
     "fastTrack": "Snelle route",
     "cardType": "Type",
     "cardValid": "Geldig",
@@ -374,7 +382,8 @@
     "noMatch": "Geen paspoorten gevonden voor “{q}”",
     "filters": {
       "type": "Soort visum"
-    }
+    },
+    "footnote": "VIZA is in bèta en voorlopig gratis. Live overdracht: VIZA vult het officiële formulier in en jij dient in en betaalt op de officiële site. Met teamhulp: een VIZA-consultant dient het voor je in. Status gecontroleerd op 7 december 2026. Overheidskosten voor een visum betaal je rechtstreeks aan de uitgevende instantie."
   },
   "cities": {
     "viza-test": "Live checkouttest",
@@ -468,408 +477,13 @@
     "Visitor visa": "Bezoekersvisum",
     "Tourist visa": "Toeristenvisum"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "We zoeken mensen in",
-      "cities": [
-        "Sjanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 openstaande functies",
-      "title": "Help ons grenzen<br></br><em>laten verdwijnen</em>, <u>geruisloos,</u><br></br>op softwaresnelheid.",
-      "lead": "We maken van maanden visumpapierwerk uren software, voor miljoenen mensen die gewoon een vliegtuig in willen. Breng je vakmanschap naar een team dat levert tegen echte deadlines.",
-      "ctaRoles": "Bekijk alle openstaande functies",
-      "ctaWhy": "Waarom we bestaan"
-    },
-    "board": {
-      "ariaLabel": "Vertrekbord met openstaande functies bij VIZA",
-      "head": "Openstaande functies · live",
-      "live": "Op tijd",
-      "cols": {
-        "req": "Nr.",
-        "role": "Functie",
-        "office": "Kantoor",
-        "status": "Status"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Documentpijplijn",
-          "status": "Instappen"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Aanvragersflows",
-          "status": "Open"
-        },
-        {
-          "role": "Ambassadecontact",
-          "sub": "Samenwerking met overheden",
-          "status": "Laatste oproep"
-        },
-        {
-          "role": "Klantoperaties",
-          "sub": "Tier-2-escalaties",
-          "status": "Open"
-        }
-      ],
-      "foot": "+24 meer functies in engineering, operaties en design",
-      "browseAll": "Bekijk alles",
-      "chip1Label": "We werven in",
-      "chip1Value": "4 kantoren",
-      "chip2Label": "Gem. reactietijd",
-      "chip2Value": "3.2 dagen tot het eerste gesprek"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Visa uitgegeven via VIZA vorig jaar"
-      },
-      {
-        "label": "Bestemmingen ondersteund met live verwerking"
-      },
-      {
-        "label": "Goedkeuringspercentage over alle soorten visa in 2025"
-      },
-      {
-        "label": "Mensen in Sjanghai en Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Ons verhaal",
-      "title": "Het grootste deel van de wereld<br></br>reist nog steeds met<br></br><em>papieren formulieren.</em>",
-      "kicker1": "We begonnen VIZA in 2021, na een week te veel in de wacht bij ambassades. Het systeem om mensen over grenzen te brengen is ouder dan internet, en de mensen die erin vastzitten verdienen beter.",
-      "kicker2": "Vandaag levert een team van 340 mensen op vier kantoren software, verwerkt documenten en draait operaties in 194 landen. Wij doen het saaie, slopende werk zodat reizen kan voelen zoals de rest van internet: een paar tikken en je bent onderweg.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Medeoprichter en CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "We zijn een operatiebedrijf dat software maakt.",
-          "body": "De helft van VIZA bestaat uit engineers, designers en PM's. De andere helft zijn consultants, operatiemedewerkers en documentspecialisten ter plekke. Geen van beide helften wint zonder de ander."
-        },
-        {
-          "title": "De aanvrager is altijd de klant.",
-          "body": "Ambassades, partners, luchtvaartmaatschappijen: ze tellen allemaal mee. Maar de persoon die om 3 uur 's nachts in de rij staat en een portaal ververst, is degene voor wie we werken en waaraan we ons meten."
-        },
-        {
-          "title": "Snelheid groeit als je geduldig bent met kwaliteit.",
-          "body": "We zijn snel met opleveren en traag met onomkeerbare beslissingen. Een verkeerde visumbeslissing kan een bruiloft, een baan of een begrafenis verpesten. Die lat houden we hoog, ook als het ons vertraagt."
-        },
-        {
-          "title": "Afstand is een UX-probleem, geen beperking.",
-          "body": "Onze teams zitten in vier tijdzones. Asynchroon schrijven, duidelijk eigenaarschap en een goede documentatiecultuur zijn hoe we tijd voor vertrouwen ruilen, en hoe we over de hele wereld opleveren zonder iemand uit te putten."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Waaraan we ons houden",
-      "title": "Vijf dingen waarin we geloven, ook als het duur is.",
-      "lead": "Waarden zijn makkelijk op te schrijven en moeilijk na te leven. Dit zijn de vijf die we echt gebruiken bij het aannemen, bij beoordelingen en bij de zeldzame lastige beslissingen.",
-      "cards": [
-        {
-          "title": "Vertel de waarheid, zeker als het ons iets kost.",
-          "body": "Komt een visum niet op tijd, zeg dat dan vandaag, niet de dag voor de vlucht. We verliezen liever een verkoop dan dat we een leugen leveren.",
-          "kicker": "In de praktijk → gepubliceerd beleid, wijzigingsaudit"
-        },
-        {
-          "title": "Verdien snelheid. Voel je niet alleen druk.",
-          "body": "We vieren beslissingen en opgeleverd werk, niet vergaderingen en draadjes. Het gaat om doorvoer richting de missie, niet om beweging in je agenda.",
-          "kicker": "In de praktijk → kwartaalreview van doorvoer"
-        },
-        {
-          "title": "Denk in paspoorten, niet in persona's.",
-          "body": "Visumregels hangen af van nationaliteit. Een gebruiker bestaat niet, wel een houder van een Filipijns paspoort die Schengen aanvraagt. We bouwen voor echte mensen, niet voor gemiddelden.",
-          "kicker": "In de praktijk → productspecificatie met paspoort voorop"
-        },
-        {
-          "title": "Schrijf dingen op. Beslissingen vooral.",
-          "body": "Vier kantoren, vier tijdzones. Een beslissing die niet is opgeschreven, is niet genomen. Onze wiki is verplichte lectuur, onze stand-ups zijn optioneel.",
-          "kicker": "In de praktijk → ADR's, wekelijkse memo, asynchroon eerst"
-        },
-        {
-          "title": "Blijf dicht bij de wachtrij.",
-          "body": "Elke engineer draait een dienst per kwartaal op de consultantvloer. Wrijving die je nooit voelde om 11 uur 's avonds op een zondag, kun je niet wegontwerpen.",
-          "kicker": "In de praktijk → roulerende wachtrijdiensten"
-        },
-        {
-          "title": "Kies de lange versie.",
-          "body": "Het antwoord van dertig seconden is meestal fout. We investeren in diepe documentatie, robuuste draaiboeken en uitleg die standhoudt, ook als de makkelijke versie zou volstaan.",
-          "kicker": "In de praktijk → onboardinghandboek, openbare draaiboeken"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Binnen VIZA",
-      "title": "Hoe het er echt<br></br>uitziet om hier te werken.",
-      "lead": "We hebben kantoren in twee steden omdat we werven dicht bij waar aanvragen worden ingediend. We zijn luid over successen, stil over politiek en eerlijk over hoeveel we nog moeten bouwen.",
-      "photos": [
-        {
-          "label": "foto · hoofdkantoor Singapore, open werkvloer",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "foto · consultantvloer met wachtrij",
-          "mark": "Luoshan Rd, Sjanghai"
-        },
-        {
-          "label": "foto · whiteboardsessie",
-          "mark": "Tech-offsite, Bali"
-        },
-        {
-          "label": "foto · operatievloer Sjanghai",
-          "mark": "Pudong, Sjanghai"
-        },
-        {
-          "label": "foto · teamdiner",
-          "mark": "All-hands, Lissabon"
-        },
-        {
-          "label": "foto · bezoek van ambassadepartner",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“We nemen mensen aan die een mening over visa hebben voordat ze starten. In maand twee heb je een sterkere.”",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA heeft veel autonomie en veel context. Je krijgt een eigenaar voor alles wat je doet, echte budgetten en de verwachting dat je de redenering achter je werk aan de rest van het bedrijf uitlegt.",
-      "para2": "Wil je elke dag horen wat je moet doen, dan is dit niet de juiste plek. Wacht je al een tijd tot iemand je het stuur overhandigt: het ligt hier."
-    },
-    "how": {
-      "eyebrow": "Engineering en operaties bij VIZA",
-      "title": "Hoe het werk echt loopt.",
-      "lead": "Bouw, verwerk of ontwerp je hier, dan ziet je week er zo uit. Minder ceremonie, meer opgeleverd werk. Minder Slack, meer beslissingen op papier.",
-      "cells": [
-        {
-          "title": "Eigenaarschap van begin tot eind",
-          "body": "Je ontwerpt het, bouwt het, levert het op en beheert het in productie. Geen overdrachtswachtrijen, geen roadmaps geschreven door mensen drie lagen verderop. Is het van jou, dan is het echt van jou."
-        },
-        {
-          "title": "Standaard elke dag uitrollen",
-          "body": "De meeste teams leveren meerdere keren per dag op. Feedbackloops zijn bewust kort, en een terugdraai van dertig minuten gaat boven een discussie van drie weken."
-        },
-        {
-          "title": "Echte, rommelige problemen",
-          "body": "Dit is geen CRUD. Je werkt aan document-OCR, latentiegevoelige planning tegen 90+ overheidsportalen en consumentenflows die miljoenen mensen gebruiken."
-        },
-        {
-          "title": "De lat ligt hoog, en dat zeggen we openlijk",
-          "body": "We werken samen aan designreviews. We becommentariëren PR's regel voor regel. We geloven dat smaak aan te leren is en verwachten dat mensen actief helpen om iedereen om hen heen beter te maken."
-        },
-        {
-          "title": "Een echt leerbudget",
-          "body": "$2,000 per persoon per jaar, zonder vragen, voor conferenties, boeken, cursussen, alles wat terugvloeit in het werk dat je hier doet."
-        },
-        {
-          "title": "Architectuur door jou geschreven",
-          "body": "RFC's staan open voor iedereen. Nieuwe engineers hebben in hun eerste maand kerninfrastructuur gevormd. Heb je een sterker plan, schrijf het op. We lezen het."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Openstaande functies · wekelijks bijgewerkt",
-      "title": "Maak deel uit van de reis.",
-      "lead": "28 openstaande functies op vier kantoren. We werven in engineering, design, operaties, consultants en partnerschappen. Nieuwe functies verschijnen op maandag.",
-      "allDepartments": "Alle afdelingen",
-      "deps": {
-        "eng": "Engineering",
-        "design": "Design",
-        "ops": "Operaties",
-        "consult": "Consultants",
-        "data": "Data en ML",
-        "gtm": "Marketing en GTM"
-      },
-      "showing": "<strong>{count}</strong> functies te zien · alle locaties · alle teams",
-      "anyLocation": "Elke locatie",
-      "groupCount": "{count} open",
-      "posSub": "{team} · we werven op vakmanschap en oordeelsvermogen, niet op afkomst",
-      "locationLabel": "Locatie",
-      "typeLabel": "Type",
-      "fullTime": "Fulltime",
-      "viewRole": "Bekijk functie",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Sjanghai",
-        "ldn": "Singapore",
-        "dxb": "Sjanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior Backend Engineer, Platformteam",
-        "staffDocPipeline": "Staff Engineer, Documentpijplijn",
-        "iosApplicant": "iOS Engineer, Aanvragersapp",
-        "platformInfra": "Platform Engineer, Infra en beveiliging",
-        "frontendConsole": "Frontend Engineer, Consultantconsole",
-        "emWeb": "Engineering Manager, Web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead, Ambassade-integraties",
-        "productDesignerApplicant": "Senior Product Designer, Aanvragersflow",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead, Consultanttools",
-        "headOpsMe": "Hoofd Operaties, Midden-Oosten",
-        "visaOpsSchengen": "Visa Operations Lead, Schengen",
-        "logistics": "Logistiek- en Koeriersmanager",
-        "processDocQa": "Procesengineer, Documentkwaliteit",
-        "opsAnalyst": "Operations Analyst, Boekingen",
-        "consultSchengen": "Visumconsultant, Schengen",
-        "consultUs": "Visumconsultant, VS B1/B2",
-        "consultUae": "Visumconsultant, VAE-verblijf",
-        "consultStudent": "Senior Consultant, Studentenvisa",
-        "consultApac": "Consultant Lead, Azië-Pacific",
-        "consultUk": "Visumconsultant, VK",
-        "dataScientist": "Senior Data Scientist, Goedkeuringsmodellen",
-        "mlOcr": "ML Engineer, OCR en document-AI",
-        "perfMarketing": "Performance Marketing Manager",
-        "contentLead": "Content Lead, Storytelling",
-        "lifecycleCrm": "Lifecycle- en CRM-manager"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · programma van 12 weken",
-      "title": "Twaalf weken. Eén productteam.<br></br><em>Eén kans om iets op te leveren.</em>",
-      "para1": "Launchpad is ons programma voor engineers, PM's en designers aan het begin van hun loopbaan, mensen die anders nog twee jaar “ervaring” nodig zouden hebben voordat ze echt mogen slaan.",
-      "para2": "Je werkt samen met senior leads, beheert een echt productonderdeel van start tot release en loopt weg met iets wat miljoenen mensen gaan gebruiken. Voor ~60% van de groep volgt een fulltime aanbod.",
-      "meta": [
-        {
-          "k": "Duur",
-          "v": "12 weken"
-        },
-        {
-          "k": "Locatie",
-          "v": "Op kantoor, elk hoofdkantoor"
-        },
-        {
-          "k": "Vergoeding",
-          "v": "Boven marktniveau"
-        },
-        {
-          "k": "Volgende groep",
-          "v": "Sep 2026"
-        }
-      ],
-      "apply": "Meld je aan voor Launchpad",
-      "readCohort": "Lees over de groep van 2025",
-      "projects": [
-        {
-          "k": "2024 · Engineering",
-          "title": "OCR-pijplijn herschreven",
-          "meta1": "In productie genomen",
-          "meta2": "3.2× sneller"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Schengenflow opnieuw ontworpen",
-          "meta1": "14 landen live",
-          "meta2": "↑ 22% conversie"
-        },
-        {
-          "k": "2025 · Product",
-          "title": "Planner voor ambassadeplekken",
-          "meta1": "9 ambassades",
-          "meta2": "40k plekken/maand"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "We staan voor je klaar (echt waar)",
-      "title": "De saaie dingen,<br></br>goed geregeld.",
-      "lead": "Wij zien arbeidsvoorwaarden niet als extraatje. Ze zijn het minimum waarmee mensen hun beste werk kunnen doen. Dit krijgt elke VIZA-medewerker, op elk kantoor, vanaf dag één.",
-      "items": [
-        {
-          "title": "Uitgebreide gezondheidszorg, geregeld.",
-          "body": "Volledige medische, tandheelkundige en oogzorg vanaf je eerste dag, voor jou, je partner en je kinderen. Wij betalen de premie, zonder gedoe met eigen risico."
-        },
-        {
-          "title": "Bouw vermogen op, niet alleen salaris.",
-          "body": "Een basissalaris boven marktniveau in elke markt waar we werven, plus een royale aandelentoekenning gekoppeld aan mijlpalen, niet alleen aan dienstjaren. We verversen die elke twee jaar."
-        },
-        {
-          "title": "Leer wat er echt toe doet.",
-          "body": "$2,000/jaar leerbudget, maandelijkse interne leersessies en tijd in je agenda, niet alleen toestemming, om die cursus te volgen of die conferentie te bezoeken."
-        },
-        {
-          "title": "Maak klanten blij alsof het je eigen geld is.",
-          "body": "Elke aanvrager krijgt een budget van $100 voor extra goodwill. Geen goedkeuring, geen escalatie: los het op en schrijf daarna op wat er gebeurde."
-        },
-        {
-          "title": "Geest > alles.",
-          "body": "Vertrouwelijke, professionele ondersteuning voor mentale gezondheid, zonder verzekeringsgedoe. Plus drie “vergaderingsvrije” dagen per maand, voor het hele bedrijf."
-        },
-        {
-          "title": "Reisvoordelen (dat moest wel).",
-          "body": "Wij doen visa, dus ons team moet op kosten van het huis reizen. $4k/jaar reistegoed, plus VIZA regelt elk visum dat je ooit nodig hebt, direct en intern."
-        },
-        {
-          "title": "Royale, echte vrije tijd.",
-          "body": "30 dagen betaald verlof, plus de feestdagen van jouw land, plus een betaalde week vrij tussen 24 december en 1 januari. We houden het gebruik bij en moedigen mensen aan meer op te nemen, niet minder."
-        },
-        {
-          "title": "Apparatuur, zonder vragen.",
-          "body": "Kies op dag één je laptop, monitor en stoel. Thuiswerkvergoeding voor je opstelling. We vertrouwen erop dat je weet wat je nodig hebt voor goed werk."
-        },
-        {
-          "title": "Ouderschapsverlof dat echt werkt.",
-          "body": "20 weken voor de primaire verzorger, 12 voor de tweede, volledig betaald. Plus een gefaseerde terugkeer, zodat je op dag één niet meteen op volle toeren draait."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Waar we werken",
-      "title": "Twee kantoren, één product.",
-      "lead": "We werven dicht bij ambassades, partners en de markten die we bedienen. Elk kantoor heeft zowel engineers als operatiemedewerkers: we scheiden de teams die bouwen niet van degenen die de vloer draaiende houden.",
-      "cards": [
-        {
-          "photo": "foto · Sjanghai",
-          "open": "6 open",
-          "name": "Sjanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "China (Sjanghai) Pilot Free Trade Zone",
-          "tz": "GMT+8 · Operaties in China",
-          "since": "Sinds 2023"
-        },
-        {
-          "photo": "foto · hoofdkantoor Singapore",
-          "open": "12 open",
-          "name": "Singapore",
-          "addr1": "Paya Lebar Road 60, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Hoofdkantoor Azië-Pacific",
-          "since": "Hoofdkantoor · sinds 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Zie je jouw functie niet,<br></br>maar wil je erbij?",
-      "body": "Heb je een ongewone achtergrond en denk je dat je ons helpt reizigers over de hele wereld sneller te laten reizen, dan horen we graag van je. We hebben buschauffeurs, oud-ambassademedewerkers en juristen aangenomen. We hebben geen type.",
-      "lead": "Open sollicitatie",
-      "cta": "Stuur ons je verhaal",
-      "note": "We antwoorden binnen 7 dagen, ook als het een nee is."
-    },
-    "footer": {
-      "tagline": "VIZA helpt je visa plannen, aanvragen en volgen, overal ter wereld.",
-      "company": "Bedrijf",
-      "products": "Producten",
-      "offices": "Kantoren",
-      "careers": "Vacatures",
-      "contact": "Contact",
-      "security": "Beveiliging",
-      "privacy": "Privacy",
-      "terms": "Voorwaarden",
-      "prodVisaReq": "Visumvereisten",
-      "prodSchengen": "Schengen-afsprakencheck",
-      "prodPhoto": "Visumfoto-maker",
-      "prodHelpline": "VIZA-noodlijn",
-      "prodStudent": "Studentenvisum",
-      "officeSg": "Singapore, hoofdkantoor",
-      "officeSf": "Sjanghai",
-      "copyright": "© VIZA, alle rechten voorbehouden"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Beveiliging bij VIZA · laatst bijgewerkt in mei 2026",
       "title": "Privé. Transparant.<br></br><em>Standaard veilig.</em>",
-      "lead": "Klanten over de hele wereld vertrouwen ons miljoenen gevoelige documenten toe: paspoorten, bankafschriften, foto's. Hier lees je precies hoe we ze verzamelen, opslaan en aantonen dat we het goed doen.",
       "ctaPrimary": "Zo beschermen we je gegevens",
-      "ctaVdp": "Meld een kwetsbaarheid"
+      "ctaVdp": "Meld een kwetsbaarheid",
+      "eyebrow": "Beveiliging bij VIZA · laatst bijgewerkt december 2026",
+      "lead": "Voor een visumaanvraag geef je ons gevoelige documenten: je paspoort, foto's, soms bankafschriften. Hier lees je precies hoe we ze verzamelen, waar we ze bewaren en wanneer we ze verwijderen."
     },
     "clearance": {
       "republicKey": "Republiek van",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Versleuteling",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 bij opslag"
         },
         "region": {
           "k": "Regio",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Auditfrequentie",
-          "v": "Elk kwartaal"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Bewaartermijn",
           "v": "Maximaal 90 dagen"
+        },
+        "audit": {
+          "k": "Status",
+          "v": "Bèta"
         }
       },
       "referenceKey": "Referentie",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Onderweg",
-      "transitVal": "End-to-end TLS 1.3",
       "restLabel": "Opgeslagen",
-      "restVal": "AES-256, vastgezet op regio"
+      "restVal": "AES-256, opgeslagen in Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Documenten verwerkt in 2025, nul datalekken met klantgegevens"
-      },
       "retention": {
         "unit": "d",
-        "label": "Maximale bewaartermijn voor brondocumenten na afgifte"
+        "label": "Maximaal aantal dagen dat we geüploade documenten bewaren nadat je aanvraag is afgerond"
+      },
+      "docs": {
+        "label": "Kaartnummers waar we om vragen of die we opslaan. VIZA is gratis en neemt geen betalingen aan."
       },
       "pentests": {
-        "label": "Externe penetratietests, alle rapporten intern gepubliceerd"
+        "unit": "regio",
+        "label": "Je aanvraaggegevens en documenten staan op één plek: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "u",
-        "label": "Mediane tijd tot bevestiging van een gemelde kwetsbaarheid"
+        "unit": "e-mail",
+        "label": "Is alles wat nodig is om je documenten eerder te laten verwijderen: schrijf naar support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Wat we verzamelen",
       "title": "Vijf soorten documenten.<br></br><em>Niets meer.</em>",
-      "copy1": "Een visumaanvraag is een papierwerkprobleem. We verzamelen alleen wat een ambassade uitdrukkelijk vraagt, en we anonimiseren waar mogelijk. Elk document hoort bij één aanvraag, wordt bij ontvangst versleuteld en volgens een vast schema gewist.",
-      "copy2": "We verkopen je gegevens nooit. We delen ze met niemand, behalve het consulaat of de partner die direct bij je visum betrokken is.",
       "cards": {
         "payment": {
           "name": "Betaalgegevens",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Bankafschriften",
-          "meta": "afgeschermd · alleen pdf"
+          "meta": "indien gevraagd"
         },
         "pastVisas": {
           "name": "Eerdere visa",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Paspoort",
-          "meta": "MRZ uitgelezen"
+          "meta": "gelezen door AI"
         }
-      }
+      },
+      "copy1": "Een visumaanvraag is papierwerk. We verzamelen alleen wat het overheidsformulier voor jouw visum vraagt. Elk document hoort bij één aanvraag en wordt uiterlijk 90 dagen nadat die aanvraag is afgerond verwijderd.",
+      "copy2": "We verkopen je gegevens nooit. We delen ze alleen met de overheidssite waar je aanvraagt en met de diensten die VIZA laten draaien, vermeld op onze pagina met bedrijfsinformatie. Een daarvan is OpenAI, dat paspoortscans leest om je formulier in te vullen."
     },
     "features": {
-      "eyebrow": "Zeven maatregelen, altijd actief",
-      "title": "Hoe je gegevens van jou<br></br>blijven, van begin tot <em>eind.</em>",
-      "intro": "De standaardstatus van elke byte bij VIZA is “versleuteld, afgebakend en beperkt in tijd”. Deze zeven maatregelen zorgen daarvoor: geen wensen, maar wat vandaag echt in het platform is ingebouwd.",
       "cells": {
         "minimise": {
-          "title": "Gegevensminimalisatie en anonimisering",
-          "body": "We verzamelen alleen wat een ambassade of partner echt nodig heeft voor een bepaalde aanvraag, en we anonimiseren waar de rest van het platform dat toelaat. De velden die je niet in onze formulieren ziet, slaan we niet op.",
-          "why": "<strong>Waarom:</strong> een datalek kan geen gegevens prijsgeven die nooit zijn verzameld."
+          "why": "<strong>Waarom:</strong> een datalek kan geen gegevens prijsgeven die nooit zijn verzameld.",
+          "title": "Dataminimalisatie",
+          "body": "We vragen alleen wat het overheidsformulier voor jouw visum nodig heeft. De velden die je niet in onze formulieren ziet, slaan we niet op."
         },
         "payments": {
           "title": "Geen betaalgegevens",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Versleuteling in opslag",
-          "body": "Elk document, bericht en metadataveld op VIZA-servers is met AES-256 versleuteld voordat het de schijf raakt. Sleutels worden automatisch gewisseld en bewaard in een hardwarematige KMS die zelfs ons infrastructuurteam niet rechtstreeks kan lezen.",
-          "why": "<strong>Waarom:</strong> gestolen schijven of back-ups blijven onleesbaar zonder de sleutels."
+          "body": "Documenten en aanvraaggegevens worden opgeslagen bij Supabase in Mumbai, India, en door de opslagprovider met AES-256 versleuteld. Bestanden staan in privéopslag en openen alleen via kortlevende ondertekende links.",
+          "why": "<strong>Waarom:</strong> een gekopieerde schijf of back-up is onleesbaar zonder de sleutels van de provider."
         },
         "inTransit": {
-          "title": "End-to-end versleuteling",
-          "body": "Al het verkeer tussen je apparaat, onze servers en partnerconsulaten gebruikt TLS 1.3 met strikte pinning. Documentuploads lopen via een apart, ondertekend kanaal, zodat zelfs tegenstanders op netwerkniveau niet zien wat je verstuurt.",
-          "why": "<strong>Waarom:</strong> vijandige netwerken, zoals wifi op het vliegveld, kunnen je aanvraag niet lezen."
-        },
-        "audits": {
-          "title": "Regelmatige beveiligingsaudits",
-          "body": "We laten elk kwartaal een externe penetratietest uitvoeren, jaarlijks een SOC 2 Type II-audit en draaien continu geautomatiseerde kwetsbaarheidsscans. Elke bevinding wordt vastgelegd met een uiterste hersteldatum, en achterstallige punten alarmeren de engineeringlead.",
-          "why": "<strong>Waarom:</strong> bedreigingen veranderen; onze verdediging wordt er op een vast ritme tegen getoetst."
+          "why": "<strong>Waarom:</strong> vijandige netwerken, zoals wifi op het vliegveld, kunnen je aanvraag niet lezen.",
+          "title": "Versleuteling tijdens verzending",
+          "body": "Al het verkeer tussen je apparaat en VIZA gebruikt HTTPS (TLS). Uploads gaan rechtstreeks naar privéopslag via dezelfde versleutelde verbinding."
         },
         "access": {
           "title": "Veilige toegangscontrole",
-          "body": "Interne toegang tot klantgegevens is rolgebonden, wordt per verzoek geaudit en wordt verleend met just-in-time-verhoging. Consultants zien alleen de aanvraag waaraan ze actief werken. Elke leesactie wordt 12 maanden gelogd.",
-          "why": "<strong>Waarom:</strong> interne fouten en misbruik blijven beperkt, zijn toe te wijzen en kunnen worden nagekeken."
+          "body": "Alleen het VIZA-team kan aanvragen openen, via een aparte beheerconsole met rolgebonden rechten. Een consultant opent je aanvraag alleen om eraan te werken.",
+          "why": "<strong>Waarom:</strong> minder mensen met toegang betekent minder manieren waarop gegevens kunnen lekken."
+        },
+        "audits": {
+          "title": "Controles die we uitvoeren",
+          "body": "VIZA is in bèta en heeft nog geen externe beveiligingsaudit of penetratietest gehad. Dat melden we hier zodra het zover is. Nu vertrouwen we op een strikt Content Security Policy met meldingen van overtredingen, foutmonitoring en codereview vóór elke release.",
+          "why": "<strong>Waarom:</strong> je moet precies weten wat wel en niet is gecontroleerd."
         },
         "education": {
-          "title": "Voorlichting en bewustwording van gebruikers",
-          "body": "Het moeilijkste deel van beveiliging is het deel dat we niet voor je kunnen opleveren. We sturen je in gewone taal gidsen over phishing, oplichting met paspoortfoto's en nep-ambassade-sms'jes zodra je een aanvraag start, en tonen ze opnieuw in het product zodra er iets vreemds opduikt. Jij bent de laatste verdedigingslinie; we rusten je liever uit dan dat we je de schuld geven.",
-          "why": "<strong>Waarom:</strong> een goed geïnformeerde aanvrager is de goedkoopste en meest effectieve beveiligingsmaatregel die we hebben."
+          "title": "Een nep-VIZA herkennen",
+          "body": "VIZA vraagt nooit om je kaartnummer, je wachtwoorden of een betaling aan VIZA. Overheidskosten betaal je alleen op de officiële overheidssite. Als iemand die zegt van VIZA te zijn om geld of een wachtwoord vraagt, zijn wij het niet: stuur het bericht door naar support@viza.it.com.",
+          "why": "<strong>Waarom:</strong> oplichting die visumdiensten nabootst komt vaak voor, en een duidelijke regel is de makkelijkste verdediging."
         }
-      }
+      },
+      "intro": "Dit zijn de zeven dingen die je gegevens bij VIZA vandaag beschermen. Waar iets nog niet is geregeld, zeggen we dat.",
+      "eyebrow": "Zeven maatregelen",
+      "title": "Zo beschermen we<br></br>je <em>gegevens.</em>"
     },
     "vdp": {
       "tag": "▲ Melden van kwetsbaarheden · open voor alle onderzoekers",
       "title": "Iets gevonden?<br></br><em>Dat horen we graag.</em>",
       "p1": "De veiligheid van onze gebruikers en partners gaat boven alles. Denk je een echte kwetsbaarheid in VIZA-diensten te hebben gevonden, vertel het ons dan rechtstreeks. We werken respectvol en snel met je samen aan een oplossing.",
-      "p2": "Mail je bevindingen naar <strong>hongyu_chen@u.nus.edu</strong>. We bevestigen de ontvangst binnen één werkdag, ook als het een bekende kwestie blijkt of buiten het bereik valt.",
       "meta": {
+        "lang": {
+          "k": "Talen"
+        },
         "ack": {
-          "k": "Bevestigd binnen",
-          "v": "'<' 24 uur"
+          "k": "Contact"
         },
         "triage": {
-          "k": "Beoordeeld binnen",
-          "v": "3 werkdagen"
-        },
-        "lang": {
-          "k": "Talen",
-          "v": "EN · ID · AR"
+          "k": "Antwoord",
+          "v": "Per e-mail"
         },
         "pgp": {
-          "k": "PGP-sleutel",
-          "v": "0xVIZA · 2026"
+          "k": "Bugbounty",
+          "v": "Nog geen"
         }
       },
-      "ctaEmail": "Mail hongyu_chen@u.nus.edu",
       "ctaScope": "Lees het bereik",
       "terminal": {
-        "title": "conceptmelding · hongyu_chen@u.nus.edu",
         "l1": "# melding van kwetsbaarheid",
         "typeKey": "type:",
         "typeVal": "authenticatie-omzeiling",
@@ -1026,9 +634,11 @@
         "impactKey": "impact:",
         "impactVal": "accountovername",
         "pocKey": "poc:",
-        "l7": "# ↳ versleuteld naar 0xVIZA",
-        "send": "verstuur"
-      }
+        "send": "verstuur",
+        "l7": "# ↳ verzonden via TLS"
+      },
+      "p2": "Mail je bevindingen naar <strong>support@viza.it.com</strong>. We lezen elke melding, ook meldingen die al bekend of buiten het bereik blijken te zijn.",
+      "ctaEmail": "Mail support@viza.it.com"
     },
     "report": {
       "eyebrow": "Een kwetsbaarheid melden",
@@ -1065,10 +675,10 @@
         "pill": "Binnen bereik",
         "heading": "Meldingen die we actief beoordelen",
         "items": {
-          "web": "VIZA-webapplicaties en API's op <code>*.viza.com</code>, inclusief het aanvragersportaal, de consultantconsole en partnerendpoints.",
           "infra": "Infrastructuur en diensten van VIZA: authenticatie, documentpijplijn, planning.",
-          "mobile": "Mobiele apps (iOS, Android) die onder het VIZA-ontwikkelaarsaccount zijn gepubliceerd.",
-          "marketing": "Openbare marketing- en contentsites onder domeinen die VIZA beheert."
+          "marketing": "Openbare marketing- en contentsites onder domeinen die VIZA beheert.",
+          "web": "VIZA-webapplicaties en API's op <code>viza.it.com</code> en <code>app.viza.it.com</code>, inclusief het aanvragersportaal en de beheerconsole.",
+          "mobile": "De VIZA-backend en de browserautomatisering die officiële formulieren voor aanvragers invult."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "We beoordelen elke geldige melding en reageren binnen één werkdag, ongeacht de ernst.",
           "2": "We communiceren respectvol: geen defensieve taal, geen “werkt zoals bedoeld”-gebaren.",
           "3": "We nemen passende herstelmaatregelen waar dat nodig is en laten je weten wanneer de oplossing is uitgerold.",
-          "4": "We noemen je (met toestemming) in onze beveiligingschangelog zodra het probleem is opgelost."
+          "4": "We noemen je (met toestemming) zodra het probleem is opgelost."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Updates van het programma",
-          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact op via hongyu_chen@u.nus.edu <em>voordat</em> je verdergaat.",
-          "meta": "laatst herzien · mei 2026"
+          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact met ons op via support@viza.it.com <em>voordat</em> je verdergaat.",
+          "meta": "laatst herzien · december 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "We horen liever twee keer over een kleine bevinding dan één keer een grote te missen. Meldingen gaan rechtstreeks naar een echt mens in het beveiligingsteam, zonder ticketportaal en zonder triagerobot.",
       "lead": "Rechtstreeks naar beveiliging",
       "small": "Mediane reactietijd: onder 24 uur, elke dag van de week."
-    },
-    "footer": {
-      "tagline": "VIZA helpt je visa plannen, aanvragen en volgen, overal ter wereld.",
-      "company": "Bedrijf",
-      "careers": "Vacatures",
-      "contact": "Contact",
-      "security": "Beveiliging",
-      "privacy": "Privacy",
-      "terms": "Voorwaarden",
-      "products": "Producten",
-      "prodVisaReq": "Visumvereisten",
-      "prodSchengen": "Schengen-afsprakencheck",
-      "prodPhoto": "Visumfoto-maker",
-      "prodHelpline": "VIZA-noodlijn",
-      "prodStudent": "Studentenvisum",
-      "offices": "Kantoren",
-      "officeSg": "Singapore, hoofdkantoor",
-      "officeSf": "Sjanghai",
-      "copyright": "© VIZA, alle rechten voorbehouden"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA home",
-      "tagline": "Visumaanvragen voorbereid door de AI van VIZA en gecontroleerd door onze consultants. Gratis te gebruiken.",
       "explore": "Ontdekken",
       "follow": "Volg ons",
       "followOn": "Volg VIZA op {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Voorwaarden",
       "kelin": "Een initiatief van Kelin Studio",
       "refunds": "Terugbetalingen",
-      "business": "Bedrijfsinformatie"
+      "business": "Bedrijfsinformatie",
+      "tagline": "Visumaanvragen voorbereid met de AI van VIZA en onze consultants. In bèta en voorlopig gratis."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Bericht versturen",
       "sending": "Versturen",
       "success": "Bedankt, je bericht is binnen. We antwoorden per e-mail.",
-      "error": "We konden je bericht niet versturen. Probeer het opnieuw of mail naar hongyu_chen@u.nus.edu.",
-      "consent": "Door te versturen ga je akkoord met ons <privacy>Privacybeleid</privacy> en onze <terms>Voorwaarden</terms>."
+      "consent": "Door te versturen ga je akkoord met ons <privacy>Privacybeleid</privacy> en onze <terms>Voorwaarden</terms>.",
+      "error": "We konden je bericht niet verzenden. Probeer het opnieuw of mail naar support@viza.it.com."
     },
     "gallery": {
       "title": "Bestemmingen",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Prijzen",
-      "lede": "Twee manieren om aan te vragen, beide gratis.",
       "cta": "Neem contact op",
       "criteria": "Vergelijk",
       "guided": "Begeleid",
@@ -1933,7 +1523,8 @@
           "guided": "Eenvoudige aanvragen",
           "full": "Ingewikkelde zaken of een eerdere afwijzing"
         }
-      }
+      },
+      "lede": "Twee manieren om aan te vragen, allebei gratis tijdens de bèta."
     },
     "why": {
       "title": "Waarom VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Rekent VIZA geld voor de dienst?",
-          "a": "Nee. De hulp van VIZA is gratis. Rekent een bestemming overheidskosten voor het visum, dan betaal je die rechtstreeks aan die overheid."
+          "a": "Nee. VIZA is in bèta en voorlopig gratis. Als een bestemming overheidskosten voor een visum rekent, betaal je die rechtstreeks aan die overheid."
         },
         "visas": {
           "q": "Bij welke visa kan VIZA helpen?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Wat is het verschil tussen Begeleid en Volledige service?",
-          "a": "Bij Begeleid loodst de AI van VIZA je door het formulier en de checklist en houd jij de controle over elk antwoord. Bij Volledige service bereidt een consultant de antwoorden met je voor en controleert je documenten. Beide zijn gratis."
+          "a": "Bij Begeleid loodst de AI van VIZA je door het formulier en de checklist, en houd jij de controle over elk antwoord. Bij Volledige service bereidt een consultant de antwoorden samen met je voor en worden je documenten gecontroleerd. Beide zijn gratis tijdens de bèta."
         },
         "language": {
           "q": "Welke talen ondersteunen jullie?",
-          "a": "Engels en Chinees, via WhatsApp, WeChat, telefoon en e-mail."
+          "a": "Ons team antwoordt in het Engels en Chinees, via WhatsApp, WeChat, telefoon en e-mail. De website is beschikbaar in 60 talen."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Over VIZA",
     "intro": {
       "title": "Wat VIZA is",
-      "text": "VIZA bereidt visumaanvragen voor, controleert ze en dient ze in voor mensen die in Singapore wonen. Onze AI doet het papierwerk en onze consultants controleren elk formulier. De dienst is gratis."
+      "text": "VIZA helpt mensen die in Singapore wonen om visumaanvragen voor te bereiden, te controleren en in te dienen, met AI en een klein team van consultants. VIZA is in bèta en voorlopig gratis."
     },
     "facts": {
       "destinations": "Bestemmingen",
       "guides": "Visumgidsen",
       "arrival": "Gidsen voor aankomstkaarten",
-      "free": "Gratis",
-      "freeLabel": "VIZA-dienst"
+      "freeLabel": "VIZA-dienst",
+      "free": "Gratis in bèta"
     },
     "tiersTitle": "Begeleid of Volledige service",
-    "tiersLede": "Kies hoeveel hulp je wilt. Beide zijn gratis.",
     "free": {
       "title": "Gratis dienst",
-      "text": "VIZA rekent niets voor de hulp. Heeft een bestemming overheidskosten voor het visum, dan laat VIZA die vooraf zien en betaal je ze rechtstreeks aan de uitgevende instantie. Er zijn geen betaalde upgrades."
+      "text": "VIZA is in bèta en voorlopig gratis. Wij rekenen niets voor onze hulp en er zijn geen betaalde upgrades. Als een bestemming overheidskosten voor een visum heeft, laat VIZA die zien voordat je begint en betaal je ze rechtstreeks aan de uitgevende instantie."
     },
     "company": {
       "title": "Bedrijfsgegevens",
@@ -2033,7 +1623,8 @@
       "phone": "Telefoon en WhatsApp",
       "languages": "Talen",
       "languagesValue": "Engels en Chinees"
-    }
+    },
+    "tiersLede": "Kies hoeveel hulp je wilt. Beide zijn gratis tijdens de bèta."
   },
   "contactPage": {
     "h1": "Contact",

@@ -6,7 +6,7 @@
 
 ## Applicability
 
-- VIZA is established in Singapore and offers visa services to EU/EEA
+- VIZA is operated by Kelin Studio Pte. Ltd., established in Singapore and offers visa services to EU/EEA
   residents (Schengen C short-stay through France-Visas, Italy-VFS-CN,
   ultimately on behalf of any Schengen state). GDPR Art. 3(2)(a)
   applies (offering services to data subjects in the Union).
