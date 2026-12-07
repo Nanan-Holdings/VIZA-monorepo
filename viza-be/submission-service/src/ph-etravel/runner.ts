@@ -956,15 +956,21 @@ async function fillReactTelInput(
   log(`ph_etravel_phone_widget react-tel-input flag_before="${await flagClass()}"`);
 
   if (!(await flagClass()).split(/\s+/).includes(iso)) {
-    await container.locator(".selected-flag").first().click({ timeout: 10_000 }).catch(() => undefined);
+    // The floating "Mobile Number" label overlaps the flag button, so a mouse
+    // click lands on the label. Dispatch the click on the flag element itself
+    // (React handles it through event delegation).
+    await container.locator(".selected-flag").first().dispatchEvent("click").catch(() => undefined);
+    const listOpened = await container.locator(".country-list").first()
+      .waitFor({ state: "attached", timeout: 5_000 }).then(() => true).catch(() => false);
     const item = container.locator(`.country-list li.country[data-country-code="${iso}"]`).first();
-    const listed = await item.waitFor({ state: "attached", timeout: 5_000 }).then(() => true).catch(() => false);
+    const listed = listOpened &&
+      await item.waitFor({ state: "attached", timeout: 3_000 }).then(() => true).catch(() => false);
     if (listed) {
       await item.scrollIntoViewIfNeeded({ timeout: 3_000 }).catch(() => undefined);
-      await item.click({ timeout: 5_000, force: true }).catch(() => undefined);
+      await item.dispatchEvent("click").catch(() => undefined);
       await page.waitForTimeout(500);
     }
-    log(`ph_etravel_phone_widget list_item=${listed} flag_after="${await flagClass()}"`);
+    log(`ph_etravel_phone_widget list_opened=${listOpened} list_item=${listed} flag_after="${await flagClass()}"`);
   }
   if (!(await flagClass()).split(/\s+/).includes(iso)) return false;
 
