@@ -40,3 +40,19 @@ npm run lint
 
 Smoke the route with a local dev server at
 `http://127.0.0.1:3000/api/public/catalogue`.
+
+## Public MCP server (`mcp/route.ts`)
+
+- Stateless MCP over Streamable HTTP (JSON responses, no sessions). Short public
+  address `https://viza.it.com/mcp` (rewrite in the marketing site's `next.config.ts`).
+- Code in `lib/public-mcp/`: `catalogue.ts` (product codes and names), `data.ts`
+  (the only Supabase reads), `tools.ts`, `server.ts` (JSON-RPC), `access.ts` (API keys).
+- `data.ts` may read only reference tables: `visa_form_fields`, `visa_entry_rules`,
+  `visa_documents`, `visa_chunks`, `portal_health`, `status_incidents`. Never an
+  application, profile, document, payment, session or user table.
+- Every tool is read-only. Free tools work without a key. `get_form_schema` and
+  `get_portal_incidents` need a VIZA Data Pro key: SHA-256 hashes in `VIZA_API_KEYS`
+  on viza-internal, made with `node scripts/public-mcp-key.mjs <id> "<name>"`.
+- Unreviewed entry rules (`outcome = unknown` or not `reviewed`) are returned as
+  `not_reviewed`, never as an answer.
+- Tests: `npx vitest run lib/public-mcp/server.test.ts`.
