@@ -936,7 +936,56 @@ export function isPhEtravelMobileValueCommitted(digits: string, countryCode: str
   return countryCode ? digits === `${countryCode}${nationalNumber}` : digits.endsWith(nationalNumber);
 }
 
-async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobileNumber: string): Promise<boolean> {
+/**
+ * eGov profile phone widget (react-phone-input-2, starts on PH): open the flag
+ * dropdown, pick the region by ISO code, confirm the flag changed, then type
+ * the full international number with the keyboard so the widget formats it.
+ */
+async function fillReactTelInput(
+  page: Page,
+  region: string,
+  fullInternationalNumber: string,
+  expectedDigits: string,
+  log: (line: string) => void,
+): Promise<boolean> {
+  const container = page.locator(".react-tel-input").first();
+  if (!await container.isVisible({ timeout: 1_000 }).catch(() => false)) return false;
+  const iso = region.toLowerCase();
+  const flagClass = async () =>
+    (await container.locator(".selected-flag .flag").first().getAttribute("class").catch(() => null)) ?? "";
+  log(`ph_etravel_phone_widget react-tel-input flag_before="${await flagClass()}"`);
+
+  if (!(await flagClass()).split(/\s+/).includes(iso)) {
+    await container.locator(".selected-flag").first().click({ timeout: 10_000 }).catch(() => undefined);
+    const item = container.locator(`.country-list li.country[data-country-code="${iso}"]`).first();
+    const listed = await item.waitFor({ state: "attached", timeout: 5_000 }).then(() => true).catch(() => false);
+    if (listed) {
+      await item.scrollIntoViewIfNeeded({ timeout: 3_000 }).catch(() => undefined);
+      await item.click({ timeout: 5_000, force: true }).catch(() => undefined);
+      await page.waitForTimeout(500);
+    }
+    log(`ph_etravel_phone_widget list_item=${listed} flag_after="${await flagClass()}"`);
+  }
+  if (!(await flagClass()).split(/\s+/).includes(iso)) return false;
+
+  const input = container.locator("input[type='tel'], input.form-control").first();
+  await input.click({ timeout: 5_000 }).catch(() => undefined);
+  await page.keyboard.press("ControlOrMeta+A").catch(() => undefined);
+  await page.keyboard.press("Backspace").catch(() => undefined);
+  await page.keyboard.type(fullInternationalNumber, { delay: 40 }).catch(() => undefined);
+  await page.waitForTimeout(500);
+  const digits = (await input.inputValue().catch(() => "")).replace(/[^\d]/g, "");
+  const flagOk = (await flagClass()).split(/\s+/).includes(iso);
+  log(`ph_etravel_phone_widget typed_digits_ok=${digits === expectedDigits} flag_ok=${flagOk}`);
+  return digits === expectedDigits && flagOk;
+}
+
+async function fillMobileNumberField(
+  page: Page,
+  mobileCountryCode: string,
+  mobileNumber: string,
+  log: (line: string) => void = () => undefined,
+): Promise<boolean> {
   const normalized = mobileNumber.replace(/[^\d]/g, "");
   const countryCode = mobileCountryCode.replace(/[^\d]/g, "");
   const fullInternationalNumber = `${countryCode ? `+${countryCode}` : ""}${normalized}`;
@@ -947,36 +996,20 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
   // "+65…" number is typed, which saves +63 65…. Pick the dial code first,
   // then type the national number.
   let countrySelected = !countryCode;
-  // The eGov profile form uses a flag button backed by a native country
-  // <select> (react-phone-number-input). Choose the region there first.
   const region = phEtravelDialCodeRegion(countryCode);
-  const countrySelect = page.locator(
-    "select.PhoneInputCountrySelect, .PhoneInputCountry select, select[name$='Country' i]",
-  ).first();
+  if (countryCode && region && await page.locator(".react-tel-input").count().catch(() => 0)) {
+    // The eGov profile form's widget. Never fall back to typing into a PH
+    // widget: that saves +63 followed by the foreign number.
+    return fillReactTelInput(page, region, fullInternationalNumber, `${countryCode}${normalized}`, log);
+  }
+  // react-phone-number-input layouts keep a native country <select>.
+  const countrySelect = page.locator("select.PhoneInputCountrySelect, .PhoneInputCountry select").first();
   if (countryCode && region && await countrySelect.count().catch(() => 0)) {
     countrySelected = await countrySelect
       .selectOption(region, { force: true, timeout: 5_000 })
       .then((values) => values.includes(region))
       .catch(() => false);
     await page.waitForTimeout(500);
-  }
-  if (countryCode && !countrySelected) {
-    const flag = page.locator(".react-tel-input .selected-flag").first();
-    if (await flag.isVisible({ timeout: 1_000 }).catch(() => false)) {
-      await flag.click({ timeout: 10_000, force: true });
-      await page.waitForTimeout(500);
-      // react-phone-input-2 renders data-dial-code="1" on every list item, so
-      // pick by the ISO code it also renders (data-country-code="sg").
-      countrySelected = await clickFirstAvailable(page, [
-        ...(region
-          ? [page.locator(`.react-tel-input .country-list .country[data-country-code="${region.toLowerCase()}"]`)]
-          : []),
-        page.locator(".react-tel-input .country-list .country").filter({
-          has: page.locator(".dial-code", { hasText: new RegExp(`^\\s*\\+${countryCode}\\s*$`) }),
-        }),
-      ]);
-      await page.waitForTimeout(500);
-    }
   }
 
   const telInputs = page.locator("input[type='tel']");
@@ -993,14 +1026,6 @@ async function fillMobileNumberField(page: Page, mobileCountryCode: string, mobi
       await page.waitForTimeout(500);
       const digits = (await telInput.inputValue().catch(() => "")).replace(/[^\d]/g, "");
       if (isPhEtravelMobileValueCommitted(digits, countryCode, normalized)) return true;
-      // Some layouts show only the national number in the input; then the
-      // selected flag's title ("Singapore: + 65") is the prefix evidence.
-      const flagTitle = await page.locator(".react-tel-input .selected-flag").first()
-        .getAttribute("title").catch(() => null) ?? "";
-      if (
-        countrySelected && digits === normalized &&
-        flagTitle.replace(/[^\d]/g, "") === countryCode
-      ) return true;
     }
     // A visible phone input that keeps the wrong prefix must not fall through
     // to the looser fallbacks below.
@@ -1887,7 +1912,12 @@ async function completeEgovPersonalInformationOnboarding(
     firstName: await fillVisibleTextField(page, "First Name", name.firstName),
     lastName: await fillVisibleTextField(page, "Last Name", name.lastName || name.firstName),
     birthDate: await fillVisibleTextField(page, "Birth Date", formatUsDate(payload.dateOfBirth)),
-    mobile: await fillMobileNumberField(page, payload.mobileCountryCode, payload.mobileNumber),
+    mobile: await fillMobileNumberField(
+      page,
+      payload.mobileCountryCode,
+      payload.mobileNumber,
+      (line) => logs.push(line),
+    ),
     passportNumber: await fillVisibleTextField(page, "Passport Number", payload.passportNumber),
     passportIssueDate: await fillVisibleTextField(page, "Passport Issued Date", formatUsDate(payload.passportIssueDate)),
   };
