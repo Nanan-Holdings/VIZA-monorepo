@@ -68,6 +68,7 @@ export async function POST(
     answers: Object.fromEntries(Object.entries(answerRows).map(([key, item]) => [key, item.value])),
     visaType: owned.application.visa_type,
     timeZone: formAssistantTimeZone(owned.application.country, owned.application.visa_type),
+    submittedAt: owned.application.submitted_at,
   });
   if (currentCheck.errors.length > 0) {
     return Response.json({ error: "Answers changed and must be checked again." }, { status: 409 });

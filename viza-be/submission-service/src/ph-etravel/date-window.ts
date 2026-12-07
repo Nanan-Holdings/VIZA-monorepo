@@ -92,3 +92,19 @@ export function evaluatePhEtravelSubmissionWindow(
     daysUntilOpen: 0,
   };
 }
+
+/**
+ * Days after arrival during which a past-arrival run may still repair a
+ * card that was already submitted. Such a run never creates a declaration.
+ */
+export const PH_ETRAVEL_REPAIR_GRACE_DAYS = 30;
+
+export function isWithinPhEtravelRepairGrace(
+  arrivalDate: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const arrival = parseIsoDateOnly(arrivalDate);
+  if (!arrival) return false;
+  const today = dateOnlyUtc(now);
+  return today > arrival && today <= addDays(arrival, PH_ETRAVEL_REPAIR_GRACE_DAYS);
+}

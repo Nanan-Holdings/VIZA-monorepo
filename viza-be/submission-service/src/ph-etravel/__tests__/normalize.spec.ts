@@ -304,7 +304,7 @@ test("normalizePhEtravelPortalPayload schedules SEA only from voyage arrival dat
   );
 });
 
-test("normalizePhEtravelPortalPayload rejects past SEA voyage arrival date", () => {
+test("normalizePhEtravelPortalPayload rejects SEA voyage arrival past the repair grace", () => {
   assert.throws(
     () => normalizePhEtravelPortalPayload(basePayload({
       trip: {
@@ -327,7 +327,7 @@ test("normalizePhEtravelPortalPayload rejects past SEA voyage arrival date", () 
         airport_of_origin: "",
         origin_port: "Singapore Cruise Centre",
       },
-    }), { now: new Date("2026-06-12T08:00:00+08:00") }),
+    }), { now: new Date("2026-07-20T08:00:00+08:00") }),
     (error: unknown) => {
       assert.ok(error instanceof PhEtravelPortalValidationError);
       assert.deepEqual(error.missingFields, ["voyage_arrival_date"]);
@@ -753,4 +753,19 @@ test("normalizePhEtravelPortalPayload derives mobile code and number from person
 
   assert.equal(payload.mobileCountryCode, "+86");
   assert.equal(payload.mobileNumber, "13800138000");
+});
+
+test("normalizePhEtravelPortalPayload marks a past AIR arrival within the repair grace as repair-only", () => {
+  const normalized = normalizePhEtravelPortalPayload(basePayload(), {
+    now: new Date("2026-06-15T08:00:00+08:00"),
+  });
+  assert.equal(normalized.repairOnly, true);
+  assert.equal(normalized.arrivalDate, "2026-06-13");
+});
+
+test("normalizePhEtravelPortalPayload leaves an open-window arrival as a normal run", () => {
+  const normalized = normalizePhEtravelPortalPayload(basePayload(), {
+    now: new Date("2026-06-12T08:00:00+08:00"),
+  });
+  assert.equal(normalized.repairOnly, undefined);
 });

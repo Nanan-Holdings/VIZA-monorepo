@@ -125,6 +125,22 @@ export function evaluatePhEtravelSubmissionWindow(
   };
 }
 
+/**
+ * Days after arrival during which an already-submitted arrival card may still
+ * be repaired. Matches PH_ETRAVEL_REPAIR_GRACE_DAYS in submission-service.
+ */
+export const PH_ETRAVEL_REPAIR_GRACE_DAYS = 30;
+
+export function isWithinPhEtravelRepairGrace(
+  flightArrivalDate: string | null | undefined,
+  now = new Date(),
+): boolean {
+  const arrivalDay = parseIsoDateOnly(flightArrivalDate);
+  if (arrivalDay === null) return false;
+  const today = todayDayNumber(now);
+  return today > arrivalDay && today <= arrivalDay + PH_ETRAVEL_REPAIR_GRACE_DAYS;
+}
+
 export function validatePhEtravelFlightDates(
   flightDepartureDate: string | null | undefined,
   flightArrivalDate: string | null | undefined,

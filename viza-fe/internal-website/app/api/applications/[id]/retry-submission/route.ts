@@ -94,6 +94,7 @@ type ApplicationForRetry = {
   accommodation_address: string | null;
   submission_result: Record<string, unknown> | null;
   submission_result_status: string | null;
+  submitted_at: string | null;
 };
 
 type ProfileForRetry = {
@@ -1739,7 +1740,7 @@ export async function POST(
   const admin = createAdminClient();
   const { data: application, error: applicationError } = await admin
     .from("applications")
-    .select("id, applicant_id, country, visa_type, arrival_date, departure_date, purpose, accommodation_name, accommodation_address, submission_result, submission_result_status")
+    .select("id, applicant_id, country, visa_type, arrival_date, departure_date, purpose, accommodation_name, accommodation_address, submission_result, submission_result_status, submitted_at")
     .eq("id", applicationId)
     .maybeSingle();
 

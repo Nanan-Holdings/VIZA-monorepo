@@ -12,6 +12,7 @@ import {
   isCanadaTrvApplication,
 } from "@/lib/canada-trv-completion";
 import { isDateFieldValueComplete } from "@/lib/date-field-validation";
+import { isWithinPhEtravelRepairGrace } from "@/features/ph-etravel/date-window";
 import { isDs160FieldVisibleForRuntime } from "@/lib/ds160-age-gate";
 import {
   FORMER_SPOUSE_COUNT_FIELD,
@@ -445,11 +446,25 @@ export function isPastUpcomingTravelDate(
   field: VisaFormFieldRow,
   value: string | null | undefined,
   now: Date = new Date(),
+  options: { allowPhEtravelRepair?: boolean } = {},
 ): boolean {
   const normalized = text(value);
-  return isUpcomingTravelDateField(field) &&
+  const past = isUpcomingTravelDateField(field) &&
     /^\d{4}-\d{2}-\d{2}$/.test(normalized) &&
     normalized < isoCalendarDate(now);
+  if (past && options.allowPhEtravelRepair && isWithinPhEtravelRepairGrace(normalized, now)) return false;
+  return past;
+}
+
+/**
+ * A PH arrival card that was already sent to eTravel may be retried after
+ * arrival to repair the submitted card (the worker never creates a new one).
+ */
+export function allowsPhEtravelPastArrivalRepair(input: {
+  visaType?: string | null;
+  submittedAt?: string | null;
+}): boolean {
+  return input.visaType?.trim().toUpperCase() === "PH_ETRAVEL_ARRIVAL_CARD" && Boolean(input.submittedAt);
 }
 
 export function isVisibleDynamicFieldRequired(
@@ -523,6 +538,7 @@ function isFieldComplete(
   now: Date = new Date(),
   valueKey = field.fieldName,
   repeatIndex = 0,
+  allowPhEtravelRepair = false,
 ): boolean {
   if (field.fieldType === "checkbox" && (field.required || ruleRequiresAcceptance(field))) {
     return isAcceptedCheckboxValue(values[valueKey]);
@@ -535,7 +551,7 @@ function isFieldComplete(
   if (sentinelState === "unsupported") return false;
   if (sentinelState === "allowed") return true;
   if (!isDateFieldValueComplete(field, value)) return false;
-  if (isPastUpcomingTravelDate(field, value, now)) return false;
+  if (isPastUpcomingTravelDate(field, value, now, { allowPhEtravelRepair })) return false;
   return isAllowedChoiceValue(field, value, values, repeatIndex);
 }
 
@@ -546,6 +562,7 @@ function missingForDynamicStep(
   answers: Record<string, string>,
   visaType?: string | null,
   now: Date = new Date(),
+  allowPhEtravelRepair = false,
 ) {
   const missing: MissingApplicationField[] = [];
   for (const field of step.fields) {
@@ -558,7 +575,7 @@ function missingForDynamicStep(
         const valueKey = instanceKey(field.fieldName, index);
         const instanceValues = getRepeatInstanceValues(field, index, answers, step.fields);
         if (!isVisibleDynamicFieldRequired(field, instanceValues, step.fields)) continue;
-        if (isFieldComplete(field, instanceValues, now, valueKey, index)) continue;
+        if (isFieldComplete(field, instanceValues, now, valueKey, index, allowPhEtravelRepair)) continue;
         missing.push({
           stepId,
           stepName,
@@ -571,7 +588,7 @@ function missingForDynamicStep(
       continue;
     }
     if (!isVisibleDynamicFieldRequired(field, answers, step.fields)) continue;
-    if (isFieldComplete(field, answers, now)) continue;
+    if (isFieldComplete(field, answers, now, field.fieldName, 0, allowPhEtravelRepair)) continue;
     missing.push({
       stepId,
       stepName,
@@ -752,13 +769,20 @@ function missingForDynamicStep(
 export function getMissingDynamicFormFields(
   dbSteps: WizardStep[],
   answers: Record<string, string>,
-  options: { country?: string | null; visaType?: string | null; now?: Date } = {},
+  options: {
+    country?: string | null;
+    visaType?: string | null;
+    now?: Date;
+    allowPhEtravelRepair?: boolean;
+  } = {},
 ): MissingApplicationField[] {
   const inferredVisaType = options.visaType ?? dbSteps
     .flatMap((step) => step.fields)
     .find((field) => field.visaType)?.visaType;
   const missing = dbSteps.flatMap((step, index) =>
-    missingForDynamicStep(step, index, step.stepName, answers, inferredVisaType, options.now),
+    missingForDynamicStep(
+      step, index, step.stepName, answers, inferredVisaType, options.now, options.allowPhEtravelRepair,
+    ),
   );
   if (isCanadaTrvApplication(options.country, options.visaType)) {
     missing.push(...getInvalidCanadaTrvFields(dbSteps, answers).map(({ stepIndex, field }) => ({
@@ -927,11 +951,14 @@ export function computeAllTabCompletion(input: ComputeAllTabCompletionInput): Ta
   const documentsLoaded = input.documentsLoaded ?? true;
   const documentStepComplete = !showDocumentStep || documentsComplete(input.documentCenterData);
   const completionAnswers = withDerivedTdacTransitAnswer(input.answers, input.visaType);
+  const allowPhEtravelRepair = allowsPhEtravelPastArrivalRepair(input);
 
   input.dbSteps.forEach((step, index) => {
     const stepId = dynamicStepIds[index] ?? index;
     const stepName = input.effectiveSteps.find((candidate) => candidate.id === stepId)?.name ?? step.stepName;
-    const missing = missingForDynamicStep(step, stepId, stepName, completionAnswers, input.visaType, input.now);
+    const missing = missingForDynamicStep(
+      step, stepId, stepName, completionAnswers, input.visaType, input.now, allowPhEtravelRepair,
+    );
     missingFields.push(...missing);
     if (missing.length === 0) completed.add(stepId);
   });

@@ -631,6 +631,27 @@ describe("validateApplicationAnswers", () => {
       }),
     ]);
     expect(result.progress).toEqual({ completed: 0, total: 1 });
+
+    // Already sent to eTravel: the retry repairs that card, so a recent past
+    // arrival is accepted; beyond the 30-day grace it is still blocked.
+    const repair = validateApplicationAnswers({
+      steps: philippinesSteps,
+      answers: { flight_arrival_date: "2026-08-21" },
+      visaType: "PH_ETRAVEL_ARRIVAL_CARD",
+      now: new Date("2026-08-23T00:00:00Z"),
+      submittedAt: "2026-08-20T10:00:00Z",
+    });
+    expect(repair.errors.filter((issue) => issue.code === "date_before_today")).toEqual([]);
+    expect(repair.missingFields).toEqual([]);
+
+    const beyondGrace = validateApplicationAnswers({
+      steps: philippinesSteps,
+      answers: { flight_arrival_date: "2026-08-21" },
+      visaType: "PH_ETRAVEL_ARRIVAL_CARD",
+      now: new Date("2026-09-30T00:00:00Z"),
+      submittedAt: "2026-08-20T10:00:00Z",
+    });
+    expect(beyondGrace.errors.some((issue) => issue.code === "date_before_today")).toBe(true);
   });
 
   it("requires the DS-160 passport expiration date to be strictly after issuance", () => {

@@ -1,6 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import {
   evaluatePhEtravelSubmissionWindow,
+  isWithinPhEtravelRepairGrace,
   validatePhEtravelFlightDates,
 } from "@/features/ph-etravel/date-window";
 
@@ -8,6 +9,7 @@ type ApplicationForSchedule = {
   visa_type: string | null;
   arrival_date: string | null;
   departure_date: string | null;
+  submitted_at?: string | null;
 };
 
 export type PhEtravelScheduleDecision =
@@ -96,6 +98,14 @@ export async function decidePhEtravelLiveSchedule(input: {
   const window = evaluatePhEtravelSubmissionWindow(submissionTravelDate, new Date(input.now));
   if (window.status === "invalid") {
     return { action: "reject", status: 422, code: `phetravel_invalid_${travelDateLabel}_date`, message: `Philippines eTravel ${travelDateLabel} date must use YYYY-MM-DD.` };
+  }
+  // An arrival card already sent to eTravel may still be repaired shortly after
+  // arrival; the worker then only fixes the submitted card and never creates one.
+  const repairsSubmittedArrivalCard = !isDepartureCard &&
+    Boolean(input.application.submitted_at) &&
+    isWithinPhEtravelRepairGrace(submissionTravelDate, new Date(input.now));
+  if (window.status === "past" && repairsSubmittedArrivalCard) {
+    return { action: "submit", arrivalDate: travelDates.arrivalDate, departureDate: travelDates.departureDate };
   }
   if (window.status === "past") {
     return { action: "reject", status: 422, code: `phetravel_${travelDateLabel}_date_past`, message: `Philippines eTravel ${travelDateLabel} date is already in the past. Please update the travel dates before submitting.` };
