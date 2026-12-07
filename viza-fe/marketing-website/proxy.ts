@@ -19,6 +19,9 @@ const PREFIXED = ENABLED_LOCALES.filter((l) => l !== DEFAULT_LOCALE);
  */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // /mcp is rewritten to the portal's MCP server (next.config.ts). MCP clients use plain HTTP
+  // libraries, so neither the scraper guard nor locale routing may touch it.
+  if (pathname === "/mcp") return NextResponse.next();
   // Scraping libraries, site downloaders and bulk crawlers get no pages (lib/bots/policy.ts).
   if (isBlockedAgent(request.headers.get("user-agent"))) {
     return new NextResponse("Automated copying of this site is not permitted.\n", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

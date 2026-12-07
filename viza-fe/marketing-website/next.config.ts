@@ -65,16 +65,30 @@ const nextConfig: NextConfig = {
   async redirects() {
     return REDIRECTS;
   },
+  // The public MCP server lives in the portal (it reads VIZA's reference data);
+  // viza.it.com/mcp is its short address for AI apps and directories.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/mcp", destination: "https://app.viza.it.com/api/public/mcp" },
+        { source: "/.well-known/mcp/server-card.json", destination: "/mcp-server-card.json" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },
+      // AI apps call the MCP server from other origins.
+      { source: "/mcp", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
       // Discovery links for agents on the home page (RFC 8288).
       {
         source: "/",
         headers: [
           {
             key: "Link",
-            value: '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"',
+            value: '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml", </mcp>; rel="mcp-server"',
           },
         ],
       },
