@@ -127,6 +127,20 @@ export function phEtravelSubmittedArrivalMatches(summaryText: string, arrivalDat
 }
 
 /**
+ * Close the View Travel Details window. Escape does not always close it, and
+ * it then blocks the dashboard, so reload the dashboard instead.
+ */
+async function closeSubmittedDeclarationView(page: Page): Promise<void> {
+  await page.keyboard.press("Escape").catch(() => undefined);
+  await page.waitForTimeout(500);
+  const stillOpen = await page.getByText(/^\s*view travel details\s*$/i).first().isVisible().catch(() => false);
+  if (!stillOpen) return;
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 }).catch(() => undefined);
+  await page.getByText(/new travel declaration/i).first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
+  await page.waitForTimeout(1_000);
+}
+
+/**
  * Open the already-submitted declaration for this trip and compare it with
  * the answers. Profile mismatches throw so the runner repairs the eGov
  * profile; otherwise open its QR route so the runner can read the reference.
@@ -158,7 +172,8 @@ async function readSubmittedPhEtravelDeclaration(
     !viewText.replace(/\s+/g, "").toUpperCase().includes(flight) ||
     (payload.travelType === "ARRIVAL" && phEtravelSubmittedArrivalMatches(viewText, payload.arrivalDate) === false)
   ) {
-    await page.keyboard.press("Escape").catch(() => undefined);
+    await closeSubmittedDeclarationView(page);
+    await options.onStep?.("submitted-declaration-other-trip");
     return null;
   }
   const mismatches = phEtravelSummaryMismatches(viewText, phEtravelSummaryExpectations(payload, officialLabels));
