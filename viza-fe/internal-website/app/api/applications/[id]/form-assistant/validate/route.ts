@@ -69,6 +69,7 @@ export async function POST(
       visaType: owned.application.visa_type,
       timeZone: formAssistantTimeZone(owned.application.country, owned.application.visa_type),
       locale,
+      submittedAt: owned.application.submitted_at,
     });
     const validationId = randomUUID();
     const response: FormAssistantValidationResponse = {

@@ -2956,6 +2956,7 @@ export default function ApplicationPage() {
       answers: dynamicAnswerSnapshot,
       visaType: resolvedVisaType,
       locale,
+      submittedAt: appState.submittedAt,
     });
     const errors = result.errors.filter((issue) => issue.code === "date_before_today");
     if (errors.length === 0) return null;
@@ -2966,7 +2967,7 @@ export default function ApplicationPage() {
       canReview: false,
       validationId: "automatic-past-travel-date-review",
     } satisfies FormAssistantValidationResponse;
-  }, [dbSteps, dynamicAnswerSnapshot, locale, resolvedVisaType, useDynamic]);
+  }, [appState.submittedAt, dbSteps, dynamicAnswerSnapshot, locale, resolvedVisaType, useDynamic]);
   const reviewValidation = useMemo<FormAssistantValidationResponse | null>(() => {
     if (!automaticPastDateValidation) return formAssistantValidation;
     if (!formAssistantValidation) return automaticPastDateValidation;

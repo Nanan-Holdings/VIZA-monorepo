@@ -92,4 +92,26 @@ describe("Philippines eTravel retry scheduling", () => {
       code: "phetravel_arrival_date_past",
     });
   });
+
+  test("lets an arrival card already sent to eTravel be repaired shortly after arrival", async () => {
+    const decision = await decidePhEtravelLiveSchedule({
+      admin: adminWithAnswers(seaRows("2026-07-04", "2026-07-05")) as never,
+      applicationId: "app_ph_sea",
+      application: { ...baseApplication, submitted_at: "2026-07-03T09:00:00Z" },
+      now: "2026-07-06T10:00:00+08:00",
+    });
+
+    expect(decision).toMatchObject({ action: "submit", arrivalDate: "2026-07-05" });
+  });
+
+  test("still rejects a sent arrival card once the repair grace has ended", async () => {
+    const decision = await decidePhEtravelLiveSchedule({
+      admin: adminWithAnswers(seaRows("2026-07-04", "2026-07-05")) as never,
+      applicationId: "app_ph_sea",
+      application: { ...baseApplication, submitted_at: "2026-07-03T09:00:00Z" },
+      now: "2026-08-10T10:00:00+08:00",
+    });
+
+    expect(decision).toMatchObject({ action: "reject", code: "phetravel_arrival_date_past" });
+  });
 });

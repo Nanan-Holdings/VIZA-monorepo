@@ -1,6 +1,6 @@
 import type { SubmissionPayload } from "../country-submissions/types";
 import { normalizePhEtravelCurrencyOwnerBranch } from "./attachment-owner-contract";
-import { evaluatePhEtravelSubmissionWindow } from "./date-window";
+import { evaluatePhEtravelSubmissionWindow, isWithinPhEtravelRepairGrace } from "./date-window";
 
 export const PH_ETRAVEL_OFFICIAL_PORTAL_URL = "https://etravel.gov.ph";
 
@@ -32,6 +32,11 @@ export interface PhEtravelPortalPayload {
   countryCode: "PH";
   visaType: "PH_ETRAVEL_ARRIVAL_CARD" | "PH_ETRAVEL_DEPARTURE_CARD";
   applicationId: string;
+  /**
+   * Arrival is already past (within the repair grace): the run may only
+   * repair a card that is already submitted and must never create one.
+   */
+  repairOnly?: boolean;
   fullName: string;
   firstName: string;
   middleName: string | null;
@@ -623,7 +628,9 @@ export function normalizePhEtravelPortalPayload(
   );
   const windowDate = isDeparture ? departureDate : arrivalDate;
   const window = evaluatePhEtravelSubmissionWindow(windowDate, options.now);
-  if (window.status !== "open") {
+  const repairOnly = !isDeparture && window.status === "past" &&
+    isWithinPhEtravelRepairGrace(windowDate, options.now);
+  if (window.status !== "open" && !repairOnly) {
     const reason = window.status === "scheduled"
       ? `Philippines eTravel may normally be submitted only within 72 hours before ${isDeparture ? "departure" : "arrival"}; earliest date is ${window.earliestSubmissionDate}.`
       : window.status === "past"
@@ -947,6 +954,7 @@ export function normalizePhEtravelPortalPayload(
     countryCode: "PH",
     visaType: payload.visaType as PhEtravelPortalPayload["visaType"],
     applicationId: payload.applicationId,
+    ...(repairOnly ? { repairOnly: true } : {}),
     ...mapped,
     hasHealthSymptoms,
     hasRecentTravelHistory30d,

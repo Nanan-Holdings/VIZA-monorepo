@@ -1907,6 +1907,16 @@ export async function fillPhEtravelOfficialDeclaration(
     if (submitted) return submitted;
   }
 
+  // A past-arrival run may only repair a submitted card; never open a draft
+  // or start a new declaration with a past date.
+  if (payload.repairOnly) {
+    throw new PhEtravelFormFillError(
+      "Arrival date has passed and no submitted eTravel card for this flight was found to repair; nothing was changed.",
+      "ph_etravel_repair_no_submitted_card",
+      portalText,
+    );
+  }
+
   if (/dashboard|etravel registration|travel declaration|my travel/i.test(portalText)) {
     const newestIncompleteDraft = await firstVisible([
       page.getByText(/^view\s*\/\s*manage$/i).first(),

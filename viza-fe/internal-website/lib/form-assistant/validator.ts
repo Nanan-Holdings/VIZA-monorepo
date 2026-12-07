@@ -1,7 +1,9 @@
 import { evaluateShowIf, getRepeatInstanceCount, getRepeatInstanceValues } from "@/lib/form-utils";
 import { resolveLocalizedFieldLabel } from "@/lib/bilingual-schema-contract";
 import { getDs160OfficialOptionSource, resolveDs160OfficialOptionValue } from "@/lib/ds160-official-options";
+import { isWithinPhEtravelRepairGrace } from "@/features/ph-etravel/date-window";
 import {
+  allowsPhEtravelPastArrivalRepair,
   getMissingDynamicFormFields,
   isPastUpcomingTravelDate,
   isVisibleDynamicFieldRequired,
@@ -370,6 +372,8 @@ export function validateApplicationAnswers(params: {
   now?: Date;
   timeZone?: string;
   locale?: string;
+  /** applications.submitted_at; lets a sent PH arrival card be repaired after arrival. */
+  submittedAt?: string | null;
 }): {
   errors: FormAssistantValidationIssue[];
   warnings: FormAssistantValidationIssue[];
@@ -377,13 +381,17 @@ export function validateApplicationAnswers(params: {
   missingFields: MissingApplicationField[];
 } {
   const { steps, visaType } = params;
+  const allowPhEtravelRepair = allowsPhEtravelPastArrivalRepair({ visaType, submittedAt: params.submittedAt });
   const { answers } = canonicalizeApplicationOptionAnswers(steps, params.answers);
   const isZh = params.locale?.toLowerCase().startsWith("zh") ?? false;
   const message = (en: string, zh: string) => isZh ? zh : en;
   const fieldByName = new Map(steps.flatMap((step) => step.fields).map((field) => [field.fieldName, field]));
   const labelForField = (field: WizardStep["fields"][number]) =>
     resolveLocalizedFieldLabel(field, isZh ? "zh" : "en");
-  const missingFields = getMissingDynamicFormFields(steps, answers, { now: params.now }).map((missing) => {
+  const missingFields = getMissingDynamicFormFields(steps, answers, {
+    now: params.now,
+    allowPhEtravelRepair,
+  }).map((missing) => {
     const field = fieldByName.get(missing.fieldName.replace(/__\d+$/, ""));
     const instance = missing.fieldName.match(/__(\d+)$/)?.[1];
     return field ? { ...missing, label: `${labelForField(field)}${instance ? ` #${instance}` : ""}` } : missing;
@@ -447,7 +455,7 @@ export function validateApplicationAnswers(params: {
         }];
       }
     }
-    if (field && isPastUpcomingTravelDate(field, answers[missing.fieldName], params.now)) {
+    if (field && isPastUpcomingTravelDate(field, answers[missing.fieldName], params.now, { allowPhEtravelRepair })) {
       return [{
         code: "date_before_today",
         fieldNames: [missing.fieldName],
@@ -635,7 +643,11 @@ export function validateApplicationAnswers(params: {
 
         if (parsedDate) {
           const today = startOfDayInTimeZone(params.now ?? new Date(), params.timeZone ?? "UTC");
-          if ((rules.min_date === "today" || rules.not_before_today === true) && parsedDate < today) {
+          if (
+            (rules.min_date === "today" || rules.not_before_today === true) &&
+            parsedDate < today &&
+            !(allowPhEtravelRepair && isWithinPhEtravelRepairGrace(value, params.now))
+          ) {
             errors.push({
               code: "date_before_today",
               fieldNames: [answerKey],
