@@ -405,6 +405,11 @@
       "drizzle": "viza-be/agent-backend/drizzle/0244_official_handoff_sgac_provider.sql",
       "supabase": "viza-fe/internal-website/supabase/migrations/20261205120000_official_handoff_sgac_provider.sql",
       "sha256": "a5eda7029ff6282605df625f7068c5041c4c5ab1eb65ec8fd41f000c7492cb32"
+    },
+    {
+      "drizzle": "viza-be/agent-backend/drizzle/0245_document_retention_90_days.sql",
+      "supabase": "viza-fe/internal-website/supabase/migrations/20261207120000_document_retention_90_days.sql",
+      "sha256": "95d430ebb99b5d44a144b7894fa2b8abdaf182f02be0deafb6ce429d4a85e997"
     }
   ],
   "no_mirror": [

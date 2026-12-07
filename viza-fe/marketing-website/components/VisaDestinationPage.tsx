@@ -12,7 +12,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, Calendar, Check, Clock, Doc, Globe, I
 import { stagger } from "@/design-system/motion/delay";
 import VisaStructuredData from "@/components/VisaStructuredData";
 import { useCatalogue, type CatalogueCountry } from "@/components/CatalogueProvider";
-import { isPublished, type CountryMeta } from "@/lib/countries";
+import { destinationStatus, isPublished, type CountryMeta } from "@/lib/countries";
 import { displayGovernmentFeeSgd, governmentFeeSgd } from "@/lib/pricing";
 import type { DestinationContent, IconName } from "@/lib/visa-content/types";
 import "./visa-dest.css";
@@ -113,6 +113,11 @@ export default function VisaDestinationPage({
   const { page } = content;
   const g = page.glance;
   const consultOnly = Boolean(country.consultOnly);
+  // A taken-down destination never renders this page (ComingSoon instead), so "soon" only guards the type.
+  const status = (() => {
+    const s = destinationStatus(country);
+    return s === "soon" ? "assisted" : s;
+  })();
   const applyHref = `/apply?country=${encodeURIComponent(country.slug)}`;
   const ctaHref = consultOnly ? "/contact" : applyHref;
   const ctaLabel = consultOnly ? d("consultCta") : t("priceCta");
@@ -193,7 +198,9 @@ export default function VisaDestinationPage({
                   </span>
                 </p>
                 <h2 className="ds-title dp-apply-title">{content.price.title}</h2>
+                <span className="dp-apply-pill">{t(`status.${status}`)}</span>
                 {content.price.saving ? <span className="dp-apply-pill">{content.price.saving}</span> : null}
+                <p className="ds-small dp-apply-sub">{t(`statusNote.${status}`)}</p>
                 <p className="ds-small dp-apply-sub">{content.price.sub}</p>
                 <dl className="dp-apply-rows">
                   <div>

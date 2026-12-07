@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import { visaHref } from "@/lib/countries";
 import { useCatalogue } from "@/components/CatalogueProvider";
-import { isPublished } from "@/lib/countries";
+import { destinationStatus, isPublished, type DestinationStatus } from "@/lib/countries";
 import VisaWorldMap from "@/components/VisaWorldMap";
 import Photo from "../ui/Photo";
 import { Check, ChevronDown, Globe, Grid, Info, MapIcon, Search, Sort } from "../ui/Icons";
@@ -70,11 +70,12 @@ export type GalleryCountry = {
   image: string;
   flagCode: string;
   launched: boolean;
+  status: DestinationStatus;
   tag: "fast" | "evisa";
 };
 
 /** One destination: photo with flag, name, and a single line of facts. */
-export function DestinationCard({ c, soon, free, compact }: { c: GalleryCountry; soon: string; free: string; compact?: boolean }) {
+export function DestinationCard({ c, soon, statusLabel, compact }: { c: GalleryCountry; soon: string; statusLabel: string | null; compact?: boolean }) {
   return (
     <Link href={visaHref(c.slug)} className={`ds-dest${compact ? " is-compact" : ""}`}>
       <div className="ds-dest-media">
@@ -82,12 +83,12 @@ export function DestinationCard({ c, soon, free, compact }: { c: GalleryCountry;
         <span className="ds-dest-flag" aria-hidden="true">
           <CircleFlag alt="" countryCode={c.flagCode} height={32} />
         </span>
-        {!c.launched && <span className="ds-dest-soon">{soon}</span>}
+        {c.status === "soon" && <span className="ds-dest-soon">{soon}</span>}
       </div>
       <div className="ds-dest-caption">
         <h3 className="ds-title">{c.name}</h3>
         <p className="ds-small">
-          {[c.type, c.valid, c.launched ? free : null].filter(Boolean).join(" · ")}
+          {[c.type, c.valid, statusLabel].filter(Boolean).join(" · ")}
         </p>
       </div>
     </Link>
@@ -190,6 +191,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
       image: c.image,
       flagCode: c.flagCode,
       launched: c.launched,
+      status: destinationStatus(c),
       tag: c.tag,
     }));
     if (sortKey === "name") return [...list].sort((a, b) => a.name.localeCompare(b.name));
@@ -202,7 +204,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
     (typeFilter === "all" || c.tag === typeFilter) && (!q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q));
   const visible = countries.filter(matches);
   const soon = t("common.comingSoon");
-  const free = t("visa.priceFree");
+  const statusOf = (c: GalleryCountry) => (c.status === "soon" ? null : t(`visa.status.${c.status}`));
   const collapsed = !asPage && !showAll && !q && typeFilter === "all" && countries.length > FIRST;
 
   return (
@@ -333,7 +335,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
             countries={countries.filter(matches)}
             renderCard={(slug) => {
               const c = countries.find((x) => x.slug === slug);
-              return c ? <DestinationCard c={c} soon={soon} free={free} compact /> : null;
+              return c ? <DestinationCard c={c} soon={soon} statusLabel={statusOf(c)} compact /> : null;
             }}
           />
         ) : (
@@ -341,7 +343,7 @@ export default function DestinationGallery({ asPage = false }: { asPage?: boolea
             <ul className={`ds-dest-grid${collapsed ? " is-collapsed" : ""}`}>
               {countries.map((c, i) => (
                 <li key={c.slug} hidden={!matches(c)} data-reveal="" style={stagger(i % 3)}>
-                  <DestinationCard c={c} soon={soon} free={free} />
+                  <DestinationCard c={c} soon={soon} statusLabel={statusOf(c)} />
                 </li>
               ))}
             </ul>

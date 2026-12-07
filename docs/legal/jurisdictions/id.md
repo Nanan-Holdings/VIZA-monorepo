@@ -17,7 +17,7 @@ being issued.
 |---|---|
 | Lawful basis + consent | Captured. |
 | Data Protection Officer | Required for "large-scale" processing or sensitive data; threshold criteria in implementing rules. |
-| Cross-border transfer | Permitted to jurisdictions with comparable protections or via binding agreements. Singapore + EU subprocessors qualify. |
+| Cross-border transfer | Permitted to jurisdictions with comparable protections or via binding agreements. Primary storage is in India (Supabase Mumbai); Singapore, EU and US subprocessors need the same review. |
 | Breach notification | 72 hours to the data subject + supervisory authority. |
 | Sensitive personal data | Includes biometrics (passport photo) and travel data; stricter consent. |
 

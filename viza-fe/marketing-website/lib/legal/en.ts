@@ -70,7 +70,7 @@ const terms: LegalDoc = {
       heading: "5. Fees",
       blocks: [
         ul(
-          "VIZA service fee: free, for Guided and Full-service. There are no paid upgrades and applications do not need a payment to VIZA.",
+          "VIZA service fee: none. VIZA is in beta and free for now, for Guided and Full-service. There are no paid upgrades and applications do not need a payment to VIZA.",
           "Government fee: set by the issuing authority. Where one applies, we show it before you start and you pay it directly to that authority. VIZA does not collect it or pay it for you.",
           "Other providers, such as appointment centres, couriers or translators, charge their own fees under their own terms.",
         ),
@@ -220,6 +220,15 @@ const privacy: LegalDoc = {
           "Hosting, storage and email providers that run our systems under written agreements.",
           "Others where the law, a court order or the defence of a legal claim requires it.",
         ),
+        p("These are the providers that run VIZA and may handle your data. The full list, with what each one does, is on our [business information](/business-information) page:"),
+        ul(
+          "Supabase: database and document storage, in Mumbai, India.",
+          "OpenAI: reads passport and document images to fill in your form.",
+          "Anthropic: AI that helps prepare and check applications.",
+          "Vercel, Render and Fly.io: host the website, the portal, the backend and the browser automation that fills official forms.",
+          "Browserbase, Bright Data and 2Captcha: run the browser sessions used on official sites.",
+          "Resend, Cloudflare, Sentry and PostHog: email, network security, error monitoring and website analytics.",
+        ),
       ],
     },
     {
@@ -227,7 +236,7 @@ const privacy: LegalDoc = {
       heading: "7. How long we keep it",
       blocks: [
         ul(
-          "Application documents, such as passport images, photos and bank statements: kept while your application is processed and for 30 days after the decision so you can download it. We never keep them longer than 90 days.",
+          "Application documents, such as passport images, photos and bank statements: kept while your application is processed, then deleted no later than 90 days after it is finished. Email us to have them deleted sooner.",
           "Account profile: kept while your account is open. When you close it, we delete it within 60 days unless the law requires longer.",
           "Marketing data: removed within 30 days of you unsubscribing.",
           "Security logs: kept for 12 months.",
@@ -239,7 +248,7 @@ const privacy: LegalDoc = {
       id: "overseas",
       heading: "8. Sending data overseas",
       blocks: [
-        p("Our systems run on infrastructure in Singapore, the United States and the European Union. When data leaves Singapore, we make sure it is protected to a standard comparable to the PDPA."),
+        p("Your application data and documents are stored in Mumbai, India (Supabase, AWS ap-south-1). Some of the providers in section 6 work from Singapore, the United States and Europe. When data leaves Singapore, we make sure it is protected to a standard comparable to the PDPA."),
         p("When you apply, the destination authority receives your application under its own national laws."),
       ],
     },
@@ -260,7 +269,7 @@ const privacy: LegalDoc = {
       id: "security",
       heading: "10. Security",
       blocks: [
-        p("Applicant data is encrypted in transit with TLS 1.3 and at rest with AES-256. Access inside VIZA is limited by role and every read is logged. More detail is on our [security page](/security), including how to report a vulnerability."),
+        p("Applicant data is encrypted in transit with TLS and at rest with AES-256 by our storage provider. Documents sit in private storage and open only through short-lived signed links. Access inside VIZA is limited by role. More detail is on our [security page](/security), including how to report a vulnerability."),
       ],
     },
     {
@@ -309,7 +318,7 @@ const refunds: LegalDoc = {
       id: "overview",
       heading: "1. Overview",
       blocks: [
-        p(`VIZA is operated by ${COMPANY.legalName}. Guided and Full-service are both free, and an application does not need a payment to VIZA.`),
+        p(`VIZA is operated by ${COMPANY.legalName}, and is in beta and free for now. Guided and Full-service are both free, and an application does not need a payment to VIZA.`),
       ],
     },
     {
@@ -357,7 +366,7 @@ const refunds: LegalDoc = {
 
 const businessInformation: LegalDoc = {
   title: "Business Information",
-  lede: "Who operates VIZA and how to reach us.",
+  lede: "Who runs VIZA, how it is funded, where your data is kept and who processes it.",
   sections: [
     {
       id: "company",
@@ -374,6 +383,48 @@ const businessInformation: LegalDoc = {
           ["Governing law", "Singapore"],
         ),
         p("Read our [terms](/legal/terms), [privacy policy](/legal/privacy) and [refunds policy](/refunds)."),
+      ],
+    },
+    {
+      id: "funding",
+      heading: "How VIZA is funded",
+      blocks: [
+        p("VIZA is in beta and free for now. Kelin Studio pays for it. VIZA does not charge applicants, does not take payments and does not sell data. Government visa fees are paid by you, directly on the official government site."),
+      ],
+    },
+    {
+      id: "data",
+      heading: "Your data",
+      blocks: [
+        facts(
+          ["Stored in", "Mumbai, India (Supabase, AWS ap-south-1)"],
+          ["Encryption", "TLS in transit, AES-256 at rest"],
+          ["Documents kept", "Deleted no later than 90 days after your application is finished"],
+          ["Delete sooner", `Email ${COMPANY.email} from the address on your account`],
+          ["Languages", "Website in 60 languages. Our team replies in English and Chinese"],
+        ),
+      ],
+    },
+    {
+      id: "processors",
+      heading: "Who processes your data",
+      blocks: [
+        facts(
+          ["Supabase", "Database and document storage. Mumbai, India"],
+          ["OpenAI", "Reads passport and document images to fill in your form. United States"],
+          ["Anthropic", "AI that helps prepare and check applications. United States"],
+          ["Vercel", "Hosts this website and the client portal. Singapore and Mumbai"],
+          ["Render", "Runs the VIZA backend. Singapore"],
+          ["Fly.io", "Runs the browser automation that fills official forms. Singapore, United States and Germany"],
+          ["Browserbase", "Browser sessions used on official sites. United States"],
+          ["Bright Data", "Network routing for those browser sessions. Global"],
+          ["2Captcha", "Solves image checks on some official sites. It sees the check image only"],
+          ["Resend", "Sends VIZA emails. United States"],
+          ["Cloudflare", "Email routing and network security. Global"],
+          ["Sentry", "Error monitoring. United States"],
+          ["PostHog", "Website analytics. United States"],
+        ),
+        p("The issuing authority receives your application under its own national laws when you apply."),
       ],
     },
   ],

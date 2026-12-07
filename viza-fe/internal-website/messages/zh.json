@@ -102,10 +102,10 @@
       },
       "steps": {
         "payment": {
-          "title": "完成服务费付款",
+          "title": "VIZA 不收费",
           "descriptions": {
-            "pending": "请完成服务费付款，以便 VIZA 开始准备申请。",
-            "completed": "服务费付款已确认，VIZA 已开始准备申请。"
+            "pending": "VIZA 不收取任何费用。官方费用（如有）由你直接支付给签发机关。",
+            "completed": "VIZA 已开始准备申请，不收取任何费用。"
           }
         },
         "consent": {
@@ -1292,7 +1292,7 @@
     "steps": {
       "payment": {
         "title": "付款",
-        "description": "确认 VIZA 服务费付款后，才会继续准备申请流程。"
+        "description": "VIZA 不收取任何费用。官方费用（如有）由你直接支付给签发机关。"
       },
       "consent": {
         "title": "授权与同意",
@@ -1327,7 +1327,7 @@
     },
     "actions": {
       "startApplication": "开始申请",
-      "pay": "支付服务费",
+      "pay": "查看费用说明",
       "giveConsent": "查看授权",
       "continueForm": "继续填写",
       "uploadDocuments": "上传材料",
@@ -1339,7 +1339,7 @@
     "details": {
       "applicationId": "申请 ID",
       "payment": "付款",
-      "agencyFee": "VIZA 服务费",
+      "agencyFee": "VIZA 费用",
       "governmentFee": "政府费用",
       "formAnswers": "已保存答案",
       "documents": "已收到材料",
@@ -1665,7 +1665,7 @@
       "scanTakePhoto": "拍照",
       "scanTakePhotoHint": "使用您的相机(手机)",
       "scanDropTitle": "将护照照片拖到这里",
-      "scanDropSubtitle": "或点击选择文件 — 文件会加密传输，不会被分享",
+      "scanDropSubtitle": "或点击选择文件",
       "scanFormatsLimit": "最大 10 MB",
       "scanReadingDocument": "正在读取文件",
       "scanExtractingDetails": "正在提取您的信息",
@@ -1686,7 +1686,7 @@
       "scanUploadedSuccess": "护照页已上传成功，并已保存到材料记录。",
       "scanRetry": "重新拍摄",
       "scanFallbackManual": "改为手动输入",
-      "scanPrivacyNote": "扫描件经加密传输,仅用于识别,提交后即删除。",
+      "scanPrivacyNote": "扫描件通过加密连接传输，由 OpenAI 读取以自动填写你的信息，并存储在印度孟买。申请办理完成后 90 天内删除，也可发邮件至 support@viza.it.com 要求提前删除。",
       "scanNoDraft": "无法启动草稿申请。请刷新页面后重试。",
       "scanWrongFormat": "请上传 JPG、PNG、WEBP 或 PDF 文件。",
       "scanTooLarge": "图片过大 — 请使用小于 8 MB 的图片。",
@@ -4248,7 +4248,7 @@
       },
       "billing": {
         "title": "回执与发票",
-        "description": "查看付款历史、回执、发票申请和退款状态。"
+        "description": "查看回执和发票记录。"
       },
       "helpCenter": {
         "title": "帮助中心",
@@ -4546,8 +4546,8 @@
         "meta": "护照、照片、材料上传"
       },
       "billing": {
-        "title": "付款与退款",
-        "meta": "支付失败、退款、发票"
+        "title": "费用与回执",
+        "meta": "官方费用、回执、发票"
       },
       "status": {
         "title": "订单与时效",
@@ -4628,7 +4628,7 @@
     "quickIssues": {
       "stuck": "流程卡住了",
       "change": "我需要修改内容",
-      "refund": "我有付款或退款问题",
+      "refund": "我有费用或付款问题",
       "deadline": "我担心时间来不及"
     }
   },
@@ -4942,7 +4942,7 @@
       },
       "officialFees": {
         "title": "费用清晰",
-        "body": "页面价格为 VIZA 服务费，不包含官方签证费和第三方费用。"
+        "body": "VIZA 目前免费，不向申请人收取任何费用。官方费用由你直接支付给签发机关。"
       }
     },
     "monthly": {
@@ -4991,7 +4991,7 @@
       "backToSubscription": "返回订阅方案",
       "regionDetailEyebrow": "次付申请大区",
       "regionCountSuffix": "项",
-      "feeNote": "所有价格均为每次申请的 VIZA 服务费，不包含官方签证费、签证中心费、生物信息采集费、快递费或加急费。",
+      "feeNote": "测试期间 VIZA 不向申请人收费。官方签证费、签证中心费、生物信息采集费、快递费和加急费由你直接向相应机构支付。",
       "countries": {
         "singapore": "新加坡",
         "malaysia": "马来西亚",
@@ -5954,7 +5954,7 @@
   "subscriptionPayment": {
     "back": "返回订阅方案",
     "title": "微信支付",
-    "description": "请使用微信扫码完成支付。VIZA 仅收取页面展示的人民币服务费，官方签证费和第三方费用会单独说明。",
+    "description": "测试期间 VIZA 不向申请人收费，这里无需付款。官方费用由你直接支付给签发机关。如有疑问请联系 support@viza.it.com。",
     "qrAlt": "微信支付二维码",
     "notice": "支付结果由微信支付异步通知写回 VIZA。请勿重复支付同一个二维码；如支付后状态未刷新，请稍等片刻。",
     "missingQr": "未找到可用的微信支付二维码，请返回订阅页重新发起。",

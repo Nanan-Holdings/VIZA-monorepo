@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Inawekwa na mamlaka",
     "priceService": "Huduma ya VIZA",
     "pillPaidToAuthority": "Hulipwa kwa mamlaka",
-    "priceTotalToViza": "Unalipa VIZA",
     "breadcrumbVisas": "Nchi za viza",
     "serviceDescription": "VIZA huwasaidia watu wanaoishi Singapore kuandaa, kukagua na kuwasilisha maombi ya {type} ya {country} kwa mwongozo wa AI na ukaguzi wa wataalamu.",
-    "offerDescription": "Ada ya huduma ya VIZA. Ada za viza za serikali ni tofauti na hulipwa moja kwa moja kwa mamlaka inayotoa viza.",
     "dest": {
       "tabGlance": "Kwa muhtasari",
       "tabPassports": "Pasipoti",
@@ -262,6 +260,18 @@
       "startBody": "Anza na pasipoti yako na tarehe za safari. Msaada wa VIZA ni bure nawe unalipa ada ya serikali moja kwa moja kwa mamlaka.",
       "startConsultBody": "Mwambie mshauri wa VIZA unapoishi, pasipoti yako na tarehe zako za safari. Msaada wa VIZA ni bure.",
       "consultCta": "Ongea na mshauri"
+    },
+    "priceTotalToViza": "Jumla inayotozwa na VIZA",
+    "offerDescription": "VIZA iko katika beta na ni bure kwa sasa. Ada za serikali za viza ni tofauti na hulipwa moja kwa moja kwa mamlaka inayotoa viza.",
+    "status": {
+      "live": "Uwasilishaji wa pamoja",
+      "assisted": "Kwa msaada wa timu",
+      "consult": "Ushauri tu"
+    },
+    "statusNote": {
+      "live": "VIZA hujaza fomu rasmi pamoja nawe. Unaiwasilisha na kulipa ada yoyote ya serikali kwenye tovuti rasmi mwenyewe.",
+      "assisted": "Mshauri wa VIZA hukagua majibu na nyaraka zako, kisha huwasilisha ombi kwenye tovuti rasmi kwa niaba yako.",
+      "consult": "Bado hatuwezi kuwasilisha viza hii mtandaoni. Zungumza na mshauri nasi tutakueleza la kufanya."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Pakia faili",
     "segCapture": "Piga picha",
     "dzTitle": "Weka picha ya pasipoti yako hapa",
-    "dzSub": "Au bofya kuchagua, faili lako husimbwa kwa njia fiche na halishirikiwi kamwe",
     "dzBrowse": "Chagua faili",
     "dzUpTo": "Hadi MB 10",
     "tip1Title": "Pembe zote nne zionekane",
@@ -316,9 +325,7 @@
     "headsUpBody": "ikiwa serikali ya {country} inatoza ada ya viza, unailipa moja kwa moja kwao. VIZA haikusanyi wala haiongezi bei ya kiasi hicho.",
     "yourApp": "Ombi lako",
     "govFee": "Ada ya serikali",
-    "expressUpgrade": "Uboreshaji wa haraka",
     "total": "Jumla",
-    "footEncrypted": "Imesimbwa kwa njia fiche kutoka mwanzo hadi mwisho. VIZA haikutozi ada kwa ombi hili.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bure",
     "failTitle": "Hatukuweza kusoma hati hiyo",
@@ -340,7 +347,9 @@
     "vizaService": "Huduma ya VIZA",
     "govFeeSetByAuthority": "Inawekwa na mamlaka",
     "govFeeNote": "Ada yoyote ya viza ya serikali hulipwa moja kwa moja kwa mamlaka inayotoa viza, si kwa VIZA.",
-    "completeBeforeStart": "Tafadhali kamilisha vipengele vilivyoangaziwa hapo juu kabla ya kuendelea."
+    "completeBeforeStart": "Tafadhali kamilisha vipengele vilivyoangaziwa hapo juu kabla ya kuendelea.",
+    "dzSub": "Au bofya ili kuchagua. Faili lako linatumwa kupitia muunganisho uliosimbwa.",
+    "footEncrypted": "Hutumwa kupitia muunganisho uliosimbwa na kufutwa ndani ya siku 90 baada ya ombi lako kukamilika. VIZA haikutozi malipo kwa ombi hili."
   },
   "explore": {
     "help": "Msaada",
@@ -359,7 +368,6 @@
     "mapHint": "Elea juu ya nukta iliyoangaziwa kuona muhtasari wa nchi",
     "sectionTitle": "Kwa pasipoti za {country}",
     "seeAll": "Tazama zote {n}",
-    "footnote": "Huduma ya VIZA ni bure. Ada yoyote ya viza ya serikali hulipwa moja kwa moja kwa mamlaka inayotoa viza na hutofautiana kwa kila nchi.",
     "fastTrack": "Njia ya haraka",
     "cardType": "Aina",
     "cardValid": "Uhalali",
@@ -374,7 +382,8 @@
     "noMatch": "Hakuna pasipoti zinazolingana na “{q}”",
     "filters": {
       "type": "Aina ya viza"
-    }
+    },
+    "footnote": "VIZA iko katika beta na ni bure kwa sasa. Uwasilishaji wa pamoja: VIZA hujaza fomu rasmi nawe unawasilisha na kulipa kwenye tovuti rasmi. Kwa msaada wa timu: mshauri wa VIZA anakuwasilishia. Hali zilikaguliwa tarehe 7 Desemba 2026. Ada yoyote ya serikali ya viza hulipwa moja kwa moja kwa mamlaka inayotoa viza."
   },
   "cities": {
     "viza-test": "Jaribio la malipo ya moja kwa moja",
@@ -468,408 +477,13 @@
     "Visitor visa": "Viza ya mgeni",
     "Tourist visa": "Viza ya utalii"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Tunaajiri sasa katika",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "Nafasi 28 za kazi",
-      "title": "Tusaidie kufanya mipaka<br></br><em>kutoweka</em>, <u>kimyakimya,</u><br></br>kwa kasi ya programu.",
-      "lead": "Tunageuza miezi ya makaratasi ya viza kuwa masaa ya programu, kwa mamilioni ya watu wanaotaka tu kupanda ndege. Leta ufundi wako kwa timu inayotoa kazi kwa makataa ya ulimwengu halisi.",
-      "ctaRoles": "Tazama nafasi zote",
-      "ctaWhy": "Kwa nini tupo"
-    },
-    "board": {
-      "ariaLabel": "Ubao wa safari za kuondoka unaoorodhesha nafasi za kazi VIZA",
-      "head": "Nafasi wazi · moja kwa moja",
-      "live": "Kwa wakati",
-      "cols": {
-        "req": "Nambari",
-        "role": "Nafasi",
-        "office": "Ofisi",
-        "status": "Hali"
-      },
-      "rows": [
-        {
-          "role": "Mhandisi Mkuu",
-          "sub": "Mfumo wa nyaraka",
-          "status": "Inapanda"
-        },
-        {
-          "role": "Mbunifu wa Bidhaa",
-          "sub": "Mtiririko wa waombaji",
-          "status": "Wazi"
-        },
-        {
-          "role": "Mwakilishi wa Ubalozi",
-          "sub": "Ushirikiano na serikali",
-          "status": "Wito wa mwisho"
-        },
-        {
-          "role": "Uendeshaji wa Wateja",
-          "sub": "Kesi za ngazi ya 2",
-          "status": "Wazi"
-        }
-      ],
-      "foot": "+24 nafasi zaidi katika uhandisi, uendeshaji na usanifu",
-      "browseAll": "Tazama zote",
-      "chip1Label": "Tunaajiri katika",
-      "chip1Value": "Ofisi 4",
-      "chip2Label": "Wastani wa jibu",
-      "chip2Value": "Siku 3.2 hadi simu ya kwanza"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Viza zilizotolewa kupitia VIZA mwaka jana"
-      },
-      {
-        "label": "Nchi zinazosaidiwa kwa usindikaji wa moja kwa moja"
-      },
-      {
-        "label": "Kiwango cha idhini kwa aina zote za viza mwaka 2025"
-      },
-      {
-        "label": "Watu katika Shanghai na Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Hadithi yetu",
-      "title": "Sehemu kubwa ya dunia<br></br>bado husafiri na<br></br><em>makaratasi yaliyochapishwa.</em>",
-      "kicker1": "Tulianzisha VIZA mwaka 2021 baada ya kutumia wiki nyingi mno tukisubiri kwenye simu za balozi. Mfumo wa kuhamisha watu kuvuka mipaka ni mkongwe kuliko intaneti, na watu waliokwama ndani yake wanastahili bora zaidi.",
-      "kicker2": "Leo, timu ya watu 340 katika ofisi nne hutoa programu, huwasilisha nyaraka, na kuendesha shughuli katika nchi 194. Tunafanya kazi ya kuchosha ili kusafiri kuhisike kama sehemu nyingine ya intaneti: miguso michache, kisha unaondoka.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Mwanzilishi Mwenza na Mkurugenzi Mtendaji · Singapore",
-      "beliefs": [
-        {
-          "title": "Sisi ni kampuni ya uendeshaji inayotoa programu.",
-          "body": "Nusu ya VIZA ni wahandisi, wabunifu na mameneja wa bidhaa. Nusu nyingine ni washauri, waendeshaji na wataalamu wa nyaraka walio nchini. Hakuna nusu inayoshinda bila nyingine."
-        },
-        {
-          "title": "Mwombaji ndiye mteja kila mara.",
-          "body": "Balozi, washirika, mashirika ya ndege, wote ni muhimu. Lakini mtu aliyekwama kwenye foleni saa 3 alfajiri akisasisha tovuti ndiye tunayemfanyia kazi, na ndiye tunayejipima naye."
-        },
-        {
-          "title": "Kasi huongezeka unapokuwa mvumilivu kwa ubora.",
-          "body": "Tunakwenda haraka katika kutoa kazi, polepole katika maamuzi yasiyoweza kurudishwa. Uamuzi mbaya wa viza unaweza kuharibu harusi, kazi, au mazishi. Tunashikilia kiwango hicho hata kinapotupunguza kasi."
-        },
-        {
-          "title": "Umbali ni tatizo la matumizi, si kizuizi.",
-          "body": "Timu zetu ziko katika maeneo manne ya saa. Kuandika bila kusubiri, umiliki ulio wazi na utamaduni mzuri wa nyaraka ndivyo tunavyobadilisha muda kuwa uaminifu, na jinsi tunavyofanya kazi duniani kote bila kumchosha mtu."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Tunachojishikilia nacho",
-      "title": "Mambo matano tunayoamini, hata yanapogharimu.",
-      "lead": "Maadili ni rahisi kuandika na magumu kutekeleza. Haya matano ndiyo tunayotumia kweli wakati wa kuajiri, wakati wa tathmini, na wakati wa maamuzi magumu yasiyo ya kawaida.",
-      "cards": [
-        {
-          "title": "Sema ukweli, hasa unapotugharimu.",
-          "body": "Ikiwa viza haitafika kwa wakati, sema leo, si siku moja kabla ya safari ya ndege. Tungependa kupoteza mauzo kuliko kutoa uongo.",
-          "kicker": "Kwa vitendo: sera zilizochapishwa, ukaguzi wa mabadiliko"
-        },
-        {
-          "title": "Pata kasi halisi. Usijihisi tu una shughuli.",
-          "body": "Tunasherehekea maamuzi na kazi iliyotolewa, si mikutano na mazungumzo. Hoja ni matokeo kwa ajili ya dhamira, si mwendo kwenye kalenda yako.",
-          "kicker": "Kwa vitendo: tathmini ya robo mwaka ya matokeo"
-        },
-        {
-          "title": "Fikiria pasipoti, si watumiaji wa kubuni.",
-          "body": "Kanuni za viza hutegemea uraia. “Mtumiaji” kama huyo hayupo, yupo mwenye pasipoti ya Ufilipino anayeomba Schengen. Tunajenga kwa ajili ya watu halisi, si wastani.",
-          "kicker": "Kwa vitendo: vipimo vya bidhaa vinavyoanza na pasipoti"
-        },
-        {
-          "title": "Andika mambo. Maamuzi hasa.",
-          "body": "Ofisi nne, maeneo manne ya saa. Uamuzi usipoandikwa, haukutokea. Wiki yetu ni usomaji wa lazima; mikutano yetu ya kila siku ni ya hiari.",
-          "kicker": "Kwa vitendo: ADR, memo ya wiki, kuandika kwanza"
-        },
-        {
-          "title": "Kaa karibu na foleni.",
-          "body": "Kila mhandisi hufanya zamu moja kila robo mwaka kwenye sakafu ya washauri. Huwezi kuondoa msuguano ambao hujawahi kuuhisi saa 11 usiku Jumapili.",
-          "kicker": "Kwa vitendo: zamu za kupokezana kwenye foleni"
-        },
-        {
-          "title": "Chagua toleo refu.",
-          "body": "Jibu la sekunde thelathini mara nyingi si sahihi. Tunawekeza katika nyaraka za kina, miongozo imara na maelezo yanayodumu, hata pale toleo rahisi lingetosha.",
-          "kicker": "Kwa vitendo: kitabu cha kuanzia kazi, miongozo ya wazi"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Ndani ya VIZA",
-      "title": "Jinsi ilivyo kweli<br></br>kufanya kazi hapa.",
-      "lead": "Tuna ofisi katika miji miwili kwa sababu tunaajiri karibu na mahali maombi yanapowasilishwa. Tunapiga kelele kuhusu mafanikio, tunanyamaza kuhusu siasa, na tuko wazi kuhusu kiasi tunachopaswa kujenga bado.",
-      "photos": [
-        {
-          "label": "picha · makao makuu Singapore, sakafu wazi",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "picha · sakafu ya foleni ya washauri",
-          "mark": "Barabara ya Luoshan, Shanghai"
-        },
-        {
-          "label": "picha · kikao cha ubaoni",
-          "mark": "Mkutano wa teknolojia, Bali"
-        },
-        {
-          "label": "picha · sakafu ya uendeshaji Shanghai",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "picha · chakula cha jioni cha timu",
-          "mark": "Mkutano wa wote, Lisbon"
-        },
-        {
-          "label": "picha · ziara ya mshirika wa ubalozi",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Tunaajiri watu wenye maoni kuhusu viza kabla ya kujiunga. Kufikia mwezi wa pili, utakuwa na maoni yenye nguvu zaidi.”",
-      "pullBy": "Felix Adekunle, Makamu wa Rais, Uhandisi",
-      "para1": "VIZA ina uhuru mkubwa na muktadha mkubwa. Utapata mmiliki wa kila unachofanya, bajeti halisi, na matarajio kwamba utaeleza sababu za kazi yako kwa kampuni nzima.",
-      "para2": "Ikiwa unataka kuambiwa la kufanya kila siku, hapa si mahali sahihi. Ikiwa umekuwa ukisubiri mtu akupe usukani, uko hapa."
-    },
-    "how": {
-      "eyebrow": "Uhandisi na uendeshaji VIZA",
-      "title": "Jinsi kazi inavyosonga kweli.",
-      "lead": "Ikiwa unajenga, unawasilisha au unabuni hapa, hivi ndivyo wiki yako inavyokuwa. Sherehe chache, kazi nyingi zaidi zinazotolewa. Slack kidogo, maamuzi mengi zaidi yaliyoandikwa.",
-      "cells": [
-        {
-          "title": "Umiliki kuanzia mwanzo hadi mwisho",
-          "body": "Unabuni, unajenga, unatoa na kumiliki kazi katika uzalishaji. Hakuna foleni za makabidhiano, wala ramani za njia zilizoandikwa na watu walio mbali kwa ngazi tatu. Ikiwa ni yako, ni yako kweli."
-        },
-        {
-          "title": "Kutoa kazi kila siku, kwa chaguo-msingi",
-          "body": "Timu nyingi hutoa kazi mara kadhaa kwa siku. Mizunguko ya maoni ni mifupi kwa makusudi, na kurudisha nyuma kwa dakika thelathini kunapendelewa kuliko mabishano ya wiki tatu."
-        },
-        {
-          "title": "Matatizo halisi na magumu",
-          "body": "Hii si kazi rahisi ya CRUD. Utafanya kazi kwenye OCR ya nyaraka, upangaji unaohitaji kasi dhidi ya tovuti zaidi ya 90 za serikali, na mtiririko wa watumiaji unaotumiwa na mamilioni."
-        },
-        {
-          "title": "Kiwango ni cha juu, waziwazi",
-          "body": "Tunafanya kazi pamoja kwenye mapitio ya usanifu. Tunatoa maoni moja kwa moja kwenye PR. Tunaamini ladha inafundishika, na tunatarajia watu wasaidie kikamilifu wote wanaowazunguka kuwa bora."
-        },
-        {
-          "title": "Bajeti halisi ya kujifunza",
-          "body": "$2,000 kwa kila mtu kwa mwaka, bila maswali, kwa makongamano, vitabu, kozi, chochote kinachorudi kuongeza kazi unayofanya hapa."
-        },
-        {
-          "title": "Usanifu wa mfumo ulioandikwa na wewe",
-          "body": "RFC ziko wazi kwa kila mtu. Wahandisi wapya wameunda miundombinu mikuu katika mwezi wao wa kwanza. Ikiwa una mpango bora, uandike, tutausoma."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Nafasi wazi · husasishwa kila wiki",
-      "title": "Kuwa sehemu ya safari.",
-      "lead": "Nafasi 28 wazi katika ofisi nne. Tunaajiri katika uhandisi, usanifu, uendeshaji, ushauri na ushirikiano. Nafasi mpya huonekana Jumatatu.",
-      "allDepartments": "Idara zote",
-      "deps": {
-        "eng": "Uhandisi",
-        "design": "Usanifu",
-        "ops": "Uendeshaji",
-        "consult": "Washauri",
-        "data": "Data na ML",
-        "gtm": "Masoko na GTM"
-      },
-      "showing": "Inaonyesha nafasi <strong>{count}</strong> · maeneo yote · timu zote",
-      "anyLocation": "Eneo lolote",
-      "groupCount": "{count} wazi",
-      "posSub": "{team} · tunaajiri kwa ufundi na busara, si kwa sifa za nje",
-      "locationLabel": "Eneo",
-      "typeLabel": "Aina",
-      "fullTime": "Muda kamili",
-      "viewRole": "Tazama nafasi",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Mhandisi Mwandamizi wa Backend, Jukwaa",
-        "staffDocPipeline": "Mhandisi Mkuu: Mfumo wa Nyaraka",
-        "iosApplicant": "Mhandisi wa iOS: Programu ya Waombaji",
-        "platformInfra": "Mhandisi wa Jukwaa: Miundombinu na Usalama",
-        "frontendConsole": "Mhandisi wa Frontend: Kiweko cha Washauri",
-        "emWeb": "Meneja wa Uhandisi: Wavuti",
-        "sre": "Mhandisi wa Uthabiti wa Mifumo",
-        "androidSenior": "Mhandisi Mwandamizi wa Android",
-        "leadEmbassy": "Kiongozi wa Uhandisi: Uunganishaji na Balozi",
-        "productDesignerApplicant": "Mbunifu Mwandamizi wa Bidhaa: Mtiririko wa Waombaji",
-        "brandDesigner": "Mbunifu wa Chapa",
-        "designLeadConsultant": "Kiongozi wa Usanifu: Zana za Washauri",
-        "headOpsMe": "Mkuu wa Uendeshaji, Mashariki ya Kati",
-        "visaOpsSchengen": "Kiongozi wa Uendeshaji wa Viza: Schengen",
-        "logistics": "Meneja wa Usafirishaji na Wasafirishaji",
-        "processDocQa": "Mhandisi wa Michakato: Ukaguzi wa Ubora wa Nyaraka",
-        "opsAnalyst": "Mchambuzi wa Uendeshaji: Uwekaji Miadi",
-        "consultSchengen": "Mshauri wa Viza: Schengen",
-        "consultUs": "Mshauri wa Viza: Marekani B1/B2",
-        "consultUae": "Mshauri wa Viza: Ukaazi wa UAE",
-        "consultStudent": "Mshauri Mwandamizi: Viza za Wanafunzi",
-        "consultApac": "Kiongozi wa Washauri: Asia-Pasifiki",
-        "consultUk": "Mshauri wa Viza: Uingereza",
-        "dataScientist": "Mwanasayansi Mwandamizi wa Data: Uundaji wa Mifano ya Idhini",
-        "mlOcr": "Mhandisi wa ML: OCR na AI ya Nyaraka",
-        "perfMarketing": "Meneja wa Masoko ya Utendaji",
-        "contentLead": "Kiongozi wa Maudhui: Usimulizi wa Hadithi",
-        "lifecycleCrm": "Meneja wa Mzunguko wa Wateja na CRM"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · programu ya wiki 12",
-      "title": "Wiki kumi na mbili. Timu moja ya bidhaa.<br></br><em>Nafasi moja ya kutoa kitu.</em>",
-      "para1": "Launchpad ni programu yetu ya ukaazi kwa wahandisi, mameneja wa bidhaa na wabunifu walio mwanzoni mwa kazi, watu ambao vinginevyo wangehitaji miaka miwili zaidi ya “uzoefu” kabla ya kupata nafasi halisi.",
-      "para2": "Utafanya kazi pamoja na viongozi wakuu, kumiliki sehemu halisi ya bidhaa kuanzia mwanzo hadi kutolewa, na kuondoka na kitu ambacho mamilioni ya watu watatumia. Takriban 60% ya kundi hupata ofisa ya kazi ya muda kamili.",
-      "meta": [
-        {
-          "k": "Muda",
-          "v": "Wiki 12"
-        },
-        {
-          "k": "Eneo",
-          "v": "Ofisini, makao makuu yoyote"
-        },
-        {
-          "k": "Posho",
-          "v": "Juu ya soko"
-        },
-        {
-          "k": "Kundi lijalo",
-          "v": "Septemba 2026"
-        }
-      ],
-      "apply": "Omba Launchpad",
-      "readCohort": "Soma kuhusu kundi la 2025",
-      "projects": [
-        {
-          "k": "2024 · Uhandisi",
-          "title": "Uandishi upya wa mfumo wa OCR",
-          "meta1": "Imetolewa kwenye uzalishaji",
-          "meta2": "Kasi mara 3.2"
-        },
-        {
-          "k": "2025 · Usanifu",
-          "title": "Usanifu upya wa mtiririko wa Schengen",
-          "meta1": "Nchi 14 zinafanya kazi",
-          "meta2": "↑ 22% ubadilishaji"
-        },
-        {
-          "k": "2025 · Bidhaa",
-          "title": "Kipanga nafasi za ubalozi",
-          "meta1": "Balozi 9",
-          "meta2": "Nafasi 40k kwa mwezi"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Tuko nawe (kweli)",
-      "title": "Mambo ya kawaida,<br></br>yakishughulikiwa ipasavyo.",
-      "lead": "Hatuoni marupurupu kama zawadi. Ni msingi unaowawezesha watu kufanya kazi yao bora. Haya ndiyo kila mfanyakazi wa VIZA anapata, katika kila ofisi, siku ya kwanza.",
-      "items": [
-        {
-          "title": "Afya kamili, imeshughulikiwa.",
-          "body": "Matibabu kamili, meno na macho tangu siku yako ya kwanza, kwa ajili yako, mwenzi wako na watoto wako. Tunalipa ada ya bima, bila michezo ya makato."
-        },
-        {
-          "title": "Jenga utajiri, si mshahara tu.",
-          "body": "Mshahara wa msingi juu ya soko katika kila soko tunaloajiri, pamoja na hisa za ukarimu zinazohusiana na hatua muhimu, si miaka ya utumishi tu. Tunazisasisha kila baada ya miaka miwili."
-        },
-        {
-          "title": "Jifunze kinachojali kweli.",
-          "body": "Bajeti ya kujifunza ya $2,000 kwa mwaka, mafunzo ya ndani ya kila mwezi, na muda kwenye kalenda, si ruhusa tu, wa kuchukua kozi hiyo au kuhudhuria kongamano hilo."
-        },
-        {
-          "title": "Furahisha wateja kama ni pesa yako.",
-          "body": "Kila mwombaji hupata bajeti ya $100 kwa nia njema zaidi ya wajibu. Bila idhini, bila kupandisha ngazi: tatua, kisha andika kilichotokea."
-        },
-        {
-          "title": "Akili ni kila kitu.",
-          "body": "Msaada wa siri na wa kitaalamu wa afya ya akili, bila vikwazo vya bima. Pamoja na siku tatu za “bila mikutano” kwa mwezi, kampuni nzima."
-        },
-        {
-          "title": "Marupurupu ya safari (ilibidi).",
-          "body": "Sisi tunashughulikia viza; timu yetu inapaswa kusafiri bure. Mkopo wa safari wa $4k kwa mwaka, pamoja na VIZA kushughulikia kila viza utakayohitaji, papo hapo, ndani ya kampuni."
-        },
-        {
-          "title": "Likizo ya ukarimu, ya kweli.",
-          "body": "Siku 30 za likizo ya kulipwa, pamoja na sikukuu za nchi yako, pamoja na wiki moja ya kulipwa kati ya Des 24 na Jan 1. Tunafuatilia matumizi na kuwahimiza watu wachukue zaidi, si kidogo."
-        },
-        {
-          "title": "Vifaa, bila maswali.",
-          "body": "Chagua kompyuta yako, kichunguzi na kiti siku ya kwanza. Posho ya kufanya kazi nyumbani kwa mazingira yako. Tunakuamini kujua unachohitaji ili ufanye kazi nzuri."
-        },
-        {
-          "title": "Likizo ya uzazi inayofanya kazi kweli.",
-          "body": "Wiki 20 kwa walezi wakuu, 12 kwa walezi wa pili, zote zikilipwa kikamilifu. Pamoja na kurudi taratibu, ili usirudi kwa kasi kamili siku ya kwanza."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Tunakofanyia kazi",
-      "title": "Ofisi mbili, bidhaa moja.",
-      "lead": "Tunaajiri karibu na balozi, washirika na masoko tunayohudumia. Kila ofisi ina wahandisi na waendeshaji, hatutenganishi timu zinazojenga na zinazoendesha sakafu.",
-      "cards": [
-        {
-          "photo": "picha · shanghai",
-          "open": "6 wazi",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Eneo la Majaribio la Biashara Huria la China (Shanghai)",
-          "tz": "GMT+8 · Shughuli za China",
-          "since": "Tangu 2023"
-        },
-        {
-          "photo": "picha · makao makuu Singapore",
-          "open": "12 wazi",
-          "name": "Singapore",
-          "addr1": "60 Barabara ya Paya Lebar, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Makao makuu ya Asia-Pasifiki",
-          "since": "Makao makuu · tangu 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Huoni nafasi yako,<br></br>lakini unataka kujiunga?",
-      "body": "Ikiwa una historia isiyo ya kawaida na unafikiri ungetusaidia kuwasogeza wasafiri wa dunia haraka zaidi, tunataka kukusikia. Tumeajiri madereva wa basi, wafanyakazi wa zamani wa balozi, na mawakili. Hatuna aina maalum.",
-      "lead": "Ombi la jumla",
-      "cta": "Tutumie hadithi yako",
-      "note": "Tunajibu ndani ya siku 7, hata kama ni hapana."
-    },
-    "footer": {
-      "tagline": "VIZA hukusaidia kupanga, kuomba na kufuatilia viza kwa urahisi duniani kote.",
-      "company": "Kampuni",
-      "products": "Bidhaa",
-      "offices": "Ofisi",
-      "careers": "Kazi",
-      "contact": "Wasiliana",
-      "security": "Usalama",
-      "privacy": "Faragha",
-      "terms": "Masharti",
-      "prodVisaReq": "Mahitaji ya Viza",
-      "prodSchengen": "Kikagua Miadi ya Schengen",
-      "prodPhoto": "Kitengeneza Picha ya Viza",
-      "prodHelpline": "Simu ya Dharura ya VIZA",
-      "prodStudent": "Viza ya Mwanafunzi",
-      "officeSg": "Singapore, Makao Makuu",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Haki zote zimehifadhiwa"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Usalama VIZA · imesasishwa Mei 2026",
       "title": "Faragha. Uwazi.<br></br><em>Salama kwa chaguo-msingi.</em>",
-      "lead": "Wateja kote duniani hutuamini na mamilioni ya nyaraka nyeti: pasipoti, taarifa za benki, picha. Hivi ndivyo hasa tunavyozikusanya, kuzihifadhi, na kuthibitisha kwamba tunafanya vizuri.",
       "ctaPrimary": "Jinsi tunavyolinda data yako",
-      "ctaVdp": "Ripoti udhaifu"
+      "ctaVdp": "Ripoti udhaifu",
+      "eyebrow": "Usalama katika VIZA · imesasishwa mwisho Desemba 2026",
+      "lead": "Ili kuomba viza unatupa nyaraka nyeti: pasipoti yako, picha, na wakati mwingine taarifa za benki. Hapa ni jinsi tunavyozikusanya, mahali tunapozihifadhi na wakati tunapozifuta."
     },
     "clearance": {
       "republicKey": "Jamhuri ya",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Usimbaji fiche",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 zikiwa zimehifadhiwa"
         },
         "region": {
           "k": "Eneo",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Mzunguko wa ukaguzi",
-          "v": "Kila robo mwaka"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Uhifadhi",
           "v": "Siku 90 juu zaidi"
+        },
+        "audit": {
+          "k": "Hali",
+          "v": "Beta"
         }
       },
       "referenceKey": "Rejea",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "Wakati wa kusafirishwa",
-      "transitVal": "TLS 1.3 kutoka mwanzo hadi mwisho",
       "restLabel": "Ikiwa imehifadhiwa",
-      "restVal": "AES-256, imefungwa kwa eneo"
+      "restVal": "AES-256, imehifadhiwa Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Nyaraka zilizoshughulikiwa mwaka 2025, bila uvunjaji wowote wa data ya wateja"
-      },
       "retention": {
         "unit": "siku",
-        "label": "Muda mrefu zaidi wa kuhifadhi nyaraka asili baada ya kutolewa"
+        "label": "Idadi ya juu ya siku tunazohifadhi nyaraka zilizopakiwa baada ya ombi lako kukamilika"
+      },
+      "docs": {
+        "label": "Namba za kadi tunazoomba au kuhifadhi. VIZA ni bure na haipokei malipo."
       },
       "pentests": {
-        "label": "Majaribio ya nje ya kuvunja usalama, ripoti zote zimechapishwa ndani ya kampuni"
+        "unit": "eneo",
+        "label": "Data na nyaraka za ombi lako zimehifadhiwa mahali pamoja: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "saa",
-        "label": "Wastani wa muda wa kukiri udhaifu ulioripotiwa"
+        "unit": "barua pepe",
+        "label": "Ndiyo yote inayohitajika ili nyaraka zako zifutwe mapema: andika kwa support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Tunachokusanya",
       "title": "Aina tano za nyaraka.<br></br><em>Hakuna zaidi.</em>",
-      "copy1": "Ombi la viza ni suala la makaratasi. Tunakusanya tu kile ambacho ubalozi unaomba waziwazi, na tunaficha utambulisho popote inapowezekana. Kila hati imefungwa kwa ombi moja, husimbwa fiche inapopokelewa, na kufutwa kwa ratiba maalum.",
-      "copy2": "Hatuuzi data yako kamwe. Hatuishiriki na wahusika wengine zaidi ya ubalozi au mshirika anayehusika moja kwa moja na viza yako.",
       "cards": {
         "payment": {
           "name": "Taarifa za malipo",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Taarifa za benki",
-          "meta": "zimefichwa sehemu · pdf pekee"
+          "meta": "ikiwa fomu inaomba"
         },
         "pastVisas": {
           "name": "Viza za zamani",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Pasipoti",
-          "meta": "MRZ imetolewa"
+          "meta": "husomwa na AI"
         }
-      }
+      },
+      "copy1": "Ombi la viza ni suala la makaratasi. Tunakusanya tu kile ambacho fomu ya serikali ya viza yako inauliza. Kila hati inahusishwa na ombi moja tu na kufutwa si zaidi ya siku 90 baada ya ombi hilo kukamilika.",
+      "copy2": "Hatuuzi data yako kamwe. Tunaishiriki tu na tovuti ya serikali unayoomba kwayo na huduma zinazoendesha VIZA, zilizoorodheshwa kwenye ukurasa wetu wa taarifa za biashara. Mojawapo ni OpenAI, ambayo husoma skani za pasipoti ili kujaza fomu yako."
     },
     "features": {
-      "eyebrow": "Udhibiti saba, daima umewashwa",
-      "title": "Jinsi data yako inavyobaki<br></br>yako, kutoka mwanzo hadi <em>mwisho.</em>",
-      "intro": "Hali ya kawaida ya kila baiti VIZA ni “imesimbwa fiche, imewekewa mipaka, na ina muda maalum.” Huu ndio udhibiti saba unaofanya hivyo kuwa kweli: si matarajio, bali kile kilichounganishwa kwenye jukwaa leo.",
       "cells": {
         "minimise": {
-          "title": "Kupunguza data na kuficha utambulisho",
-          "body": "Tunakusanya tu kile ubalozi au mshirika anachohitaji kweli kwa ombi fulani, na tunaficha utambulisho popote jukwaa lingine linaporuhusu. Sehemu usizoziona kwenye fomu zetu ni sehemu hatuzihifadhi.",
-          "why": "<strong>Kwa nini:</strong> uvunjaji hauwezi kufichua data ambayo haikukusanywa kamwe."
+          "why": "<strong>Kwa nini:</strong> uvunjaji hauwezi kufichua data ambayo haikukusanywa kamwe.",
+          "title": "Kupunguza data",
+          "body": "Tunaomba tu kile ambacho fomu ya serikali ya viza yako inahitaji. Sehemu usizoziona kwenye fomu zetu ni sehemu ambazo hatuzihifadhi."
         },
         "payments": {
           "title": "Hakuna data ya malipo",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Usimbaji fiche wakati wa kuhifadhi",
-          "body": "Kila hati, ujumbe na sehemu ya metadata kwenye seva za VIZA husimbwa fiche kwa AES-256 kabla ya kugusa diski. Funguo hubadilishwa kiotomatiki na kuhifadhiwa kwenye KMS yenye vifaa maalum ambayo hata timu yetu ya miundombinu haiwezi kuisoma moja kwa moja.",
-          "why": "<strong>Kwa nini:</strong> diski au nakala rudufu zilizoibiwa hubaki zisizosomeka bila funguo."
+          "body": "Nyaraka na data ya ombi huhifadhiwa kwenye Supabase huko Mumbai, India, zikisimbwa kwa AES-256 na mtoa huduma wa hifadhi. Faili ziko kwenye hifadhi ya faragha na hufunguliwa tu kupitia viungo vilivyosainiwa vya muda mfupi.",
+          "why": "<strong>Kwa nini:</strong> diski au nakala rudufu iliyonakiliwa haisomeki bila funguo za mtoa huduma."
         },
         "inTransit": {
-          "title": "Usimbaji fiche kutoka mwanzo hadi mwisho",
-          "body": "Mawasiliano yote kati ya kifaa chako, seva zetu na balozi washirika hutumia TLS 1.3 yenye uthibitisho mkali. Upakiaji wa nyaraka hutumia njia tofauti iliyosainiwa ili hata maadui wa kiwango cha mtandao wasione unachotuma.",
-          "why": "<strong>Kwa nini:</strong> mitandao hasimu, ikiwemo Wi-Fi ya uwanja wa ndege, haiwezi kusoma ombi lako."
-        },
-        "audits": {
-          "title": "Ukaguzi wa mara kwa mara wa usalama",
-          "body": "Tunafanya jaribio la nje la kuvunja usalama kila robo mwaka, ukaguzi wa kila mwaka wa SOC 2 Type II, na uchanganuzi endelevu wa kiotomatiki wa udhaifu. Kila tatizo hurekodiwa na tarehe ya kurekebisha, na vipengele vilivyochelewa humwita kiongozi wa uhandisi.",
-          "why": "<strong>Kwa nini:</strong> vitisho hubadilika; ulinzi wetu hukaguliwa dhidi yake kwa ratiba."
+          "why": "<strong>Kwa nini:</strong> mitandao hasimu, ikiwemo Wi-Fi ya uwanja wa ndege, haiwezi kusoma ombi lako.",
+          "title": "Usimbaji wakati wa kutuma",
+          "body": "Mawasiliano yote kati ya kifaa chako na VIZA hutumia HTTPS (TLS). Upakiaji huenda moja kwa moja kwenye hifadhi ya faragha kupitia muunganisho huo huo uliosimbwa."
         },
         "access": {
           "title": "Udhibiti salama wa ufikiaji",
-          "body": "Ufikiaji wa ndani wa data ya wateja umewekewa mipaka ya majukumu, hukaguliwa kila ombi, na hutolewa kwa kuongezwa hadhi kwa wakati husika tu. Washauri huona tu ombi wanalolifanyia kazi. Kila usomaji hurekodiwa kwa miezi 12.",
-          "why": "<strong>Kwa nini:</strong> makosa na matumizi mabaya ya ndani hudhibitiwa, hutambulika na yanaweza kupitiwa."
+          "body": "Ni timu ya VIZA pekee inayoweza kufungua maombi, kupitia dashibodi tofauti ya wafanyakazi yenye ruhusa kulingana na majukumu. Mshauri hufungua ombi lako ili tu kulifanyia kazi.",
+          "why": "<strong>Kwa nini:</strong> watu wachache wenye ufikiaji maana yake njia chache za data kuvuja."
+        },
+        "audits": {
+          "title": "Ukaguzi tunaofanya",
+          "body": "VIZA iko katika beta na bado haijafanyiwa ukaguzi wa usalama wa nje wala jaribio la kuvamia mfumo. Tutasema hapa itakapofanyiwa. Leo tunategemea Content Security Policy kali yenye ripoti za ukiukaji, ufuatiliaji wa hitilafu, na ukaguzi wa msimbo kabla ya kila toleo.",
+          "why": "<strong>Kwa nini:</strong> unastahili kujua hasa kilichokaguliwa na kisichokaguliwa."
         },
         "education": {
-          "title": "Elimu na uhamasishaji wa watumiaji",
-          "body": "Sehemu ngumu zaidi ya usalama ni ile tusiyoweza kukutolea. Tunatuma miongozo kwa lugha rahisi kuhusu udanganyifu wa barua pepe, udanganyifu wa picha za pasipoti, na SMS bandia za ubalozi mara unapoanza ombi, na kuzionyesha tena ndani ya bidhaa mara kitu kinapoonekana si sawa. Wewe ndiye safu ya mwisho ya ulinzi; tungependa kukuwezesha kuliko kukulaumu.",
-          "why": "<strong>Kwa nini:</strong> mwombaji mwenye taarifa nzuri ndiye udhibiti wa usalama wa bei nafuu na wenye ufanisi zaidi tulionao."
+          "title": "Jinsi ya kutambua VIZA bandia",
+          "body": "VIZA haiombi kamwe namba ya kadi yako, nywila zako, wala malipo kwa VIZA. Ada za serikali hulipwa tu kwenye tovuti rasmi ya serikali. Ikiwa mtu anayejidai kuwa VIZA anaomba pesa au nywila, si sisi: tuma ujumbe huo kwa support@viza.it.com.",
+          "why": "<strong>Kwa nini:</strong> ulaghai unaoiga huduma za viza ni wa kawaida, na kanuni iliyo wazi ndiyo kinga rahisi zaidi."
         }
-      }
+      },
+      "intro": "Haya ni mambo saba yanayolinda data yako katika VIZA leo. Pale ambapo kitu hakijawekwa bado, tunasema.",
+      "eyebrow": "Udhibiti saba",
+      "title": "Jinsi tunavyolinda<br></br><em>data</em> yako."
     },
     "vdp": {
       "tag": "▲ Kuripoti udhaifu · wazi kwa watafiti wote",
       "title": "Umegundua kitu?<br></br><em>Tunataka kukisikia.</em>",
       "p1": "Usalama wa watumiaji na washirika wetu ni kila kitu. Ukiamini umegundua udhaifu halisi unaoathiri huduma za VIZA, tungependa utuambie moja kwa moja, nasi tutafanya kazi nawe kwa heshima na haraka kuurekebisha.",
-      "p2": "Tuma matokeo yako kwa barua pepe kwa <strong>hongyu_chen@u.nus.edu</strong>. Tutakiri kupokea ndani ya siku moja ya kazi, hata kama itabainika kuwa tayari inajulikana au iko nje ya wigo.",
       "meta": {
+        "lang": {
+          "k": "Lugha"
+        },
         "ack": {
-          "k": "Kukiri ndani ya",
-          "v": "'<' saa 24"
+          "k": "Mawasiliano"
         },
         "triage": {
-          "k": "Kupangwa ndani ya",
-          "v": "Siku 3 za kazi"
-        },
-        "lang": {
-          "k": "Lugha",
-          "v": "EN · ID · AR"
+          "k": "Jibu",
+          "v": "Kwa barua pepe"
         },
         "pgp": {
-          "k": "Ufunguo wa PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Zawadi ya hitilafu",
+          "v": "Bado hakuna"
         }
       },
-      "ctaEmail": "Tuma barua pepe kwa hongyu_chen@u.nus.edu",
       "ctaScope": "Soma wigo",
       "terminal": {
-        "title": "rasimu-ya-ripoti · hongyu_chen@u.nus.edu",
         "l1": "# ripoti ya udhaifu",
         "typeKey": "aina:",
         "typeVal": "kupita-uthibitishaji",
@@ -1026,9 +634,11 @@
         "impactKey": "athari:",
         "impactVal": "kutekwa kwa akaunti",
         "pocKey": "poc:",
-        "l7": "# ↳ imesimbwa kwa 0xVIZA",
-        "send": "tuma"
-      }
+        "send": "tuma",
+        "l7": "# ↳ imetumwa kupitia TLS"
+      },
+      "p2": "Tuma uliyoyagundua kwa barua pepe kwa <strong>support@viza.it.com</strong>. Tunasoma kila ripoti, ikiwemo zile zinazogeuka kuwa zinajulikana tayari au ziko nje ya wigo.",
+      "ctaEmail": "Andika kwa support@viza.it.com"
     },
     "report": {
       "eyebrow": "Kuripoti udhaifu",
@@ -1065,10 +675,10 @@
         "pill": "Ndani ya wigo",
         "heading": "Ripoti tutakazopanga kikamilifu",
         "items": {
-          "web": "Programu za wavuti na API za VIZA kwenye <code>*.viza.com</code>, ikiwemo tovuti ya waombaji, kiweko cha washauri, na mifumo ya washirika.",
           "infra": "Miundombinu na huduma zinazomilikiwa na VIZA: uthibitishaji, mfumo wa nyaraka, upangaji.",
-          "mobile": "Programu za simu (iOS, Android) zilizochapishwa chini ya akaunti ya msanidi ya VIZA.",
-          "marketing": "Tovuti za masoko na maudhui zinazoonekana kwa umma chini ya vikoa vinavyodhibitiwa na VIZA."
+          "marketing": "Tovuti za masoko na maudhui zinazoonekana kwa umma chini ya vikoa vinavyodhibitiwa na VIZA.",
+          "web": "Programu za wavuti na API za VIZA katika <code>viza.it.com</code> na <code>app.viza.it.com</code>, ikiwemo lango la mwombaji na dashibodi ya wafanyakazi.",
+          "mobile": "Mfumo wa nyuma wa VIZA na otomatiki ya kivinjari inayojaza fomu rasmi kwa waombaji."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Tutapitia kila ripoti halali na kujibu ndani ya siku moja ya kazi, bila kujali ukali.",
           "2": "Tutawasiliana kwa heshima: bila lugha ya kujitetea, bila kusema “inafanya kazi kama ilivyokusudiwa” kuukwepa ukweli.",
           "3": "Tutachukua hatua zinazofaa za kurekebisha pale inapohitajika, na kukuambia suluhisho linapotolewa.",
-          "4": "Tutakutaja (kwa idhini yako) kwenye orodha yetu ya mabadiliko ya usalama tatizo linapotatuliwa."
+          "4": "Tutakutaja (kwa ridhaa yako) tatizo likisharekebishwa."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Masasisho ya mpango",
-          "body": "VIZA inahifadhi haki ya kubadilisha au kusitisha mpango huu wakati wowote. Ikiwa huna uhakika kama utafiti wako unaendana na sera, tafadhali wasiliana nasi kwa hongyu_chen@u.nus.edu <em>kabla</em> ya kuendelea.",
-          "meta": "imerekebishwa mwisho · Mei 2026"
+          "body": "VIZA ina haki ya kubadilisha au kusitisha programu hii wakati wowote. Ikiwa huna uhakika kama utafiti wako unalingana na sera, wasiliana nasi kwa support@viza.it.com <em>kabla</em> ya kuendelea.",
+          "meta": "imehaririwa mwisho · Desemba 2026"
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Tungependa kusikia kuhusu tatizo dogo mara mbili kuliko kukosa kubwa mara moja. Ripoti huenda moja kwa moja kwa mtu halisi kwenye timu ya usalama, bila tovuti ya tiketi, bila roboti ya kupanga.",
       "lead": "Moja kwa moja kwa usalama",
       "small": "Wastani wa jibu ni chini ya saa 24, kila siku ya wiki."
-    },
-    "footer": {
-      "tagline": "VIZA hukusaidia kupanga, kuomba na kufuatilia viza kwa urahisi duniani kote.",
-      "company": "Kampuni",
-      "careers": "Kazi",
-      "contact": "Wasiliana",
-      "security": "Usalama",
-      "privacy": "Faragha",
-      "terms": "Masharti",
-      "products": "Bidhaa",
-      "prodVisaReq": "Mahitaji ya Viza",
-      "prodSchengen": "Kikagua Miadi ya Schengen",
-      "prodPhoto": "Kitengeneza Picha ya Viza",
-      "prodHelpline": "Simu ya Dharura ya VIZA",
-      "prodStudent": "Viza ya Mwanafunzi",
-      "offices": "Ofisi",
-      "officeSg": "Singapore, Makao Makuu",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Haki zote zimehifadhiwa"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "Mwanzo wa VIZA",
-      "tagline": "Maombi ya viza yanayoandaliwa na AI ya VIZA na kukaguliwa na washauri wetu. Bure kutumia.",
       "explore": "Gundua",
       "follow": "Tufuate",
       "followOn": "Fuata VIZA kwenye {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Masharti",
       "kelin": "Mradi wa Kelin Studio",
       "refunds": "Marejesho ya pesa",
-      "business": "Taarifa za biashara"
+      "business": "Taarifa za biashara",
+      "tagline": "Maombi ya viza yaliyoandaliwa kwa AI ya VIZA na washauri wetu. Katika beta na bure kwa sasa."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Tuma ujumbe",
       "sending": "Inatuma",
       "success": "Asante, ujumbe wako umepokelewa. Tutajibu kwa barua pepe.",
-      "error": "Hatukuweza kutuma ujumbe wako. Tafadhali jaribu tena, au tuandikie barua pepe kwa hongyu_chen@u.nus.edu.",
-      "consent": "Kwa kutuma, unakubali <privacy>Sera yetu ya Faragha</privacy> na <terms>Masharti</terms>."
+      "consent": "Kwa kutuma, unakubali <privacy>Sera yetu ya Faragha</privacy> na <terms>Masharti</terms>.",
+      "error": "Hatukuweza kutuma ujumbe wako. Jaribu tena, au tuandikie barua pepe kwa support@viza.it.com."
     },
     "gallery": {
       "title": "Nchi",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Bei",
-      "lede": "Njia mbili za kuomba, zote ni bure.",
       "cta": "Wasiliana nasi",
       "criteria": "Linganisha",
       "guided": "Kwa mwongozo",
@@ -1933,7 +1523,8 @@
           "guided": "Maombi rahisi",
           "full": "Kesi tata au kukataliwa hapo awali"
         }
-      }
+      },
+      "lede": "Njia mbili za kuomba, zote ni bure wakati wa beta."
     },
     "why": {
       "title": "Kwa nini VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Je, VIZA inatoza ada kwa huduma yake?",
-          "a": "Hapana. Msaada wa VIZA ni bure. Ikiwa nchi inatoza ada ya viza ya serikali, unailipa moja kwa moja kwa serikali hiyo."
+          "a": "Hapana. VIZA iko katika beta na ni bure kwa sasa. Ikiwa nchi unayokwenda inatoza ada ya serikali ya viza, unailipa moja kwa moja kwa serikali hiyo."
         },
         "visas": {
           "q": "VIZA inaweza kusaidia na viza zipi?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Kuna tofauti gani kati ya Kwa mwongozo na Huduma kamili?",
-          "a": "Kwa mwongozo, AI ya VIZA inakuongoza kwenye fomu na orodha ya ukaguzi, nawe unabaki na udhibiti wa kila jibu. Kwa Huduma kamili, mshauri anaandaa majibu pamoja nawe na kukagua nyaraka zako. Zote ni bure."
+          "a": "Kwa chaguo la Kwa mwongozo, AI ya VIZA inakuongoza kupitia fomu na orodha ya ukaguzi, nawe unabaki na udhibiti wa kila jibu. Kwa chaguo la Huduma kamili, mshauri anaandaa majibu pamoja nawe na kukagua nyaraka zako. Zote ni bure wakati wa beta."
         },
         "language": {
           "q": "Mnasaidia lugha zipi?",
-          "a": "Kiingereza na Kichina, kupitia WhatsApp, WeChat, simu na barua pepe."
+          "a": "Timu yetu hujibu kwa Kiingereza na Kichina, kupitia WhatsApp, WeChat, simu na barua pepe. Tovuti inapatikana katika lugha 60."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "Kuhusu VIZA",
     "intro": {
       "title": "VIZA ni nini",
-      "text": "VIZA huandaa, hukagua na kuwasilisha maombi ya viza kwa watu wanaoishi Singapore. AI yetu hufanya kazi ya nyaraka na washauri wetu hupitia kila fomu. Huduma ni bure."
+      "text": "VIZA huwasaidia watu wanaoishi Singapore kuandaa, kukagua na kuwasilisha maombi ya viza, kwa AI na timu ndogo ya washauri. VIZA iko katika beta na ni bure kwa sasa."
     },
     "facts": {
       "destinations": "Nchi",
       "guides": "Miongozo ya viza",
       "arrival": "Miongozo ya kadi za kuwasili",
-      "free": "Bure",
-      "freeLabel": "Huduma ya VIZA"
+      "freeLabel": "Huduma ya VIZA",
+      "free": "Bure katika beta"
     },
     "tiersTitle": "Kwa mwongozo au Huduma kamili",
-    "tiersLede": "Chagua kiwango cha msaada unachotaka. Zote ni bure.",
     "free": {
       "title": "Huduma ya bure",
-      "text": "VIZA haitozi ada kwa msaada wake. Kama nchi ina ada ya viza ya serikali, VIZA huionyesha kabla hujaanza na unailipa moja kwa moja kwa mamlaka inayotoa viza. Hakuna maboresho ya kulipia."
+      "text": "VIZA iko katika beta na ni bure kwa sasa. Hatutozi malipo kwa msaada wetu, na hakuna maboresho ya kulipia. Nchi inapokuwa na ada ya serikali ya viza, VIZA huionyesha kabla hujaanza, nawe unailipa moja kwa moja kwa mamlaka inayotoa viza."
     },
     "company": {
       "title": "Taarifa za kampuni",
@@ -2033,7 +1623,8 @@
       "phone": "Simu na WhatsApp",
       "languages": "Lugha",
       "languagesValue": "Kiingereza na Kichina"
-    }
+    },
+    "tiersLede": "Chagua kiasi cha msaada unachotaka. Zote ni bure wakati wa beta."
   },
   "contactPage": {
     "h1": "Wasiliana",

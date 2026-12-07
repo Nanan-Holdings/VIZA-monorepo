@@ -1,12 +1,12 @@
 ---
 title: "VIZA pricing"
 canonical: https://viza.it.com/#pricing
-last-updated: 2026-11-27
+last-updated: 2026-12-07
 ---
 
 # VIZA pricing
 
-Two ways to apply, both free. The government visa fee is separate and paid
+Two ways to apply, both free while VIZA is in beta. VIZA takes no payments. The government visa fee is separate and paid
 directly to the issuing authority, never to VIZA.
 
 | | Guided | Full-service |

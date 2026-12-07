@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Određuje tijelo",
     "priceService": "Usluga VIZA",
     "pillPaidToAuthority": "Plaća se tijelu",
-    "priceTotalToViza": "Plaćate VIZA-i",
     "breadcrumbVisas": "Odredišta za vize",
     "serviceDescription": "VIZA pomaže ljudima koji žive u Singapuru da pripreme, provjere i podnesu prijave ({country}, {type}) uz AI vodstvo i stručni pregled koji obavlja čovjek.",
-    "offerDescription": "Naknada za VIZA uslugu. Državne pristojbe za vizu su zasebne i plaćaju se izravno tijelu koje izdaje vizu.",
     "dest": {
       "tabGlance": "Ukratko",
       "tabPassports": "Putovnice",
@@ -262,6 +260,18 @@
       "startBody": "Počnite s putovnicom i datumima putovanja. VIZA-ina pomoć je besplatna, a državnu pristojbu plaćate izravno tijelu.",
       "startConsultBody": "Recite VIZA savjetniku gdje živite, koju putovnicu imate i kada putujete. VIZA-ina pomoć je besplatna.",
       "consultCta": "Razgovarajte sa savjetnikom"
+    },
+    "priceTotalToViza": "Ukupno naplaćuje VIZA",
+    "offerDescription": "VIZA je u beti i za sada je besplatna. Državne pristojbe za vizu su zasebne i plaćaju se izravno tijelu koje izdaje vizu.",
+    "status": {
+      "live": "Predaja uživo",
+      "assisted": "Uz pomoć tima",
+      "consult": "Samo savjetovanje"
+    },
+    "statusNote": {
+      "live": "VIZA s vama ispunjava službeni obrazac. Vi ga podnosite i sami plaćate eventualnu državnu pristojbu na službenoj stranici.",
+      "assisted": "VIZA-in konzultant provjerava vaše odgovore i dokumente, a zatim umjesto vas podnosi zahtjev na službenoj stranici.",
+      "consult": "Ovu vizu još ne možemo podnijeti online. Razgovarajte s konzultantom i reći ćemo vam što učiniti."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Prenesi datoteku",
     "segCapture": "Snimi fotografiju",
     "dzTitle": "Ovdje ispustite fotografiju putovnice",
-    "dzSub": "Ili kliknite za pregled: vaša je datoteka šifrirana i nikad se ne dijeli",
     "dzBrowse": "Odaberi datoteku",
     "dzUpTo": "Do 10 MB",
     "tip1Title": "Sva četiri kuta su vidljiva",
@@ -316,9 +325,7 @@
     "headsUpBody": "ako vlada ({country}) naplaćuje pristojbu za vizu, plaćate je izravno njoj. VIZA nikad ne naplaćuje niti poskupljuje taj iznos.",
     "yourApp": "Vaša prijava",
     "govFee": "Državna pristojba",
-    "expressUpgrade": "Ekspresna nadogradnja",
     "total": "Ukupno",
-    "footEncrypted": "Šifrirano od kraja do kraja. VIZA vam ne naplaćuje ovu prijavu.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Besplatno",
     "failTitle": "Nismo uspjeli pročitati taj dokument",
@@ -340,7 +347,9 @@
     "vizaService": "Usluga VIZA",
     "govFeeSetByAuthority": "Određuje tijelo",
     "govFeeNote": "Svaka državna pristojba za vizu plaća se izravno tijelu koje izdaje vizu, a ne VIZA-i.",
-    "completeBeforeStart": "Prije nastavka dovršite istaknute stavke iznad."
+    "completeBeforeStart": "Prije nastavka dovršite istaknute stavke iznad.",
+    "dzSub": "Ili kliknite za pregledavanje. Vaša se datoteka šalje šifriranom vezom.",
+    "footEncrypted": "Šalje se šifriranom vezom i briše unutar 90 dana nakon završetka vašeg zahtjeva. VIZA vam ne naplaćuje ovaj zahtjev."
   },
   "explore": {
     "help": "Pomoć",
@@ -359,7 +368,6 @@
     "mapHint": "Zadržite pokazivač na istaknutoj točki za pregled odredišta",
     "sectionTitle": "Za putovnice: {country}",
     "seeAll": "Prikaži svih {n}",
-    "footnote": "Usluga VIZA je besplatna. Svaka državna pristojba za vizu plaća se izravno tijelu koje izdaje vizu i razlikuje se po zemlji.",
     "fastTrack": "Ubrzano",
     "cardType": "Vrsta",
     "cardValid": "Vrijedi",
@@ -374,7 +382,8 @@
     "noMatch": "Nijedna putovnica ne odgovara upitu “{q}”",
     "filters": {
       "type": "Vrsta vize"
-    }
+    },
+    "footnote": "VIZA je u beti i za sada je besplatna. Predaja uživo: VIZA ispunjava službeni obrazac, a vi ga podnosite i plaćate na službenoj stranici. Uz pomoć tima: VIZA-in konzultant podnosi ga umjesto vas. Statusi provjereni 7. prosinca 2026. Svaka državna pristojba za vizu plaća se izravno tijelu koje izdaje vizu."
   },
   "cities": {
     "viza-test": "Probna naplata uživo",
@@ -468,408 +477,13 @@
     "Visitor visa": "Posjetnička viza",
     "Tourist visa": "Turistička viza"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Trenutno zapošljavamo u",
-      "cities": [
-        "Šangaj",
-        "Singapur"
-      ],
-      "openRoles": "28 otvorenih radnih mjesta",
-      "title": "Pomozite nam da granice<br></br><em>nestanu</em>, <u>tiho,</u><br></br>brzinom softvera.",
-      "lead": "Mjesece viznog papirologije pretvaramo u sate softvera, za milijune ljudi koji samo žele sjesti u zrakoplov. Donesite svoje umijeće u tim koji isporučuje prema stvarnim rokovima.",
-      "ctaRoles": "Pogledajte sva otvorena radna mjesta",
-      "ctaWhy": "Zašto postojimo"
-    },
-    "board": {
-      "ariaLabel": "Ploča odlazaka s otvorenim radnim mjestima u VIZA",
-      "head": "Otvorene pozicije · uživo",
-      "live": "Na vrijeme",
-      "cols": {
-        "req": "Br.",
-        "role": "Uloga",
-        "office": "Ured",
-        "status": "Status"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Cjevovod dokumenata",
-          "status": "Ukrcaj"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Tijekovi prijave",
-          "status": "Otvoreno"
-        },
-        {
-          "role": "Veza s veleposlanstvima",
-          "sub": "Partnerstva s vladama",
-          "status": "Zadnji poziv"
-        },
-        {
-          "role": "Korisnička podrška",
-          "sub": "Eskalacije razine 2",
-          "status": "Otvoreno"
-        }
-      ],
-      "foot": "+24 radna mjesta u inženjerstvu, operacijama i dizajnu",
-      "browseAll": "Pregledaj sve",
-      "chip1Label": "Zapošljavamo u",
-      "chip1Value": "4 ureda",
-      "chip2Label": "Prosj. odgovor",
-      "chip2Value": "3.2 dana do prvog poziva"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Viza izdanih putem VIZA prošle godine"
-      },
-      {
-        "label": "Odredišta s obradom uživo"
-      },
-      {
-        "label": "Stopa odobrenja za sve vrste viza u 2025."
-      },
-      {
-        "label": "Ljudi u Šangaju i Singapuru"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Naša priča",
-      "title": "Većina svijeta<br></br>i dalje putuje s<br></br><em>tiskanom papirologijom.</em>",
-      "kicker1": "VIZA smo pokrenuli 2021., nakon što smo previše tjedana proveli na čekanju s veleposlanstvima. Sustav za prelazak granica stariji je od interneta, a ljudi zarobljeni u njemu zaslužuju bolje.",
-      "kicker2": "Danas tim od 340 ljudi u četiri ureda isporučuje softver, podnosi dokumente i vodi operacije u 194 zemlje. Radimo dosadan, iscrpljujući posao kako bi putovanje bilo kao ostatak interneta: nekoliko dodira i već ste na putu.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Suosnivačica i CEO · Singapur",
-      "beliefs": [
-        {
-          "title": "Mi smo operativna tvrtka koja isporučuje softver.",
-          "body": "Pola VIZA-e su inženjeri, dizajneri i voditelji proizvoda. Druga polovica su savjetnici, operacije i stručnjaci za dokumente u zemljama. Nijedna polovica ne pobjeđuje bez druge."
-        },
-        {
-          "title": "Podnositelj je uvijek klijent.",
-          "body": "Veleposlanstva, partneri i zrakoplovne tvrtke svi su važni. No osoba koja u 3 ujutro čeka u redu i osvježava portal ona je za koju radimo i prema kojoj se mjerimo."
-        },
-        {
-          "title": "Brzina raste kad ste strpljivi s kvalitetom.",
-          "body": "Brzo isporučujemo, a sporo donosimo nepovratne odluke. Pogrešna odluka o vizi može upropastiti vjenčanje, posao, sprovod. Tu ljestvicu držimo i kad nas usporava."
-        },
-        {
-          "title": "Udaljenost je problem iskustva, a ne ograničenje.",
-          "body": "Naši timovi sjede u četiri vremenske zone. Asinkrono pisanje, jasno vlasništvo i dobra kultura dokumentacije način su na koji vrijeme mijenjamo za povjerenje, i kako isporučujemo diljem svijeta bez iscrpljivanja ikoga."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Čega se držimo",
-      "title": "Pet stvari u koje vjerujemo, čak i kad skupo košta.",
-      "lead": "Vrijednosti je lako zapisati, a teško provoditi. Ovih pet zaista koristimo pri zapošljavanju, ocjenjivanju i rijetkim teškim odlukama.",
-      "cards": [
-        {
-          "title": "Govorite istinu, osobito kad nas košta.",
-          "body": "Ako viza neće stići na vrijeme, recite to danas, a ne dan prije leta. Radije ćemo izgubiti prodaju nego isporučiti laž.",
-          "kicker": "U praksi → objavljene politike, revizija promjena"
-        },
-        {
-          "title": "Zaslužite brzinu. Nemojte se samo osjećati zaposleno.",
-          "body": "Slavimo odluke i isporučen rad, a ne sastanke i rasprave. Cilj je protok prema misiji, a ne kretanje prema vašem kalendaru.",
-          "kicker": "U praksi → tromjesečni pregled protoka"
-        },
-        {
-          "title": "Mislite u putovnicama, a ne personama.",
-          "body": "Pravila viza ovise o državljanstvu. “Korisnik” ne postoji, postoji nositelj filipinske putovnice koji se prijavljuje za Schengen. Gradimo za stvarne ljude, a ne za prosjeke.",
-          "kicker": "U praksi → specifikacija proizvoda od putovnice"
-        },
-        {
-          "title": "Zapisujte stvari. Osobito odluke.",
-          "body": "Četiri ureda, četiri vremenske zone. Ako odluka nije zapisana, nije se dogodila. Naš wiki je obvezna lektira, a naši kratki jutarnji sastanci neobavezni.",
-          "kicker": "U praksi → ADR-ovi, tjedni dopis, prvo asinkrono"
-        },
-        {
-          "title": "Ostanite blizu reda.",
-          "body": "Svaki inženjer jednom tromjesečno odradi smjenu na podu za savjetnike. Ne možete projektirati trenje koje nikad niste osjetili u 11 navečer u nedjelju.",
-          "kicker": "U praksi → rotacijske smjene u redu"
-        },
-        {
-          "title": "Odaberite dugu verziju.",
-          "body": "Odgovor od trideset sekundi obično je pogrešan. Ulažemo u dubinsku dokumentaciju, pouzdane priručnike i objašnjenja koja drže vodu, čak i kad bi laka verzija bila dovoljna.",
-          "kicker": "U praksi → priručnik za uvođenje, javni priručnici"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Unutar VIZA",
-      "title": "Kako zaista izgleda<br></br>raditi ovdje.",
-      "lead": "Imamo urede u dva grada jer zapošljavamo blizu mjesta gdje se prijave podnose. Glasni smo o uspjesima, tihi o politikanstvu i iskreni o tome koliko toga još moramo izgraditi.",
-      "photos": [
-        {
-          "label": "fotografija · sjedište u Singapuru, otvoreni prostor",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "fotografija · prostor s redom savjetnika",
-          "mark": "Luoshan Rd, Šangaj"
-        },
-        {
-          "label": "fotografija · sesija na ploči",
-          "mark": "Tehnički izlet, Bali"
-        },
-        {
-          "label": "fotografija · operativni prostor u Šangaju",
-          "mark": "Pudong, Šangaj"
-        },
-        {
-          "label": "fotografija · timska večera",
-          "mark": "Sastanak svih, Lisabon"
-        },
-        {
-          "label": "fotografija · posjet partnera iz veleposlanstva",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Zapošljavamo ljude koji imaju mišljenje o vizama prije nego što nam se pridruže. Do drugog mjeseca imat ćete još čvršće.”",
-      "pullBy": "Felix Adekunle, potpredsjednik za inženjerstvo",
-      "para1": "VIZA znači veliku samostalnost i puno konteksta. Dobit ćete vlasnika za sve što radite, stvarne proračune i očekivanje da ćete ostatku tvrtke objasniti razloge iza svog rada.",
-      "para2": "Ako želite da vam se svaki dan govori što raditi, ovo nije pravo mjesto. Ako ste čekali da vam netko preda upravljač, evo ga."
-    },
-    "how": {
-      "eyebrow": "Inženjering i operacije u VIZA",
-      "title": "Kako se posao zaista kreće.",
-      "lead": "Ako ovdje gradite, podnosite ili dizajnirate, ovako izgleda vaš tjedan. Manje ceremonije, više isporučenog rada. Manje Slacka, više zapisanih odluka.",
-      "cells": [
-        {
-          "title": "Vlasništvo od početka do kraja",
-          "body": "Sami dizajnirate, gradite, isporučujete i vodite u produkciji. Bez redova predaje, bez planova koje pišu ljudi tri razine dalje. Ako je vaše, zaista je vaše."
-        },
-        {
-          "title": "Isporuke svaki dan, po zadanom",
-          "body": "Većina timova isporučuje više puta dnevno. Povratne petlje su namjerno kratke, a povlačenje promjene za trideset minuta bolje je od trotjedne rasprave."
-        },
-        {
-          "title": "Pravi, neuredni problemi",
-          "body": "Ovo nije običan CRUD. Radit ćete na OCR-u dokumenata, zakazivanju osjetljivom na kašnjenje prema više od 90 državnih portala i potrošačkim tijekovima koje koriste milijuni."
-        },
-        {
-          "title": "Ljestvica je visoka, otvoreno",
-          "body": "Zajedno pregledavamo dizajn. Komentiramo izravno u PR-ovima. Vjerujemo da se ukus može naučiti i očekujemo da svi aktivno pomažu onima oko sebe da budu bolji."
-        },
-        {
-          "title": "Pravi proračun za učenje",
-          "body": "$2,000 po osobi godišnje, bez pitanja, za konferencije, knjige, tečajeve i sve što se vraća u posao koji ovdje radite."
-        },
-        {
-          "title": "Arhitektura koju pišete vi",
-          "body": "RFC-ovi su otvoreni svima. Novi inženjeri oblikovali su ključnu infrastrukturu već u prvom mjesecu. Ako imate bolji plan, zapišite ga, mi ćemo ga pročitati."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Otvorena radna mjesta · ažurira se tjedno",
-      "title": "Budite dio putovanja.",
-      "lead": "28 otvorenih radnih mjesta u četiri ureda. Zapošljavamo u inženjerstvu, dizajnu, operacijama, savjetovanju i partnerstvima. Nova radna mjesta pojavljuju se ponedjeljkom.",
-      "allDepartments": "Svi odjeli",
-      "deps": {
-        "eng": "Inženjering",
-        "design": "Dizajn",
-        "ops": "Operacije",
-        "consult": "Savjetnici",
-        "data": "Podaci i ML",
-        "gtm": "Marketing i GTM"
-      },
-      "showing": "Prikazano: <strong>{count}</strong> radnih mjesta · sve lokacije · svi timovi",
-      "anyLocation": "Bilo koja lokacija",
-      "groupCount": "{count} otvoreno",
-      "posSub": "{team} · zapošljavamo prema umijeću i prosudbi, a ne podrijetlu",
-      "locationLabel": "Lokacija",
-      "typeLabel": "Vrsta",
-      "fullTime": "Puno radno vrijeme",
-      "viewRole": "Pogledaj radno mjesto",
-      "locations": {
-        "sg": "Singapur",
-        "sf": "Šangaj",
-        "ldn": "Singapur",
-        "dxb": "Šangaj"
-      },
-      "jobs": {
-        "backendPayments": "Viši backend inženjer, platforma",
-        "staffDocPipeline": "Staff Engineer: cjevovod dokumenata",
-        "iosApplicant": "iOS inženjer: aplikacija za podnositelje",
-        "platformInfra": "Platform Engineer: infrastruktura i sigurnost",
-        "frontendConsole": "Frontend inženjer: konzola za savjetnike",
-        "emWeb": "Voditelj inženjerstva: web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android inženjer",
-        "leadEmbassy": "Voditelj inženjerstva: integracije s veleposlanstvima",
-        "productDesignerApplicant": "Senior Product Designer: tijek podnositelja",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Voditelj dizajna: alati za savjetnike",
-        "headOpsMe": "Voditelj operacija, Bliski istok",
-        "visaOpsSchengen": "Voditelj viznih operacija: Schengen",
-        "logistics": "Voditelj logistike i kurira",
-        "processDocQa": "Procesni inženjer: kontrola kvalitete dokumenata",
-        "opsAnalyst": "Analitičar operacija: rezervacije",
-        "consultSchengen": "Vizni savjetnik: Schengen",
-        "consultUs": "Vizni savjetnik: SAD B1/B2",
-        "consultUae": "Vizni savjetnik: boravak u UAE",
-        "consultStudent": "Viši savjetnik: studentske vize",
-        "consultApac": "Voditelj savjetnika: Azija i Pacifik",
-        "consultUk": "Vizni savjetnik: UK",
-        "dataScientist": "Senior Data Scientist: modeliranje odobrenja",
-        "mlOcr": "ML inženjer: OCR i AI za dokumente",
-        "perfMarketing": "Voditelj performance marketinga",
-        "contentLead": "Voditelj sadržaja: pripovijedanje",
-        "lifecycleCrm": "Voditelj životnog ciklusa i CRM-a"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · program od 12 tjedana",
-      "title": "Dvanaest tjedana. Jedan produktni tim.<br></br><em>Jedna prilika da nešto isporučite.</em>",
-      "para1": "Launchpad je naš rezidencijalni program za inženjere, voditelje proizvoda i dizajnere na početku karijere, ljude koji bi inače trebali još dvije godine “iskustva” prije prave prilike.",
-      "para2": "Radit ćete uz iskusne voditelje, vlasništvo nad stvarnom površinom proizvoda od starta do izdanja i otići s nečim što će koristiti milijuni ljudi. Ponuda za stalni posao ide za ~60% generacije.",
-      "meta": [
-        {
-          "k": "Trajanje",
-          "v": "12 tjedana"
-        },
-        {
-          "k": "Lokacija",
-          "v": "U uredu, bilo koje sjedište"
-        },
-        {
-          "k": "Stipendija",
-          "v": "Iznad tržišne"
-        },
-        {
-          "k": "Sljedeća generacija",
-          "v": "Rujan 2026."
-        }
-      ],
-      "apply": "Prijavite se na Launchpad",
-      "readCohort": "Pročitajte o generaciji 2025.",
-      "projects": [
-        {
-          "k": "2024 · Inženjering",
-          "title": "Prepravak OCR cjevovoda",
-          "meta1": "Pušteno u produkciju",
-          "meta2": "3.2× brže"
-        },
-        {
-          "k": "2025 · Dizajn",
-          "title": "Redizajn Schengen tijeka",
-          "meta1": "14 zemalja uživo",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Proizvod",
-          "title": "Zakazivač termina u veleposlanstvima",
-          "meta1": "9 veleposlanstava",
-          "meta2": "40k termina/mj."
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Brinemo o vama (stvarno)",
-      "title": "Dosadne stvari,<br></br>riješene kako treba.",
-      "lead": "Ne mislimo da su beneficije dodatak. One su temelj koji ljudima omogućuje da daju svoj najbolji rad. Evo što svaki VIZA zaposlenik dobiva, u svakom uredu, prvog dana.",
-      "items": [
-        {
-          "title": "Sveobuhvatno zdravstvo, riješeno.",
-          "body": "Potpuna medicinska, stomatološka i optička zaštita od prvog dana, za vas, vašeg partnera i vašu djecu. Mi plaćamo premiju, bez igara s odbitkom."
-        },
-        {
-          "title": "Gradite bogatstvo, ne samo plaću.",
-          "body": "Osnovna plaća iznad tržišne na svakom tržištu na kojem zapošljavamo, plus velikodušan paket dionica vezan uz ključne ciljeve, a ne samo godine staža. Obnavljamo ga svake dvije godine."
-        },
-        {
-          "title": "Učite ono što je zaista važno.",
-          "body": "$2,000 godišnje za učenje, mjesečna interna predavanja i vrijeme u kalendaru, a ne samo dopuštenje, za taj tečaj ili tu konferenciju."
-        },
-        {
-          "title": "Oduševite klijente kao da je vaš novac.",
-          "body": "Svaki podnositelj dobiva proračun od $100 za dobru volju povrh svega. Bez odobrenja, bez eskalacije: riješite to, pa zapišite što se dogodilo."
-        },
-        {
-          "title": "Um prije svega.",
-          "body": "Povjerljiva, stručna podrška za mentalno zdravlje, bez zavrzlama s osiguranjem. Uz to tri dana mjesečno bez sastanaka, za cijelu tvrtku."
-        },
-        {
-          "title": "Putne povlastice (morali smo).",
-          "body": "Mi radimo vize, pa naš tim treba putovati na naš račun. $4k godišnje putnog kredita, plus VIZA rješava svaku vizu koja vam ikad zatreba, odmah i interno."
-        },
-        {
-          "title": "Velikodušan, stvaran godišnji odmor.",
-          "body": "30 dana plaćenog odmora, plus praznici vaše zemlje, plus plaćeni tjedan slobodno između 24. prosinca i 1. siječnja. Pratimo korištenje i potičemo ljude da uzmu više, a ne manje."
-        },
-        {
-          "title": "Oprema, bez pitanja.",
-          "body": "Prvog dana odaberite laptop, monitor i stolac. Dodatak za rad od kuće za vaš kutak. Vjerujemo da znate što vam treba za dobar rad."
-        },
-        {
-          "title": "Roditeljski dopust koji zaista funkcionira.",
-          "body": "20 tjedana za primarnog skrbnika, 12 za sekundarnog, uz punu plaću. Plus postupan povratak, da prvog dana ne budete odmah na punoj snazi."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Gdje radimo",
-      "title": "Dva ureda, jedan proizvod.",
-      "lead": "Zapošljavamo blizu veleposlanstava, partnera i tržišta kojima služimo. Svaki ured ima i inženjere i operacije: ne odvajamo timove koji grade od onih koji vode pogon.",
-      "cards": [
-        {
-          "photo": "fotografija · Šangaj",
-          "open": "6 otvoreno",
-          "name": "Šangaj",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Pilot slobodna trgovinska zona Kine (Šangaj)",
-          "tz": "GMT+8 · operacije za Kinu",
-          "since": "Od 2023."
-        },
-        {
-          "photo": "fotografija · sjedište u Singapuru",
-          "open": "12 otvoreno",
-          "name": "Singapur",
-          "addr1": "60 Paya Lebar Road, #06-28, Paya Lebar Square,",
-          "addr2": "Singapur 409051",
-          "tz": "GMT+8 · sjedište za Aziju i Pacifik",
-          "since": "Sjedište · od 2021."
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Ne vidite svoju ulogu,<br></br>a želite unutra?",
-      "body": "Ako imate neobično iskustvo i mislite da biste nam pomogli brže prevesti putnike svijeta, želimo čuti od vas. Zaposlili smo vozače autobusa, bivše osoblje veleposlanstava i odvjetnike. Nemamo svoj tip.",
-      "lead": "Opća prijava",
-      "cta": "Pošaljite nam svoju priču",
-      "note": "Odgovaramo u roku od 7 dana, čak i ako je odgovor ne."
-    },
-    "footer": {
-      "tagline": "VIZA vam pomaže planirati, podnijeti i pratiti vize diljem svijeta, bez muke.",
-      "company": "Tvrtka",
-      "products": "Proizvodi",
-      "offices": "Uredi",
-      "careers": "Karijere",
-      "contact": "Kontakt",
-      "security": "Sigurnost",
-      "privacy": "Privatnost",
-      "terms": "Uvjeti",
-      "prodVisaReq": "Uvjeti za vizu",
-      "prodSchengen": "Provjera termina za Schengen",
-      "prodPhoto": "Izrada fotografije za vizu",
-      "prodHelpline": "VIZA hitna linija",
-      "prodStudent": "Studentska viza",
-      "officeSg": "Singapur, sjedište",
-      "officeSf": "Šangaj",
-      "copyright": "© VIZA, sva prava pridržana"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Sigurnost u VIZA · zadnje ažuriranje: svibanj 2026.",
       "title": "Privatno. Transparentno.<br></br><em>Sigurno po zadanom.</em>",
-      "lead": "Klijenti diljem svijeta povjeravaju nam milijune osjetljivih dokumenata: putovnice, bankovne izvatke, fotografije. Evo točno kako ih prikupljamo, pohranjujemo i dokazujemo da to radimo kako treba.",
       "ctaPrimary": "Kako štitimo vaše podatke",
-      "ctaVdp": "Prijavite ranjivost"
+      "ctaVdp": "Prijavite ranjivost",
+      "eyebrow": "Sigurnost u VIZA-i · zadnje ažuriranje prosinac 2026.",
+      "lead": "Za prijavu vize predajete nam osjetljive dokumente: putovnicu, fotografije, ponekad i bankovne izvode. Ovdje točno piše kako ih prikupljamo, gdje ih čuvamo i kada ih brišemo."
     },
     "clearance": {
       "republicKey": "Republika",
@@ -879,19 +493,19 @@
       "grid": {
         "encryption": {
           "k": "Šifriranje",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 u mirovanju"
         },
         "region": {
           "k": "Regija",
-          "v": "SG · SAD · EU"
-        },
-        "audit": {
-          "k": "Učestalost revizija",
-          "v": "Tromjesečno"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Zadržavanje",
           "v": "Najviše 90 dana"
+        },
+        "audit": {
+          "k": "Status",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referenca",
@@ -899,32 +513,29 @@
     },
     "chips": {
       "transitLabel": "U prijenosu",
-      "transitVal": "TLS 1.3 od kraja do kraja",
       "restLabel": "Pohranjeno",
-      "restVal": "AES-256, vezano uz regiju"
+      "restVal": "AES-256, pohranjeno u Mumbaiju"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Dokumenata obrađeno u 2025., nula povreda podataka klijenata"
-      },
       "retention": {
         "unit": "d",
-        "label": "Najdulje zadržavanje izvornih dokumenata nakon izdavanja"
+        "label": "Najveći broj dana koliko čuvamo učitane dokumente nakon završetka vašeg zahtjeva"
+      },
+      "docs": {
+        "label": "Brojevi kartica koje tražimo ili pohranjujemo. VIZA je besplatna i ne prima plaćanja."
       },
       "pentests": {
-        "label": "Vanjskih penetracijskih testova, sva izvješća objavljena interno"
+        "unit": "regija",
+        "label": "Podaci i dokumenti vašeg zahtjeva pohranjeni su na jednom mjestu: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "h",
-        "label": "Medijan vremena do potvrde prijavljene ranjivosti"
+        "unit": "e-pošta",
+        "label": "Sve što je potrebno da se vaši dokumenti ranije izbrišu: pišite na support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Što prikupljamo",
       "title": "Pet vrsta dokumenata.<br></br><em>Ništa više.</em>",
-      "copy1": "Prijava za vizu problem je papirologije. Prikupljamo samo ono što veleposlanstvo izričito traži, a anonimiziramo gdje god je moguće. Svaki dokument vezan je uz jednu prijavu, šifriran pri primitku i brisan prema utvrđenom rasporedu.",
-      "copy2": "Nikad ne prodajemo vaše podatke. Ne dijelimo ih s trećim stranama osim s konzulatom ili partnerom izravno uključenim u vašu vizu.",
       "cards": {
         "payment": {
           "name": "Podaci o plaćanju",
@@ -936,7 +547,7 @@
         },
         "bank": {
           "name": "Bankovni izvaci",
-          "meta": "maskirano · samo pdf"
+          "meta": "ako obrazac traži"
         },
         "pastVisas": {
           "name": "Prijašnje vize",
@@ -944,19 +555,18 @@
         },
         "passport": {
           "name": "Putovnica",
-          "meta": "MRZ izdvojen"
+          "meta": "čita ga AI"
         }
-      }
+      },
+      "copy1": "Zahtjev za vizu je papirologija. Prikupljamo samo ono što traži državni obrazac za vašu vizu. Svaki je dokument vezan uz jedan zahtjev i briše se najkasnije 90 dana nakon završetka tog zahtjeva.",
+      "copy2": "Vaše podatke nikada ne prodajemo. Dijelimo ih samo s državnom web-stranicom na kojoj podnosite zahtjev i s uslugama koje pokreću VIZA-u, navedenima na našoj stranici s poslovnim informacijama. Jedna od njih je OpenAI, koji čita skenove putovnice kako bi ispunio vaš obrazac."
     },
     "features": {
-      "eyebrow": "Sedam kontrola, uvijek uključenih",
-      "title": "Kako vaši podaci ostaju<br></br>vaši, od kraja do <em>kraja.</em>",
-      "intro": "Zadano stanje svakog bajta u VIZA je “šifrirano, ograničeno i vremenski ograničeno”. Ovih sedam kontrola to omogućuje: nisu težnje, nego ono što je danas stvarno ugrađeno u platformu.",
       "cells": {
         "minimise": {
-          "title": "Minimizacija i anonimizacija podataka",
-          "body": "Prikupljamo samo ono što veleposlanstvo ili partner zaista traži za pojedinu prijavu, a anonimiziramo gdje god ostatak platforme to dopušta. Polja koja ne vidite u našim obrascima polja su koja ne pohranjujemo.",
-          "why": "<strong>Zašto:</strong> povreda ne može otkriti podatke koji nikad nisu prikupljeni."
+          "why": "<strong>Zašto:</strong> povreda ne može otkriti podatke koji nikad nisu prikupljeni.",
+          "title": "Smanjenje količine podataka",
+          "body": "Tražimo samo ono što treba državnom obrascu za vašu vizu. Polja koja ne vidite u našim obrascima polja su koja ne pohranjujemo."
         },
         "payments": {
           "title": "Bez podataka o plaćanju",
@@ -965,58 +575,56 @@
         },
         "atRest": {
           "title": "Šifriranje pohranjenih podataka",
-          "body": "Svaki dokument, poruka i polje metapodataka na VIZA poslužiteljima šifrira se AES-256 prije nego što dotakne disk. Ključevi se automatski rotiraju i pohranjuju u KMS potpomognut hardverom koji ni naš infrastrukturni tim ne može izravno čitati.",
-          "why": "<strong>Zašto:</strong> ukradeni diskovi ili sigurnosne kopije ostaju nečitljivi bez ključeva."
+          "body": "Dokumenti i podaci zahtjeva pohranjuju se kod Supabasea u Mumbaiju, India, a pružatelj pohrane ih šifrira u mirovanju pomoću AES-256. Datoteke su u privatnoj pohrani i otvaraju se samo kratkotrajnim potpisanim poveznicama.",
+          "why": "<strong>Zašto:</strong> kopirani disk ili sigurnosna kopija nečitljivi su bez ključeva pružatelja."
         },
         "inTransit": {
-          "title": "Šifriranje od kraja do kraja",
-          "body": "Sav promet između vašeg uređaja, naših poslužitelja i partnerskih konzulata koristi TLS 1.3 sa strogim vezivanjem. Prijenosi dokumenata koriste zaseban, potpisan kanal, pa ni napadači na razini mreže ne mogu vidjeti što šaljete.",
-          "why": "<strong>Zašto:</strong> neprijateljske mreže, uključujući Wi-Fi u zračnim lukama, ne mogu čitati vašu prijavu."
-        },
-        "audits": {
-          "title": "Redovite sigurnosne revizije",
-          "body": "Svako tromjesečje provodimo vanjski penetracijski test, godišnju reviziju SOC 2 Type II i neprekidno automatsko skeniranje ranjivosti. Svaki nalaz bilježi se s rokom za ispravak, a zakašnjele stavke dižu uzbunu voditelju inženjerstva.",
-          "why": "<strong>Zašto:</strong> prijetnje se mijenjaju, a naša se obrana provjerava prema njima po rasporedu."
+          "why": "<strong>Zašto:</strong> neprijateljske mreže, uključujući Wi-Fi u zračnim lukama, ne mogu čitati vašu prijavu.",
+          "title": "Šifriranje u prijenosu",
+          "body": "Sav promet između vašeg uređaja i VIZA-e koristi HTTPS (TLS). Učitavanja idu izravno u privatnu pohranu istom šifriranom vezom."
         },
         "access": {
           "title": "Sigurna kontrola pristupa",
-          "body": "Interni pristup podacima klijenata ograničen je ulogom, revidira se za svaki zahtjev i odobrava uz povišenje po potrebi. Savjetnici vide samo prijavu na kojoj aktivno rade. Svako čitanje bilježi se 12 mjeseci.",
-          "why": "<strong>Zašto:</strong> pogreške i zlouporabe iznutra ograničene su, mogu se pripisati i pregledati."
+          "body": "Zahtjeve može otvoriti samo VIZA-in tim, putem zasebne konzole za osoblje s ovlastima prema ulozi. Konzultant otvara vaš zahtjev samo da bi radio na njemu.",
+          "why": "<strong>Zašto:</strong> manje ljudi s pristupom znači manje načina za curenje podataka."
+        },
+        "audits": {
+          "title": "Provjere koje provodimo",
+          "body": "VIZA je u beti i još nije prošla vanjsku sigurnosnu reviziju ni penetracijsko testiranje. Kada prođe, to ćemo ovdje navesti. Danas se oslanjamo na strogu Content Security Policy s izvješćima o povredama, praćenje pogrešaka i pregled koda prije svakog izdanja.",
+          "why": "<strong>Zašto:</strong> trebate točno znati što je provjereno, a što nije."
         },
         "education": {
-          "title": "Edukacija i osviještenost korisnika",
-          "body": "Najteži dio sigurnosti je dio koji ne možemo isporučiti umjesto vas. Čim započnete prijavu, šaljemo vam jasne vodiče o phishingu, prijevarama s fotografijama putovnica i lažnim SMS-ovima veleposlanstava, a ponovno ih prikazujemo u proizvodu čim nešto djeluje sumnjivo. Vi ste zadnja linija obrane, a radije vas opremamo nego okrivljujemo.",
-          "why": "<strong>Zašto:</strong> dobro informiran podnositelj najjeftinija je i najučinkovitija sigurnosna kontrola koju imamo."
+          "title": "Kako prepoznati lažnu VIZA-u",
+          "body": "VIZA nikada ne traži broj vaše kartice, lozinke ni uplatu VIZA-i. Državne pristojbe plaćaju se samo na službenoj državnoj web-stranici. Ako netko tko se predstavlja kao VIZA traži novac ili lozinku, to nismo mi: proslijedite poruku na support@viza.it.com.",
+          "why": "<strong>Zašto:</strong> prijevare koje kopiraju usluge za vize česte su, a jasno pravilo najlakša je obrana."
         }
-      }
+      },
+      "intro": "Ovo je sedam stvari koje danas štite vaše podatke u VIZA-i. Gdje nešto još nije uvedeno, to i kažemo.",
+      "eyebrow": "Sedam kontrola",
+      "title": "Kako štitimo<br></br>vaše <em>podatke.</em>"
     },
     "vdp": {
       "tag": "▲ Otkrivanje ranjivosti · otvoreno svim istraživačima",
       "title": "Našli ste nešto?<br></br><em>Želimo čuti o tome.</em>",
       "p1": "Sigurnost naših korisnika i partnera je sve. Ako mislite da ste pronašli stvarnu ranjivost koja utječe na usluge VIZA, želimo da nam to kažete izravno, a mi ćemo s vama surađivati s poštovanjem i brzo kako bismo je ispravili.",
-      "p2": "Pošaljite nalaze e-poštom na <strong>hongyu_chen@u.nus.edu</strong>. Potvrdit ćemo primitak u roku od jednog radnog dana, čak i ako se pokaže da je već poznato ili izvan opsega.",
       "meta": {
+        "lang": {
+          "k": "Jezici"
+        },
         "ack": {
-          "k": "Potvrda u roku",
-          "v": "'<' 24 sata"
+          "k": "Kontakt"
         },
         "triage": {
-          "k": "Razvrstavanje u roku",
-          "v": "3 radna dana"
-        },
-        "lang": {
-          "k": "Jezici",
-          "v": "EN · ID · AR"
+          "k": "Odgovor",
+          "v": "E-poštom"
         },
         "pgp": {
-          "k": "PGP ključ",
-          "v": "0xVIZA · 2026"
+          "k": "Nagrada za greške",
+          "v": "Još ne"
         }
       },
-      "ctaEmail": "Pišite na hongyu_chen@u.nus.edu",
       "ctaScope": "Pročitajte opseg",
       "terminal": {
-        "title": "nacrt-izvješća · hongyu_chen@u.nus.edu",
         "l1": "# izvješće o ranjivosti",
         "typeKey": "vrsta:",
         "typeVal": "zaobilaženje-autentifikacije",
@@ -1026,9 +634,11 @@
         "impactKey": "utjecaj:",
         "impactVal": "preuzimanje računa",
         "pocKey": "dokaz:",
-        "l7": "# ↳ šifrirano za 0xVIZA",
-        "send": "pošalji"
-      }
+        "send": "pošalji",
+        "l7": "# ↳ poslano putem TLS-a"
+      },
+      "p2": "Svoje nalaze pošaljite e-poštom na <strong>support@viza.it.com</strong>. Čitamo svaku prijavu, uključujući one koje se pokažu već poznatima ili izvan opsega.",
+      "ctaEmail": "Pišite na support@viza.it.com"
     },
     "report": {
       "eyebrow": "Prijava ranjivosti",
@@ -1065,10 +675,10 @@
         "pill": "U opsegu",
         "heading": "Izvješća koja aktivno razvrstavamo",
         "items": {
-          "web": "VIZA web aplikacije i API-ji na <code>*.viza.com</code>, uključujući portal za podnositelje, konzolu za savjetnike i partnerske krajnje točke.",
           "infra": "Infrastruktura i usluge u vlasništvu VIZA: autentifikacija, cjevovod dokumenata, zakazivanje.",
-          "mobile": "Mobilne aplikacije (iOS, Android) objavljene pod VIZA razvojnim računom.",
-          "marketing": "Javne marketinške i sadržajne stranice na domenama pod kontrolom VIZA."
+          "marketing": "Javne marketinške i sadržajne stranice na domenama pod kontrolom VIZA.",
+          "web": "VIZA-ine web-aplikacije i API-ji na <code>viza.it.com</code> i <code>app.viza.it.com</code>, uključujući portal za podnositelje zahtjeva i konzolu za osoblje.",
+          "mobile": "VIZA-in backend i automatizacija preglednika koja ispunjava službene obrasce za podnositelje zahtjeva."
         }
       },
       "out": {
@@ -1106,7 +716,7 @@
           "1": "Pregledat ćemo svako valjano izvješće i odgovoriti u roku od jednog radnog dana, bez obzira na ozbiljnost.",
           "2": "Komunicirat ćemo s poštovanjem, bez obrambenog jezika i bez izlika “radi kako je zamišljeno”.",
           "3": "Poduzet ćemo odgovarajuće mjere otklanjanja kad je potrebno i javiti vam kad je ispravak isporučen.",
-          "4": "Navest ćemo vas (uz pristanak) u našem sigurnosnom dnevniku promjena kad se problem riješi."
+          "4": "Navest ćemo vas (uz vaš pristanak) nakon što se problem ispravi."
         }
       }
     },
@@ -1126,8 +736,8 @@
         },
         "updates": {
           "title": "Izmjene programa",
-          "body": "VIZA zadržava pravo izmjene ili prekida ovog programa u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s politikom, javite nam se na hongyu_chen@u.nus.edu <em>prije</em> nego što nastavite.",
-          "meta": "zadnja izmjena · svibanj 2026."
+          "body": "VIZA zadržava pravo izmijeniti ili ukinuti ovaj program u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s pravilima, obratite nam se na support@viza.it.com <em>prije</em> nego što nastavite.",
+          "meta": "zadnja revizija · prosinac 2026."
         }
       }
     },
@@ -1136,25 +746,6 @@
       "body": "Radije ćemo dvaput čuti za mali nalaz nego jednom propustiti veliki. Izvješća idu ravno stvarnoj osobi u sigurnosnom timu, bez portala za prijave i bez robota za razvrstavanje.",
       "lead": "Izravno sigurnosti",
       "small": "Medijan odgovora: manje od 24 sata, svaki dan u tjednu."
-    },
-    "footer": {
-      "tagline": "VIZA vam pomaže planirati, podnijeti i pratiti vize diljem svijeta, bez muke.",
-      "company": "Tvrtka",
-      "careers": "Karijere",
-      "contact": "Kontakt",
-      "security": "Sigurnost",
-      "privacy": "Privatnost",
-      "terms": "Uvjeti",
-      "products": "Proizvodi",
-      "prodVisaReq": "Uvjeti za vizu",
-      "prodSchengen": "Provjera termina za Schengen",
-      "prodPhoto": "Izrada fotografije za vizu",
-      "prodHelpline": "VIZA hitna linija",
-      "prodStudent": "Studentska viza",
-      "offices": "Uredi",
-      "officeSg": "Singapur, sjedište",
-      "officeSf": "Šangaj",
-      "copyright": "© VIZA, sva prava pridržana"
     }
   },
   "status": {
@@ -1753,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA početna",
-      "tagline": "Zahtjeve za vize priprema VIZA-in AI, a provjeravaju ih naši savjetnici. Besplatno za korištenje.",
       "explore": "Istražite",
       "follow": "Pratite nas",
       "followOn": "Pratite VIZA na {platform}",
@@ -1774,7 +1364,8 @@
       "terms": "Uvjeti",
       "kelin": "Pothvat tvrtke Kelin Studio",
       "refunds": "Povrati",
-      "business": "Podaci o poslovanju"
+      "business": "Podaci o poslovanju",
+      "tagline": "Zahtjevi za vizu pripremljeni uz VIZA-inu umjetnu inteligenciju i naše konzultante. U beti i za sada besplatno."
     },
     "form": {
       "fullName": {
@@ -1798,8 +1389,8 @@
       "submit": "Pošaljite poruku",
       "sending": "Slanje",
       "success": "Hvala, vaša poruka je stigla. Odgovorit ćemo e-poštom.",
-      "error": "Poruku nismo mogli poslati. Pokušajte ponovno ili pišite na hongyu_chen@u.nus.edu.",
-      "consent": "Slanjem prihvaćate našu <privacy>Politiku privatnosti</privacy> i <terms>Uvjete</terms>."
+      "consent": "Slanjem prihvaćate našu <privacy>Politiku privatnosti</privacy> i <terms>Uvjete</terms>.",
+      "error": "Nismo mogli poslati vašu poruku. Pokušajte ponovno ili pišite na support@viza.it.com."
     },
     "gallery": {
       "title": "Odredišta",
@@ -1897,7 +1488,6 @@
     },
     "tiers": {
       "title": "Cijene",
-      "lede": "Dva načina prijave, oba besplatna.",
       "cta": "Kontaktirajte nas",
       "criteria": "Usporedba",
       "guided": "Uz vodstvo",
@@ -1933,7 +1523,8 @@
           "guided": "Jednostavne prijave",
           "full": "Složene slučajeve ili prijašnje odbijanje"
         }
-      }
+      },
+      "lede": "Dva načina prijave, oba besplatna tijekom bete."
     },
     "why": {
       "title": "Zašto VIZA",
@@ -1973,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "Naplaćuje li VIZA svoju uslugu?",
-          "a": "Ne. VIZA-ina pomoć je besplatna. Ako odredište naplaćuje državnu pristojbu za vizu, plaćate je izravno toj državi."
+          "a": "Ne. VIZA je u beti i za sada je besplatna. Ako odredište naplaćuje državnu pristojbu za vizu, plaćate je izravno toj državi."
         },
         "visas": {
           "q": "S kojim vizama VIZA može pomoći?",
@@ -1985,11 +1576,11 @@
         },
         "tiers": {
           "q": "Koja je razlika između Uz vodstvo i Potpune usluge?",
-          "a": "Uz vodstvo, VIZA-in AI vodi vas kroz obrazac i popis za provjeru, a vi zadržavate kontrolu nad svakim odgovorom. U Potpunoj usluzi savjetnik s vama priprema odgovore i provjerava vaše dokumente. Oba načina su besplatna."
+          "a": "Uz vodstvo, VIZA-ina umjetna inteligencija vodi vas kroz obrazac i popis za provjeru, a nadzor nad svakim odgovorom ostaje vaš. S potpunom uslugom konzultant s vama priprema odgovore i provjerava vaše dokumente. Oba su besplatna tijekom bete."
         },
         "language": {
           "q": "Koje jezike podržavate?",
-          "a": "Engleski i kineski, putem WhatsAppa, WeChata, telefona i e-pošte."
+          "a": "Naš tim odgovara na engleskom i kineskom, putem WhatsAppa, WeChata, telefona i e-pošte. Web-stranica je dostupna na 60 jezika."
         }
       }
     },
@@ -2010,20 +1601,19 @@
     "h1": "O VIZA-i",
     "intro": {
       "title": "Što je VIZA",
-      "text": "VIZA priprema, provjerava i podnosi zahtjeve za vize za osobe koje žive u Singapuru. Naš AI obavlja papirologiju, a naši savjetnici pregledavaju svaki obrazac. Usluga je besplatna."
+      "text": "VIZA pomaže ljudima koji žive u Singapuru pripremiti, provjeriti i podnijeti zahtjeve za vizu, uz umjetnu inteligenciju i mali tim konzultanata. VIZA je u beti i za sada je besplatna."
     },
     "facts": {
       "destinations": "Odredišta",
       "guides": "Vodiči za vize",
       "arrival": "Vodiči za dolazne kartice",
-      "free": "Besplatno",
-      "freeLabel": "VIZA usluga"
+      "freeLabel": "VIZA usluga",
+      "free": "Besplatno u beti"
     },
     "tiersTitle": "Uz vodstvo ili Potpuna usluga",
-    "tiersLede": "Odaberite koliko pomoći želite. Oba načina su besplatna.",
     "free": {
       "title": "Besplatna usluga",
-      "text": "VIZA ne naplaćuje svoju pomoć. Kad odredište ima državnu pristojbu za vizu, VIZA je prikaže prije početka, a vi je plaćate izravno tijelu koje izdaje vizu. Nema plaćenih nadogradnji."
+      "text": "VIZA je u beti i za sada je besplatna. Ne naplaćujemo svoju pomoć i nema plaćenih nadogradnji. Kada odredište ima državnu pristojbu za vizu, VIZA je prikaže prije nego što počnete, a vi je plaćate izravno tijelu koje izdaje vizu."
     },
     "company": {
       "title": "Podaci o tvrtki",
@@ -2033,7 +1623,8 @@
       "phone": "Telefon i WhatsApp",
       "languages": "Jezici",
       "languagesValue": "Engleski i kineski"
-    }
+    },
+    "tiersLede": "Odaberite koliko pomoći želite. Oba su besplatna tijekom bete."
   },
   "contactPage": {
     "h1": "Kontakt",

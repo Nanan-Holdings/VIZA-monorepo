@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
-import { COUNTRIES, visaHref } from "@/lib/countries";
+import { COUNTRIES, destinationStatus, visaHref } from "@/lib/countries";
 import { localizedGuides } from "@/lib/guides";
 import HowItWorks from "@/components/HowItWorks";
 import SiteHeader from "@/design-system/sections/SiteHeader";
@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return staticPageMetadata(params, "home", "/");
 }
 
-const PICKS = ["thailand", "united-states", "indonesia"] as const;
+// Indonesia leads: it is the destination with a proven live hand-off (see LIVE_HANDOFF in lib/countries.ts).
+const PICKS = ["indonesia", "thailand", "united-states"] as const;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -41,7 +42,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: visaHref(slug),
       image: c.image,
       title: tAll.has(`countries.${slug}`) ? tAll(`countries.${slug}`) : c.name,
-      meta: [tAll.has(`visaTypes.${c.type}`) ? tAll(`visaTypes.${c.type}`) : c.type, tAll.has(`validity.${slug}`) ? tAll(`validity.${slug}`) : c.validity].join(" · "),
+      meta: [
+        tAll.has(`visaTypes.${c.type}`) ? tAll(`visaTypes.${c.type}`) : c.type,
+        tAll.has(`validity.${slug}`) ? tAll(`validity.${slug}`) : c.validity,
+        tAll(`visa.status.${destinationStatus(c) === "live" ? "live" : "assisted"}`),
+      ].join(" · "),
     };
   });
 
