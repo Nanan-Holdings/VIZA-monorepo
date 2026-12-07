@@ -87,5 +87,5 @@ Bulk copying, mirroring, scraping or republishing VIZA's guides, fees or transla
 
 - Address: 60 Paya Lebar Road, #06-28 Paya Lebar Square, Singapore.
 - Portal: <https://app.viza.it.com>
-- VIZA is a service, not a developer platform. There is no public API, SDK or MCP server today.
+- MCP server for AI apps: <https://viza.it.com/mcp> (no sign-in for the free tools). Docs: <https://viza.it.com/developers.md>. VIZA has no other public API or SDK.
 - Sitemap: <https://viza.it.com/sitemap.xml>

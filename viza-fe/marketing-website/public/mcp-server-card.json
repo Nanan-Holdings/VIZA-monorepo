@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "name": "viza",
+  "title": "VIZA: visas and arrival cards",
+  "description": "Visa rules, official form questions and government portal status for Asian and other destinations (Thailand TDAC, Malaysia MDAC, Singapore SG Arrival Card, Vietnam e-Visa, DS-160 and more). Read-only.",
+  "version": "1.0.0",
+  "websiteUrl": "https://viza.it.com/developers",
+  "documentationUrl": "https://viza.it.com/developers.md",
+  "iconUrl": "https://viza.it.com/apple-icon.png",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://viza.it.com/mcp",
+      "authentication": { "required": false, "optional": { "type": "bearer", "description": "VIZA Data Pro API key for get_form_schema and get_portal_incidents. Request one at https://viza.it.com/contact." } }
+    }
+  ],
+  "capabilities": { "tools": { "listChanged": false } },
+  "tools": [
+    "list_destinations",
+    "check_entry_requirements",
+    "get_form_overview",
+    "get_portal_status",
+    "search_visa_knowledge",
+    "get_form_schema",
+    "get_portal_incidents"
+  ]
+}
