@@ -96,6 +96,36 @@ export function isPhEtravelSubmittedRecordText(portalText: string): boolean {
   return /for immigration clearance/i.test(portalText) && !/\bincomplete\b/i.test(portalText);
 }
 
+const SUMMARY_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** A date shown on the eTravel summary as ISO, or null when unreadable. */
+function summaryDateToIso(shown: string): string | null {
+  const pad = (value: string | number) => String(value).padStart(2, "0");
+  const iso = shown.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+  if (iso) return `${iso[1]}-${pad(iso[2] as string)}-${pad(iso[3] as string)}`;
+  const slashed = shown.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  if (slashed) return `${slashed[3]}-${pad(slashed[1] as string)}-${pad(slashed[2] as string)}`;
+  const named = shown.match(/\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/i);
+  if (named) {
+    const month = SUMMARY_MONTHS.findIndex((name) => name.startsWith((named[1] as string).toLowerCase()));
+    if (month >= 0) return `${named[3]}-${pad(month + 1)}-${pad(named[2] as string)}`;
+  }
+  return null;
+}
+
+/**
+ * Whether a submitted declaration is for this arrival date: true or false
+ * when its arrival date is readable, null when the summary shows none.
+ */
+export function phEtravelSubmittedArrivalMatches(summaryText: string, arrivalDate: string): boolean | null {
+  for (const label of ["Date of Arrival", "Arrival Date"]) {
+    const shown = readPhEtravelSummaryValue(summaryText, label);
+    const iso = shown ? summaryDateToIso(shown) : null;
+    if (iso) return iso === arrivalDate.slice(0, 10);
+  }
+  return null;
+}
+
 /**
  * Open the already-submitted declaration for this trip and compare it with
  * the answers. Profile mismatches throw so the runner repairs the eGov
@@ -123,7 +153,11 @@ async function readSubmittedPhEtravelDeclaration(
   const viewText = await page.locator("body").innerText().catch(() => "");
   await options.onStep?.("submitted-declaration-view");
   const flight = payload.flightNumber.replace(/\s+/g, "").toUpperCase();
-  if (!flight || !viewText.replace(/\s+/g, "").toUpperCase().includes(flight)) {
+  if (
+    !flight ||
+    !viewText.replace(/\s+/g, "").toUpperCase().includes(flight) ||
+    (payload.travelType === "ARRIVAL" && phEtravelSubmittedArrivalMatches(viewText, payload.arrivalDate) === false)
+  ) {
     await page.keyboard.press("Escape").catch(() => undefined);
     return null;
   }
@@ -1899,12 +1933,16 @@ export async function fillPhEtravelOfficialDeclaration(
   const hasNoAccompaniedFamily = payload.accompaniedUnder18Count === "0" &&
     payload.accompanied18PlusCount === "0";
 
+  // The newest dashboard record is a submitted card for another trip, so this
+  // trip needs a new declaration rather than reopening that card.
+  let newestRecordIsOtherTrip = false;
   if (
     isPhEtravelSubmittedRecordText(portalText) &&
     /dashboard|etravel registration|travel declaration|my travel/i.test(portalText)
   ) {
     const submitted = await readSubmittedPhEtravelDeclaration(page, payload, officialLabels, options);
     if (submitted) return submitted;
+    newestRecordIsOtherTrip = true;
   }
 
   // A past-arrival run may only repair a submitted card; never open a draft
@@ -1918,7 +1956,7 @@ export async function fillPhEtravelOfficialDeclaration(
   }
 
   if (/dashboard|etravel registration|travel declaration|my travel/i.test(portalText)) {
-    const newestIncompleteDraft = await firstVisible([
+    const newestIncompleteDraft = newestRecordIsOtherTrip ? null : await firstVisible([
       page.getByText(/^view\s*\/\s*manage$/i).first(),
     ]);
     const opened = newestIncompleteDraft
