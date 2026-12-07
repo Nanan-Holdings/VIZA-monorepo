@@ -1753,6 +1753,9 @@ async function selectChoice(page: Page, item: PhEtravelFieldPlanItem): Promise<b
   ) return true;
   for (const label of item.labels) {
     const labelPattern = new RegExp(escapeRegex(label), "i");
+    // A bare Yes/No belongs to whichever question is on screen, so only
+    // answer when this question's own label is visible on the page.
+    if (!await page.getByText(labelPattern).first().isVisible().catch(() => false)) continue;
     const scopedChoice = await firstVisible([
       page.locator("label, button, [role='radio']").filter({ hasText: valuePattern }),
       page.locator("fieldset, section, div").filter({ hasText: labelPattern }).locator("label, button, [role='radio']").filter({ hasText: valuePattern }),
