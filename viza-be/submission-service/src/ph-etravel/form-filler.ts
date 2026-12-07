@@ -2060,7 +2060,17 @@ export async function fillPhEtravelOfficialDeclaration(
       }
       postSignatureSemantics.push("signature");
       await options.onStep?.("signature-applied");
-      if (!await clickVisibleButton(page, /^next$|^continue$/i)) {
+      // Next shows only a spinner while eTravel saves the signature; wait for
+      // it to come back, or for the page to move on by itself.
+      let signatureAdvanced = false;
+      for (let wait = 0; wait < 30 && !signatureAdvanced; wait += 1) {
+        signatureAdvanced = await clickVisibleButton(page, /^next$|^continue$/i);
+        if (signatureAdvanced) break;
+        await page.waitForTimeout(1_000);
+        const currentText = await page.locator("body").innerText().catch(() => portalText);
+        if (classifyPhEtravelPostSignatureSemantic(currentText) !== "signature") signatureAdvanced = true;
+      }
+      if (!signatureAdvanced) {
         throw new PhEtravelFormFillError(
           "Philippines eTravel signature page did not expose an enabled Next control.",
           "ph_etravel_signature_required",
