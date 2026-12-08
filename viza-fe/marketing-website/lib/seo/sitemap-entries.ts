@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { COUNTRIES, isPublished } from "@/lib/countries";
-import { ENABLED_LOCALES, DEFAULT_LOCALE, LOCALE_HTML_LANG, buildLocalePath, type Locale } from "@/lib/locales";
+import { ENABLED_LOCALES, DEFAULT_LOCALE, buildLocalePath, type Locale } from "@/lib/locales";
 import { getPublishedCatalogue } from "@/lib/public-catalogue";
 import { getMarketingBlogFeed, type MarketingBlogSummary } from "@/lib/marketing-blog";
 import { blogCategories } from "@/lib/blog-taxonomy";
@@ -8,8 +8,6 @@ import { SITE_URL } from "@/lib/seo/site";
 import { GUIDES as ARRIVAL_GUIDES } from "@/lib/arrival-cards";
 import { GUIDES } from "@/lib/guides";
 import { isRedirectedBlogSlug } from "@/lib/seo/redirects";
-
-export const revalidate = false;
 
 type Entry = MetadataRoute.Sitemap[number];
 
@@ -20,30 +18,18 @@ type Entry = MetadataRoute.Sitemap[number];
  */
 const STATIC_ROUTES = ["/", "/visa", "/about", "/product", "/contact", "/arrival-cards", "/guides", "/careers", "/security", "/legal/privacy", "/legal/terms", "/refunds", "/business-information"];
 
-/** One sitemap row per locale in `locales`, each naming every sibling plus x-default. */
-function rows(
-  path: string,
-  locales: readonly Locale[],
-  extra: Partial<Entry> = {},
-  alternatesFor: readonly Locale[] = locales,
-): Entry[] {
-  const languages: Record<string, string> = {};
-  if (alternatesFor.length > 1) {
-    for (const l of alternatesFor) languages[LOCALE_HTML_LANG[l]] = `${SITE_URL}${buildLocalePath(l, path)}`;
-    const fallback = alternatesFor.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : alternatesFor[0];
-    languages["x-default"] = `${SITE_URL}${buildLocalePath(fallback, path)}`;
-  }
-  return locales.map((l) => ({
-    url: `${SITE_URL}${buildLocalePath(l, path)}`,
-    ...extra,
-    ...(alternatesFor.length > 1 ? { alternates: { languages } } : {}),
-  }));
+/**
+ * One sitemap row per locale in `locales`. Rows carry no hreflang alternates: every page already names its
+ * siblings in its own <head>, and 60 alternates on 2,600 rows made one 15 MB file that Bing read as empty.
+ */
+function rows(path: string, locales: readonly Locale[], extra: Partial<Entry> = {}, _siblings?: readonly Locale[]): Entry[] {
+  return locales.map((l) => ({ url: `${SITE_URL}${buildLocalePath(l, path)}`, ...extra }));
 }
 
 const latest = (posts: MarketingBlogSummary[]) =>
   posts.length ? new Date(Math.max(...posts.map((p) => Date.parse(p.publishedAt)))) : undefined;
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const [published, feeds] = await Promise.all([
     getPublishedCatalogue(),
     Promise.all(ENABLED_LOCALES.map(async (locale) => ({ locale, result: await getMarketingBlogFeed(locale) }))),
@@ -99,4 +85,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   return out;
+}
+
+/** Locale a sitemap URL belongs to: the first path segment when it is an enabled locale, else English. */
+export function localeOfUrl(url: string): Locale {
+  const first = new URL(url).pathname.split("/")[1];
+  return (ENABLED_LOCALES as readonly string[]).includes(first) && first !== DEFAULT_LOCALE ? (first as Locale) : DEFAULT_LOCALE;
+}
+
+const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** One urlset file for one locale. */
+export function urlsetXml(entries: MetadataRoute.Sitemap): string {
+  const body = entries
+    .map((e) => {
+      const last = e.lastModified ? new Date(e.lastModified).toISOString().slice(0, 10) : "";
+      return `<url><loc>${esc(e.url)}</loc>${last ? `<lastmod>${last}</lastmod>` : ""}</url>`;
+    })
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+/** The index at /sitemap.xml: one child file per enabled locale. */
+export function sitemapIndexXml(): string {
+  const body = ENABLED_LOCALES.map((l) => `<sitemap><loc>${SITE_URL}/sitemaps/${l}.xml</loc></sitemap>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
 }
