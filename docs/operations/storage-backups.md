@@ -1,5 +1,7 @@
 # Off-site storage backups (OBS-004)
 
+> Status 2026-12-07: documented only. There is no `/jobs/storage-backup` handler, no code writing `storage_backup_log`, no rclone job and no `viza_storage_backup` schedule in the repo. If it is ever built, it must not keep objects past the 90-day rule: mirror the deletions made by `/jobs/retention-purge` (see `docs/legal/retention.md`).
+
 ## Why
 
 `application-documents` holds passport scans + applicant photos. Supabase Storage is redundant within a region but a region-wide failure (or a user-data corruption like a bad delete) would lose every applicant's KYC artefacts. We mirror to a different region nightly.

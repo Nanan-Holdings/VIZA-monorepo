@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Stabilită de autoritate",
     "priceService": "Serviciul VIZA",
     "pillPaidToAuthority": "Plătită autorității",
-    "priceTotalToViza": "Plătești VIZA",
     "breadcrumbVisas": "Destinații de viză",
     "serviceDescription": "VIZA îi ajută pe cei care locuiesc în Singapore să pregătească, să verifice și să depună cereri de {type} pentru {country}, cu îndrumare AI și verificare de către specialiști.",
-    "offerDescription": "Taxa de serviciu VIZA. Taxele guvernamentale de viză sunt separate și se plătesc direct autorității emitente.",
     "dest": {
       "tabGlance": "Pe scurt",
       "tabPassports": "Pașapoarte",
@@ -262,6 +260,18 @@
       "startBody": "Începe cu pașaportul și datele călătoriei. Ajutorul VIZA este gratuit, iar taxa guvernamentală o plătești direct autorității.",
       "startConsultBody": "Spune unui consultant VIZA unde locuiești, ce pașaport ai și când călătorești. Ajutorul VIZA este gratuit.",
       "consultCta": "Vorbește cu un consultant"
+    },
+    "priceTotalToViza": "Total încasat de VIZA",
+    "offerDescription": "VIZA este în beta și gratuită deocamdată. Taxele guvernamentale pentru viză sunt separate și se plătesc direct autorității emitente.",
+    "status": {
+      "live": "Depunere în direct",
+      "assisted": "Cu echipa",
+      "consult": "Doar consultanță"
+    },
+    "statusNote": {
+      "live": "VIZA completează formularul oficial împreună cu dumneavoastră. Îl trimiteți și plătiți singur orice taxă guvernamentală pe site-ul oficial.",
+      "assisted": "Un consultant VIZA vă verifică răspunsurile și documentele, apoi depune cererea pe site-ul oficial pentru dumneavoastră.",
+      "consult": "Încă nu putem depune această viză online. Vorbiți cu un consultant și vă vom spune ce aveți de făcut."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Încarcă un fișier",
     "segCapture": "Fă o fotografie",
     "dzTitle": "Trage aici fotografia pașaportului",
-    "dzSub": "Sau dă clic pentru a căuta. Fișierul tău este criptat și nu este distribuit niciodată",
     "dzBrowse": "Alege fișierul",
     "dzUpTo": "Până la 10 MB",
     "reassureCheck": "Verifici fiecare detaliu pe ecranul următor înainte de a se trimite ceva.",
@@ -317,9 +326,7 @@
     "headsUpBody": "dacă guvernul din {country} percepe o taxă de viză, o plătești direct acestuia. VIZA nu încasează și nu majorează niciodată această sumă.",
     "yourApp": "Cererea ta",
     "govFee": "Taxă guvernamentală",
-    "expressUpgrade": "Upgrade express",
     "total": "Total",
-    "footEncrypted": "Criptat de la un capăt la altul. VIZA nu îți percepe nimic pentru această cerere.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Gratuit",
     "failTitle": "Nu am putut citi documentul",
@@ -341,7 +348,9 @@
     "vizaService": "Serviciul VIZA",
     "govFeeSetByAuthority": "Stabilită de autoritate",
     "govFeeNote": "Orice taxă guvernamentală de viză se plătește direct autorității emitente, nu VIZA.",
-    "completeBeforeStart": "Completează elementele evidențiate de mai sus înainte de a continua."
+    "completeBeforeStart": "Completează elementele evidențiate de mai sus înainte de a continua.",
+    "dzSub": "Sau faceți clic pentru a căuta. Fișierul dumneavoastră este trimis printr-o conexiune criptată.",
+    "footEncrypted": "Trimis printr-o conexiune criptată și șters în cel mult 90 de zile după finalizarea cererii. VIZA nu vă percepe nicio taxă pentru această cerere."
   },
   "explore": {
     "help": "Ajutor",
@@ -360,7 +369,6 @@
     "mapHint": "Treci cu mouse-ul peste un punct evidențiat pentru a previzualiza o destinație",
     "sectionTitle": "Pentru pașapoarte {country}",
     "seeAll": "Vezi toate cele {n}",
-    "footnote": "Serviciul VIZA este gratuit. Orice taxă guvernamentală de viză se plătește direct autorității emitente și diferă de la o țară la alta.",
     "fastTrack": "Procesare rapidă",
     "cardType": "Tip",
     "cardValid": "Valabilă",
@@ -375,7 +383,8 @@
     "noMatch": "Niciun pașaport nu se potrivește cu „{q}”",
     "filters": {
       "type": "Tip de viză"
-    }
+    },
+    "footnote": "VIZA este în beta și gratuită deocamdată. Depunere în direct: VIZA completează formularul oficial, iar dumneavoastră îl trimiteți și plătiți pe site-ul oficial. Cu echipa: un consultant VIZA îl depune pentru dumneavoastră. Stările au fost verificate la 7 decembrie 2026. Orice taxă guvernamentală pentru viză se plătește direct autorității emitente."
   },
   "cities": {
     "viza-test": "Test de plată în direct",
@@ -469,408 +478,13 @@
     "Visitor visa": "Viză de vizitator",
     "Tourist visa": "Viză turistică"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Angajăm acum în",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 de roluri deschise",
-      "title": "Ajută-ne să facem granițele<br></br><em>să dispară</em>, <u>în liniște,</u><br></br>cu viteza software-ului.",
-      "lead": "Transformăm luni de acte pentru viză în ore de software, pentru milioane de oameni care vor doar să se urce într-un avion. Adu-ți meseria într-o echipă care livrează sub termene reale.",
-      "ctaRoles": "Vezi toate rolurile deschise",
-      "ctaWhy": "De ce existăm"
-    },
-    "board": {
-      "ariaLabel": "Panou de plecări cu rolurile deschise la VIZA",
-      "head": "Poziții deschise · în direct",
-      "live": "La timp",
-      "cols": {
-        "req": "Nr.",
-        "role": "Rol",
-        "office": "Birou",
-        "status": "Stare"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Fluxul de documente",
-          "status": "Îmbarcare"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Fluxurile solicitanților",
-          "status": "Deschis"
-        },
-        {
-          "role": "Ofițer de legătură cu ambasadele",
-          "sub": "Parteneriate cu guverne",
-          "status": "Ultimul apel"
-        },
-        {
-          "role": "Operațiuni clienți",
-          "sub": "Escaladări nivel 2",
-          "status": "Deschis"
-        }
-      ],
-      "foot": "+24 de roluri în inginerie, operațiuni și design",
-      "browseAll": "Vezi tot",
-      "chip1Label": "Angajăm în",
-      "chip1Value": "4 birouri",
-      "chip2Label": "Răspuns mediu",
-      "chip2Value": "3.2 zile până la primul apel"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Vize emise prin VIZA anul trecut"
-      },
-      {
-        "label": "Destinații acceptate cu procesare în direct"
-      },
-      {
-        "label": "Rata de aprobare pentru toate tipurile de viză în 2025"
-      },
-      {
-        "label": "Oameni în Shanghai și Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Povestea noastră",
-      "title": "Cea mai mare parte a lumii<br></br>încă mai călătorește cu<br></br><em>acte tipărite.</em>",
-      "kicker1": "Am început VIZA în 2021, după ce am petrecut prea multe săptămâni așteptând la telefon cu ambasadele. Sistemul prin care oamenii trec granițele este mai vechi decât internetul, iar cei blocați în el merită mai mult.",
-      "kicker2": "Astăzi, o echipă de 340 de oameni în patru birouri livrează software, depune documente și conduce operațiuni în 194 de țări. Facem munca plictisitoare și obositoare ca să poți călători așa cum navighezi pe restul internetului: câteva atingeri și ești pe drum.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Co-fondatoare și CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "Suntem o companie de operațiuni care livrează software.",
-          "body": "Jumătate din VIZA sunt ingineri, designeri și manageri de produs. Cealaltă jumătate sunt consultanți, oameni de operațiuni și specialiști în documente din fiecare țară. Niciuna nu câștigă fără cealaltă."
-        },
-        {
-          "title": "Solicitantul este mereu clientul.",
-          "body": "Ambasadele, partenerii, companiile aeriene, toți contează. Dar omul blocat la coadă la 3 dimineața, reîmprospătând un portal, este cel pentru care lucrăm și după care ne măsurăm."
-        },
-        {
-          "title": "Viteza crește când ești răbdător cu calitatea.",
-          "body": "Mergem repede cu livrarea și încet cu deciziile ireversibile. O decizie greșită de viză poate strica o nuntă, un job, o înmormântare. Ținem acest standard chiar dacă ne încetinește."
-        },
-        {
-          "title": "Distanța este o problemă de UX, nu o limită.",
-          "body": "Echipele noastre sunt în patru fusuri orare. Scrisul asincron, responsabilitatea clară și o cultură bună a documentației sunt felul în care schimbăm timp pe încredere și livrăm în toată lumea fără să epuizăm pe nimeni."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Ce ne cerem nouă înșine",
-      "title": "Cinci lucruri în care credem, chiar când ne costă.",
-      "lead": "Valorile sunt ușor de scris și greu de aplicat. Acestea sunt cele cinci pe care le folosim cu adevărat la angajări, la evaluări și la rarele decizii grele.",
-      "cards": [
-        {
-          "title": "Spune adevărul, mai ales când ne costă.",
-          "body": "Dacă o viză nu va ajunge la timp, spune-o azi, nu în ajunul zborului. Preferăm să pierdem o vânzare decât să livrăm o minciună.",
-          "kicker": "În practică → politici publicate, audit al modificărilor"
-        },
-        {
-          "title": "Câștigă viteză. Nu te simți doar ocupat.",
-          "body": "Sărbătorim deciziile și munca livrată, nu ședințele și conversațiile. Contează productivitatea față de misiune, nu mișcarea în calendarul tău.",
-          "kicker": "În practică → evaluare trimestrială a productivității"
-        },
-        {
-          "title": "Gândește în pașapoarte, nu în persona.",
-          "body": "Regulile de viză depind de cetățenie. Un „utilizator” nu există, dar există un deținător de pașaport filipinez care aplică pentru Schengen. Construim pentru oameni reali, nu pentru medii.",
-          "kicker": "În practică → specificații de produs pornind de la pașaport"
-        },
-        {
-          "title": "Scrie lucrurile. Mai ales deciziile.",
-          "body": "Patru birouri, patru fusuri orare. Dacă o decizie nu e scrisă, nu s-a întâmplat. Wiki-ul nostru este lectură obligatorie; ședințele de dimineață sunt opționale.",
-          "kicker": "În practică → ADR-uri, memo săptămânal, asincron întâi"
-        },
-        {
-          "title": "Rămâi aproape de coadă.",
-          "body": "Fiecare inginer face o tură pe trimestru la etajul consultanților. Nu poți elimina prin design o fricțiune pe care nu ai simțit-o niciodată la 11 seara într-o duminică.",
-          "kicker": "În practică → ture rotative la coadă"
-        },
-        {
-          "title": "Alege varianta lungă.",
-          "body": "Răspunsul de treizeci de secunde este de obicei greșit. Investim în documentație amănunțită, ghiduri solide și explicații care rezistă, chiar și când varianta ușoară ar fi de ajuns.",
-          "kicker": "În practică → manual de integrare, ghiduri publice"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "În interiorul VIZA",
-      "title": "Cum arată, de fapt,<br></br>munca aici.",
-      "lead": "Avem birouri în două orașe pentru că angajăm aproape de locul unde se depun cererile. Vorbim tare despre reușite, încet despre politică și suntem sinceri despre cât mai avem de construit.",
-      "photos": [
-        {
-          "label": "foto · sediul din Singapore, spațiu deschis",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "foto · etajul cozii de consultanți",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "foto · sesiune la tablă",
-          "mark": "Întâlnire tech, Bali"
-        },
-        {
-          "label": "foto · etajul de operațiuni din Shanghai",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "foto · cina echipei",
-          "mark": "Întâlnire generală, Lisabona"
-        },
-        {
-          "label": "foto · vizită la un partener de ambasadă",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "„Angajăm oameni care au o părere despre vize înainte să vină. Până în luna a doua, vei avea una mai fermă.”",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA înseamnă multă autonomie și mult context. Vei avea un responsabil pentru tot ce faci, bugete reale și așteptarea să explici restului companiei raționamentul din spatele muncii tale.",
-      "para2": "Dacă vrei să ți se spună zilnic ce să faci, nu e locul potrivit. Dacă ai așteptat să ți se dea volanul în mână, e chiar aici."
-    },
-    "how": {
-      "eyebrow": "Inginerie și operațiuni la VIZA",
-      "title": "Cum se mișcă, de fapt, munca.",
-      "lead": "Dacă construiești, depui sau proiectezi aici, așa arată săptămâna ta. Mai puține ceremonii, mai multă muncă livrată. Mai puțin Slack, mai multe decizii scrise.",
-      "cells": [
-        {
-          "title": "Responsabilitate de la cap la coadă",
-          "body": "Proiectezi, construiești, livrezi și răspunzi pentru ea în producție. Fără cozi de predare, fără planuri scrise de oameni aflați la trei niveluri distanță. Dacă e a ta, e cu adevărat a ta."
-        },
-        {
-          "title": "Livrări zilnice, implicit",
-          "body": "Cele mai multe echipe livrează de mai multe ori pe zi. Buclele de feedback sunt scurte prin design, iar o revenire de treizeci de minute este preferată unei dispute de trei săptămâni."
-        },
-        {
-          "title": "Probleme reale și încâlcite",
-          "body": "Nu e doar CRUD. Vei lucra la OCR pentru documente, programare sensibilă la latență pentru peste 90 de portaluri guvernamentale și fluxuri pentru consumatori folosite de milioane de oameni."
-        },
-        {
-          "title": "Ștacheta este sus, pe față",
-          "body": "Lucrăm în pereche la evaluările de design. Comentăm direct în PR-uri. Credem că gustul poate fi învățat și ne așteptăm ca oamenii să-i ajute activ pe cei din jur să devină mai buni."
-        },
-        {
-          "title": "Un buget real pentru învățare",
-          "body": "$2,000 pe persoană pe an, fără întrebări, pentru conferințe, cărți, cursuri, orice se întoarce în munca pe care o faci aici."
-        },
-        {
-          "title": "Arhitectură scrisă de tine",
-          "body": "RFC-urile sunt deschise tuturor. Ingineri noi au modelat infrastructura de bază în prima lor lună. Dacă ai un plan mai bun, scrie-l, îl citim."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Roluri deschise · actualizate săptămânal",
-      "title": "Fii parte din călătorie.",
-      "lead": "28 de roluri deschise în patru birouri. Angajăm în inginerie, design, operațiuni, consultanță și parteneriate. Rolurile noi apar lunea.",
-      "allDepartments": "Toate departamentele",
-      "deps": {
-        "eng": "Inginerie",
-        "design": "Design",
-        "ops": "Operațiuni",
-        "consult": "Consultanți",
-        "data": "Date și ML",
-        "gtm": "Marketing și GTM"
-      },
-      "showing": "Se afișează <strong>{count}</strong> roluri · toate locațiile · toate echipele",
-      "anyLocation": "Orice locație",
-      "groupCount": "{count} deschise",
-      "posSub": "{team} · angajăm după meserie și judecată, nu după pedigree",
-      "locationLabel": "Locație",
-      "typeLabel": "Tip",
-      "fullTime": "Normă întreagă",
-      "viewRole": "Vezi rolul",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior Backend Engineer, Platformă",
-        "staffDocPipeline": "Staff Engineer, fluxul de documente",
-        "iosApplicant": "iOS Engineer, aplicația pentru solicitanți",
-        "platformInfra": "Platform Engineer, infrastructură și securitate",
-        "frontendConsole": "Frontend Engineer, consola consultanților",
-        "emWeb": "Engineering Manager, Web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead, integrări cu ambasadele",
-        "productDesignerApplicant": "Senior Product Designer, fluxul solicitantului",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead, instrumente pentru consultanți",
-        "headOpsMe": "Director de operațiuni, Orientul Mijlociu",
-        "visaOpsSchengen": "Responsabil operațiuni de viză, Schengen",
-        "logistics": "Manager logistică și curierat",
-        "processDocQa": "Process Engineer, controlul calității documentelor",
-        "opsAnalyst": "Analist de operațiuni, rezervări",
-        "consultSchengen": "Consultant de viză, Schengen",
-        "consultUs": "Consultant de viză, SUA B1/B2",
-        "consultUae": "Consultant de viză, reședința în EAU",
-        "consultStudent": "Consultant senior, vize de student",
-        "consultApac": "Consultant Lead, Asia-Pacific",
-        "consultUk": "Consultant de viză, Regatul Unit",
-        "dataScientist": "Senior Data Scientist, modelarea aprobărilor",
-        "mlOcr": "ML Engineer, OCR și AI pentru documente",
-        "perfMarketing": "Performance Marketing Manager",
-        "contentLead": "Content Lead, storytelling",
-        "lifecycleCrm": "Lifecycle și CRM Manager"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · program de 12 săptămâni",
-      "title": "Douăsprezece săptămâni. O echipă de produs.<br></br><em>O singură șansă să livrezi ceva.</em>",
-      "para1": "Launchpad este programul nostru de rezidență pentru ingineri, manageri de produs și designeri la început de carieră, oameni care altfel ar mai avea nevoie de doi ani de „experiență” înainte să primească o șansă reală.",
-      "para2": "Vei lucra în pereche cu lideri seniori, vei răspunde de o parte reală a produsului de la start până la lansare și vei pleca cu ceva pe care îl vor folosi milioane de oameni. Aproximativ 60% din cohortă primesc ofertă cu normă întreagă.",
-      "meta": [
-        {
-          "k": "Durată",
-          "v": "12 săptămâni"
-        },
-        {
-          "k": "Locație",
-          "v": "La birou, orice sediu"
-        },
-        {
-          "k": "Bursă",
-          "v": "Peste piață"
-        },
-        {
-          "k": "Următoarea cohortă",
-          "v": "sept. 2026"
-        }
-      ],
-      "apply": "Aplică la Launchpad",
-      "readCohort": "Citește despre cohorta 2025",
-      "projects": [
-        {
-          "k": "2024 · Inginerie",
-          "title": "Rescrierea fluxului OCR",
-          "meta1": "Livrat în producție",
-          "meta2": "3.2× mai rapid"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Reproiectarea fluxului Schengen",
-          "meta1": "14 țări active",
-          "meta2": "↑ 22% conv."
-        },
-        {
-          "k": "2025 · Produs",
-          "title": "Planificator de sloturi la ambasade",
-          "meta1": "9 ambasade",
-          "meta2": "40k sloturi/lună"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Suntem alături de tine (pe bune)",
-      "title": "Lucrurile plictisitoare,<br></br>rezolvate cum trebuie.",
-      "lead": "Nu credem că beneficiile sunt un extra. Sunt baza care îi lasă pe oameni să lucreze cât mai bine. Iată ce primește fiecare angajat VIZA, în fiecare birou, din prima zi.",
-      "items": [
-        {
-          "title": "Sănătate completă, rezolvată.",
-          "body": "Asigurare medicală, stomatologică și oftalmologică completă din prima zi, pentru tine, partenerul tău și copiii tăi. Plătim noi prima, fără jocuri cu franșiza."
-        },
-        {
-          "title": "Construiește avere, nu doar salariu.",
-          "body": "Salariu de bază peste piață în fiecare piață unde angajăm, plus un pachet generos de acțiuni legat de etape atinse, nu doar de ani lucrați. Îl reînnoim la doi ani."
-        },
-        {
-          "title": "Învață ce contează cu adevărat.",
-          "body": "Buget de învățare de $2,000 pe an, prezentări interne lunare și timp în calendar, nu doar permisiunea, pentru a face acel curs sau a merge la acea conferință."
-        },
-        {
-          "title": "Încântă clienții ca și cum ar fi banii tăi.",
-          "body": "Fiecare solicitant are un buget de $100 pentru gesturi de bunăvoință peste așteptări. Fără aprobare, fără escaladare: rezolvă, apoi scrie ce s-a întâmplat."
-        },
-        {
-          "title": "Mintea înaintea tuturor.",
-          "body": "Sprijin psihologic confidențial și profesionist, fără bariere de asigurare. Plus trei zile pe lună „fără ședințe”, în toată compania."
-        },
-        {
-          "title": "Avantaje de călătorie (a trebuit).",
-          "body": "Noi facem vize; echipa noastră ar trebui să călătorească pe gratis. Credit de călătorie de $4k pe an, plus VIZA se ocupă de fiecare viză de care ai putea avea nevoie, instant, intern."
-        },
-        {
-          "title": "Concediu generos și real.",
-          "body": "30 de zile de concediu plătit, plus sărbătorile țării tale, plus o săptămână plătită liberă între 24 decembrie și 1 ianuarie. Urmărim utilizarea și îi încurajăm pe oameni să ia mai mult, nu mai puțin."
-        },
-        {
-          "title": "Echipament, fără întrebări.",
-          "body": "Alegi laptopul, monitorul și scaunul din prima zi. Indemnizație pentru munca de acasă pentru amenajarea ta. Avem încredere că știi ce îți trebuie pentru a lucra bine."
-        },
-        {
-          "title": "Concediu parental care chiar funcționează.",
-          "body": "20 de săptămâni pentru persoana care îngrijește în principal copilul, 12 pentru a doua, plătite integral. Plus o revenire treptată, ca să nu te întorci la capacitate maximă din prima zi."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Unde lucrăm",
-      "title": "Două birouri, un produs.",
-      "lead": "Angajăm aproape de ambasade, parteneri și piețele pe care le servim. Fiecare birou are și ingineri, și operațiuni: nu separăm echipele care construiesc de cele care conduc activitatea zilnică.",
-      "cards": [
-        {
-          "photo": "foto · Shanghai",
-          "open": "6 deschise",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Zona pilot de liber schimb China (Shanghai)",
-          "tz": "GMT+8 · operațiuni China",
-          "since": "Din 2023"
-        },
-        {
-          "photo": "foto · sediul din Singapore",
-          "open": "12 deschise",
-          "name": "Singapore",
-          "addr1": "60 Paya Lebar Road, #06-28, Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · sediul Asia-Pacific",
-          "since": "Sediu central · din 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Nu vezi rolul tău,<br></br>dar vrei să intri?",
-      "body": "Dacă ai un parcurs neobișnuit și crezi că ne-ai ajuta să mișcăm mai repede călătorii lumii, vrem să auzim de la tine. Am angajat șoferi de autobuz, foști angajați de ambasadă și avocați. Nu avem un tipar.",
-      "lead": "Aplicație generală",
-      "cta": "Trimite-ne povestea ta",
-      "note": "Răspundem în 7 zile, chiar dacă răspunsul e nu."
-    },
-    "footer": {
-      "tagline": "VIZA te ajută să planifici, să aplici și să urmărești vizele fără bătăi de cap, oriunde în lume.",
-      "company": "Companie",
-      "products": "Produse",
-      "offices": "Birouri",
-      "careers": "Cariere",
-      "contact": "Contact",
-      "security": "Securitate",
-      "privacy": "Confidențialitate",
-      "terms": "Termeni",
-      "prodVisaReq": "Cerințe de viză",
-      "prodSchengen": "Verificator de programări Schengen",
-      "prodPhoto": "Creator de fotografii pentru viză",
-      "prodHelpline": "Linia de urgență VIZA",
-      "prodStudent": "Viză de student",
-      "officeSg": "Singapore, sediul central",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Toate drepturile rezervate"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Securitate la VIZA · actualizat ultima dată în mai 2026",
       "title": "Privat. Transparent.<br></br><em>Sigur implicit.</em>",
-      "lead": "Clienți din toată lumea ne încredințează milioane de documente sensibile: pașapoarte, extrase de cont, fotografii. Iată exact cum le colectăm, cum le stocăm și cum dovedim că facem lucrurile corect.",
       "ctaPrimary": "Cum îți protejăm datele",
-      "ctaVdp": "Raportează o vulnerabilitate"
+      "ctaVdp": "Raportează o vulnerabilitate",
+      "eyebrow": "Securitate la VIZA · ultima actualizare decembrie 2026",
+      "lead": "Pentru a cere o viză ne încredințați documente sensibile: pașaportul, fotografii, uneori extrase de cont. Iată exact cum le colectăm, unde le păstrăm și când le ștergem."
     },
     "clearance": {
       "republicKey": "Republica",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Criptare",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 în repaus"
         },
         "region": {
           "k": "Regiune",
-          "v": "SG · SUA · UE"
-        },
-        "audit": {
-          "k": "Frecvența auditului",
-          "v": "Trimestrială"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Păstrare",
           "v": "Maximum 90 de zile"
+        },
+        "audit": {
+          "k": "Stare",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referință",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "În tranzit",
-      "transitVal": "TLS 1.3 de la un capăt la altul",
       "restLabel": "În repaus",
-      "restVal": "AES-256, fixat pe regiune"
+      "restVal": "AES-256, stocate în Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Documente procesate în 2025, zero breșe de date ale clienților"
-      },
       "retention": {
         "unit": "z",
-        "label": "Păstrare maximă a documentelor sursă după emitere"
+        "label": "Numărul maxim de zile în care păstrăm documentele încărcate după finalizarea cererii"
+      },
+      "docs": {
+        "label": "Numere de card pe care le cerem sau le stocăm. VIZA este gratuită și nu primește plăți."
       },
       "pentests": {
-        "label": "Teste externe de penetrare, toate rapoartele publicate intern"
+        "unit": "regiune",
+        "label": "Datele și documentele cererii dumneavoastră sunt stocate într-un singur loc: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "h",
-        "label": "Timp median de confirmare pentru o vulnerabilitate raportată"
+        "unit": "e-mail",
+        "label": "Este tot ce trebuie pentru a vă șterge documentele mai devreme: scrieți la support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Ce colectăm",
       "title": "Cinci tipuri de documente.<br></br><em>Nimic mai mult.</em>",
-      "copy1": "O cerere de viză este o problemă de acte. Colectăm doar ce cere explicit o ambasadă și anonimizăm ori de câte ori se poate. Fiecare document este legat de o singură cerere, criptat la primire și șters după un program fix.",
-      "copy2": "Nu ne vindem niciodată datele tale. Nu le dăm niciodată unor terți, în afară de consulatul sau partenerul implicat direct în viza ta.",
       "cards": {
         "payment": {
           "name": "Informații de plată",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Extrase de cont",
-          "meta": "mascate · doar pdf"
+          "meta": "dacă se cere"
         },
         "pastVisas": {
           "name": "Vize anterioare",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pașaport",
-          "meta": "MRZ extras"
+          "meta": "citit de AI"
         }
-      }
+      },
+      "copy1": "O cerere de viză înseamnă acte. Colectăm doar ce cere formularul guvernamental pentru viza dumneavoastră. Fiecare document este legat de o singură cerere și este șters cel târziu la 90 de zile după finalizarea cererii respective.",
+      "copy2": "Nu vă vindem niciodată datele. Le transmitem doar site-ului guvernamental la care aplicați și serviciilor care fac VIZA să funcționeze, enumerate pe pagina noastră de informații despre companie. Unul dintre ele este OpenAI, care citește scanările de pașaport pentru a completa formularul."
     },
     "features": {
-      "eyebrow": "Șapte controale, mereu active",
-      "title": "Cum rămân datele tale<br></br>ale tale, de la un capăt la <em>altul.</em>",
-      "intro": "Starea implicită a fiecărui octet la VIZA este „criptat, delimitat și limitat în timp”. Acestea sunt cele șapte controale care fac acest lucru posibil: nu aspirații, ci ce este conectat efectiv în platformă astăzi.",
       "cells": {
         "minimise": {
-          "title": "Minimizarea și anonimizarea datelor",
-          "body": "Colectăm doar ce cere cu adevărat o ambasadă sau un partener pentru o anumită cerere și anonimizăm oriunde restul platformei permite. Câmpurile pe care nu le vezi în formularele noastre sunt câmpuri pe care nu le stocăm.",
-          "why": "<strong>De ce:</strong> o breșă nu poate dezvălui date care nu au fost colectate niciodată."
+          "why": "<strong>De ce:</strong> o breșă nu poate dezvălui date care nu au fost colectate niciodată.",
+          "title": "Minimizarea datelor",
+          "body": "Cerem doar ce are nevoie formularul guvernamental pentru viza dumneavoastră. Câmpurile pe care nu le vedeți în formularele noastre sunt câmpuri pe care nu le stocăm."
         },
         "payments": {
           "title": "Fără date de plată",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Criptare în repaus",
-          "body": "Fiecare document, mesaj și câmp de metadate de pe serverele VIZA este criptat cu AES-256 înainte să ajungă pe disc. Cheile sunt rotite automat și stocate într-un KMS susținut de hardware, pe care nici echipa noastră de infrastructură nu îl poate citi direct.",
-          "why": "<strong>De ce:</strong> discurile sau copiile de rezervă furate rămân ilizibile fără chei."
+          "body": "Documentele și datele cererii sunt stocate la Supabase, în Mumbai, India, criptate în repaus cu AES-256 de către furnizorul de stocare. Fișierele se află în stocare privată și se deschid doar prin linkuri semnate, cu durată scurtă.",
+          "why": "<strong>De ce:</strong> un disc sau o copie de siguranță copiată nu poate fi citită fără cheile furnizorului."
         },
         "inTransit": {
-          "title": "Criptare de la un capăt la altul",
-          "body": "Tot traficul dintre dispozitivul tău, serverele noastre și consulatele partenere folosește TLS 1.3 cu fixare strictă. Încărcările de documente folosesc un canal separat, semnat, astfel încât nici atacatorii de la nivelul rețelei să nu vadă ce trimiți.",
-          "why": "<strong>De ce:</strong> rețelele ostile, inclusiv Wi-Fi-ul din aeroport, nu îți pot citi cererea."
-        },
-        "audits": {
-          "title": "Audituri de securitate periodice",
-          "body": "Facem un test extern de penetrare în fiecare trimestru, un audit anual SOC 2 Type II și scanare automată continuă a vulnerabilităților. Fiecare constatare este înregistrată cu o dată-limită de remediere, iar elementele întârziate alertează responsabilul de inginerie.",
-          "why": "<strong>De ce:</strong> amenințările se schimbă; apărarea noastră este verificată față de ele după un orar."
+          "why": "<strong>De ce:</strong> rețelele ostile, inclusiv Wi-Fi-ul din aeroport, nu îți pot citi cererea.",
+          "title": "Criptare în tranzit",
+          "body": "Tot traficul dintre dispozitivul dumneavoastră și VIZA folosește HTTPS (TLS). Încărcările merg direct în stocarea privată prin aceeași conexiune criptată."
         },
         "access": {
           "title": "Controale de acces sigure",
-          "body": "Accesul intern la datele clienților este limitat pe rol, auditat pentru fiecare cerere și acordat cu ridicare de privilegii exact la momentul necesar. Consultanții văd doar cererea la care lucrează activ. Fiecare citire este înregistrată timp de 12 luni.",
-          "why": "<strong>De ce:</strong> greșelile și abuzurile interne sunt limitate, atribuibile și verificabile."
+          "body": "Doar echipa VIZA poate deschide cereri, printr-o consolă separată pentru personal, cu permisiuni pe roluri. Un consultant vă deschide cererea doar pentru a lucra la ea.",
+          "why": "<strong>De ce:</strong> mai puține persoane cu acces înseamnă mai puține căi prin care datele pot ieși."
+        },
+        "audits": {
+          "title": "Verificările pe care le facem",
+          "body": "VIZA este în beta și nu a avut încă un audit de securitate extern sau un test de penetrare. Vom spune aici când se va întâmpla. Astăzi ne bazăm pe o politică strictă de securitate a conținutului (Content Security Policy) cu rapoarte de încălcări, monitorizarea erorilor și revizuirea codului înainte de fiecare lansare.",
+          "why": "<strong>De ce:</strong> trebuie să știți exact ce a fost și ce nu a fost verificat."
         },
         "education": {
-          "title": "Educarea și informarea utilizatorilor",
-          "body": "Cea mai grea parte a securității este cea pe care nu o putem livra noi în locul tău. Îți trimitem ghiduri pe înțelesul tuturor despre phishing, înșelătorii cu fotografii de pașaport și SMS-uri false de la ambasade, imediat ce începi o cerere, și le afișăm din nou în produs de îndată ce ceva pare în neregulă. Tu ești ultima linie de apărare; preferăm să te pregătim decât să te învinovățim.",
-          "why": "<strong>De ce:</strong> un solicitant bine informat este cel mai ieftin și mai eficient control de securitate pe care îl avem."
+          "title": "Cum recunoașteți un VIZA fals",
+          "body": "VIZA nu vă cere niciodată numărul cardului, parolele sau o plată către VIZA. Taxele guvernamentale se plătesc doar pe site-ul oficial al guvernului. Dacă cineva care pretinde că este VIZA cere bani sau o parolă, nu suntem noi: trimiteți mesajul mai departe la support@viza.it.com.",
+          "why": "<strong>De ce:</strong> escrocheriile care copiază serviciile de vize sunt frecvente, iar o regulă clară este cea mai simplă apărare."
         }
-      }
+      },
+      "intro": "Acestea sunt cele șapte măsuri care vă protejează datele la VIZA în prezent. Acolo unde ceva nu există încă, o spunem.",
+      "eyebrow": "Șapte controale",
+      "title": "Cum vă protejăm<br></br><em>datele.</em>"
     },
     "vdp": {
       "tag": "▲ Divulgarea vulnerabilităților · deschis tuturor cercetătorilor",
       "title": "Ai găsit ceva?<br></br><em>Vrem să aflăm.</em>",
       "p1": "Securitatea utilizatorilor și partenerilor noștri înseamnă totul. Dacă crezi că ai identificat o vulnerabilitate reală care afectează serviciile VIZA, vrem să ne spui direct, iar noi vom lucra cu tine cu respect și repede pentru a o remedia.",
-      "p2": "Trimite constatările pe e-mail la <strong>hongyu_chen@u.nus.edu</strong>. Confirmăm primirea într-o zi lucrătoare, chiar dacă se dovedește a fi deja cunoscută sau în afara domeniului.",
       "meta": {
+        "lang": {
+          "k": "Limbi"
+        },
         "ack": {
-          "k": "Confirmare în",
-          "v": "'<' 24 de ore"
+          "k": "Contact"
         },
         "triage": {
-          "k": "Triere în",
-          "v": "3 zile lucrătoare"
-        },
-        "lang": {
-          "k": "Limbi",
-          "v": "EN · ID · AR"
+          "k": "Răspuns",
+          "v": "Prin e-mail"
         },
         "pgp": {
-          "k": "Cheie PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Recompensă pentru bug-uri",
+          "v": "Încă nu"
         }
       },
-      "ctaEmail": "Scrie la hongyu_chen@u.nus.edu",
       "ctaScope": "Citește domeniul",
       "terminal": {
-        "title": "raport-ciornă · hongyu_chen@u.nus.edu",
         "l1": "# raport de vulnerabilitate",
         "typeKey": "tip:",
         "typeVal": "ocolire-autentificare",
@@ -1027,9 +635,11 @@
         "impactKey": "impact:",
         "impactVal": "preluare de cont",
         "pocKey": "poc:",
-        "l7": "# ↳ criptat către 0xVIZA",
-        "send": "trimite"
-      }
+        "send": "trimite",
+        "l7": "# ↳ trimis prin TLS"
+      },
+      "p2": "Trimiteți constatările prin e-mail la <strong>support@viza.it.com</strong>. Citim fiecare raport, inclusiv pe cele care se dovedesc deja cunoscute sau în afara domeniului.",
+      "ctaEmail": "Scrieți la support@viza.it.com"
     },
     "report": {
       "eyebrow": "Raportarea unei vulnerabilități",
@@ -1066,10 +676,10 @@
         "pill": "În domeniu",
         "heading": "Rapoarte pe care le triem activ",
         "items": {
-          "web": "Aplicațiile web și API-urile VIZA de la <code>*.viza.com</code>, inclusiv portalul solicitanților, consola consultanților și punctele de acces pentru parteneri.",
           "infra": "Infrastructura și serviciile deținute de VIZA: autentificare, fluxul de documente, programare.",
-          "mobile": "Aplicații mobile (iOS, Android) publicate sub contul de dezvoltator VIZA.",
-          "marketing": "Site-uri publice de marketing și conținut de pe domenii controlate de VIZA."
+          "marketing": "Site-uri publice de marketing și conținut de pe domenii controlate de VIZA.",
+          "web": "Aplicațiile web și API-urile VIZA de la <code>viza.it.com</code> și <code>app.viza.it.com</code>, inclusiv portalul solicitantului și consola personalului.",
+          "mobile": "Backendul VIZA și automatizarea din browser care completează formularele oficiale pentru solicitanți."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Vom analiza fiecare raport valid și vom răspunde într-o zi lucrătoare, indiferent de gravitate.",
           "2": "Vom comunica cu respect, fără limbaj defensiv, fără scuze de tipul „funcționează conform designului”.",
           "3": "Vom lua măsuri de remediere adecvate acolo unde este nevoie și îți vom spune când remedierea a fost livrată.",
-          "4": "Te vom menționa (cu acordul tău) în jurnalul nostru de modificări de securitate când problema este rezolvată."
+          "4": "Vă vom menționa (cu acordul dumneavoastră) după ce problema este rezolvată."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "Actualizări ale programului",
-          "body": "VIZA își rezervă dreptul de a modifica sau de a închide acest program în orice moment. Dacă nu ești sigur că cercetarea ta respectă politica, scrie-ne la hongyu_chen@u.nus.edu <em>înainte</em> de a continua.",
-          "meta": "ultima revizuire · mai 2026"
+          "body": "VIZA își rezervă dreptul de a modifica sau de a opri acest program în orice moment. Dacă nu sunteți sigur că cercetarea dumneavoastră respectă politica, contactați-ne la support@viza.it.com <em>înainte</em> de a continua.",
+          "meta": "ultima revizuire · decembrie 2026"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Preferăm să aflăm de două ori despre o constatare mică decât să ratăm o dată una mare. Rapoartele ajung direct la o persoană reală din echipa de securitate, fără portal de tichete, fără robot de triere.",
       "lead": "Direct la securitate",
       "small": "Răspuns median în mai puțin de 24 de ore, în fiecare zi a săptămânii."
-    },
-    "footer": {
-      "tagline": "VIZA te ajută să planifici, să aplici și să urmărești vizele fără bătăi de cap, oriunde în lume.",
-      "company": "Companie",
-      "careers": "Cariere",
-      "contact": "Contact",
-      "security": "Securitate",
-      "privacy": "Confidențialitate",
-      "terms": "Termeni",
-      "products": "Produse",
-      "prodVisaReq": "Cerințe de viză",
-      "prodSchengen": "Verificator de programări Schengen",
-      "prodPhoto": "Creator de fotografii pentru viză",
-      "prodHelpline": "Linia de urgență VIZA",
-      "prodStudent": "Viză de student",
-      "offices": "Birouri",
-      "officeSg": "Singapore, sediul central",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Toate drepturile rezervate"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "Pagina principală VIZA",
-      "tagline": "Cereri de viză pregătite de AI-ul VIZA și verificate de consultanții noștri. Gratuit.",
       "explore": "Explorează",
       "follow": "Urmărește-ne",
       "followOn": "Urmărește VIZA pe {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Termeni",
       "kelin": "O inițiativă Kelin Studio",
       "refunds": "Rambursări",
-      "business": "Informații despre companie"
+      "business": "Informații despre companie",
+      "tagline": "Cereri de viză pregătite cu inteligența artificială a VIZA și cu consultanții noștri. În beta și gratuite deocamdată."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Trimite mesajul",
       "sending": "Se trimite",
       "success": "Mulțumim, mesajul tău a ajuns. Îți vom răspunde pe e-mail.",
-      "error": "Nu am putut trimite mesajul. Încearcă din nou sau scrie la hongyu_chen@u.nus.edu.",
-      "consent": "Prin trimitere, ești de acord cu <privacy>Politica de confidențialitate</privacy> și <terms>Termenii</terms> noștri."
+      "consent": "Prin trimitere, ești de acord cu <privacy>Politica de confidențialitate</privacy> și <terms>Termenii</terms> noștri.",
+      "error": "Nu am putut trimite mesajul. Încercați din nou sau scrieți-ne la support@viza.it.com."
     },
     "gallery": {
       "title": "Destinații",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Prețuri",
-      "lede": "Două moduri de a aplica, ambele gratuite.",
       "cta": "Contactează-ne",
       "criteria": "Compară",
       "guided": "Ghidat",
@@ -1934,7 +1524,8 @@
           "guided": "Cereri simple",
           "full": "Cazuri complexe sau un refuz anterior"
         }
-      }
+      },
+      "lede": "Două moduri de a aplica, ambele gratuite în perioada beta."
     },
     "why": {
       "title": "De ce VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "Percepe VIZA vreo taxă pentru serviciul ei?",
-          "a": "Nu. Ajutorul VIZA este gratuit. Dacă o destinație percepe o taxă guvernamentală de viză, o plătești direct acelui guvern."
+          "a": "Nu. VIZA este în beta și gratuită deocamdată. Dacă o destinație percepe o taxă guvernamentală pentru viză, o plătiți direct guvernului respectiv."
         },
         "visas": {
           "q": "Cu ce vize te poate ajuta VIZA?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Care este diferența dintre Ghidat și Servicii complete?",
-          "a": "La Ghidat, AI-ul VIZA te conduce prin formular și prin lista de verificare, iar tu păstrezi controlul asupra fiecărui răspuns. La Servicii complete, un consultant pregătește răspunsurile împreună cu tine și îți verifică documentele. Ambele sunt gratuite."
+          "a": "Cu varianta Ghidat, inteligența artificială a VIZA vă conduce prin formular și prin lista de verificare, iar dumneavoastră controlați fiecare răspuns. Cu varianta Servicii complete, un consultant pregătește răspunsurile împreună cu dumneavoastră și vă verifică documentele. Ambele sunt gratuite în perioada beta."
         },
         "language": {
           "q": "Ce limbi sunt disponibile?",
-          "a": "Engleză și chineză, pe WhatsApp, WeChat, telefon și e-mail."
+          "a": "Echipa noastră răspunde în engleză și chineză, pe WhatsApp, WeChat, telefon și e-mail. Site-ul este disponibil în 60 de limbi."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "Despre VIZA",
     "intro": {
       "title": "Ce este VIZA",
-      "text": "VIZA pregătește, verifică și depune cereri de viză pentru oamenii care locuiesc în Singapore. AI-ul nostru se ocupă de acte, iar consultanții noștri verifică fiecare formular. Serviciul este gratuit."
+      "text": "VIZA îi ajută pe cei care locuiesc în Singapore să pregătească, să verifice și să depună cereri de viză, cu ajutorul inteligenței artificiale și al unei echipe mici de consultanți. VIZA este în beta și gratuită deocamdată."
     },
     "facts": {
       "destinations": "Destinații",
       "guides": "Ghiduri de viză",
       "arrival": "Ghiduri pentru carduri de sosire",
-      "free": "Gratuit",
-      "freeLabel": "Serviciul VIZA"
+      "freeLabel": "Serviciul VIZA",
+      "free": "Gratuit în beta"
     },
     "tiersTitle": "Ghidat sau Servicii complete",
-    "tiersLede": "Alegi cât de mult ajutor vrei. Ambele sunt gratuite.",
     "free": {
       "title": "Serviciu gratuit",
-      "text": "VIZA nu percepe nimic pentru ajutorul ei. Când o destinație are o taxă guvernamentală de viză, VIZA ți-o arată înainte să începi, iar tu o plătești direct autorității emitente. Nu există upgrade-uri contra cost."
+      "text": "VIZA este în beta și gratuită deocamdată. Nu percepem taxe pentru ajutorul nostru și nu există upgrade-uri plătite. Când o destinație are o taxă guvernamentală pentru viză, VIZA o arată înainte de a începe, iar dumneavoastră o plătiți direct autorității emitente."
     },
     "company": {
       "title": "Date despre companie",
@@ -2034,7 +1624,8 @@
       "phone": "Telefon și WhatsApp",
       "languages": "Limbi",
       "languagesValue": "Engleză și chineză"
-    }
+    },
+    "tiersLede": "Alegeți cât de mult ajutor doriți. Ambele sunt gratuite în perioada beta."
   },
   "contactPage": {
     "h1": "Contact",

@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Do cơ quan có thẩm quyền quy định",
     "priceService": "Dịch vụ VIZA",
     "pillPaidToAuthority": "Trả cho cơ quan cấp",
-    "priceTotalToViza": "Bạn trả cho VIZA",
     "breadcrumbVisas": "Điểm đến visa",
     "serviceDescription": "VIZA giúp người sống tại Singapore chuẩn bị, rà soát và nộp hồ sơ {type} {country} với sự hướng dẫn của AI và chuyên gia rà soát.",
-    "offerDescription": "Phí dịch vụ VIZA. Lệ phí visa của chính phủ tính riêng và được trả trực tiếp cho cơ quan cấp.",
     "dest": {
       "tabGlance": "Tóm tắt",
       "tabPassports": "Hộ chiếu",
@@ -262,6 +260,18 @@
       "startBody": "Bắt đầu với hộ chiếu và ngày đi của bạn. VIZA hỗ trợ miễn phí và bạn trả lệ phí chính phủ trực tiếp cho cơ quan có thẩm quyền.",
       "startConsultBody": "Cho chuyên viên tư vấn VIZA biết nơi bạn sống, hộ chiếu và ngày đi của bạn. VIZA hỗ trợ miễn phí.",
       "consultCta": "Trò chuyện với chuyên viên tư vấn"
+    },
+    "priceTotalToViza": "Tổng số tiền VIZA thu",
+    "offerDescription": "VIZA đang ở giai đoạn beta và hiện miễn phí. Lệ phí visa của chính phủ là khoản riêng và nộp trực tiếp cho cơ quan cấp visa.",
+    "status": {
+      "live": "Bàn giao trực tiếp",
+      "assisted": "Có đội ngũ hỗ trợ",
+      "consult": "Chỉ tư vấn"
+    },
+    "statusNote": {
+      "live": "VIZA cùng bạn điền biểu mẫu chính thức. Bạn tự nộp và tự trả lệ phí chính phủ (nếu có) trên trang web chính thức.",
+      "assisted": "Một tư vấn viên VIZA kiểm tra câu trả lời và giấy tờ của bạn, rồi nộp hồ sơ thay bạn trên trang web chính thức.",
+      "consult": "Chúng tôi chưa thể nộp visa này trực tuyến. Hãy trao đổi với tư vấn viên, chúng tôi sẽ hướng dẫn bạn cần làm gì."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Tải tệp lên",
     "segCapture": "Chụp ảnh",
     "dzTitle": "Thả ảnh hộ chiếu vào đây",
-    "dzSub": "Hoặc nhấn để chọn tệp. Tệp của bạn được mã hóa và không bao giờ được chia sẻ",
     "dzBrowse": "Chọn tệp",
     "dzUpTo": "Tối đa 10 MB",
     "reassureCheck": "Bạn kiểm tra từng chi tiết ở màn hình tiếp theo trước khi có bất cứ thông tin nào được gửi đi.",
@@ -317,9 +326,7 @@
     "headsUpBody": "nếu chính phủ {country} thu lệ phí visa, bạn trả trực tiếp cho họ. VIZA không bao giờ thu hộ hay cộng thêm vào khoản này.",
     "yourApp": "Hồ sơ của bạn",
     "govFee": "Lệ phí chính phủ",
-    "expressUpgrade": "Nâng cấp xử lý nhanh",
     "total": "Tổng cộng",
-    "footEncrypted": "Mã hóa đầu cuối. VIZA không thu phí bạn cho hồ sơ này.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Miễn phí",
     "failTitle": "Chúng tôi không đọc được giấy tờ này",
@@ -341,7 +348,9 @@
     "vizaService": "Dịch vụ VIZA",
     "govFeeSetByAuthority": "Do cơ quan có thẩm quyền quy định",
     "govFeeNote": "Lệ phí visa của chính phủ (nếu có) được trả thẳng cho cơ quan cấp, không trả cho VIZA.",
-    "completeBeforeStart": "Vui lòng hoàn tất các mục được tô sáng ở trên trước khi tiếp tục."
+    "completeBeforeStart": "Vui lòng hoàn tất các mục được tô sáng ở trên trước khi tiếp tục.",
+    "dzSub": "Hoặc nhấp để chọn tệp. Tệp của bạn được gửi qua kết nối được mã hóa.",
+    "footEncrypted": "Được gửi qua kết nối được mã hóa và xóa trong vòng 90 ngày sau khi hồ sơ của bạn hoàn tất. VIZA không thu phí của bạn cho hồ sơ này."
   },
   "explore": {
     "help": "Trợ giúp",
@@ -360,7 +369,6 @@
     "mapHint": "Di chuột lên chấm được tô sáng để xem trước điểm đến",
     "sectionTitle": "Dành cho hộ chiếu {country}",
     "seeAll": "Xem tất cả {n}",
-    "footnote": "Dịch vụ của VIZA miễn phí. Lệ phí visa của chính phủ (nếu có) được trả thẳng cho cơ quan cấp và khác nhau tùy quốc gia.",
     "fastTrack": "Xử lý nhanh",
     "cardType": "Loại",
     "cardValid": "Hiệu lực",
@@ -375,7 +383,8 @@
     "noMatch": "Không có hộ chiếu nào khớp với “{q}”",
     "filters": {
       "type": "Loại visa"
-    }
+    },
+    "footnote": "VIZA đang ở giai đoạn beta và hiện miễn phí. Bàn giao trực tiếp: VIZA điền biểu mẫu chính thức, bạn nộp và thanh toán trên trang web chính thức. Có đội ngũ hỗ trợ: một tư vấn viên VIZA nộp thay bạn. Trạng thái được kiểm tra ngày 7 tháng 12 năm 2026. Lệ phí visa của chính phủ (nếu có) được nộp trực tiếp cho cơ quan cấp visa."
   },
   "cities": {
     "viza-test": "Thử nghiệm thanh toán thực",
@@ -469,408 +478,13 @@
     "Visitor visa": "Visa thăm thân, du lịch",
     "Tourist visa": "Visa du lịch"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Đang tuyển dụng tại",
-      "cities": [
-        "Thượng Hải",
-        "Singapore"
-      ],
-      "openRoles": "28 vị trí đang tuyển",
-      "title": "Cùng chúng tôi khiến biên giới<br></br><em>biến mất</em>, <u>thật nhẹ nhàng,</u><br></br>với tốc độ của phần mềm.",
-      "lead": "Chúng tôi biến hàng tháng trời giấy tờ visa thành vài giờ xử lý bằng phần mềm, cho hàng triệu người chỉ muốn được lên máy bay. Hãy mang tay nghề của bạn đến một đội ngũ làm việc với những hạn chót có thật.",
-      "ctaRoles": "Xem tất cả vị trí",
-      "ctaWhy": "Vì sao chúng tôi tồn tại"
-    },
-    "board": {
-      "ariaLabel": "Bảng giờ khởi hành liệt kê các vị trí đang tuyển tại VIZA",
-      "head": "Vị trí đang tuyển · trực tiếp",
-      "live": "Đúng giờ",
-      "cols": {
-        "req": "Mã",
-        "role": "Vị trí",
-        "office": "Văn phòng",
-        "status": "Trạng thái"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Quy trình xử lý giấy tờ",
-          "status": "Đang lên máy bay"
-        },
-        {
-          "role": "Nhà thiết kế sản phẩm",
-          "sub": "Luồng người nộp hồ sơ",
-          "status": "Đang mở"
-        },
-        {
-          "role": "Chuyên viên liên lạc đại sứ quán",
-          "sub": "Quan hệ đối tác chính phủ",
-          "status": "Gọi lần cuối"
-        },
-        {
-          "role": "Vận hành khách hàng",
-          "sub": "Xử lý yêu cầu cấp 2",
-          "status": "Đang mở"
-        }
-      ],
-      "foot": "Thêm 24 vị trí khác ở kỹ thuật, vận hành và thiết kế",
-      "browseAll": "Xem tất cả",
-      "chip1Label": "Tuyển dụng tại",
-      "chip1Value": "4 văn phòng",
-      "chip2Label": "Phản hồi trung bình",
-      "chip2Value": "3.2 ngày đến cuộc gọi đầu tiên"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Visa được cấp qua VIZA năm ngoái"
-      },
-      {
-        "label": "Điểm đến được hỗ trợ xử lý trực tiếp"
-      },
-      {
-        "label": "Tỷ lệ được chấp thuận trên mọi loại visa năm 2025"
-      },
-      {
-        "label": "Nhân sự tại Thượng Hải và Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Câu chuyện của chúng tôi",
-      "title": "Phần lớn thế giới<br></br>vẫn đi lại với<br></br><em>giấy tờ in sẵn.</em>",
-      "kicker1": "Chúng tôi lập ra VIZA năm 2021 sau quá nhiều tuần chờ máy với các đại sứ quán. Hệ thống đưa con người qua biên giới còn lâu đời hơn cả internet, và những người mắc kẹt trong đó xứng đáng được đối xử tốt hơn.",
-      "kicker2": "Ngày nay, đội ngũ 340 người tại bốn văn phòng phát triển phần mềm, nộp giấy tờ và vận hành tại 194 quốc gia. Chúng tôi làm phần việc nhàm chán, mệt mỏi để chuyến đi trở nên giống như phần còn lại của internet: vài lần chạm, rồi bạn lên đường.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Đồng sáng lập và CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "Chúng tôi là công ty vận hành biết làm phần mềm.",
-          "body": "Một nửa VIZA là kỹ sư, nhà thiết kế và PM. Nửa còn lại là chuyên viên tư vấn, vận hành và chuyên viên giấy tờ tại từng nước. Không nửa nào thành công nếu thiếu nửa kia."
-        },
-        {
-          "title": "Người nộp hồ sơ luôn là khách hàng.",
-          "body": "Đại sứ quán, đối tác, hãng bay: tất cả đều quan trọng. Nhưng người đang xếp hàng lúc 3 giờ sáng, liên tục tải lại cổng thông tin mới là người chúng tôi làm việc vì họ, và là thước đo của chúng tôi."
-        },
-        {
-          "title": "Tốc độ tích lũy khi bạn kiên nhẫn với chất lượng.",
-          "body": "Chúng tôi phát hành nhanh, nhưng chậm rãi với những quyết định không thể đảo ngược. Một quyết định visa sai có thể phá hỏng một đám cưới, một công việc, một đám tang. Chúng tôi giữ chuẩn đó kể cả khi nó làm chúng tôi chậm lại."
-        },
-        {
-          "title": "Khoảng cách là bài toán trải nghiệm, không phải rào cản.",
-          "body": "Các nhóm của chúng tôi ở bốn múi giờ. Viết bất đồng bộ, phân công rõ ràng và văn hóa tài liệu tốt là cách chúng tôi đổi thời gian lấy niềm tin, và là cách chúng tôi phát hành khắp thế giới mà không làm ai kiệt sức."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Chuẩn mực chúng tôi tự đặt ra",
-      "title": "Năm điều chúng tôi tin, kể cả khi phải trả giá.",
-      "lead": "Giá trị thì dễ viết ra nhưng khó làm theo. Đây là năm điều chúng tôi thực sự dùng khi tuyển dụng, khi đánh giá và trong những quyết định khó hiếm hoi.",
-      "cards": [
-        {
-          "title": "Nói thật, nhất là khi phải trả giá.",
-          "body": "Nếu visa không kịp, hãy nói ngay hôm nay, đừng đợi đến hôm trước chuyến bay. Chúng tôi thà mất một đơn hàng còn hơn nói dối.",
-          "kicker": "Trong thực tế → chính sách công khai, kiểm tra thay đổi"
-        },
-        {
-          "title": "Tạo ra tốc độ thật. Đừng chỉ cảm thấy bận rộn.",
-          "body": "Chúng tôi ghi nhận quyết định và sản phẩm đã phát hành, không phải cuộc họp hay chuỗi tin nhắn. Điều quan trọng là kết quả hướng đến sứ mệnh, không phải lịch kín mít.",
-          "kicker": "Trong thực tế → đánh giá năng suất hằng quý"
-        },
-        {
-          "title": "Nghĩ theo hộ chiếu, không theo chân dung người dùng.",
-          "body": "Quy định visa phụ thuộc vào quốc tịch. Không có “người dùng” chung chung, chỉ có một người mang hộ chiếu Philippines xin visa Schengen. Chúng tôi xây dựng cho người thật, không phải số trung bình.",
-          "kicker": "Trong thực tế → đặc tả sản phẩm bắt đầu từ hộ chiếu"
-        },
-        {
-          "title": "Viết ra. Nhất là các quyết định.",
-          "body": "Bốn văn phòng, bốn múi giờ. Quyết định không được viết ra coi như chưa từng có. Wiki của chúng tôi là tài liệu bắt buộc đọc; họp đứng hằng ngày thì không bắt buộc.",
-          "kicker": "Trong thực tế → ADR, bản ghi nhớ hằng tuần, ưu tiên bất đồng bộ"
-        },
-        {
-          "title": "Luôn sát với hàng đợi.",
-          "body": "Mỗi kỹ sư làm một ca mỗi quý cùng đội tư vấn. Bạn không thể thiết kế để loại bỏ những vướng mắc mà bạn chưa từng gặp lúc 11 giờ đêm Chủ nhật.",
-          "kicker": "Trong thực tế → luân phiên trực hàng đợi"
-        },
-        {
-          "title": "Chọn phiên bản dài.",
-          "body": "Câu trả lời ba mươi giây thường là sai. Chúng tôi đầu tư vào tài liệu chuyên sâu, quy trình vững chắc và những lời giải thích đứng vững, kể cả khi phiên bản dễ hơn cũng tạm đủ.",
-          "kicker": "Trong thực tế → sổ tay hội nhập, quy trình công khai"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Bên trong VIZA",
-      "title": "Làm việc ở đây<br></br>thực sự trông thế nào.",
-      "lead": "Chúng tôi có văn phòng ở hai thành phố vì chúng tôi tuyển người gần nơi hồ sơ được nộp. Chúng tôi ồn ào khi thắng, im lặng với chuyện chính trị nội bộ, và thẳng thắn về những gì còn phải xây dựng.",
-      "photos": [
-        {
-          "label": "ảnh · trụ sở Singapore, không gian mở",
-          "mark": "Paya Lebar Square, Singapore"
-        },
-        {
-          "label": "ảnh · khu vực đội tư vấn",
-          "mark": "Đường Luoshan, Thượng Hải"
-        },
-        {
-          "label": "ảnh · buổi làm việc với bảng trắng",
-          "mark": "Offsite kỹ thuật, Bali"
-        },
-        {
-          "label": "ảnh · khu vận hành Thượng Hải",
-          "mark": "Phố Đông, Thượng Hải"
-        },
-        {
-          "label": "ảnh · bữa tối của nhóm",
-          "mark": "Họp toàn công ty, Lisbon"
-        },
-        {
-          "label": "ảnh · đối tác đại sứ quán đến thăm",
-          "mark": "Paya Lebar Square, Singapore"
-        }
-      ],
-      "pull": "“Chúng tôi tuyển những người đã có quan điểm về visa trước khi gia nhập. Đến tháng thứ hai, quan điểm đó sẽ càng vững hơn.”",
-      "pullBy": "Felix Adekunle, Phó chủ tịch Kỹ thuật",
-      "para1": "VIZA trao nhiều quyền tự chủ và nhiều bối cảnh. Mọi việc bạn làm đều có người phụ trách rõ ràng, ngân sách thật, và bạn được kỳ vọng giải thích lý do đằng sau công việc của mình cho cả công ty.",
-      "para2": "Nếu bạn muốn được giao việc mỗi ngày, đây không phải nơi phù hợp. Nếu bạn đang chờ ai đó trao tay lái cho mình, nó ở ngay đây."
-    },
-    "how": {
-      "eyebrow": "Kỹ thuật và vận hành tại VIZA",
-      "title": "Công việc thực sự diễn ra thế nào.",
-      "lead": "Nếu bạn xây dựng, nộp hồ sơ hay thiết kế ở đây, tuần làm việc của bạn trông như thế này. Ít nghi thức, nhiều sản phẩm phát hành. Ít Slack, nhiều quyết định được viết ra.",
-      "cells": [
-        {
-          "title": "Làm chủ từ đầu đến cuối",
-          "body": "Bạn thiết kế, xây dựng, phát hành và chịu trách nhiệm trên môi trường thật. Không có hàng đợi bàn giao, không có lộ trình do người cách ba tầng quản lý viết ra. Việc của bạn là thực sự của bạn."
-        },
-        {
-          "title": "Triển khai hằng ngày, theo mặc định",
-          "body": "Hầu hết các nhóm phát hành nhiều lần mỗi ngày. Vòng phản hồi được thiết kế ngắn, và quay lui trong ba mươi phút được ưu tiên hơn tranh luận ba tuần."
-        },
-        {
-          "title": "Bài toán thật, phức tạp",
-          "body": "Đây không phải CRUD. Bạn sẽ làm OCR giấy tờ, lập lịch nhạy độ trễ với hơn 90 cổng thông tin chính phủ, và các luồng tiêu dùng có hàng triệu người dùng."
-        },
-        {
-          "title": "Tiêu chuẩn cao, công khai",
-          "body": "Chúng tôi cùng nhau rà soát thiết kế. Chúng tôi bình luận trực tiếp trên PR. Chúng tôi tin gu thẩm mỹ có thể dạy được, và mong mọi người chủ động giúp những người xung quanh tiến bộ."
-        },
-        {
-          "title": "Ngân sách học tập thật sự",
-          "body": "$2,000 mỗi người mỗi năm, không cần giải trình, cho hội nghị, sách, khóa học, bất cứ thứ gì giúp ích lại cho công việc của bạn ở đây."
-        },
-        {
-          "title": "Kiến trúc do chính bạn viết",
-          "body": "RFC mở cho tất cả mọi người. Kỹ sư mới đã định hình hạ tầng cốt lõi ngay tháng đầu tiên. Nếu bạn có kế hoạch tốt hơn, hãy viết ra, chúng tôi sẽ đọc."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Vị trí đang tuyển · cập nhật hằng tuần",
-      "title": "Cùng chúng tôi trên hành trình.",
-      "lead": "28 vị trí đang tuyển tại bốn văn phòng. Chúng tôi tuyển ở kỹ thuật, thiết kế, vận hành, tư vấn và quan hệ đối tác. Vị trí mới được đăng vào thứ Hai.",
-      "allDepartments": "Tất cả phòng ban",
-      "deps": {
-        "eng": "Kỹ thuật",
-        "design": "Thiết kế",
-        "ops": "Vận hành",
-        "consult": "Chuyên viên tư vấn",
-        "data": "Dữ liệu và ML",
-        "gtm": "Marketing và GTM"
-      },
-      "showing": "Đang hiển thị <strong>{count}</strong> vị trí · mọi địa điểm · mọi nhóm",
-      "anyLocation": "Mọi địa điểm",
-      "groupCount": "{count} đang tuyển",
-      "posSub": "{team} · chúng tôi tuyển theo tay nghề và óc phán đoán, không theo lý lịch",
-      "locationLabel": "Địa điểm",
-      "typeLabel": "Hình thức",
-      "fullTime": "Toàn thời gian",
-      "viewRole": "Xem vị trí",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Thượng Hải",
-        "ldn": "Singapore",
-        "dxb": "Thượng Hải"
-      },
-      "jobs": {
-        "backendPayments": "Kỹ sư Backend cấp cao, Nền tảng",
-        "staffDocPipeline": "Staff Engineer, Quy trình xử lý giấy tờ",
-        "iosApplicant": "Kỹ sư iOS, Ứng dụng người nộp hồ sơ",
-        "platformInfra": "Kỹ sư nền tảng, Hạ tầng và Bảo mật",
-        "frontendConsole": "Kỹ sư Frontend, Bảng điều khiển tư vấn",
-        "emWeb": "Quản lý kỹ thuật, Web",
-        "sre": "Kỹ sư độ tin cậy hệ thống (SRE)",
-        "androidSenior": "Kỹ sư Android cấp cao",
-        "leadEmbassy": "Trưởng nhóm kỹ thuật, Tích hợp đại sứ quán",
-        "productDesignerApplicant": "Nhà thiết kế sản phẩm cấp cao, Luồng nộp hồ sơ",
-        "brandDesigner": "Nhà thiết kế thương hiệu",
-        "designLeadConsultant": "Trưởng nhóm thiết kế, Công cụ tư vấn",
-        "headOpsMe": "Trưởng bộ phận vận hành, Trung Đông",
-        "visaOpsSchengen": "Trưởng nhóm vận hành visa, Schengen",
-        "logistics": "Quản lý hậu cần và chuyển phát",
-        "processDocQa": "Kỹ sư quy trình, Kiểm định giấy tờ",
-        "opsAnalyst": "Chuyên viên phân tích vận hành, Đặt lịch",
-        "consultSchengen": "Chuyên viên tư vấn visa, Schengen",
-        "consultUs": "Chuyên viên tư vấn visa, Mỹ B1/B2",
-        "consultUae": "Chuyên viên tư vấn visa, Cư trú UAE",
-        "consultStudent": "Chuyên viên tư vấn cấp cao, Visa du học",
-        "consultApac": "Trưởng nhóm tư vấn, Châu Á Thái Bình Dương",
-        "consultUk": "Chuyên viên tư vấn visa, Vương quốc Anh",
-        "dataScientist": "Nhà khoa học dữ liệu cấp cao, Mô hình chấp thuận",
-        "mlOcr": "Kỹ sư ML, OCR và AI giấy tờ",
-        "perfMarketing": "Quản lý Performance Marketing",
-        "contentLead": "Trưởng nhóm nội dung, Kể chuyện",
-        "lifecycleCrm": "Quản lý Lifecycle và CRM"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · chương trình 12 tuần",
-      "title": "Mười hai tuần. Một nhóm sản phẩm.<br></br><em>Một cơ hội để phát hành sản phẩm.</em>",
-      "para1": "Launchpad là chương trình nội trú cho kỹ sư, PM và nhà thiết kế mới vào nghề, những người lẽ ra phải cần thêm hai năm “kinh nghiệm” mới có cơ hội thực sự.",
-      "para2": "Bạn sẽ làm việc cùng các trưởng nhóm cấp cao, phụ trách một phần sản phẩm thật từ khởi động đến phát hành, và ra về với thứ mà hàng triệu người sẽ dùng. Khoảng 60% học viên mỗi khóa nhận lời mời làm việc toàn thời gian.",
-      "meta": [
-        {
-          "k": "Thời gian",
-          "v": "12 tuần"
-        },
-        {
-          "k": "Địa điểm",
-          "v": "Tại văn phòng, trụ sở bất kỳ"
-        },
-        {
-          "k": "Trợ cấp",
-          "v": "Cao hơn mặt bằng thị trường"
-        },
-        {
-          "k": "Khóa tiếp theo",
-          "v": "Tháng 9/2026"
-        }
-      ],
-      "apply": "Đăng ký Launchpad",
-      "readCohort": "Đọc về khóa 2025",
-      "projects": [
-        {
-          "k": "2024 · Kỹ thuật",
-          "title": "Viết lại quy trình OCR",
-          "meta1": "Đã phát hành chính thức",
-          "meta2": "Nhanh hơn 3.2×"
-        },
-        {
-          "k": "2025 · Thiết kế",
-          "title": "Thiết kế lại luồng Schengen",
-          "meta1": "14 nước đã hoạt động",
-          "meta2": "↑ 22% chuyển đổi"
-        },
-        {
-          "k": "2025 · Sản phẩm",
-          "title": "Công cụ đặt lịch hẹn đại sứ quán",
-          "meta1": "9 đại sứ quán",
-          "meta2": "40k lịch hẹn/tháng"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Chúng tôi lo cho bạn (thật đấy)",
-      "title": "Những việc nhàm chán,<br></br>được lo chu đáo.",
-      "lead": "Chúng tôi không coi phúc lợi là đặc quyền. Đó là nền tảng để mọi người làm việc tốt nhất. Đây là những gì mọi nhân viên VIZA nhận được, ở mọi văn phòng, ngay từ ngày đầu.",
-      "items": [
-        {
-          "title": "Bảo hiểm sức khỏe toàn diện.",
-          "body": "Bảo hiểm y tế, nha khoa và mắt đầy đủ từ ngày đầu tiên, cho bạn, vợ hoặc chồng và con cái. Chúng tôi trả phí bảo hiểm, không có trò mức khấu trừ."
-        },
-        {
-          "title": "Xây dựng tài sản, không chỉ là lương.",
-          "body": "Lương cơ bản cao hơn thị trường ở mọi nơi chúng tôi tuyển, cộng với cổ phần hào phóng gắn với cột mốc, không chỉ số năm làm việc. Chúng tôi xét lại mỗi hai năm."
-        },
-        {
-          "title": "Học những gì thực sự quan trọng.",
-          "body": "Ngân sách học tập $2,000/năm, buổi chia sẻ nội bộ hằng tháng, và thời gian thật trên lịch, không chỉ là sự cho phép, để học khóa đó hoặc dự hội nghị đó."
-        },
-        {
-          "title": "Làm khách hàng hài lòng như tiêu tiền của chính bạn.",
-          "body": "Mỗi người nộp hồ sơ có ngân sách thiện chí $100 cho những việc vượt mong đợi. Không cần duyệt, không cần báo cấp trên: cứ giải quyết, rồi ghi lại chuyện đã xảy ra."
-        },
-        {
-          "title": "Tinh thần quan trọng hơn tất cả.",
-          "body": "Hỗ trợ sức khỏe tinh thần chuyên nghiệp, bảo mật, không thủ tục bảo hiểm rườm rà. Cùng ba ngày “không họp” mỗi tháng trên toàn công ty."
-        },
-        {
-          "title": "Ưu đãi đi lại (không thể thiếu).",
-          "body": "Chúng tôi làm visa, nên đội ngũ cũng phải được đi lại miễn phí. Tín dụng đi lại $4k/năm, và VIZA lo mọi visa bạn cần, ngay lập tức, ngay trong nội bộ."
-        },
-        {
-          "title": "Nghỉ phép hào phóng, thật sự.",
-          "body": "30 ngày nghỉ phép có lương, cộng ngày lễ của nước bạn, cộng một tuần nghỉ có lương từ 24/12 đến 1/1. Chúng tôi theo dõi và nhắc mọi người nghỉ nhiều hơn, không phải ít hơn."
-        },
-        {
-          "title": "Thiết bị, không cần hỏi.",
-          "body": "Chọn laptop, màn hình và ghế ngay ngày đầu. Có trợ cấp làm việc tại nhà để trang bị chỗ ngồi. Chúng tôi tin bạn biết mình cần gì để làm tốt công việc."
-        },
-        {
-          "title": "Nghỉ thai sản, chăm con thực sự hiệu quả.",
-          "body": "20 tuần cho người chăm sóc chính, 12 tuần cho người chăm sóc phụ, hưởng đủ lương. Cùng lộ trình quay lại từng bước, để bạn không phải chạy hết công suất ngay ngày đầu."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Nơi chúng tôi làm việc",
-      "title": "Hai văn phòng, một sản phẩm.",
-      "lead": "Chúng tôi tuyển người gần đại sứ quán, đối tác và các thị trường chúng tôi phục vụ. Văn phòng nào cũng có cả kỹ sư lẫn vận hành: chúng tôi không tách nhóm xây dựng khỏi nhóm vận hành.",
-      "cards": [
-        {
-          "photo": "ảnh · Thượng Hải",
-          "open": "6 vị trí",
-          "name": "Thượng Hải",
-          "addr1": "Ngõ 1502, đường Luoshan,",
-          "addr2": "Khu thương mại tự do thí điểm Trung Quốc (Thượng Hải)",
-          "tz": "GMT+8 · Vận hành Trung Quốc",
-          "since": "Từ năm 2023"
-        },
-        {
-          "photo": "ảnh · trụ sở Singapore",
-          "open": "12 vị trí",
-          "name": "Singapore",
-          "addr1": "Số 60 đường Paya Lebar, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · Trụ sở Châu Á Thái Bình Dương",
-          "since": "Trụ sở · từ năm 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Không thấy vị trí của bạn,<br></br>nhưng vẫn muốn gia nhập?",
-      "body": "Nếu bạn có xuất thân khác thường và nghĩ mình có thể giúp du khách khắp thế giới đi lại nhanh hơn, chúng tôi muốn nghe từ bạn. Chúng tôi từng tuyển tài xế xe buýt, cựu nhân viên đại sứ quán và luật sư. Chúng tôi không có khuôn mẫu nào.",
-      "lead": "Ứng tuyển chung",
-      "cta": "Gửi câu chuyện của bạn",
-      "note": "Chúng tôi trả lời trong vòng 7 ngày, kể cả khi câu trả lời là không."
-    },
-    "footer": {
-      "tagline": "VIZA giúp bạn lên kế hoạch, nộp hồ sơ và theo dõi visa đi khắp thế giới một cách liền mạch.",
-      "company": "Công ty",
-      "products": "Sản phẩm",
-      "offices": "Văn phòng",
-      "careers": "Tuyển dụng",
-      "contact": "Liên hệ",
-      "security": "Bảo mật",
-      "privacy": "Quyền riêng tư",
-      "terms": "Điều khoản",
-      "prodVisaReq": "Yêu cầu visa",
-      "prodSchengen": "Kiểm tra lịch hẹn Schengen",
-      "prodPhoto": "Tạo ảnh visa",
-      "prodHelpline": "Đường dây khẩn cấp VIZA",
-      "prodStudent": "Visa du học",
-      "officeSg": "Singapore, Trụ sở",
-      "officeSf": "Thượng Hải",
-      "copyright": "© VIZA, Bảo lưu mọi quyền"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Bảo mật tại VIZA · cập nhật lần cuối tháng 5/2026",
       "title": "Riêng tư. Minh bạch.<br></br><em>An toàn theo mặc định.</em>",
-      "lead": "Khách hàng khắp thế giới tin giao cho chúng tôi hàng triệu giấy tờ nhạy cảm: hộ chiếu, sao kê ngân hàng, ảnh. Đây chính xác là cách chúng tôi thu thập, lưu trữ và chứng minh mình làm đúng.",
       "ctaPrimary": "Cách chúng tôi bảo vệ dữ liệu của bạn",
-      "ctaVdp": "Báo cáo lỗ hổng"
+      "ctaVdp": "Báo cáo lỗ hổng",
+      "eyebrow": "Bảo mật tại VIZA · cập nhật lần cuối tháng 12 năm 2026",
+      "lead": "Để xin visa, bạn giao cho chúng tôi các giấy tờ nhạy cảm: hộ chiếu, ảnh, đôi khi là sao kê ngân hàng. Dưới đây là cách chúng tôi thu thập, nơi lưu trữ và thời điểm xóa chúng."
     },
     "clearance": {
       "republicKey": "Cộng hòa",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Mã hóa",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 khi lưu trữ"
         },
         "region": {
           "k": "Khu vực",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Tần suất kiểm toán",
-          "v": "Hằng quý"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Thời gian lưu giữ",
           "v": "Tối đa 90 ngày"
+        },
+        "audit": {
+          "k": "Trạng thái",
+          "v": "Beta"
         }
       },
       "referenceKey": "Mã tham chiếu",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Khi truyền tải",
-      "transitVal": "TLS 1.3 đầu cuối",
       "restLabel": "Khi lưu trữ",
-      "restVal": "AES-256, cố định theo khu vực"
+      "restVal": "AES-256, lưu tại Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Giấy tờ được xử lý năm 2025, không vụ rò rỉ dữ liệu khách hàng nào"
-      },
       "retention": {
         "unit": "ngày",
-        "label": "Thời gian lưu giữ tối đa giấy tờ gốc sau khi cấp"
+        "label": "Số ngày tối đa chúng tôi giữ giấy tờ đã tải lên sau khi hồ sơ của bạn hoàn tất"
+      },
+      "docs": {
+        "label": "Số thẻ chúng tôi yêu cầu hoặc lưu trữ. VIZA miễn phí và không nhận thanh toán."
       },
       "pentests": {
-        "label": "Kiểm thử xâm nhập độc lập, mọi báo cáo được công bố nội bộ"
+        "unit": "khu vực",
+        "label": "Dữ liệu hồ sơ và giấy tờ của bạn được lưu ở một nơi duy nhất: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "giờ",
-        "label": "Thời gian trung vị để xác nhận một lỗ hổng được báo cáo"
+        "unit": "email",
+        "label": "Chỉ cần như vậy là giấy tờ của bạn được xóa sớm: viết đến support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Những gì chúng tôi thu thập",
       "title": "Năm loại giấy tờ.<br></br><em>Không hơn.</em>",
-      "copy1": "Hồ sơ visa là bài toán giấy tờ. Chúng tôi chỉ thu thập những gì đại sứ quán yêu cầu rõ ràng, và ẩn danh hóa bất cứ khi nào có thể. Mỗi giấy tờ gắn với một hồ sơ duy nhất, được mã hóa ngay khi nhận và xóa theo lịch cố định.",
-      "copy2": "Chúng tôi không bao giờ bán dữ liệu của bạn. Chúng tôi không bao giờ chia sẻ dữ liệu với bên thứ ba ngoài lãnh sự quán hoặc đối tác trực tiếp liên quan đến visa của bạn.",
       "cards": {
         "payment": {
           "name": "Thông tin thanh toán",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Sao kê ngân hàng",
-          "meta": "che thông tin · chỉ PDF"
+          "meta": "nếu được yêu cầu"
         },
         "pastVisas": {
           "name": "Visa cũ",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Hộ chiếu",
-          "meta": "đã trích xuất MRZ"
+          "meta": "AI đọc"
         }
-      }
+      },
+      "copy1": "Hồ sơ visa là chuyện giấy tờ. Chúng tôi chỉ thu thập những gì biểu mẫu của chính phủ cho visa của bạn yêu cầu. Mỗi giấy tờ gắn với một hồ sơ duy nhất và được xóa chậm nhất 90 ngày sau khi hồ sơ đó hoàn tất.",
+      "copy2": "Chúng tôi không bao giờ bán dữ liệu của bạn. Chúng tôi chỉ chia sẻ với trang web chính phủ nơi bạn nộp hồ sơ và các dịch vụ vận hành VIZA, được liệt kê trên trang thông tin doanh nghiệp của chúng tôi. Một trong số đó là OpenAI, đơn vị đọc bản quét hộ chiếu để điền biểu mẫu cho bạn."
     },
     "features": {
-      "eyebrow": "Bảy biện pháp kiểm soát, luôn bật",
-      "title": "Dữ liệu của bạn vẫn là<br></br>của bạn, từ đầu <em>đến cuối.</em>",
-      "intro": "Trạng thái mặc định của mọi byte tại VIZA là “được mã hóa, giới hạn phạm vi và có thời hạn”. Đây là bảy biện pháp kiểm soát làm nên điều đó: không phải mong muốn, mà là những gì đang thực sự chạy trên nền tảng hôm nay.",
       "cells": {
         "minimise": {
-          "title": "Tối thiểu hóa và ẩn danh hóa dữ liệu",
-          "body": "Chúng tôi chỉ thu thập những gì đại sứ quán hoặc đối tác thực sự yêu cầu cho từng hồ sơ, và ẩn danh hóa ở mọi chỗ nền tảng cho phép. Những ô bạn không thấy trong biểu mẫu là những ô chúng tôi không lưu.",
-          "why": "<strong>Vì sao:</strong> rò rỉ không thể làm lộ dữ liệu chưa từng được thu thập."
+          "why": "<strong>Vì sao:</strong> rò rỉ không thể làm lộ dữ liệu chưa từng được thu thập.",
+          "title": "Giảm thiểu dữ liệu",
+          "body": "Chúng tôi chỉ hỏi những gì biểu mẫu của chính phủ cho visa của bạn cần. Những trường bạn không thấy trong biểu mẫu của chúng tôi là những trường chúng tôi không lưu."
         },
         "payments": {
           "title": "Không có dữ liệu thanh toán",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Mã hóa khi lưu trữ",
-          "body": "Mọi giấy tờ, tin nhắn và trường siêu dữ liệu trên máy chủ VIZA đều được mã hóa AES-256 trước khi ghi xuống ổ đĩa. Khóa được xoay vòng tự động và lưu trong KMS dựa trên phần cứng mà ngay cả đội hạ tầng của chúng tôi cũng không đọc trực tiếp được.",
-          "why": "<strong>Vì sao:</strong> ổ đĩa hoặc bản sao lưu bị đánh cắp vẫn không đọc được nếu không có khóa."
+          "body": "Giấy tờ và dữ liệu hồ sơ được lưu bằng Supabase tại Mumbai, India, và được nhà cung cấp lưu trữ mã hóa bằng AES-256. Tệp nằm trong kho riêng tư và chỉ mở được qua liên kết có chữ ký, hết hạn nhanh.",
+          "why": "<strong>Lý do:</strong> một ổ đĩa hoặc bản sao lưu bị sao chép sẽ không đọc được nếu không có khóa của nhà cung cấp."
         },
         "inTransit": {
-          "title": "Mã hóa đầu cuối",
-          "body": "Mọi lưu lượng giữa thiết bị của bạn, máy chủ của chúng tôi và lãnh sự quán đối tác đều dùng TLS 1.3 với ghim chứng chỉ nghiêm ngặt. Việc tải giấy tờ lên dùng một kênh riêng có chữ ký, để ngay cả kẻ tấn công ở tầng mạng cũng không thấy bạn gửi gì.",
-          "why": "<strong>Vì sao:</strong> mạng không an toàn, kể cả Wi-Fi sân bay, không thể đọc hồ sơ của bạn."
-        },
-        "audits": {
-          "title": "Kiểm toán bảo mật định kỳ",
-          "body": "Chúng tôi thực hiện kiểm thử xâm nhập độc lập mỗi quý, kiểm toán SOC 2 Type II hằng năm và quét lỗ hổng tự động liên tục. Mọi phát hiện đều được ghi lại kèm hạn khắc phục, và mục quá hạn sẽ báo động đến trưởng nhóm kỹ thuật.",
-          "why": "<strong>Vì sao:</strong> mối đe dọa luôn thay đổi; hệ thống phòng thủ của chúng tôi được kiểm tra theo lịch."
+          "why": "<strong>Vì sao:</strong> mạng không an toàn, kể cả Wi-Fi sân bay, không thể đọc hồ sơ của bạn.",
+          "title": "Mã hóa khi truyền",
+          "body": "Mọi lưu lượng giữa thiết bị của bạn và VIZA đều dùng HTTPS (TLS). Các tệp tải lên đi thẳng vào kho riêng tư qua cùng kết nối được mã hóa đó."
         },
         "access": {
           "title": "Kiểm soát truy cập an toàn",
-          "body": "Quyền truy cập nội bộ vào dữ liệu khách hàng được giới hạn theo vai trò, kiểm toán theo từng yêu cầu và chỉ nâng quyền đúng lúc cần. Chuyên viên tư vấn chỉ thấy hồ sơ họ đang xử lý. Mọi lượt đọc được ghi nhật ký trong 12 tháng.",
-          "why": "<strong>Vì sao:</strong> sai sót và lạm dụng nội bộ được khoanh vùng, truy được người chịu trách nhiệm và có thể rà soát."
+          "body": "Chỉ đội ngũ VIZA mới mở được hồ sơ, thông qua một bảng điều khiển nhân viên riêng với quyền theo vai trò. Tư vấn viên chỉ mở hồ sơ của bạn để xử lý hồ sơ đó.",
+          "why": "<strong>Lý do:</strong> ít người có quyền truy cập thì dữ liệu càng ít đường rò rỉ."
+        },
+        "audits": {
+          "title": "Các kiểm tra chúng tôi thực hiện",
+          "body": "VIZA đang ở giai đoạn beta và chưa trải qua kiểm toán bảo mật hay kiểm thử xâm nhập bên ngoài. Khi có, chúng tôi sẽ nêu tại đây. Hiện nay chúng tôi dựa vào Content Security Policy nghiêm ngặt kèm báo cáo vi phạm, giám sát lỗi và rà soát mã trước mỗi lần phát hành.",
+          "why": "<strong>Lý do:</strong> bạn nên biết chính xác điều gì đã và chưa được kiểm tra."
         },
         "education": {
-          "title": "Giáo dục và nâng cao nhận thức người dùng",
-          "body": "Phần khó nhất của bảo mật là phần chúng tôi không thể làm thay bạn. Chúng tôi gửi hướng dẫn dễ hiểu về lừa đảo qua mạng, lừa đảo ảnh hộ chiếu và tin nhắn giả mạo đại sứ quán ngay khi bạn bắt đầu hồ sơ, và nhắc lại ngay trong sản phẩm khi có điều gì bất thường. Bạn là tuyến phòng thủ cuối cùng; chúng tôi muốn trang bị cho bạn thay vì đổ lỗi.",
-          "why": "<strong>Vì sao:</strong> người nộp hồ sơ hiểu biết là biện pháp bảo mật rẻ nhất và hiệu quả nhất chúng tôi có."
+          "title": "Cách nhận biết VIZA giả mạo",
+          "body": "VIZA không bao giờ yêu cầu số thẻ, mật khẩu của bạn hay khoản thanh toán cho VIZA. Lệ phí chính phủ chỉ được nộp trên trang web chính thức của chính phủ. Nếu ai đó tự xưng là VIZA mà đòi tiền hoặc mật khẩu thì đó không phải chúng tôi: hãy chuyển tiếp tin nhắn đến support@viza.it.com.",
+          "why": "<strong>Lý do:</strong> các vụ lừa đảo giả danh dịch vụ visa rất phổ biến, và một quy tắc rõ ràng là cách phòng thủ dễ nhất."
         }
-      }
+      },
+      "intro": "Đây là bảy điều bảo vệ dữ liệu của bạn tại VIZA hiện nay. Điều gì chưa có, chúng tôi nói rõ là chưa có.",
+      "eyebrow": "Bảy biện pháp kiểm soát",
+      "title": "Cách chúng tôi bảo vệ<br></br><em>dữ liệu</em> của bạn."
     },
     "vdp": {
       "tag": "▲ Công bố lỗ hổng · mở cho mọi nhà nghiên cứu",
       "title": "Bạn phát hiện điều gì?<br></br><em>Chúng tôi muốn được biết.</em>",
       "p1": "An toàn của người dùng và đối tác là tất cả với chúng tôi. Nếu bạn tin mình đã phát hiện một lỗ hổng thật ảnh hưởng đến dịch vụ VIZA, hãy báo trực tiếp cho chúng tôi, chúng tôi sẽ phối hợp với bạn một cách tôn trọng và nhanh chóng để khắc phục.",
-      "p2": "Gửi phát hiện của bạn qua email đến <strong>hongyu_chen@u.nus.edu</strong>. Chúng tôi sẽ xác nhận đã nhận trong vòng một ngày làm việc, kể cả khi lỗi đã được biết hoặc nằm ngoài phạm vi.",
       "meta": {
+        "lang": {
+          "k": "Ngôn ngữ"
+        },
         "ack": {
-          "k": "Xác nhận trong",
-          "v": "'<' 24 giờ"
+          "k": "Liên hệ"
         },
         "triage": {
-          "k": "Phân loại trong",
-          "v": "3 ngày làm việc"
-        },
-        "lang": {
-          "k": "Ngôn ngữ",
-          "v": "EN · ID · AR"
+          "k": "Phản hồi",
+          "v": "Qua email"
         },
         "pgp": {
-          "k": "Khóa PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Thưởng lỗi",
+          "v": "Chưa có"
         }
       },
-      "ctaEmail": "Gửi email đến hongyu_chen@u.nus.edu",
       "ctaScope": "Xem phạm vi",
       "terminal": {
-        "title": "bản-nháp-báo-cáo · hongyu_chen@u.nus.edu",
         "l1": "# báo cáo lỗ hổng",
         "typeKey": "loại:",
         "typeVal": "vượt qua xác thực",
@@ -1027,9 +635,11 @@
         "impactKey": "tác động:",
         "impactVal": "chiếm quyền tài khoản",
         "pocKey": "poc:",
-        "l7": "# ↳ mã hóa bằng 0xVIZA",
-        "send": "gửi"
-      }
+        "send": "gửi",
+        "l7": "# ↳ đã gửi qua TLS"
+      },
+      "p2": "Gửi phát hiện của bạn qua email đến <strong>support@viza.it.com</strong>. Chúng tôi đọc mọi báo cáo, kể cả những báo cáo hóa ra đã biết hoặc nằm ngoài phạm vi.",
+      "ctaEmail": "Gửi email đến support@viza.it.com"
     },
     "report": {
       "eyebrow": "Báo cáo lỗ hổng",
@@ -1066,10 +676,10 @@
         "pill": "Trong phạm vi",
         "heading": "Báo cáo chúng tôi sẽ chủ động phân loại",
         "items": {
-          "web": "Ứng dụng web và API của VIZA tại <code>*.viza.com</code>, gồm cổng người nộp hồ sơ, bảng điều khiển tư vấn và các endpoint đối tác.",
           "infra": "Hạ tầng và dịch vụ do VIZA sở hữu: xác thực, quy trình xử lý giấy tờ, lập lịch.",
-          "mobile": "Ứng dụng di động (iOS, Android) phát hành dưới tài khoản nhà phát triển VIZA.",
-          "marketing": "Các trang marketing và nội dung công khai thuộc tên miền do VIZA quản lý."
+          "marketing": "Các trang marketing và nội dung công khai thuộc tên miền do VIZA quản lý.",
+          "web": "Các ứng dụng web và API của VIZA tại <code>viza.it.com</code> và <code>app.viza.it.com</code>, bao gồm cổng thông tin người nộp hồ sơ và bảng điều khiển nhân viên.",
+          "mobile": "Phần backend của VIZA và tự động hóa trình duyệt điền các biểu mẫu chính thức cho người nộp hồ sơ."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Chúng tôi sẽ xem xét mọi báo cáo hợp lệ và phản hồi trong vòng một ngày làm việc, bất kể mức độ nghiêm trọng.",
           "2": "Chúng tôi sẽ trao đổi một cách tôn trọng: không ngôn từ phòng thủ, không gạt đi bằng câu “hoạt động đúng thiết kế”.",
           "3": "Chúng tôi sẽ có biện pháp khắc phục phù hợp khi cần, và báo bạn khi bản sửa đã được phát hành.",
-          "4": "Chúng tôi sẽ ghi công bạn (khi được đồng ý) trong nhật ký thay đổi bảo mật khi sự cố được giải quyết."
+          "4": "Chúng tôi sẽ ghi nhận đóng góp của bạn (khi có sự đồng ý) sau khi sự cố được khắc phục."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "Cập nhật chương trình",
-          "body": "VIZA có quyền sửa đổi hoặc chấm dứt chương trình này bất cứ lúc nào. Nếu không chắc nghiên cứu của bạn có phù hợp với chính sách không, vui lòng liên hệ hongyu_chen@u.nus.edu <em>trước</em> khi tiến hành.",
-          "meta": "sửa đổi lần cuối · tháng 5/2026"
+          "body": "VIZA có quyền sửa đổi hoặc chấm dứt chương trình này bất cứ lúc nào. Nếu bạn không chắc nghiên cứu của mình có phù hợp với chính sách hay không, hãy liên hệ với chúng tôi tại support@viza.it.com <em>trước khi</em> tiến hành.",
+          "meta": "sửa đổi lần cuối · tháng 12 năm 2026"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Chúng tôi thà nghe về một phát hiện nhỏ hai lần còn hơn bỏ lỡ một phát hiện lớn. Báo cáo đến thẳng một người thật trong đội bảo mật: không cổng ticket, không robot phân loại.",
       "lead": "Gửi thẳng đến đội bảo mật",
       "small": "Phản hồi trung vị: dưới 24 giờ, mọi ngày trong tuần."
-    },
-    "footer": {
-      "tagline": "VIZA giúp bạn lên kế hoạch, nộp hồ sơ và theo dõi visa đi khắp thế giới một cách liền mạch.",
-      "company": "Công ty",
-      "careers": "Tuyển dụng",
-      "contact": "Liên hệ",
-      "security": "Bảo mật",
-      "privacy": "Quyền riêng tư",
-      "terms": "Điều khoản",
-      "products": "Sản phẩm",
-      "prodVisaReq": "Yêu cầu visa",
-      "prodSchengen": "Kiểm tra lịch hẹn Schengen",
-      "prodPhoto": "Tạo ảnh visa",
-      "prodHelpline": "Đường dây khẩn cấp VIZA",
-      "prodStudent": "Visa du học",
-      "offices": "Văn phòng",
-      "officeSg": "Singapore, Trụ sở",
-      "officeSf": "Thượng Hải",
-      "copyright": "© VIZA, Bảo lưu mọi quyền"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "Trang chủ VIZA",
-      "tagline": "Hồ sơ visa do AI của VIZA chuẩn bị và chuyên viên tư vấn kiểm tra. Sử dụng miễn phí.",
       "explore": "Khám phá",
       "follow": "Theo dõi chúng tôi",
       "followOn": "Theo dõi VIZA trên {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Điều khoản",
       "kelin": "Một dự án của Kelin Studio",
       "refunds": "Hoàn tiền",
-      "business": "Thông tin doanh nghiệp"
+      "business": "Thông tin doanh nghiệp",
+      "tagline": "Hồ sơ visa được chuẩn bị bằng AI của VIZA và các tư vấn viên của chúng tôi. Đang beta và hiện miễn phí."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Gửi tin nhắn",
       "sending": "Đang gửi",
       "success": "Cảm ơn bạn, chúng tôi đã nhận được tin nhắn. Chúng tôi sẽ trả lời qua email.",
-      "error": "Chưa gửi được tin nhắn. Vui lòng thử lại, hoặc gửi email đến hongyu_chen@u.nus.edu.",
-      "consent": "Khi gửi, bạn đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và <terms>Điều khoản</terms> của chúng tôi."
+      "consent": "Khi gửi, bạn đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và <terms>Điều khoản</terms> của chúng tôi.",
+      "error": "Chúng tôi không gửi được tin nhắn của bạn. Vui lòng thử lại hoặc gửi email đến support@viza.it.com."
     },
     "gallery": {
       "title": "Điểm đến",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Bảng giá",
-      "lede": "Hai cách nộp hồ sơ, đều miễn phí.",
       "cta": "Liên hệ",
       "criteria": "So sánh",
       "guided": "Có hướng dẫn",
@@ -1934,7 +1524,8 @@
           "guided": "Hồ sơ đơn giản",
           "full": "Trường hợp phức tạp hoặc từng bị từ chối"
         }
-      }
+      },
+      "lede": "Có hai cách để nộp hồ sơ, cả hai đều miễn phí trong thời gian beta."
     },
     "why": {
       "title": "Vì sao chọn VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "VIZA có thu phí dịch vụ không?",
-          "a": "Không. VIZA hỗ trợ miễn phí. Nếu điểm đến thu lệ phí visa, bạn trả trực tiếp cho chính phủ nước đó."
+          "a": "Không. VIZA đang ở giai đoạn beta và hiện miễn phí. Nếu điểm đến thu lệ phí visa của chính phủ, bạn nộp trực tiếp cho chính phủ đó."
         },
         "visas": {
           "q": "VIZA hỗ trợ những loại visa nào?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Gói Có hướng dẫn và gói Trọn gói khác nhau thế nào?",
-          "a": "Với gói Có hướng dẫn, AI của VIZA dẫn bạn qua tờ khai và danh sách kiểm tra, bạn tự quyết từng câu trả lời. Với gói Trọn gói, chuyên viên tư vấn cùng bạn chuẩn bị câu trả lời và kiểm tra giấy tờ. Cả hai đều miễn phí."
+          "a": "Với Có hướng dẫn, AI của VIZA dẫn bạn đi qua từng bước của biểu mẫu và danh sách kiểm tra, còn mọi câu trả lời vẫn do bạn quyết định. Với Trọn gói, một tư vấn viên cùng bạn chuẩn bị câu trả lời và kiểm tra giấy tờ. Cả hai đều miễn phí trong thời gian beta."
         },
         "language": {
           "q": "Các bạn hỗ trợ những ngôn ngữ nào?",
-          "a": "Tiếng Anh và tiếng Trung, qua WhatsApp, WeChat, điện thoại và email."
+          "a": "Đội ngũ của chúng tôi trả lời bằng tiếng Anh và tiếng Trung, qua WhatsApp, WeChat, điện thoại và email. Website có sẵn bằng 60 ngôn ngữ."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "Về VIZA",
     "intro": {
       "title": "VIZA là gì",
-      "text": "VIZA chuẩn bị, kiểm tra và nộp hồ sơ visa cho người đang sống tại Singapore. AI của chúng tôi lo phần giấy tờ, còn chuyên viên tư vấn rà soát từng tờ khai. Dịch vụ miễn phí."
+      "text": "VIZA giúp những người sống tại Singapore chuẩn bị, kiểm tra và nộp hồ sơ xin visa, bằng AI và một đội ngũ tư vấn viên nhỏ. VIZA đang ở giai đoạn beta và hiện miễn phí."
     },
     "facts": {
       "destinations": "Điểm đến",
       "guides": "Hướng dẫn visa",
       "arrival": "Hướng dẫn thẻ nhập cảnh",
-      "free": "Miễn phí",
-      "freeLabel": "Dịch vụ VIZA"
+      "freeLabel": "Dịch vụ VIZA",
+      "free": "Miễn phí trong beta"
     },
     "tiersTitle": "Có hướng dẫn hoặc Trọn gói",
-    "tiersLede": "Bạn chọn mức hỗ trợ mình cần. Cả hai đều miễn phí.",
     "free": {
       "title": "Dịch vụ miễn phí",
-      "text": "VIZA không thu phí cho sự hỗ trợ của mình. Nếu điểm đến có lệ phí visa của chính phủ, VIZA hiển thị trước khi bạn bắt đầu và bạn trả thẳng cho cơ quan cấp. Không có gói nâng cấp trả phí."
+      "text": "VIZA đang ở giai đoạn beta và hiện miễn phí. Chúng tôi không thu phí cho sự hỗ trợ của mình, và không có gói nâng cấp trả phí. Khi điểm đến có lệ phí visa của chính phủ, VIZA hiển thị trước khi bạn bắt đầu và bạn nộp trực tiếp cho cơ quan cấp visa."
     },
     "company": {
       "title": "Thông tin công ty",
@@ -2034,7 +1624,8 @@
       "phone": "Điện thoại và WhatsApp",
       "languages": "Ngôn ngữ",
       "languagesValue": "Tiếng Anh và tiếng Trung"
-    }
+    },
+    "tiersLede": "Chọn mức hỗ trợ bạn muốn. Cả hai đều miễn phí trong thời gian beta."
   },
   "contactPage": {
     "h1": "Liên hệ",

@@ -200,8 +200,8 @@ export function OfficialHandoffResultCard({
             ) : null}
             <p className="text-xs leading-relaxed text-muted-foreground">
               {isZh
-                ? "VIZA 不收取任何费用，也不会替你提交或付款。提交后这里会自动更新为已提交。"
-                : "VIZA charges nothing and never submits or pays for you. This page updates automatically once you submit."}
+                ? "你需要在政府官网自行提交并付款。VIZA 不收取任何费用，也不能保证获批。上传的材料会在申请办理完成后 90 天内删除。提交后这里会自动更新为已提交。"
+                : "You submit and pay on the official government site yourself. VIZA charges nothing and cannot guarantee approval. Uploaded documents are deleted within 90 days after your application is finished. This page updates automatically once you submit."}
             </p>
             <Button type="button" className="w-full" disabled={!applicationId || busy !== null} onClick={() => void openOfficialSite()}>
               {busy === "open" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ArrowSquareOut className="mr-2 h-4 w-4" />}

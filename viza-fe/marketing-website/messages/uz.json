@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Organ belgilaydi",
     "priceService": "VIZA xizmati",
     "pillPaidToAuthority": "Organga to‘lanadi",
-    "priceTotalToViza": "Siz VIZA’ga to‘laysiz",
     "breadcrumbVisas": "Viza yo‘nalishlari",
     "serviceDescription": "VIZA Singapurda yashovchilarga {country} {type} arizalarini sun’iy intellekt yordami va inson mutaxassislari tekshiruvi bilan tayyorlash, ko‘rib chiqish va topshirishda yordam beradi.",
-    "offerDescription": "VIZA xizmat haqi. Davlat viza to‘lovlari alohida bo‘lib, bergan organga to‘g‘ridan-to‘g‘ri to‘lanadi.",
     "dest": {
       "tabGlance": "Qisqacha",
       "tabPassports": "Pasportlar",
@@ -262,6 +260,18 @@
       "startBody": "Pasportingiz va safar sanalaridan boshlang. VIZA yordami bepul, davlat to‘lovini esa to‘g‘ridan-to‘g‘ri organga to‘laysiz.",
       "startConsultBody": "VIZA maslahatchisiga qayerda yashashingiz, pasportingiz va safar sanalaringizni ayting. VIZA yordami bepul.",
       "consultCta": "Maslahatchi bilan gaplashing"
+    },
+    "priceTotalToViza": "VIZA undirgan jami summa",
+    "offerDescription": "VIZA beta bosqichida va hozircha bepul. Davlat viza yig‘imlari alohida bo‘lib, to‘g‘ridan-to‘g‘ri viza beruvchi organga to‘lanadi.",
+    "status": {
+      "live": "Jonli topshirish",
+      "assisted": "Jamoa yordamida",
+      "consult": "Faqat maslahat"
+    },
+    "statusNote": {
+      "live": "VIZA rasmiy shaklni siz bilan birga to‘ldiradi. Uni o‘zingiz topshirasiz va davlat yig‘imini (agar bo‘lsa) rasmiy saytda o‘zingiz to‘laysiz.",
+      "assisted": "VIZA maslahatchisi javoblaringiz va hujjatlaringizni tekshiradi, so‘ng arizani sizning nomingizdan rasmiy saytda topshiradi.",
+      "consult": "Bu vizani hozircha onlayn topshira olmaymiz. Maslahatchi bilan gaplashing, nima qilish kerakligini aytamiz."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Fayl yuklash",
     "segCapture": "Suratga olish",
     "dzTitle": "Pasport suratini shu yerga tashlang",
-    "dzSub": "Yoki tanlash uchun bosing, faylingiz shifrlanadi va hech kimga berilmaydi",
     "dzBrowse": "Fayl tanlash",
     "dzUpTo": "10 MB gacha",
     "reassureCheck": "Hech narsa yuborilishidan oldin keyingi ekranda har bir maʼlumotni oʻzingiz tekshirasiz.",
@@ -317,9 +326,7 @@
     "headsUpBody": "{country} hukumati viza uchun to‘lov olsa, uni ularga to‘g‘ridan-to‘g‘ri to‘laysiz. VIZA bu summani hech qachon yig‘maydi va ustiga qo‘shmaydi.",
     "yourApp": "Sizning arizangiz",
     "govFee": "Davlat to‘lovi",
-    "expressUpgrade": "Tezkor xizmat",
     "total": "Jami",
-    "footEncrypted": "Boshidan oxirigacha shifrlangan. VIZA bu ariza uchun sizdan haq olmaydi.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Bepul",
     "failTitle": "Bu hujjatni o‘qib bo‘lmadi",
@@ -341,7 +348,9 @@
     "vizaService": "VIZA xizmati",
     "govFeeSetByAuthority": "Organ belgilaydi",
     "govFeeNote": "Har qanday davlat viza to‘lovi VIZA’ga emas, bergan organga to‘g‘ridan-to‘g‘ri to‘lanadi.",
-    "completeBeforeStart": "Davom etishdan oldin iltimos, yuqorida belgilangan bandlarni to‘ldiring."
+    "completeBeforeStart": "Davom etishdan oldin iltimos, yuqorida belgilangan bandlarni to‘ldiring.",
+    "dzSub": "Yoki ko‘rish uchun bosing. Faylingiz shifrlangan ulanish orqali yuboriladi.",
+    "footEncrypted": "Shifrlangan ulanish orqali yuboriladi va arizangiz tugagandan keyin 90 kun ichida o‘chiriladi. VIZA bu ariza uchun sizdan haq olmaydi."
   },
   "explore": {
     "help": "Yordam",
@@ -360,7 +369,6 @@
     "mapHint": "Yo‘nalishni ko‘rish uchun belgilangan nuqta ustiga olib boring",
     "sectionTitle": "{country} pasportlari uchun",
     "seeAll": "Barcha {n} tasini ko‘rish",
-    "footnote": "VIZA xizmati bepul. Har qanday davlat viza to‘lovi bergan organga to‘g‘ridan-to‘g‘ri to‘lanadi va davlatga qarab farq qiladi.",
     "fastTrack": "Tezlashtirilgan",
     "cardType": "Turi",
     "cardValid": "Muddati",
@@ -375,7 +383,8 @@
     "noMatch": "“{q}” ga mos pasport topilmadi",
     "filters": {
       "type": "Viza turi"
-    }
+    },
+    "footnote": "VIZA beta bosqichida va hozircha bepul. Jonli topshirish: VIZA rasmiy shaklni to‘ldiradi, siz esa rasmiy saytda topshirasiz va to‘laysiz. Jamoa yordamida: VIZA maslahatchisi sizning nomingizdan topshiradi. Holatlar 2026-yil 7-dekabrda tekshirilgan. Davlat viza yig‘imi (agar bo‘lsa) to‘g‘ridan-to‘g‘ri viza beruvchi organga to‘lanadi."
   },
   "cities": {
     "viza-test": "Jonli to‘lov sinovi",
@@ -469,408 +478,13 @@
     "Visitor visa": "Mehmon vizasi",
     "Tourist visa": "Turistik viza"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Hozir ishga olamiz:",
-      "cities": [
-        "Shanxay",
-        "Singapur"
-      ],
-      "openRoles": "28 ta ochiq lavozim",
-      "title": "Chegaralarni jimgina<br></br><em>yo‘q qilishga</em> yordam bering: <u>dastur</u><br></br>tezligida.",
-      "lead": "Biz oylar davom etadigan viza hujjatbozligini soatlik dasturga aylantiryapmiz, shunchaki samolyotga chiqishni istagan millionlab odamlar uchun. Mahoratingizni real muddatlar bo‘yicha ish qiladigan jamoaga olib keling.",
-      "ctaRoles": "Barcha ochiq lavozimlar",
-      "ctaWhy": "Nega mavjudmiz"
-    },
-    "board": {
-      "ariaLabel": "VIZA’dagi ochiq lavozimlar ro‘yxati bo‘lgan jo‘nash taxtasi",
-      "head": "Ochiq lavozimlar · jonli",
-      "live": "O‘z vaqtida",
-      "cols": {
-        "req": "Raqam",
-        "role": "Lavozim",
-        "office": "Ofis",
-        "status": "Holat"
-      },
-      "rows": [
-        {
-          "role": "Staff muhandis",
-          "sub": "Hujjatlar konveyeri",
-          "status": "Chiqish"
-        },
-        {
-          "role": "Mahsulot dizayneri",
-          "sub": "Ariza beruvchi oqimlari",
-          "status": "Ochiq"
-        },
-        {
-          "role": "Elchixona bilan aloqa mutaxassisi",
-          "sub": "Davlat hamkorliklari",
-          "status": "So‘nggi chaqiruv"
-        },
-        {
-          "role": "Mijozlar operatsiyalari",
-          "sub": "2-bosqich murojaatlari",
-          "status": "Ochiq"
-        }
-      ],
-      "foot": "+24 ta yana lavozim: muhandislik, operatsiyalar va dizaynda",
-      "browseAll": "Barchasini ko‘rish",
-      "chip1Label": "Ishga olish joylari",
-      "chip1Value": "4 ta ofis",
-      "chip2Label": "O‘rtacha javob",
-      "chip2Value": "birinchi qo‘ng‘iroqqacha 3.2 kun"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "O‘tgan yili VIZA orqali berilgan vizalar"
-      },
-      {
-        "label": "Jonli ko‘rib chiqish qo‘llab-quvvatlanadigan yo‘nalishlar"
-      },
-      {
-        "label": "2025-yilda barcha viza turlari bo‘yicha tasdiqlanish ulushi"
-      },
-      {
-        "label": "Shanxay va Singapurdagi odamlar"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Bizning hikoyamiz",
-      "title": "Dunyoning ko‘p qismi<br></br>hamon bosma<br></br><em>hujjatlar bilan sayohat qiladi.</em>",
-      "kicker1": "VIZA’ni 2021-yilda elchixonalar bilan telefonda kutib haftalab vaqt o‘tkazgandan keyin boshladik. Odamlarni chegaradan o‘tkazish tizimi internetdan ham eski, unga tushib qolgan odamlar esa ko‘proq narsaga loyiq.",
-      "kicker2": "Bugun to‘rtta ofisdagi 340 kishilik jamoa dastur yaratadi, hujjatlarni topshiradi va 194 ta davlatda operatsiyalarni yuritadi. Sayohat internetning qolgan qismiga o‘xshab, bir necha bosish bilan yo‘lga chiqish bo‘lishi uchun biz zerikarli va charchatuvchi ishni qilamiz.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Hammuassis va bosh direktor · Singapur",
-      "beliefs": [
-        {
-          "title": "Biz dastur yaratadigan operatsion kompaniyamiz.",
-          "body": "VIZA’ning yarmi muhandislar, dizaynerlar va mahsulot menejerlari. Qolgan yarmi davlatlardagi maslahatchilar, operatsiyalar va hujjat mutaxassislari. Biri ikkinchisisiz yutmaydi."
-        },
-        {
-          "title": "Ariza beruvchi doim mijoz.",
-          "body": "Elchixonalar, hamkorlar, aviakompaniyalar, hammasi muhim. Lekin tun soat 3 da navbatda portalni yangilab turgan odam biz ishlaydigan va o‘zimizni o‘lchaydigan insondir."
-        },
-        {
-          "title": "Sifatga sabr qilsangiz, tezlik ortadi.",
-          "body": "Biz ishga tushirishda tez, qaytarib bo‘lmas qarorlarda sekin harakat qilamiz. Noto‘g‘ri viza qarori to‘yni, ishni, janozani buzishi mumkin. Bu darajani sekinlashtirsa ham saqlaymiz."
-        },
-        {
-          "title": "Masofa cheklov emas, foydalanuvchi tajribasi masalasi.",
-          "body": "Jamoalarimiz to‘rtta vaqt mintaqasida. Asinxron yozish, aniq mas’uliyat va yaxshi hujjatlash madaniyati vaqtni ishonchga almashtirish usulimiz, hamda hech kimni charchatmay butun dunyoga ish chiqarish yo‘limiz."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "O‘zimizga qo‘yadigan talablar",
-      "title": "Qimmatga tushsa ham ishonadigan beshta narsa.",
-      "lead": "Qadriyatlarni yozish oson, amal qilish qiyin. Bular ishga olishda, baholashda va kamdan-kam og‘ir qarorlarda biz haqiqatan ishlatadigan beshtasi.",
-      "cards": [
-        {
-          "title": "Haqiqatni ayting, ayniqsa u bizga qimmatga tushsa.",
-          "body": "Viza o‘z vaqtida chiqmasa, parvozdan bir kun oldin emas, bugun ayting. Yolg‘on yetkazgandan ko‘ra savdoni yo‘qotganimiz afzal.",
-          "kicker": "Amalda → e’lon qilingan siyosatlar, o‘zgarishlar auditi"
-        },
-        {
-          "title": "Tezlikni qozoning. Shunchaki band bo‘lmang.",
-          "body": "Biz yig‘ilish va yozishmalarni emas, qarorlar va tayyor ishni nishonlaymiz. Gap maqsadga erishish unumdorligida, taqvimingizdagi harakatda emas.",
-          "kicker": "Amalda → choraklik unumdorlik tahlili"
-        },
-        {
-          "title": "Persona emas, pasport bo‘yicha o‘ylang.",
-          "body": "Viza qoidalari fuqarolikka qarab farqlanadi. “Foydalanuvchi” degan narsa yo‘q, Shengenga ariza beradigan Filippin pasporti egasi bor. Biz o‘rtacha ko‘rsatkich uchun emas, haqiqiy odamlar uchun quramiz.",
-          "kicker": "Amalda → pasportdan boshlanadigan mahsulot spetsifikatsiyasi"
-        },
-        {
-          "title": "Yozib qo‘ying. Ayniqsa qarorlarni.",
-          "body": "To‘rtta ofis, to‘rtta vaqt mintaqasi. Qaror yozilmagan bo‘lsa, u bo‘lmagan. Vikimiz majburiy o‘qish, kunlik yig‘ilishlarimiz ixtiyoriy.",
-          "kicker": "Amalda → ADR, haftalik memo, avval asinxron"
-        },
-        {
-          "title": "Navbatga yaqin bo‘ling.",
-          "body": "Har bir muhandis chorakda bir marta maslahatchilar qavatida bir smena ishlaydi. Yakshanba kuni kechqurun 11pm da his qilmagan ishqalanishni loyihadan olib tashlay olmaysiz.",
-          "kicker": "Amalda → navbat smenalari almashinuvi"
-        },
-        {
-          "title": "Uzunroq yo‘lni tanlang.",
-          "body": "O‘ttiz soniyalik javob odatda noto‘g‘ri. Oson variant yetarli bo‘lsa ham, biz chuqur hujjatlash, puxta yo‘riqnomalar va chidamli tushuntirishlarga sarmoya kiritamiz.",
-          "kicker": "Amalda → ishga kirish qo‘llanmasi, ochiq yo‘riqnomalar"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "VIZA ichida",
-      "title": "Bu yerda ishlash<br></br>aslida qanday ko‘rinadi.",
-      "lead": "Arizalar topshiriladigan joylarga yaqin ishga olganimiz uchun ikki shaharda ofislarimiz bor. Yutuqlar haqida baland, siyosat haqida past ovozda gapiramiz va hali qurishimiz kerak bo‘lgan narsa haqida halol bo‘lamiz.",
-      "photos": [
-        {
-          "label": "surat · Singapur bosh ofisi, ochiq maydon",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "surat · maslahatchilar navbat qavati",
-          "mark": "Luoshan Rd, Shanxay"
-        },
-        {
-          "label": "surat · doska atrofidagi sessiya",
-          "mark": "Texnik chiqish, Bali"
-        },
-        {
-          "label": "surat · Shanxay operatsiyalar qavati",
-          "mark": "Pudun, Shanxay"
-        },
-        {
-          "label": "surat · jamoa kechki ovqati",
-          "mark": "Umumiy yig‘ilish, Lissabon"
-        },
-        {
-          "label": "surat · elchixona hamkori tashrifi",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Biz qo‘shilishidan oldin vizalar haqida fikri bor odamlarni ishga olamiz. Ikkinchi oyga borib, sizning fikringiz yanada kuchliroq bo‘ladi.”",
-      "pullBy": "Felix Adekunle, muhandislik bo‘yicha vitse-prezident",
-      "para1": "VIZA’da mustaqillik va xabardorlik yuqori. Qilgan har bir ishingiz uchun egasi, haqiqiy byudjetlar va ishingiz ortidagi mulohazani kompaniyaning qolgan qismiga tushuntirish kutiladi.",
-      "para2": "Har kuni nima qilish aytilishini istasangiz, bu to‘g‘ri joy emas. Kimdir rulni qo‘lingizga berishini kutgan bo‘lsangiz, u aynan shu yerda."
-    },
-    "how": {
-      "eyebrow": "VIZA’da muhandislik va operatsiyalar",
-      "title": "Ish aslida qanday harakatlanadi.",
-      "lead": "Bu yerda qursangiz, topshirsangiz yoki dizayn qilsangiz, haftangiz shunday o‘tadi. Marosim kam, tayyor ish ko‘p. Slack kam, yozilgan qarorlar ko‘p.",
-      "cells": [
-        {
-          "title": "Boshidan oxirigacha mas’uliyat",
-          "body": "Siz loyihalaysiz, qurasiz, ishga tushirasiz va ishlab chiqarishda javobgar bo‘lasiz. Topshirish navbatlari yo‘q, uch qatlam narida yozilgan yo‘l xaritalari yo‘q. Sizniki bo‘lsa, haqiqatan sizniki."
-        },
-        {
-          "title": "Sukut bo‘yicha har kuni joylashtirish",
-          "body": "Ko‘pchilik jamoalar kuniga bir necha marta chiqaradi. Fikr-mulohaza sikllari ataylab qisqa, o‘ttiz daqiqalik qaytarish uch haftalik bahsdan afzal."
-        },
-        {
-          "title": "Haqiqiy, chigal muammolar",
-          "body": "Bu oddiy CRUD emas. Hujjat OCR, 90 dan ortiq davlat portallariga kechikishga sezgir rejalashtirish va millionlab odamlar foydalanadigan iste’molchi oqimlari ustida ishlaysiz."
-        },
-        {
-          "title": "Daraja ochiq-oydin yuqori",
-          "body": "Dizayn ko‘rib chiqishlarini birga qilamiz. PR’larga qatorida izoh yozamiz. Didni o‘rgatish mumkin deb ishonamiz va atrofdagilarning yaxshilanishiga faol yordam berishingizni kutamiz."
-        },
-        {
-          "title": "Haqiqiy o‘qish byudjeti",
-          "body": "Yiliga har bir kishiga $2,000, savolsiz, konferensiyalar, kitoblar, kurslar uchun, bu yerdagi ishingizga qaytib samara beradigan istalgan narsa uchun."
-        },
-        {
-          "title": "Siz yozgan arxitektura",
-          "body": "RFC’lar hamma uchun ochiq. Yangi muhandislar birinchi oyidayoq asosiy infratuzilmani shakllantirgan. Kuchliroq rejangiz bo‘lsa, yozib bering, o‘qiymiz."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Ochiq lavozimlar · har hafta yangilanadi",
-      "title": "Safarning bir qismi bo‘ling.",
-      "lead": "To‘rtta ofisda 28 ta ochiq lavozim. Muhandislik, dizayn, operatsiyalar, maslahatchilar va hamkorlik bo‘yicha ishga olamiz. Yangi lavozimlar dushanba kunlari chiqadi.",
-      "allDepartments": "Barcha bo‘limlar",
-      "deps": {
-        "eng": "Muhandislik",
-        "design": "Dizayn",
-        "ops": "Operatsiyalar",
-        "consult": "Maslahatchilar",
-        "data": "Ma’lumotlar va ML",
-        "gtm": "Marketing va GTM"
-      },
-      "showing": "<strong>{count}</strong> ta lavozim ko‘rsatilmoqda · barcha joylar · barcha jamoalar",
-      "anyLocation": "Istalgan joy",
-      "groupCount": "{count} ta ochiq",
-      "posSub": "{team} · biz mahorat va mulohazaga qarab ishga olamiz, obro‘ga emas",
-      "locationLabel": "Joy",
-      "typeLabel": "Turi",
-      "fullTime": "To‘liq stavka",
-      "viewRole": "Lavozimni ko‘rish",
-      "locations": {
-        "sg": "Singapur",
-        "sf": "Shanxay",
-        "ldn": "Singapur",
-        "dxb": "Shanxay"
-      },
-      "jobs": {
-        "backendPayments": "Katta backend muhandisi, platforma",
-        "staffDocPipeline": "Staff muhandis: hujjatlar konveyeri",
-        "iosApplicant": "iOS muhandisi: ariza beruvchi ilovasi",
-        "platformInfra": "Platforma muhandisi: infratuzilma va xavfsizlik",
-        "frontendConsole": "Frontend muhandisi: maslahatchi konsoli",
-        "emWeb": "Muhandislik menejeri: veb",
-        "sre": "Ishonchlilik muhandisi (SRE)",
-        "androidSenior": "Katta Android muhandisi",
-        "leadEmbassy": "Muhandislik rahbari: elchixona integratsiyalari",
-        "productDesignerApplicant": "Katta mahsulot dizayneri: ariza beruvchi oqimi",
-        "brandDesigner": "Brend dizayneri",
-        "designLeadConsultant": "Dizayn rahbari: maslahatchi vositalari",
-        "headOpsMe": "Operatsiyalar rahbari, Yaqin Sharq",
-        "visaOpsSchengen": "Viza operatsiyalari rahbari: Shengen",
-        "logistics": "Logistika va kuryerlik menejeri",
-        "processDocQa": "Jarayon muhandisi: hujjatlar sifat nazorati",
-        "opsAnalyst": "Operatsiyalar tahlilchisi: bronlar",
-        "consultSchengen": "Viza maslahatchisi: Shengen",
-        "consultUs": "Viza maslahatchisi: AQSh B1/B2",
-        "consultUae": "Viza maslahatchisi: BAA rezidentligi",
-        "consultStudent": "Katta maslahatchi: talaba vizalari",
-        "consultApac": "Maslahatchilar rahbari: Osiyo-Tinch okeani",
-        "consultUk": "Viza maslahatchisi: Buyuk Britaniya",
-        "dataScientist": "Katta ma’lumotlar olimi: tasdiqlanish modellashtirish",
-        "mlOcr": "ML muhandisi: OCR va hujjat AI",
-        "perfMarketing": "Samaradorlik marketingi menejeri",
-        "contentLead": "Kontent rahbari: hikoyalar",
-        "lifecycleCrm": "Hayotiy sikl va CRM menejeri"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12 haftalik dastur",
-      "title": "O‘n ikki hafta. Bitta mahsulot jamoasi.<br></br><em>Nimadir chiqarish uchun bitta imkoniyat.</em>",
-      "para1": "Launchpad boshlang‘ich darajadagi muhandislar, mahsulot menejerlari va dizaynerlar uchun rezidentlik dasturimiz: haqiqiy imkoniyat olishdan oldin yana ikki yillik “tajriba” kerak bo‘ladigan odamlar uchun.",
-      "para2": "Katta rahbarlar bilan juft ishlaysiz, boshidan chiqarilishigacha haqiqiy mahsulot qismiga egalik qilasiz va millionlab odamlar foydalanadigan narsa bilan chiqib ketasiz. Guruhning taxminan 60% iga to‘liq stavkali taklif beriladi.",
-      "meta": [
-        {
-          "k": "Davomiyligi",
-          "v": "12 hafta"
-        },
-        {
-          "k": "Joy",
-          "v": "Ofisda, istalgan bosh ofis"
-        },
-        {
-          "k": "Stipendiya",
-          "v": "Bozordan yuqori"
-        },
-        {
-          "k": "Keyingi guruh",
-          "v": "2026-yil sentabr"
-        }
-      ],
-      "apply": "Launchpad’ga ariza berish",
-      "readCohort": "2025 guruhi haqida o‘qing",
-      "projects": [
-        {
-          "k": "2024 · Muhandislik",
-          "title": "OCR konveyerini qayta yozish",
-          "meta1": "Ishlab chiqarishga chiqarildi",
-          "meta2": "3.2× tezroq"
-        },
-        {
-          "k": "2025 · Dizayn",
-          "title": "Shengen oqimini qayta loyihalash",
-          "meta1": "14 ta davlatda ishlamoqda",
-          "meta2": "↑ 22% konversiya"
-        },
-        {
-          "k": "2025 · Mahsulot",
-          "title": "Elchixona navbati rejalashtiruvchisi",
-          "meta1": "9 ta elchixona",
-          "meta2": "oyiga 40k navbat"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Biz sizning yoningizdamiz (chindan)",
-      "title": "Zerikarli narsalar<br></br>to‘g‘ri hal qilingan.",
-      "lead": "Biz imtiyozlarni bonus deb hisoblamaymiz. Ular odamlarga eng yaxshi ishlash imkonini beradigan asos. Mana har bir VIZA xodimi har bir ofisda birinchi kunidan oladigan narsalar.",
-      "items": [
-        {
-          "title": "To‘liq sog‘liq sug‘urtasi, hal qilingan.",
-          "body": "Birinchi kundan to‘liq tibbiy, tish va ko‘rish sug‘urtasi: o‘zingiz, juftingiz va bolalaringiz uchun. Mukofotni biz to‘laymiz, franshiza o‘yinlarisiz."
-        },
-        {
-          "title": "Faqat maosh emas, boylik quring.",
-          "body": "Ishga olinadigan har bir bozorda bozordan yuqori asosiy maosh, hamda ishlagan yillarga emas, marralarga bog‘liq saxiy aksiya ulushi. Ikki yilda bir yangilaymiz."
-        },
-        {
-          "title": "Haqiqatan muhim narsani o‘rganing.",
-          "body": "Yiliga $2,000 o‘qish byudjeti, oylik ichki o‘rgatish sessiyalari va taqvimda vaqt, faqat ruxsat emas, o‘sha kursni olish yoki konferensiyaga borish uchun."
-        },
-        {
-          "title": "Mijozlarni o‘z pulingizdek xursand qiling.",
-          "body": "Har bir ariza beruvchi uchun xayrixohlik uchun $100 byudjet bor. Tasdiqsiz, ko‘tarishsiz: hal qiling, keyin nima bo‘lganini yozib qo‘ying."
-        },
-        {
-          "title": "Ruhiy holat > hamma narsa.",
-          "body": "Maxfiy, professional ruhiy salomatlik yordami, sug‘urta to‘siqlarisiz. Hamda kompaniya bo‘ylab oyiga uch “yig‘ilishsiz” kun."
-        },
-        {
-          "title": "Sayohat imtiyozlari (majbur edik).",
-          "body": "Biz vizalar bilan shug‘ullanamiz, jamoamiz esa bepul sayohat qilishi kerak. Yiliga $4k sayohat krediti, hamda VIZA kerak bo‘ladigan har qanday vizani darhol, ichkarida hal qiladi."
-        },
-        {
-          "title": "Saxiy, haqiqiy ta’til.",
-          "body": "30 kunlik pullik ta’til, mamlakatingiz bayramlari, hamda 24-dekabrdan 1-yanvargacha pullik bir hafta dam. Foydalanishni kuzatamiz va odamlarni kamroq emas, ko‘proq dam olishga undaymiz."
-        },
-        {
-          "title": "Jihozlar, savolsiz.",
-          "body": "Birinchi kuni noutbuk, monitor va stulingizni tanlang. Uyda ishlash uchun jihozlanish stipendiyasi. Yaxshi ishlash uchun nima kerakligini o‘zingiz bilishingizga ishonamiz."
-        },
-        {
-          "title": "Haqiqatan ishlaydigan ota-onalik ta’tili.",
-          "body": "Asosiy g‘amxo‘rlar uchun 20 hafta, ikkinchi ota-ona uchun 12 hafta, to‘liq haq to‘lanadi. Hamda bosqichma-bosqich qaytish, shunda birinchi kuni to‘liq tezlikda ishlamaysiz."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Qayerda ishlaymiz",
-      "title": "Ikki ofis, bitta mahsulot.",
-      "lead": "Elchixonalar, hamkorlar va xizmat ko‘rsatadigan bozorlarimizga yaqin ishga olamiz. Har bir ofisda muhandislar ham, operatsiyalar ham bor: yaratadigan jamoani maydonni yuritadigan jamoadan ajratmaymiz.",
-      "cards": [
-        {
-          "photo": "surat · Shanxay",
-          "open": "6 ta ochiq",
-          "name": "Shanxay",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Xitoy (Shanxay) tajriba erkin savdo zonasi",
-          "tz": "GMT+8 · Xitoy operatsiyalari",
-          "since": "2023-yildan"
-        },
-        {
-          "photo": "surat · Singapur bosh ofisi",
-          "open": "12 ta ochiq",
-          "name": "Singapur",
-          "addr1": "Paya Lebar Road 60, #06-28 Paya Lebar Square,",
-          "addr2": "Singapur 409051",
-          "tz": "GMT+8 · Osiyo-Tinch okeani bosh ofisi",
-          "since": "Bosh ofis · 2021-yildan"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Lavozimingizni topmadingizmi,<br></br>lekin qo‘shilmoqchimisiz?",
-      "body": "Noodatiy tajribangiz bo‘lsa va dunyo sayohatchilarini tezroq harakatlantirishimizga yordam bera olaman desangiz, sizdan eshitishni istaymiz. Biz avtobus haydovchilarini, sobiq elchixona xodimlarini va huquqshunoslarni ishga olganmiz. Bizda bir xil tur yo‘q.",
-      "lead": "Umumiy ariza",
-      "cta": "Hikoyangizni yuboring",
-      "note": "Rad javobi bo‘lsa ham, 7 kun ichida javob beramiz."
-    },
-    "footer": {
-      "tagline": "VIZA butun dunyo bo‘ylab vizalarni rejalashtirish, topshirish va kuzatishda sizga qulaylik yaratadi.",
-      "company": "Kompaniya",
-      "products": "Mahsulotlar",
-      "offices": "Ofislar",
-      "careers": "Karyera",
-      "contact": "Aloqa",
-      "security": "Xavfsizlik",
-      "privacy": "Maxfiylik",
-      "terms": "Shartlar",
-      "prodVisaReq": "Viza talablari",
-      "prodSchengen": "Shengen qabul tekshiruvchisi",
-      "prodPhoto": "Viza surati yaratuvchisi",
-      "prodHelpline": "VIZA favqulodda yordam liniyasi",
-      "prodStudent": "Talaba vizasi",
-      "officeSg": "Singapur, bosh ofis",
-      "officeSf": "Shanxay",
-      "copyright": "© VIZA, Barcha huquqlar himoyalangan"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "VIZA’da xavfsizlik · oxirgi yangilanish 2026-yil may",
       "title": "Maxfiy. Shaffof.<br></br><em>Sukut bo‘yicha xavfsiz.</em>",
-      "lead": "Dunyo bo‘ylab mijozlar bizga millionlab nozik hujjatlarni ishonib topshiradi: pasportlar, bank ko‘chirmalari, suratlar. Ularni qanday yig‘ishimiz, saqlashimiz va to‘g‘ri qilayotganimizni qanday isbotlashimiz mana shu yerda.",
       "ctaPrimary": "Ma’lumotlaringizni qanday himoya qilamiz",
-      "ctaVdp": "Zaiflik haqida xabar berish"
+      "ctaVdp": "Zaiflik haqida xabar berish",
+      "eyebrow": "VIZA’da xavfsizlik · oxirgi yangilanish 2026-yil dekabr",
+      "lead": "Viza uchun ariza berish uchun bizga muhim hujjatlarni topshirasiz: pasportingiz, fotosuratlar, ba’zan bank ko‘chirmalari. Ularni qanday yig‘ishimiz, qayerda saqlashimiz va qachon o‘chirishimiz aynan shu yerda yozilgan."
     },
     "clearance": {
       "republicKey": "Respublikasi",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Shifrlash",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / saqlashda AES-256"
         },
         "region": {
           "k": "Hudud",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Audit davriyligi",
-          "v": "Har chorakda"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Saqlash muddati",
           "v": "Eng ko‘pi 90 kun"
+        },
+        "audit": {
+          "k": "Holat",
+          "v": "Beta"
         }
       },
       "referenceKey": "Havola",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Uzatishda",
-      "transitVal": "Boshidan oxirigacha TLS 1.3",
       "restLabel": "Saqlashda",
-      "restVal": "AES-256, hududga bog‘langan"
+      "restVal": "AES-256, Mumbai’da saqlanadi"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "2025-yilda qayta ishlangan hujjatlar, mijoz ma’lumotlari buzilishi nol"
-      },
       "retention": {
         "unit": "kun",
-        "label": "Berilgandan keyin manba hujjatlarini saqlashning eng uzoq muddati"
+        "label": "Ariza tugagandan keyin yuklangan hujjatlarni saqlaydigan eng ko‘p kunlar soni"
+      },
+      "docs": {
+        "label": "Biz so‘raydigan yoki saqlaydigan karta raqamlari. VIZA bepul va to‘lov qabul qilmaydi."
       },
       "pentests": {
-        "label": "Tashqi penetratsion testlar, barcha hisobotlar ichkarida e’lon qilingan"
+        "unit": "hudud",
+        "label": "Ariza ma’lumotlaringiz va hujjatlaringiz bitta joyda saqlanadi: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "soat",
-        "label": "Xabar qilingan zaiflikni tasdiqlashning o‘rtacha vaqti"
+        "unit": "xat",
+        "label": "Hujjatlaringiz muddatidan oldin o‘chirilishi uchun shuning o‘zi yetarli: support@viza.it.com manziliga yozing"
       }
     },
     "docs": {
       "eyebrow": "Nimalarni yig‘amiz",
       "title": "Beshta hujjat turi.<br></br><em>Boshqa hech narsa.</em>",
-      "copy1": "Viza arizasi hujjatlar masalasidir. Biz faqat elchixona aniq so‘ragan narsani yig‘amiz va imkon bo‘lgan joyda anonimlashtiramiz. Har bir hujjat bitta arizaga bog‘lanadi, qabul qilinganda shifrlanadi va belgilangan jadval bo‘yicha o‘chiriladi.",
-      "copy2": "Ma’lumotlaringizni hech qachon sotmaymiz. Vizangizga bevosita aloqador konsulxona yoki hamkordan boshqa uchinchi tomonlarga bermaymiz.",
       "cards": {
         "payment": {
           "name": "To‘lov ma’lumotlari",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Bank ko‘chirmalari",
-          "meta": "yashirilgan · faqat pdf"
+          "meta": "forma so'rasa"
         },
         "pastVisas": {
           "name": "Oldingi vizalar",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pasport",
-          "meta": "MRZ ajratib olinadi"
+          "meta": "AI o'qiydi"
         }
-      }
+      },
+      "copy1": "Viza arizasi bu qog‘ozbozlik. Biz faqat viza uchun davlat shakli so‘raydigan narsalarni yig‘amiz. Har bir hujjat bitta arizaga bog‘langan va o‘sha ariza tugagandan keyin 90 kundan kechikmay o‘chiriladi.",
+      "copy2": "Ma’lumotlaringizni hech qachon sotmaymiz. Ularni faqat ariza topshirayotgan davlat saytiga va VIZA ishlashini ta’minlaydigan xizmatlarga beramiz, ular biznes ma’lumotlari sahifamizda keltirilgan. Ulardan biri OpenAI bo‘lib, shaklingizni to‘ldirish uchun pasport skanerlarini o‘qiydi."
     },
     "features": {
-      "eyebrow": "Yetti nazorat, doim yoqilgan",
-      "title": "Ma’lumotlaringiz qanday<br></br>sizniki bo‘lib qoladi, boshidan <em>oxirigacha.</em>",
-      "intro": "VIZA’dagi har bir baytning odatiy holati “shifrlangan, doirasi cheklangan va vaqt bilan chegaralangan”. Buni ta’minlaydigan yetti nazorat bor: bular intilish emas, bugun platformaga haqiqatan o‘rnatilgan narsalar.",
       "cells": {
         "minimise": {
-          "title": "Ma’lumotlarni kamaytirish va anonimlashtirish",
-          "body": "Muayyan ariza uchun elchixona yoki hamkor haqiqatan talab qiladigan narsanigina yig‘amiz va platformaning qolgan qismi imkon bergan joyda anonimlashtiramiz. Shakllarimizda ko‘rmaydigan maydonlar biz saqlamaydigan maydonlardir.",
-          "why": "<strong>Nima uchun:</strong> hech qachon yig‘ilmagan ma’lumotni buzilish ochib bera olmaydi."
+          "why": "<strong>Nima uchun:</strong> hech qachon yig‘ilmagan ma’lumotni buzilish ochib bera olmaydi.",
+          "title": "Ma’lumotlarni minimal darajada olish",
+          "body": "Biz faqat viza uchun davlat shakliga kerak bo‘lgan narsani so‘raymiz. Shakllarimizda ko‘rmaydigan maydonlar biz saqlamaydigan maydonlardir."
         },
         "payments": {
           "title": "To‘lov ma’lumotlari yo‘q",
@@ -966,58 +576,55 @@
         },
         "atRest": {
           "title": "Saqlashdagi shifrlash",
-          "body": "VIZA serverlaridagi har bir hujjat, xabar va metama’lumot maydoni diskka tushishidan oldin AES-256 bilan shifrlanadi. Kalitlar avtomatik almashtiriladi va hatto infratuzilma jamoamiz ham to‘g‘ridan-to‘g‘ri o‘qiy olmaydigan apparat asosidagi KMS’da saqlanadi.",
-          "why": "<strong>Nima uchun:</strong> o‘g‘irlangan disklar yoki zaxira nusxalar kalitlarsiz o‘qib bo‘lmaydigan bo‘lib qoladi."
+          "body": "Hujjatlar va ariza ma’lumotlari Mumbai, India’da Supabase bilan saqlanadi va saqlash provayderi tomonidan AES-256 bilan shifrlanadi. Fayllar yopiq omborda turadi va faqat qisqa muddatli imzolangan havolalar orqali ochiladi.",
+          "why": "<strong>Nega:</strong> nusxalangan disk yoki zaxira nusxani provayderning kalitlarisiz o‘qib bo‘lmaydi."
         },
         "inTransit": {
-          "title": "Boshidan oxirigacha shifrlash",
-          "body": "Qurilmangiz, serverlarimiz va hamkor konsulxonalar o‘rtasidagi barcha trafik qat’iy pinning bilan TLS 1.3 dan foydalanadi. Hujjat yuklash alohida, imzolangan kanaldan o‘tadi, shunda tarmoq darajasidagi dushmanlar ham nima yuborayotganingizni ko‘ra olmaydi.",
-          "why": "<strong>Nima uchun:</strong> dushman tarmoqlar, jumladan aeroport Wi-Fi’i arizangizni o‘qiy olmaydi."
-        },
-        "audits": {
-          "title": "Muntazam xavfsizlik auditlari",
-          "body": "Har chorakda tashqi penetratsion test, yillik SOC 2 Type II auditi va uzluksiz avtomatik zaiflik skanerlashni o‘tkazamiz. Har bir topilma tuzatish muddati bilan qayd etiladi, muddati o‘tganlari esa muhandislik rahbarini chaqiradi.",
-          "why": "<strong>Nima uchun:</strong> tahdidlar o‘zgaradi, himoyamiz esa ularga qarshi jadval bo‘yicha tekshiriladi."
+          "why": "<strong>Nima uchun:</strong> dushman tarmoqlar, jumladan aeroport Wi-Fi’i arizangizni o‘qiy olmaydi.",
+          "title": "Uzatishda shifrlash",
+          "body": "Qurilmangiz va VIZA o‘rtasidagi barcha trafik HTTPS (TLS) dan foydalanadi. Yuklashlar xuddi shu shifrlangan ulanish orqali to‘g‘ridan-to‘g‘ri yopiq omborga boradi."
         },
         "access": {
           "title": "Xavfsiz kirish nazorati",
-          "body": "Mijoz ma’lumotlariga ichki kirish rol bo‘yicha cheklangan, har bir so‘rov bo‘yicha audit qilinadi va aynan kerak paytda ruxsat oshirish bilan beriladi. Maslahatchilar faqat o‘zlari ishlayotgan arizani ko‘radi. Har bir o‘qish 12 oy saqlanadi.",
-          "why": "<strong>Nima uchun:</strong> ichki xatolar va suiiste’molning oqibati cheklanadi, egasi aniqlanadi va qayta ko‘rib chiqiladi."
+          "body": "Arizalarni faqat VIZA jamoasi ochishi mumkin, rolga asoslangan ruxsatlarga ega alohida xodimlar konsoli orqali. Maslahatchi arizangizni faqat ustida ishlash uchun ochadi.",
+          "why": "<strong>Nega:</strong> kirish huquqiga ega odamlar kamroq bo‘lsa, ma’lumot sizib chiqish yo‘llari ham kamroq bo‘ladi."
+        },
+        "audits": {
+          "title": "Biz o‘tkazadigan tekshiruvlar",
+          "body": "VIZA beta bosqichida va hali tashqi xavfsizlik auditi yoki penetratsion testdan o‘tmagan. O‘tganda buni shu yerda aytamiz. Bugun qat’iy Content Security Policy va buzilish hisobotlari, xatolarni kuzatish hamda har bir relizdan oldin kodni ko‘rib chiqishga tayanamiz.",
+          "why": "<strong>Nega:</strong> nima tekshirilgani va nima tekshirilmaganini aniq bilishingiz kerak."
         },
         "education": {
-          "title": "Foydalanuvchilarni o‘qitish va xabardor qilish",
-          "body": "Xavfsizlikning eng qiyin qismi biz siz uchun bajara olmaydigan qismdir. Ariza boshlaganingiz zahoti fishing, pasport surati firibgarliklari va soxta elchixona SMS’lari haqida oddiy tilda qo‘llanmalar yuboramiz va nimadir shubhali ko‘ringanda ularni mahsulot ichida yana ko‘rsatamiz. Siz oxirgi himoya chizig‘isiz, biz sizni ayblashdan ko‘ra qurollantirishni afzal ko‘ramiz.",
-          "why": "<strong>Nima uchun:</strong> yaxshi xabardor ariza beruvchi bizdagi eng arzon va eng samarali xavfsizlik nazoratidir."
+          "title": "Soxta VIZA’ni qanday aniqlash mumkin",
+          "body": "VIZA hech qachon karta raqamingizni, parollaringizni yoki VIZA’ga to‘lovni so‘ramaydi. Davlat yig‘imlari faqat rasmiy davlat saytida to‘lanadi. Agar kimdir VIZA nomidan pul yoki parol so‘rasa, bu biz emasmiz: xabarni support@viza.it.com manziliga yuboring.",
+          "why": "<strong>Nega:</strong> viza xizmatlariga taqlid qiluvchi firibgarliklar keng tarqalgan, aniq qoida esa eng oson himoya."
         }
-      }
+      },
+      "intro": "Bugun VIZA’da ma’lumotlaringizni himoya qiladigan yettita narsa shular. Hali joriy etilmagan narsa bo‘lsa, buni aytamiz.",
+      "eyebrow": "Yettita nazorat"
     },
     "vdp": {
       "tag": "▲ Zaiflik haqida xabar berish · barcha tadqiqotchilar uchun ochiq",
       "title": "Nimadir topdingizmi?<br></br><em>Bu haqda eshitishni istaymiz.</em>",
       "p1": "Foydalanuvchilarimiz va hamkorlarimiz xavfsizligi biz uchun hamma narsa. VIZA xizmatlariga ta’sir qiladigan haqiqiy zaiflikni aniqladim deb hisoblasangiz, bu haqda bevosita bizga aytishingizni istaymiz, biz esa hurmat bilan va tez tuzatish uchun siz bilan ishlaymiz.",
-      "p2": "Topilmalaringizni <strong>hongyu_chen@u.nus.edu</strong> manziliga yuboring. Allaqachon ma’lum yoki doiradan tashqari bo‘lib chiqsa ham, qabul qilinganini bir ish kuni ichida tasdiqlaymiz.",
       "meta": {
+        "lang": {
+          "k": "Tillar"
+        },
         "ack": {
-          "k": "Tasdiqlash muddati",
-          "v": "'<' 24 soat"
+          "k": "Aloqa"
         },
         "triage": {
-          "k": "Saralash muddati",
-          "v": "3 ish kuni"
-        },
-        "lang": {
-          "k": "Tillar",
-          "v": "EN · ID · AR"
+          "k": "Javob",
+          "v": "Elektron pochta orqali"
         },
         "pgp": {
-          "k": "PGP kaliti",
-          "v": "0xVIZA · 2026"
+          "k": "Xatolar uchun mukofot",
+          "v": "Hozircha yo‘q"
         }
       },
-      "ctaEmail": "hongyu_chen@u.nus.edu ga yozing",
       "ctaScope": "Doirani o‘qing",
       "terminal": {
-        "title": "hisobot-qoralama · hongyu_chen@u.nus.edu",
         "l1": "# zaiflik hisoboti",
         "typeKey": "turi:",
         "typeVal": "autentifikatsiyani aylanib o‘tish",
@@ -1027,9 +634,11 @@
         "impactKey": "ta’siri:",
         "impactVal": "hisobni egallab olish",
         "pocKey": "isbot:",
-        "l7": "# ↳ 0xVIZA ga shifrlangan",
-        "send": "yuborish"
-      }
+        "send": "yuborish",
+        "l7": "# ↳ TLS orqali yuborildi"
+      },
+      "p2": "Topilmalaringizni <strong>support@viza.it.com</strong> manziliga yuboring. Har bir hisobotni o‘qiymiz, jumladan oldindan ma’lum bo‘lib chiqqan yoki qamrovdan tashqari bo‘lganlarini ham.",
+      "ctaEmail": "support@viza.it.com manziliga xat yozing"
     },
     "report": {
       "eyebrow": "Zaiflik haqida xabar berish",
@@ -1066,10 +675,10 @@
         "pill": "Doiraga kiradi",
         "heading": "Faol saralaydigan hisobotlar",
         "items": {
-          "web": "<code>*.viza.com</code> dagi VIZA veb-ilovalari va API’lari, jumladan ariza beruvchi portali, maslahatchi konsoli va hamkor endpointlari.",
           "infra": "VIZA’ga tegishli infratuzilma va xizmatlar: autentifikatsiya, hujjatlar konveyeri, rejalashtirish.",
-          "mobile": "VIZA dasturchi hisobi ostida e’lon qilingan mobil ilovalar (iOS, Android).",
-          "marketing": "VIZA nazoratidagi domenlardagi ommaviy marketing va kontent saytlari."
+          "marketing": "VIZA nazoratidagi domenlardagi ommaviy marketing va kontent saytlari.",
+          "web": "<code>viza.it.com</code> va <code>app.viza.it.com</code> dagi VIZA veb-ilovalari va API’lari, jumladan ariza beruvchi portali va xodimlar konsoli.",
+          "mobile": "VIZA backend’i va ariza beruvchilar uchun rasmiy shakllarni to‘ldiradigan brauzer avtomatlashtirishi."
         }
       },
       "out": {
@@ -1107,7 +716,7 @@
           "1": "Jiddiylik darajasidan qat’i nazar, har bir yaroqli hisobotni ko‘rib chiqamiz va bir ish kuni ichida javob beramiz.",
           "2": "Hurmat bilan muloqot qilamiz: himoyalanuvchi so‘zlarsiz, “shunday mo‘ljallangan” deb qutulishsiz.",
           "3": "Kerak bo‘lsa tegishli tuzatish choralarini ko‘ramiz va tuzatish chiqqanda sizga aytamiz.",
-          "4": "Muammo hal bo‘lganda sizni (roziligingiz bilan) xavfsizlik o‘zgarishlar jurnalida tilga olamiz."
+          "4": "Muammo tuzatilgach, sizni (roziligingiz bilan) tilga olamiz."
         }
       }
     },
@@ -1127,8 +736,8 @@
         },
         "updates": {
           "title": "Dastur yangilanishlari",
-          "body": "VIZA bu dasturni istalgan vaqtda o‘zgartirish yoki tugatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> hongyu_chen@u.nus.edu manziliga murojaat qiling.",
-          "meta": "oxirgi tahrir · 2026-yil may"
+          "body": "VIZA ushbu dasturni istalgan vaqtda o‘zgartirish yoki to‘xtatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> support@viza.it.com manzili orqali biz bilan bog‘laning.",
+          "meta": "oxirgi tahrir · 2026-yil dekabr"
         }
       }
     },
@@ -1137,25 +746,6 @@
       "body": "Kichik topilma haqida ikki marta eshitganimiz katta topilmani bir marta o‘tkazib yuborishdan yaxshi. Hisobotlar to‘g‘ridan-to‘g‘ri xavfsizlik jamoasidagi haqiqiy odamga boradi: chipta portali yo‘q, saralovchi robot yo‘q.",
       "lead": "Bevosita xavfsizlikka",
       "small": "O‘rtacha javob muddati: 24 soatdan kam, haftaning har kuni."
-    },
-    "footer": {
-      "tagline": "VIZA butun dunyo bo‘ylab vizalarni rejalashtirish, topshirish va kuzatishda sizga qulaylik yaratadi.",
-      "company": "Kompaniya",
-      "careers": "Karyera",
-      "contact": "Aloqa",
-      "security": "Xavfsizlik",
-      "privacy": "Maxfiylik",
-      "terms": "Shartlar",
-      "products": "Mahsulotlar",
-      "prodVisaReq": "Viza talablari",
-      "prodSchengen": "Shengen qabul tekshiruvchisi",
-      "prodPhoto": "Viza surati yaratuvchisi",
-      "prodHelpline": "VIZA favqulodda yordam liniyasi",
-      "prodStudent": "Talaba vizasi",
-      "offices": "Ofislar",
-      "officeSg": "Singapur, bosh ofis",
-      "officeSf": "Shanxay",
-      "copyright": "© VIZA, Barcha huquqlar himoyalangan"
     }
   },
   "status": {
@@ -1754,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA bosh sahifasi",
-      "tagline": "VIZA sun’iy intellekti tayyorlaydigan va maslahatchilarimiz tekshiradigan viza arizalari. Foydalanish bepul.",
       "explore": "Kashf eting",
       "follow": "Bizni kuzating",
       "followOn": "VIZA’ni {platform} da kuzating",
@@ -1775,7 +1364,8 @@
       "terms": "Shartlar",
       "kelin": "Kelin Studio loyihasi",
       "refunds": "Qaytarishlar",
-      "business": "Biznes ma’lumotlari"
+      "business": "Biznes ma’lumotlari",
+      "tagline": "VIZA sun’iy intellekti va maslahatchilarimiz yordamida tayyorlangan viza arizalari. Beta bosqichida, hozircha bepul."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1389,8 @@
       "submit": "Xabar yuborish",
       "sending": "Yuborilmoqda",
       "success": "Rahmat, xabaringiz yetib keldi. Elektron pochta orqali javob beramiz.",
-      "error": "Xabaringizni yuborib bo‘lmadi. Iltimos, qayta urinib ko‘ring yoki hongyu_chen@u.nus.edu manziliga yozing.",
-      "consent": "Yuborish orqali siz <privacy>Maxfiylik siyosati</privacy> va <terms>Shartlar</terms>ga rozilik bildirasiz."
+      "consent": "Yuborish orqali siz <privacy>Maxfiylik siyosati</privacy> va <terms>Shartlar</terms>ga rozilik bildirasiz.",
+      "error": "Xabaringizni yubora olmadik. Qayta urinib ko‘ring yoki support@viza.it.com manziliga xat yozing."
     },
     "gallery": {
       "title": "Yo‘nalishlar",
@@ -1898,7 +1488,6 @@
     },
     "tiers": {
       "title": "Narxlar",
-      "lede": "Ariza topshirishning ikki yo‘li, ikkalasi ham bepul.",
       "cta": "Biz bilan bog‘laning",
       "criteria": "Taqqoslash",
       "guided": "Yo‘l-yo‘riqli",
@@ -1934,7 +1523,8 @@
           "guided": "Oddiy arizalar",
           "full": "Murakkab holatlar yoki oldingi rad etilish"
         }
-      }
+      },
+      "lede": "Ariza berishning ikki yo‘li bor, ikkalasi ham beta davrida bepul."
     },
     "why": {
       "title": "Nega VIZA",
@@ -1974,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "VIZA o‘z xizmati uchun haq oladimi?",
-          "a": "Yo‘q. VIZA yordami bepul. Yo‘nalish davlat viza to‘lovini olsa, uni shu davlatning o‘ziga to‘g‘ridan-to‘g‘ri to‘laysiz."
+          "a": "Yo‘q. VIZA beta bosqichida va hozircha bepul. Agar manzil davlat viza yig‘imini olsa, uni to‘g‘ridan-to‘g‘ri o‘sha davlatga o‘zingiz to‘laysiz."
         },
         "visas": {
           "q": "VIZA qaysi vizalarda yordam bera oladi?",
@@ -1986,11 +1576,11 @@
         },
         "tiers": {
           "q": "Yo‘l-yo‘riqli va To‘liq xizmat o‘rtasida qanday farq bor?",
-          "a": "Yo‘l-yo‘riqli xizmatda VIZA sun’iy intellekti sizni shakl va tekshiruv ro‘yxati bo‘ylab yetaklaydi, har bir javob esa sizning nazoratingizda qoladi. To‘liq xizmatda maslahatchi javoblarni siz bilan tayyorlaydi va hujjatlaringizni tekshiradi. Ikkalasi ham bepul."
+          "a": "Yo‘l-yo‘riqli xizmatda VIZA sun’iy intellekti shakl va nazorat ro‘yxati bo‘ylab sizga qadamma-qadam yo‘l ko‘rsatadi, har bir javob ustidan nazorat sizda qoladi. To‘liq xizmatda maslahatchi javoblarni siz bilan birga tayyorlaydi va hujjatlaringizni tekshiradi. Ikkalasi ham beta davrida bepul."
         },
         "language": {
           "q": "Qaysi tillarda xizmat ko‘rsatasiz?",
-          "a": "Ingliz va xitoy tillarida, WhatsApp, WeChat, telefon va elektron pochta orqali."
+          "a": "Jamoamiz ingliz va xitoy tillarida javob beradi: WhatsApp, WeChat, telefon va elektron pochta orqali. Veb-sayt 60 tilda mavjud."
         }
       }
     },
@@ -2011,20 +1601,19 @@
     "h1": "VIZA haqida",
     "intro": {
       "title": "VIZA nima",
-      "text": "VIZA Singapurda yashovchi odamlar uchun viza arizalarini tayyorlaydi, tekshiradi va topshiradi. Hujjatlarni sun’iy intellektimiz tayyorlaydi, har bir shaklni maslahatchilarimiz ko‘rib chiqadi. Xizmat bepul."
+      "text": "VIZA Singapurda yashovchi odamlarga viza arizalarini sun’iy intellekt va maslahatchilarning kichik jamoasi yordamida tayyorlash, tekshirish va topshirishda yordam beradi. VIZA beta bosqichida va hozircha bepul."
     },
     "facts": {
       "destinations": "Yo‘nalishlar",
       "guides": "Viza qo‘llanmalari",
       "arrival": "Kelish kartasi qo‘llanmalari",
-      "free": "Bepul",
-      "freeLabel": "VIZA xizmati"
+      "freeLabel": "VIZA xizmati",
+      "free": "Betada bepul"
     },
     "tiersTitle": "Yo‘l-yo‘riqli yoki To‘liq xizmat",
-    "tiersLede": "Qancha yordam kerakligini o‘zingiz tanlang. Ikkalasi ham bepul.",
     "free": {
       "title": "Bepul xizmat",
-      "text": "VIZA o‘z yordami uchun haq olmaydi. Yo‘nalish uchun davlat viza to‘lovi bo‘lsa, VIZA uni boshlashdan oldin ko‘rsatadi va siz uni bergan organga to‘g‘ridan-to‘g‘ri to‘laysiz. Pullik qo‘shimcha xizmatlar yo‘q."
+      "text": "VIZA beta bosqichida va hozircha bepul. Yordamimiz uchun haq olmaymiz, pulli yangilanishlar ham yo‘q. Agar manzil davlat viza yig‘imini talab qilsa, VIZA uni siz boshlashdan oldin ko‘rsatadi, siz esa uni to‘g‘ridan-to‘g‘ri viza beruvchi organga to‘laysiz."
     },
     "company": {
       "title": "Kompaniya ma’lumotlari",
@@ -2034,7 +1623,8 @@
       "phone": "Telefon va WhatsApp",
       "languages": "Tillar",
       "languagesValue": "Ingliz va xitoy tillari"
-    }
+    },
+    "tiersLede": "Qancha yordam kerakligini o‘zingiz tanlang. Ikkalasi ham beta davrida bepul."
   },
   "contactPage": {
     "h1": "Aloqa",

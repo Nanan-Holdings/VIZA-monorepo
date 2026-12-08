@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Itinakda ng awtoridad",
     "priceService": "Serbisyo ng VIZA",
     "pillPaidToAuthority": "Binabayaran sa awtoridad",
-    "priceTotalToViza": "Babayaran mo sa VIZA",
     "breadcrumbVisas": "Mga destinasyon ng visa",
     "serviceDescription": "Tinutulungan ng VIZA ang mga nakatira sa Singapore na maghanda, magsuri at magsumite ng aplikasyon sa {country} {type} gamit ang gabay ng AI at pagsusuri ng eksperto.",
-    "offerDescription": "Service fee ng VIZA. Hiwalay ang mga bayad sa visa sa gobyerno at direktang binabayaran sa ahensyang nag-iisyu.",
     "dest": {
       "tabGlance": "Sa isang tingin",
       "tabPassports": "Mga pasaporte",
@@ -262,6 +260,18 @@
       "startBody": "Magsimula sa pasaporte at petsa ng biyahe mo. Libre ang tulong ng VIZA at direkta mong babayaran ang bayad sa gobyerno sa awtoridad.",
       "startConsultBody": "Sabihin sa VIZA consultant kung saan ka nakatira, ang pasaporte mo at ang petsa ng biyahe mo. Libre ang tulong ng VIZA.",
       "consultCta": "Kausapin ang consultant"
+    },
+    "priceTotalToViza": "Kabuuang sinisingil ng VIZA",
+    "offerDescription": "Nasa beta ang VIZA at libre muna sa ngayon. Hiwalay ang mga government visa fee at direktang binabayaran sa issuing authority.",
+    "status": {
+      "live": "Live hand-off",
+      "assisted": "May tulong ng team",
+      "consult": "Konsulta lang"
+    },
+    "statusNote": {
+      "live": "Pinupunan ng VIZA ang opisyal na form kasama ka. Ikaw ang magsa-submit at magbabayad ng anumang government fee sa opisyal na site.",
+      "assisted": "Sinusuri ng isang consultant ng VIZA ang mga sagot at dokumento mo, at pagkatapos ay ifa-file ang application para sa iyo sa opisyal na site.",
+      "consult": "Hindi pa namin ma-file online ang visa na ito. Makipag-usap sa isang consultant at sasabihin namin kung ano ang gagawin."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Mag-upload ng file",
     "segCapture": "Kumuha ng litrato",
     "dzTitle": "I-drop dito ang litrato ng pasaporte mo",
-    "dzSub": "O i-click para mag-browse. Naka-encrypt ang file mo at hindi ibinabahagi kaninuman",
     "dzBrowse": "Pumili ng file",
     "dzUpTo": "Hanggang 10 MB",
     "reassureCheck": "Susuriin mo ang bawat detalye sa susunod na screen bago may ipadala.",
@@ -317,9 +326,7 @@
     "headsUpBody": "kung may bayad sa visa ang gobyerno ng {country}, direkta mo itong babayaran sa kanila. Hindi kailanman kinokolekta o dinadagdagan ng VIZA ang halagang iyon.",
     "yourApp": "Ang aplikasyon mo",
     "govFee": "Bayad sa gobyerno",
-    "expressUpgrade": "Express upgrade",
     "total": "Kabuuan",
-    "footEncrypted": "Naka-encrypt mula simula hanggang dulo. Hindi ka sinisingil ng VIZA para sa aplikasyong ito.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Libre",
     "failTitle": "Hindi namin nabasa ang dokumentong iyon",
@@ -341,7 +348,9 @@
     "vizaService": "Serbisyo ng VIZA",
     "govFeeSetByAuthority": "Itinakda ng awtoridad",
     "govFeeNote": "Anumang bayad sa visa sa gobyerno ay direktang binabayaran sa ahensyang nag-iisyu, hindi sa VIZA.",
-    "completeBeforeStart": "Pakikumpleto muna ang mga naka-highlight na item sa itaas bago magpatuloy."
+    "completeBeforeStart": "Pakikumpleto muna ang mga naka-highlight na item sa itaas bago magpatuloy.",
+    "dzSub": "O mag-click para mag-browse. Ipinapadala ang file mo sa pamamagitan ng naka-encrypt na koneksyon.",
+    "footEncrypted": "Ipinapadala sa pamamagitan ng naka-encrypt na koneksyon at binubura sa loob ng 90 araw pagkatapos matapos ang application mo. Hindi ka sinisingil ng VIZA para sa application na ito."
   },
   "explore": {
     "help": "Tulong",
@@ -360,7 +369,6 @@
     "mapHint": "I-hover ang may markang tuldok para makita ang preview ng destinasyon",
     "sectionTitle": "Para sa mga pasaporte ng {country}",
     "seeAll": "Tingnan lahat ng {n}",
-    "footnote": "Libre ang serbisyo ng VIZA. Anumang bayad sa visa sa gobyerno ay direktang binabayaran sa ahensyang nag-iisyu at iba-iba sa bawat bansa.",
     "fastTrack": "Fast track",
     "cardType": "Uri",
     "cardValid": "Bisa",
@@ -375,7 +383,8 @@
     "noMatch": "Walang pasaporteng tumutugma sa “{q}”",
     "filters": {
       "type": "Uri ng visa"
-    }
+    },
+    "footnote": "Nasa beta ang VIZA at libre muna sa ngayon. Live hand-off: pinupunan ng VIZA ang opisyal na form at ikaw ang magsa-submit at magbabayad sa opisyal na site. May tulong ng team: ifa-file ito para sa iyo ng isang consultant ng VIZA. Na-check ang mga status noong 7 Disyembre 2026. Direktang binabayaran sa issuing authority ang anumang government visa fee."
   },
   "cities": {
     "viza-test": "Live checkout test",
@@ -469,408 +478,13 @@
     "Visitor visa": "Visitor visa",
     "Tourist visa": "Tourist visa"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Kumukuha ngayon sa",
-      "cities": [
-        "Shanghai",
-        "Singapore"
-      ],
-      "openRoles": "28 bukas na role",
-      "title": "Tulungan kaming gawing<br></br><em>mawala</em> ang mga hangganan, <u>nang tahimik,</u><br></br>sa bilis ng software.",
-      "lead": "Ginagawa naming oras ng software ang mga buwang papeles sa visa, para sa milyun-milyong taong gusto lang sumakay ng eroplano. Dalhin ang husay mo sa team na naghahatid ng trabaho laban sa totoong deadline.",
-      "ctaRoles": "Tingnan ang lahat ng bukas na role",
-      "ctaWhy": "Bakit kami narito"
-    },
-    "board": {
-      "ariaLabel": "Departures board na naglilista ng mga bukas na role sa VIZA",
-      "head": "Mga bukas na posisyon · live",
-      "live": "Nasa oras",
-      "cols": {
-        "req": "Req.",
-        "role": "Role",
-        "office": "Opisina",
-        "status": "Status"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Document pipeline",
-          "status": "Boarding"
-        },
-        {
-          "role": "Product Designer",
-          "sub": "Mga daloy ng aplikante",
-          "status": "Bukas"
-        },
-        {
-          "role": "Embassy Liaison",
-          "sub": "Mga partnership sa gobyerno",
-          "status": "Huling tawag"
-        },
-        {
-          "role": "Customer Operations",
-          "sub": "Mga Tier-2 escalation",
-          "status": "Bukas"
-        }
-      ],
-      "foot": "+24 pang role sa engineering, ops at design",
-      "browseAll": "Tingnan lahat",
-      "chip1Label": "Kumukuha sa",
-      "chip1Value": "4 na opisina",
-      "chip2Label": "Karaniwang tugon",
-      "chip2Value": "3.2 araw hanggang unang tawag"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Mga visa na naisyu sa pamamagitan ng VIZA noong nakaraang taon"
-      },
-      {
-        "label": "Mga destinasyong sinusuportahan na may live na pagproseso"
-      },
-      {
-        "label": "Rate ng pag-apruba sa lahat ng uri ng visa noong 2025"
-      },
-      {
-        "label": "Mga tao sa Shanghai at Singapore"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Ang kuwento namin",
-      "title": "Karamihan ng mundo<br></br>ay naglalakbay pa rin<br></br>gamit ang <em>nakaprint na papeles.</em>",
-      "kicker1": "Sinimulan namin ang VIZA noong 2021 matapos ang sobrang daming linggong naghihintay sa linya ng mga embahada. Mas matanda pa sa internet ang sistema sa paglipat ng tao sa mga hangganan, at karapat-dapat sa mas mabuti ang mga taong nakulong dito.",
-      "kicker2": "Ngayon, isang team na 340 sa apat na opisina ang gumagawa ng software, nagpa-file ng dokumento, at nagpapatakbo ng operasyon sa 194 na bansa. Kami ang gumagawa ng nakakapagod na trabaho para maging parang ibang bahagi ng internet ang paglalakbay: ilang tap, tapos gumagalaw ka na.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Co-founder at CEO · Singapore",
-      "beliefs": [
-        {
-          "title": "Isa kaming operations company na gumagawa ng software.",
-          "body": "Kalahati ng VIZA ay mga engineer, designer at PM. Ang kalahati pa ay mga consultant, ops at document specialist sa bansa mismo. Walang mananalo sa isa kung wala ang isa pa."
-        },
-        {
-          "title": "Ang aplikante ang laging customer.",
-          "body": "Mahalaga ang mga embahada, partner at airline. Pero ang taong nakapila nang alas-3 ng madaling araw na nagre-refresh ng portal ang pinaglilingkuran namin, at siya ang sukatan namin sa sarili."
-        },
-        {
-          "title": "Bumibilis ang takbo kapag matiyaga ka sa kalidad.",
-          "body": "Mabilis kami sa paghahatid, mabagal sa mga desisyong hindi na mababawi. Ang maling desisyon sa visa ay puwedeng sumira ng kasal, trabaho, o libing. Pinapanatili namin ang pamantayang iyon kahit nagpapabagal ito sa amin."
-        },
-        {
-          "title": "Problema sa UX ang distansya, hindi hadlang.",
-          "body": "Nasa apat na time zone ang mga team namin. Ang async na pagsusulat, malinaw na may-ari at magandang kultura ng dokumentasyon ang paraan namin para ipagpalit ang oras sa tiwala, at para makapaghatid sa buong mundo nang walang napapagod."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Ang pinanghahawakan namin",
-      "title": "Limang bagay na pinaniniwalaan namin, kahit magastos.",
-      "lead": "Madaling isulat ang mga pagpapahalaga pero mahirap isabuhay. Ito ang limang talagang ginagamit namin sa pag-hire, sa mga review, at sa mga bihirang mahirap na desisyon.",
-      "cards": [
-        {
-          "title": "Magsabi ng totoo, lalo na kapag may kapalit.",
-          "body": "Kung hindi darating sa tamang oras ang visa, sabihin ngayon, hindi sa araw bago ang flight. Mas gusto naming mawalan ng benta kaysa maghatid ng kasinungalingan.",
-          "kicker": "Sa praktika → mga nakalathalang patakaran, change audit"
-        },
-        {
-          "title": "Pagsikapan ang bilis. Huwag lang magmukhang abala.",
-          "body": "Ipinagdiriwang namin ang mga desisyon at natapos na trabaho, hindi ang mga meeting at thread. Ang punto ay ang naihahatid para sa misyon, hindi ang galaw sa kalendaryo mo.",
-          "kicker": "Sa praktika → quarterly throughput review"
-        },
-        {
-          "title": "Mag-isip sa mga pasaporte, hindi sa persona.",
-          "body": "Nakadepende sa nasyonalidad ang mga patakaran sa visa. Walang “user”, ang meron ay ang may hawak ng pasaporte ng Pilipinas na nag-a-apply sa Schengen. Gumagawa kami para sa totoong tao, hindi sa average.",
-          "kicker": "Sa praktika → passport-first na product spec"
-        },
-        {
-          "title": "Isulat ang mga bagay. Lalo na ang mga desisyon.",
-          "body": "Apat na opisina, apat na time zone. Kung hindi nakasulat ang desisyon, hindi ito nangyari. Kailangang basahin ang wiki namin; opsyonal ang mga standup.",
-          "kicker": "Sa praktika → mga ADR, lingguhang memo, async-first"
-        },
-        {
-          "title": "Manatiling malapit sa pila.",
-          "body": "Bawat engineer ay may isang shift kada quarter sa consultant floor. Hindi mo maaalis sa disenyo ang hirap na hindi mo pa nararamdaman nang alas-11 ng gabi ng Linggo.",
-          "kicker": "Sa praktika → paikot na queue shift"
-        },
-        {
-          "title": "Piliin ang mahabang bersyon.",
-          "body": "Kadalasang mali ang tatlumpung segundong sagot. Namumuhunan kami sa malalim na dokumentasyon, matibay na playbook at mga paliwanag na tumatagal, kahit kaya na sana ng madaling bersyon.",
-          "kicker": "Sa praktika → onboarding handbook, mga pampublikong playbook"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Sa loob ng VIZA",
-      "title": "Ganito talaga<br></br>ang pagtatrabaho rito.",
-      "lead": "May opisina kami sa dalawang lungsod dahil kumukuha kami malapit sa pinagpa-file-an ng mga aplikasyon. Maingay kami sa mga panalo, tahimik sa politika, at tapat kung gaano pa karami ang kailangan naming buuin.",
-      "photos": [
-        {
-          "label": "larawan · Singapore HQ, open floor",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "larawan · consultant queue floor",
-          "mark": "Luoshan Rd, Shanghai"
-        },
-        {
-          "label": "larawan · whiteboard session",
-          "mark": "Tech offsite, Bali"
-        },
-        {
-          "label": "larawan · ops floor sa Shanghai",
-          "mark": "Pudong, Shanghai"
-        },
-        {
-          "label": "larawan · hapunan ng team",
-          "mark": "All-hands, Lisbon"
-        },
-        {
-          "label": "larawan · pagbisita sa partner na embahada",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Kumukuha kami ng mga taong may opinyon na tungkol sa visa bago pa sumali. Pagdating ng ikalawang buwan, mas matibay na ang opinyon mo.”",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "Mataas ang autonomy at konteksto sa VIZA. Magkakaroon ka ng may-ari para sa lahat ng ginagawa mo, totoong budget, at inaasahang ipapaliwanag mo sa buong kumpanya ang katwiran sa likod ng trabaho mo.",
-      "para2": "Kung gusto mong sabihan araw-araw kung ano ang gagawin, hindi ito ang tamang lugar. Kung matagal ka nang naghihintay na may mag-abot sa iyo ng manibela, nandito na ito."
-    },
-    "how": {
-      "eyebrow": "Engineering at ops sa VIZA",
-      "title": "Paano talaga gumagalaw ang trabaho.",
-      "lead": "Kung gumagawa, nagpa-file o nagdidisenyo ka rito, ganito ang linggo mo. Mas kaunting seremonya, mas maraming natatapos. Mas kaunting Slack, mas maraming desisyong nakasulat.",
-      "cells": [
-        {
-          "title": "Pagmamay-ari mula simula hanggang dulo",
-          "body": "Ikaw ang nagdidisenyo, gumagawa, naghahatid at may-ari nito sa production. Walang pila ng handoff, walang roadmap na isinulat ng mga taong tatlong layer ang layo. Kung sa iyo, talagang sa iyo."
-        },
-        {
-          "title": "Araw-araw ang deploy, bilang default",
-          "body": "Karamihan ng team ay naghahatid nang ilang beses sa isang araw. Sadyang maikli ang feedback loop, at mas gusto ang tatlumpung minutong pag-urong kaysa tatlong linggong pagtatalo."
-        },
-        {
-          "title": "Totoo at magulong problema",
-          "body": "Hindi ito simpleng CRUD. Gagawa ka ng document OCR, scheduling na sensitibo sa latency laban sa mahigit 90 portal ng gobyerno, at mga daloy para sa consumer na ginagamit ng milyun-milyon."
-        },
-        {
-          "title": "Mataas ang pamantayan, hayagan",
-          "body": "Nagpa-pair kami sa design review. Nagko-comment kami nang inline sa mga PR. Naniniwala kaming natututunan ang panlasa, at inaasahan naming aktibong tutulong ang bawat isa para gumaling ang lahat sa paligid."
-        },
-        {
-          "title": "Totoong learning budget",
-          "body": "$2,000 kada tao kada taon, walang tanong, para sa mga kumperensya, libro, kurso, anumang bagay na bumabalik sa trabahong ginagawa mo rito."
-        },
-        {
-          "title": "Arkitekturang ikaw ang sumulat",
-          "body": "Bukas sa lahat ang mga RFC. May mga bagong engineer na humubog ng core infra sa unang buwan nila. Kung mas matibay ang plano mo, isulat mo, babasahin namin."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Mga bukas na role · ina-update lingguhan",
-      "title": "Maging bahagi ng paglalakbay.",
-      "lead": "28 bukas na role sa apat na opisina. Kumukuha kami sa engineering, design, operations, consultant at partnership. Lumalabas ang mga bagong role tuwing Lunes.",
-      "allDepartments": "Lahat ng departamento",
-      "deps": {
-        "eng": "Engineering",
-        "design": "Design",
-        "ops": "Operations",
-        "consult": "Mga consultant",
-        "data": "Data at ML",
-        "gtm": "Marketing at GTM"
-      },
-      "showing": "Ipinapakita ang <strong>{count}</strong> role · lahat ng lokasyon · lahat ng team",
-      "anyLocation": "Kahit anong lokasyon",
-      "groupCount": "{count} bukas",
-      "posSub": "{team} · kumukuha kami batay sa husay at paghuhusga, hindi sa pinagmulan",
-      "locationLabel": "Lokasyon",
-      "typeLabel": "Uri",
-      "fullTime": "Full-time",
-      "viewRole": "Tingnan ang role",
-      "locations": {
-        "sg": "Singapore",
-        "sf": "Shanghai",
-        "ldn": "Singapore",
-        "dxb": "Shanghai"
-      },
-      "jobs": {
-        "backendPayments": "Senior na Backend Engineer, Platform",
-        "staffDocPipeline": "Staff Engineer: Document Pipeline",
-        "iosApplicant": "iOS Engineer: Applicant App",
-        "platformInfra": "Platform Engineer: Infra at Security",
-        "frontendConsole": "Frontend Engineer: Consultant Console",
-        "emWeb": "Engineering Manager: Web",
-        "sre": "Site Reliability Engineer",
-        "androidSenior": "Senior Android Engineer",
-        "leadEmbassy": "Engineering Lead: Embassy Integrations",
-        "productDesignerApplicant": "Senior Product Designer: Applicant Flow",
-        "brandDesigner": "Brand Designer",
-        "designLeadConsultant": "Design Lead: Consultant Tools",
-        "headOpsMe": "Head of Operations, Gitnang Silangan",
-        "visaOpsSchengen": "Visa Operations Lead: Schengen",
-        "logistics": "Logistics at Courier Manager",
-        "processDocQa": "Process Engineer: Document QA",
-        "opsAnalyst": "Operations Analyst: Bookings",
-        "consultSchengen": "Visa Consultant: Schengen",
-        "consultUs": "Visa Consultant: US B1/B2",
-        "consultUae": "Visa Consultant: UAE Residency",
-        "consultStudent": "Senior Consultant: Student Visas",
-        "consultApac": "Consultant Lead: Asia-Pacific",
-        "consultUk": "Visa Consultant: UK",
-        "dataScientist": "Senior Data Scientist: Approval Modeling",
-        "mlOcr": "ML Engineer: OCR at Document AI",
-        "perfMarketing": "Performance Marketing Manager",
-        "contentLead": "Content Lead: Storytelling",
-        "lifecycleCrm": "Lifecycle at CRM Manager"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12-linggong programa",
-      "title": "Labindalawang linggo. Isang product team.<br></br><em>Isang pagkakataong maghatid ng bagay.</em>",
-      "para1": "Ang Launchpad ang resident program namin para sa mga early-career na engineer, PM at designer, ang mga taong kung hindi ay mangangailangan pa ng dalawang taon ng “karanasan” bago makakuha ng totoong pagkakataon.",
-      "para2": "Magpa-pair ka sa mga senior lead, magmamay-ari ng totoong product surface mula kick-off hanggang release, at aalis na may bagay na gagamitin ng milyun-milyong tao. Nagbabalik ng full-time na alok para sa ~60% ng cohort.",
-      "meta": [
-        {
-          "k": "Tagal",
-          "v": "12 linggo"
-        },
-        {
-          "k": "Lokasyon",
-          "v": "Sa opisina, alinmang HQ"
-        },
-        {
-          "k": "Stipend",
-          "v": "Higit sa karaniwan sa merkado"
-        },
-        {
-          "k": "Susunod na cohort",
-          "v": "Set 2026"
-        }
-      ],
-      "apply": "Mag-apply sa Launchpad",
-      "readCohort": "Basahin ang tungkol sa 2025 cohort",
-      "projects": [
-        {
-          "k": "2024 · Engineering",
-          "title": "Rewrite ng OCR pipeline",
-          "meta1": "Naihatid sa prod",
-          "meta2": "3.2× mas mabilis"
-        },
-        {
-          "k": "2025 · Design",
-          "title": "Redesign ng Schengen flow",
-          "meta1": "14 na bansang live",
-          "meta2": "↑ 22% conv."
-        },
-        {
-          "k": "2025 · Product",
-          "title": "Embassy-slot scheduler",
-          "meta1": "9 na embahada",
-          "meta2": "40k slot/buwan"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Nandito kami para sa iyo (totoo)",
-      "title": "Maayos na inaasikaso<br></br>ang mga pangunahing bagay.",
-      "lead": "Hindi namin itinuturing na perk ang mga benepisyo. Ito ang baseline para magawa ng mga tao ang pinakamahusay nilang trabaho. Ito ang natatanggap ng bawat empleyado ng VIZA, sa bawat opisina, sa unang araw.",
-      "items": [
-        {
-          "title": "Kumpletong kalusugan, ayos na.",
-          "body": "Buong medical, dental at vision mula sa unang araw, para sa iyo, sa partner mo at sa mga anak mo. Kami ang nagbabayad ng premium, walang kalokohan sa deductible."
-        },
-        {
-          "title": "Magpundar ng yaman, hindi lang sahod.",
-          "body": "Base na higit sa karaniwan sa bawat merkadong pinag-hire-an namin, kasama ang malaking equity grant na nakatali sa mga milestone, hindi lang sa tagal ng serbisyo. Nire-refresh namin kada dalawang taon."
-        },
-        {
-          "title": "Matuto ng tunay na mahalaga.",
-          "body": "$2,000/taon na learning budget, buwanang internal na teach-in, at oras sa kalendaryo, hindi lang pahintulot, para kumuha ng kursong iyon o dumalo sa kumperensyang iyon."
-        },
-        {
-          "title": "Pasayahin ang customer na parang sarili mong pera.",
-          "body": "May $100 na budget ang bawat aplikante para sa goodwill na higit pa sa inaasahan. Walang approval, walang escalation: ayusin ito, saka isulat ang nangyari."
-        },
-        {
-          "title": "Isip > lahat.",
-          "body": "Kumpidensyal at propesyonal na suporta sa mental health, walang hirap sa insurance. Dagdag pa ang tatlong “no-meeting” na araw kada buwan, sa buong kumpanya."
-        },
-        {
-          "title": "Travel perks (kailangan namin).",
-          "body": "Visa ang trabaho namin; dapat libre ang biyahe ng team namin. $4k/taon na travel credit, at inaasikaso ng VIZA ang bawat visa na kakailanganin mo, agad, sa loob mismo ng kumpanya."
-        },
-        {
-          "title": "Malaki at totoong bakasyon.",
-          "body": "30 araw na PTO, dagdag ang mga holiday ng bansa mo, dagdag ang isang bayad na linggong pahinga sa pagitan ng Dis 24 at Ene 1. Sinusubaybayan namin ang paggamit at hinihikayat ang mga tao na kumuha pa, hindi bawasan."
-        },
-        {
-          "title": "Kagamitan, walang tanong.",
-          "body": "Piliin ang laptop, monitor at upuan mo sa unang araw. May WFH stipend para sa setup mo. Pinagkakatiwalaan ka naming alam mo ang kailangan mo para makagawa ng mahusay na trabaho."
-        },
-        {
-          "title": "Parental leave na talagang gumagana.",
-          "body": "20 linggo para sa primary caregiver, 12 para sa secondary, bayad nang buo. Dagdag pa ang unti-unting pagbabalik, para hindi ka full throttle agad sa unang araw."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Saan kami nagtatrabaho",
-      "title": "Dalawang opisina, isang produkto.",
-      "lead": "Kumukuha kami malapit sa mga embahada, partner at merkadong pinaglilingkuran namin. May engineer at operations ang bawat opisina, hindi namin pinaghihiwalay ang mga gumagawa at ang nagpapatakbo ng floor.",
-      "cards": [
-        {
-          "photo": "larawan · Shanghai",
-          "open": "6 bukas",
-          "name": "Shanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Pilot Free Trade Zone ng Tsina (Shanghai)",
-          "tz": "GMT+8 · Operasyon sa Tsina",
-          "since": "Mula 2023"
-        },
-        {
-          "photo": "larawan · Singapore HQ",
-          "open": "12 bukas",
-          "name": "Singapore",
-          "addr1": "60 Paya Lebar Kalsada, #06-28 Paya Lebar Square,",
-          "addr2": "Singapore 409051",
-          "tz": "GMT+8 · HQ sa Asia-Pacific",
-          "since": "HQ · mula 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Hindi nakikita ang role mo,<br></br>pero gustong sumali?",
-      "body": "Kung kakaiba ang pinanggalingan mo at sa tingin mo makakatulong kang pabilisin ang mga biyahero sa mundo, gusto naming marinig ka. Kumuha na kami ng mga driver ng bus, dating staff ng embahada at mga abogado. Wala kaming partikular na tipo.",
-      "lead": "Pangkalahatang aplikasyon",
-      "cta": "Ipadala ang kuwento mo",
-      "note": "Sumasagot kami sa loob ng 7 araw, kahit hindi ang sagot."
-    },
-    "footer": {
-      "tagline": "Tinutulungan ka ng VIZA na magplano, mag-apply at mag-track ng mga visa nang maayos saanmang panig ng mundo.",
-      "company": "Kumpanya",
-      "products": "Mga produkto",
-      "offices": "Mga opisina",
-      "careers": "Mga trabaho",
-      "contact": "Makipag-ugnayan",
-      "security": "Seguridad",
-      "privacy": "Privacy",
-      "terms": "Mga tuntunin",
-      "prodVisaReq": "Mga requirement sa visa",
-      "prodSchengen": "Schengen Appointment Checker",
-      "prodPhoto": "Visa Photo Creator",
-      "prodHelpline": "VIZA Emergency Helpline",
-      "prodStudent": "Student Visa",
-      "officeSg": "Singapore, HQ",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Lahat ng karapatan ay nakalaan"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Seguridad sa VIZA · huling na-update Mayo 2026",
       "title": "Pribado. Bukas.<br></br><em>Ligtas bilang default.</em>",
-      "lead": "Pinagkakatiwalaan kami ng mga customer sa buong mundo ng milyun-milyong sensitibong dokumento: pasaporte, bank statement, litrato. Ito mismo ang paraan namin ng pagkolekta, pag-iimbak, at pagpapatunay na tama ang ginagawa namin.",
       "ctaPrimary": "Paano namin pinoprotektahan ang data mo",
-      "ctaVdp": "Mag-ulat ng vulnerability"
+      "ctaVdp": "Mag-ulat ng vulnerability",
+      "eyebrow": "Seguridad sa VIZA · huling na-update noong Disyembre 2026",
+      "lead": "Para mag-apply ng visa, nagbibigay ka sa amin ng mga sensitibong dokumento: ang passport mo, mga litrato, minsan pati bank statement. Narito kung paano namin eksaktong kinokolekta ang mga ito, saan namin iniimbak at kailan namin binubura."
     },
     "clearance": {
       "republicKey": "Republic of",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Encryption",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 habang nakaimbak"
         },
         "region": {
           "k": "Rehiyon",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Dalas ng audit",
-          "v": "Kada quarter"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Retention",
           "v": "Hanggang 90 araw"
+        },
+        "audit": {
+          "k": "Status",
+          "v": "Beta"
         }
       },
       "referenceKey": "Reference",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Habang inililipat",
-      "transitVal": "End-to-end TLS 1.3",
       "restLabel": "Habang nakaimbak",
-      "restVal": "AES-256, nakakabit sa rehiyon"
+      "restVal": "AES-256, nakaimbak sa Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Mga dokumentong naasikaso noong 2025, walang breach sa data ng customer"
-      },
       "retention": {
         "unit": "araw",
-        "label": "Pinakamahabang retention ng mga source na dokumento pagkatapos ng pag-isyu"
+        "label": "Pinakamaraming araw na itinatago namin ang mga na-upload na dokumento pagkatapos matapos ang application mo"
+      },
+      "docs": {
+        "label": "Mga card number na hinihingi o iniimbak namin. Libre ang VIZA at hindi tumatanggap ng bayad."
       },
       "pentests": {
-        "label": "Mga external na penetration test, lahat ng ulat ay inilalathala sa loob ng kumpanya"
+        "unit": "rehiyon",
+        "label": "Nasa iisang lugar ang data at mga dokumento ng application mo: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "oras",
-        "label": "Karaniwang oras bago kilalanin ang naiulat na vulnerability"
+        "unit": "email",
+        "label": "Iyan lang ang kailangan para mabura nang mas maaga ang mga dokumento mo: sumulat sa support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Ano ang kinokolekta namin",
       "title": "Limang uri ng dokumento.<br></br><em>Wala nang iba.</em>",
-      "copy1": "Problema sa papeles ang aplikasyon sa visa. Kinokolekta lang namin ang tahasang hinihingi ng embahada, at ina-anonymise namin hangga't maaari. Bawat dokumento ay nakatali sa iisang aplikasyon, naka-encrypt pagkatanggap, at binubura ayon sa takdang iskedyul.",
-      "copy2": "Hindi namin ibinebenta ang data mo. Hindi namin ito ibinabahagi sa third party maliban sa konsulado o partner na direktang sangkot sa visa mo.",
       "cards": {
         "payment": {
           "name": "Impormasyon sa pagbabayad",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Mga bank statement",
-          "meta": "may mask · pdf lang"
+          "meta": "kung hihilingin"
         },
         "pastVisas": {
           "name": "Mga nakaraang visa",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pasaporte",
-          "meta": "nakuha ang MRZ"
+          "meta": "binabasa ng AI"
         }
-      }
+      },
+      "copy1": "Papeles ang visa application. Ang kinokolekta lang namin ay ang hinihingi ng government form para sa visa mo. Nakatali ang bawat dokumento sa isang application lang at binubura nang hindi lalampas sa 90 araw pagkatapos matapos ang application na iyon.",
+      "copy2": "Hindi namin ibinebenta ang data mo. Ibinabahagi lang namin ito sa government site na pinag-a-apply-an mo at sa mga serbisyong nagpapatakbo ng VIZA, na nakalista sa aming business information page. Isa sa mga ito ang OpenAI, na bumabasa ng passport scan para punan ang form mo."
     },
     "features": {
-      "eyebrow": "Pitong kontrol, laging bukas",
-      "title": "Paano nananatiling sa iyo<br></br>ang data mo, mula simula hanggang <em>dulo.</em>",
-      "intro": "Ang default na kalagayan ng bawat byte sa VIZA ay “naka-encrypt, may saklaw, at may takdang panahon.” Ito ang pitong kontrol na nagpapatotoo niyon: hindi mga hangarin, kundi ang talagang nakakabit na sa platform ngayon.",
       "cells": {
         "minimise": {
-          "title": "Data minimisation at anonymisation",
-          "body": "Kinokolekta lang namin ang talagang kailangan ng embahada o partner para sa isang aplikasyon, at ina-anonymise namin kapag pinapayagan ng natitirang bahagi ng platform. Ang mga field na hindi mo nakikita sa mga form namin ay mga field na hindi namin iniimbak.",
-          "why": "<strong>Bakit:</strong> hindi maaaring malantad sa breach ang data na hindi kailanman kinolekta."
+          "why": "<strong>Bakit:</strong> hindi maaaring malantad sa breach ang data na hindi kailanman kinolekta.",
+          "title": "Minimal na data",
+          "body": "Ang hinihingi lang namin ay ang kailangan ng government form para sa visa mo. Ang mga field na hindi mo nakikita sa aming mga form ay mga field na hindi namin iniimbak."
         },
         "payments": {
           "title": "Walang data sa pagbabayad",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Encryption habang nakaimbak",
-          "body": "Bawat dokumento, mensahe at metadata field sa mga server ng VIZA ay naka-encrypt gamit ang AES-256 bago pa dumampi sa disk. Awtomatikong pinapalitan ang mga key at iniimbak sa hardware-backed na KMS na hindi direktang mababasa kahit ng infrastructure team namin.",
-          "why": "<strong>Bakit:</strong> nananatiling hindi mababasa ang nanakaw na drive o backup kung walang key."
+          "body": "Iniimbak ang mga dokumento at application data sa Supabase sa Mumbai, India, at ine-encrypt habang nakaimbak gamit ang AES-256 ng storage provider. Nasa private storage ang mga file at nabubuksan lang sa pamamagitan ng mga maiikling signed link.",
+          "why": "<strong>Bakit:</strong> hindi mababasa ang kinopyang disk o backup kung wala ang mga key ng provider."
         },
         "inTransit": {
-          "title": "End-to-end encryption",
-          "body": "Lahat ng trapiko sa pagitan ng device mo, mga server namin at mga partner na konsulado ay gumagamit ng TLS 1.3 na may mahigpit na pinning. Gumagamit ang pag-upload ng dokumento ng hiwalay at naka-sign na channel para hindi makita ng kahit network-level na kalaban ang ipinapadala mo.",
-          "why": "<strong>Bakit:</strong> hindi mababasa ng mapanganib na network, kasama ang Wi-Fi sa airport, ang aplikasyon mo."
-        },
-        "audits": {
-          "title": "Regular na security audit",
-          "body": "Nagsasagawa kami ng external na penetration test kada quarter, taunang SOC 2 Type II audit, at tuluy-tuloy na automated na pag-scan ng vulnerability. Bawat natuklasan ay nakatala na may fix-by na petsa, at ina-alert ang engineering lead kapag lampas na sa takda.",
-          "why": "<strong>Bakit:</strong> gumagalaw ang mga banta; sinusuri ang depensa namin laban sa mga ito ayon sa orasan."
+          "why": "<strong>Bakit:</strong> hindi mababasa ng mapanganib na network, kasama ang Wi-Fi sa airport, ang aplikasyon mo.",
+          "title": "Encryption habang ipinapadala",
+          "body": "Gumagamit ng HTTPS (TLS) ang lahat ng trapiko sa pagitan ng device mo at ng VIZA. Dumidiretso ang mga upload sa private storage sa parehong naka-encrypt na koneksyon."
         },
         "access": {
           "title": "Ligtas na kontrol sa access",
-          "body": "Ang internal na access sa data ng customer ay may saklaw ayon sa role, inaudit sa bawat request, at ibinibigay sa pamamagitan ng just-in-time na elevation. Ang application lang na aktibong ginagawa nila ang nakikita ng mga consultant. Naitatala ang bawat pagbasa sa loob ng 12 buwan.",
-          "why": "<strong>Bakit:</strong> nakukulong, natutukoy at nasusuri ang pagkakamali at maling paggamit ng mga nasa loob."
+          "body": "Ang VIZA team lang ang makakabukas ng mga application, sa pamamagitan ng hiwalay na staff console na may role-based na pahintulot. Binubuksan ng consultant ang application mo para lang gawin ito.",
+          "why": "<strong>Bakit:</strong> mas kaunting taong may access, mas kaunting paraan para tumagas ang data."
+        },
+        "audits": {
+          "title": "Mga check na ginagawa namin",
+          "body": "Nasa beta ang VIZA at wala pang external security audit o penetration test. Sasabihin namin dito kapag mayroon na. Sa ngayon, umaasa kami sa mahigpit na Content Security Policy na may violation report, error monitoring, at code review bago ang bawat release.",
+          "why": "<strong>Bakit:</strong> dapat mong malaman nang eksakto kung ano ang na-check at hindi pa na-check."
         },
         "education": {
-          "title": "Edukasyon at kamalayan ng user",
-          "body": "Ang pinakamahirap sa seguridad ay ang bahaging hindi namin maihahatid para sa iyo. Nagpapadala kami ng mga simpleng gabay tungkol sa phishing, scam sa litrato ng pasaporte, at pekeng SMS ng embahada sa sandaling magsimula ka ng aplikasyon, at ipinapakita ulit sa loob ng produkto sa sandaling may mukhang kakaiba. Ikaw ang huling linya ng depensa; mas gusto naming bigyan ka ng kakayahan kaysa sisihin ka.",
-          "why": "<strong>Bakit:</strong> ang aplikanteng may alam ang pinakamura at pinakaepektibong kontrol sa seguridad na mayroon kami."
+          "title": "Paano makilala ang pekeng VIZA",
+          "body": "Hindi kailanman hihingin ng VIZA ang card number mo, ang mga password mo, o bayad sa VIZA. Sa opisyal na government site lang binabayaran ang mga government fee. Kung may nagsasabing siya ang VIZA at humihingi ng pera o password, hindi kami iyon: i-forward ang mensahe sa support@viza.it.com.",
+          "why": "<strong>Bakit:</strong> karaniwan ang mga scam na ginagaya ang mga visa service, at ang malinaw na patakaran ang pinakamadaling depensa."
         }
-      }
+      },
+      "intro": "Ito ang pitong bagay na nagpoprotekta sa data mo sa VIZA ngayon. Kung may bagay na wala pa, sinasabi namin.",
+      "eyebrow": "Pitong kontrol",
+      "title": "Paano namin pinoprotektahan<br></br>ang iyong <em>data.</em>"
     },
     "vdp": {
       "tag": "▲ Vulnerability disclosure · bukas sa lahat ng researcher",
       "title": "May nahanap ka?<br></br><em>Gusto naming marinig.</em>",
       "p1": "Pinakamahalaga ang seguridad ng mga user at partner namin. Kung naniniwala kang may natukoy kang totoong vulnerability na nakakaapekto sa mga serbisyo ng VIZA, gusto naming direkta mo itong sabihin sa amin, at makikipagtulungan kami sa iyo nang magalang at mabilis para ayusin ito.",
-      "p2": "I-email ang mga natuklasan mo sa <strong>hongyu_chen@u.nus.edu</strong>. Kikilalanin namin ang pagtanggap sa loob ng isang business day, kahit lumabas na kilala na ito o wala sa saklaw.",
       "meta": {
+        "lang": {
+          "k": "Mga wika"
+        },
         "ack": {
-          "k": "Kinikilala sa loob ng",
-          "v": "'<' 24 oras"
+          "k": "Contact"
         },
         "triage": {
-          "k": "Tinataya sa loob ng",
-          "v": "3 business day"
-        },
-        "lang": {
-          "k": "Mga wika",
-          "v": "EN · ID · AR"
+          "k": "Sagot",
+          "v": "Sa email"
         },
         "pgp": {
-          "k": "PGP key",
-          "v": "0xVIZA · 2026"
+          "k": "Bug bounty",
+          "v": "Wala pa"
         }
       },
-      "ctaEmail": "I-email ang hongyu_chen@u.nus.edu",
       "ctaScope": "Basahin ang saklaw",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# ulat ng vulnerability",
         "typeKey": "uri:",
         "typeVal": "authentication-bypass",
@@ -1027,9 +635,11 @@
         "impactKey": "epekto:",
         "impactVal": "account takeover",
         "pocKey": "poc:",
-        "l7": "# ↳ naka-encrypt sa 0xVIZA",
-        "send": "ipadala"
-      }
+        "send": "ipadala",
+        "l7": "# ↳ ipinadala sa TLS"
+      },
+      "p2": "I-email ang mga nahanap mo sa <strong>support@viza.it.com</strong>. Binabasa namin ang bawat report, pati ang mga lumalabas na alam na namin o labas sa saklaw.",
+      "ctaEmail": "Mag-email sa support@viza.it.com"
     },
     "report": {
       "eyebrow": "Pag-uulat ng vulnerability",
@@ -1066,10 +676,10 @@
         "pill": "Sakop",
         "heading": "Mga ulat na aktibo naming tatasahin",
         "items": {
-          "web": "Mga web application at API ng VIZA sa <code>*.viza.com</code>, kasama ang applicant portal, consultant console at mga partner endpoint.",
           "infra": "Imprastraktura at mga serbisyong pag-aari ng VIZA: auth, document pipeline, scheduling.",
-          "mobile": "Mga mobile application (iOS, Android) na inilathala sa ilalim ng VIZA developer account.",
-          "marketing": "Mga pampublikong marketing at content site sa ilalim ng mga domain na kontrolado ng VIZA."
+          "marketing": "Mga pampublikong marketing at content site sa ilalim ng mga domain na kontrolado ng VIZA.",
+          "web": "Mga web application at API ng VIZA sa <code>viza.it.com</code> at <code>app.viza.it.com</code>, kasama ang applicant portal at ang staff console.",
+          "mobile": "Ang backend ng VIZA at ang browser automation na pumupuno ng mga opisyal na form para sa mga applicant."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Susuriin namin ang bawat balidong ulat at sasagot sa loob ng isang business day, gaano man kalaki ang tindi.",
           "2": "Makikipag-usap kami nang magalang, walang depensibong salita, walang “gumagana ayon sa disenyo” na pagwawalang-bahala.",
           "3": "Gagawa kami ng angkop na remediation kung kailangan, at sasabihin sa iyo kapag naihatid na ang fix.",
-          "4": "Kikilalanin ka namin (kung pumayag ka) sa security changelog namin kapag nalutas na ang isyu."
+          "4": "Ikokredito ka namin (kung papayag ka) kapag naayos na ang isyu."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "Mga update sa programa",
-          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung tugma ang pananaliksik mo sa patakaran, makipag-ugnayan sa amin sa hongyu_chen@u.nus.edu <em>bago</em> ka magpatuloy.",
-          "meta": "huling binago · Mayo 2026"
+          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung naaayon ang research mo sa patakaran, makipag-ugnayan sa amin sa support@viza.it.com <em>bago</em> ka magpatuloy.",
+          "meta": "huling na-revise · Disyembre 2026"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Mas gusto naming marinig nang dalawang beses ang maliit na natuklasan kaysa makalampas ang malaki nang minsan. Diretso ang mga ulat sa totoong tao sa security team, walang ticketing portal, walang triage robot.",
       "lead": "Diretso sa security",
       "small": "Karaniwang tugon: wala pang 24 oras, araw-araw ng linggo."
-    },
-    "footer": {
-      "tagline": "Tinutulungan ka ng VIZA na magplano, mag-apply at mag-track ng mga visa nang maayos saanmang panig ng mundo.",
-      "company": "Kumpanya",
-      "careers": "Mga trabaho",
-      "contact": "Makipag-ugnayan",
-      "security": "Seguridad",
-      "privacy": "Privacy",
-      "terms": "Mga tuntunin",
-      "products": "Mga produkto",
-      "prodVisaReq": "Mga requirement sa visa",
-      "prodSchengen": "Schengen Appointment Checker",
-      "prodPhoto": "Visa Photo Creator",
-      "prodHelpline": "VIZA Emergency Helpline",
-      "prodStudent": "Student Visa",
-      "offices": "Mga opisina",
-      "officeSg": "Singapore, HQ",
-      "officeSf": "Shanghai",
-      "copyright": "© VIZA, Lahat ng karapatan ay nakalaan"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "Home ng VIZA",
-      "tagline": "Mga aplikasyon sa visa na inihanda ng AI ng VIZA at sinuri ng mga consultant namin. Libreng gamitin.",
       "explore": "Mag-explore",
       "follow": "Sundan kami",
       "followOn": "Sundan ang VIZA sa {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Mga tuntunin",
       "kelin": "Isang venture ng Kelin Studio",
       "refunds": "Mga refund",
-      "business": "Impormasyon ng negosyo"
+      "business": "Impormasyon ng negosyo",
+      "tagline": "Mga visa application na inihanda gamit ang AI ng VIZA at ang aming mga consultant. Nasa beta at libre muna sa ngayon."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Ipadala ang mensahe",
       "sending": "Ipinapadala",
       "success": "Salamat, natanggap na namin ang mensahe mo. Sasagot kami sa email.",
-      "error": "Hindi naipadala ang mensahe mo. Subukan ulit, o mag-email sa hongyu_chen@u.nus.edu.",
-      "consent": "Sa pagpapadala, sumasang-ayon ka sa aming <privacy>Patakaran sa Privacy</privacy> at <terms>Mga Tuntunin</terms>."
+      "consent": "Sa pagpapadala, sumasang-ayon ka sa aming <privacy>Patakaran sa Privacy</privacy> at <terms>Mga Tuntunin</terms>.",
+      "error": "Hindi namin naipadala ang mensahe mo. Subukan ulit, o mag-email sa support@viza.it.com."
     },
     "gallery": {
       "title": "Mga destinasyon",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Presyo",
-      "lede": "Dalawang paraan ng pag-apply, parehong libre.",
       "cta": "Makipag-ugnayan",
       "criteria": "Ihambing",
       "guided": "Guided",
@@ -1934,7 +1524,8 @@
           "guided": "Mga simpleng aplikasyon",
           "full": "Mga komplikadong kaso o dating pagtanggi"
         }
-      }
+      },
+      "lede": "Dalawang paraan para mag-apply, parehong libre habang nasa beta."
     },
     "why": {
       "title": "Bakit VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "Naniningil ba ang VIZA para sa serbisyo nito?",
-          "a": "Hindi. Libre ang tulong ng VIZA. Kung may bayad sa visa ang isang destinasyon, direkta mo itong babayaran sa gobyernong iyon."
+          "a": "Hindi. Nasa beta ang VIZA at libre muna sa ngayon. Kung may government visa fee ang destinasyon, direkta mo itong babayaran sa gobyernong iyon."
         },
         "visas": {
           "q": "Anong mga visa ang matutulungan ng VIZA?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Ano ang pagkakaiba ng Guided at Full-service?",
-          "a": "Sa Guided, ginagabayan ka ng AI ng VIZA sa form at checklist, at ikaw ang may hawak ng bawat sagot. Sa Full-service, ang consultant ang naghahanda ng mga sagot kasama ka at sumusuri ng mga dokumento mo. Parehong libre."
+          "a": "Sa Guided, ginagabayan ka ng AI ng VIZA sa form at sa checklist, at ikaw ang may hawak ng bawat sagot. Sa Full-service, ang isang consultant ang kasamang maghahanda ng mga sagot mo at susuri ng iyong mga dokumento. Parehong libre habang nasa beta."
         },
         "language": {
           "q": "Anong mga wika ang sinusuportahan ninyo?",
-          "a": "English at Chinese, sa WhatsApp, WeChat, telepono at email."
+          "a": "Sumasagot ang aming team sa English at Chinese, sa WhatsApp, WeChat, telepono at email. Available ang website sa 60 wika."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "Tungkol sa VIZA",
     "intro": {
       "title": "Ano ang VIZA",
-      "text": "Inihahanda, sinusuri at ina-file ng VIZA ang mga aplikasyon sa visa para sa mga nakatira sa Singapore. Ang AI namin ang gumagawa ng papeles at sinusuri ng mga consultant namin ang bawat form. Libre ang serbisyo."
+      "text": "Tinutulungan ng VIZA ang mga taong nakatira sa Singapore na maghanda, mag-check at mag-file ng visa application, gamit ang AI at isang maliit na team ng mga consultant. Nasa beta ang VIZA at libre muna sa ngayon."
     },
     "facts": {
       "destinations": "Mga destinasyon",
       "guides": "Mga gabay sa visa",
       "arrival": "Mga gabay sa arrival card",
-      "free": "Libre",
-      "freeLabel": "Serbisyo ng VIZA"
+      "freeLabel": "Serbisyo ng VIZA",
+      "free": "Libre sa beta"
     },
     "tiersTitle": "Guided o Full-service",
-    "tiersLede": "Piliin kung gaano karaming tulong ang gusto mo. Parehong libre.",
     "free": {
       "title": "Libreng serbisyo",
-      "text": "Hindi naniningil ang VIZA para sa tulong nito. Kapag may bayad sa gobyerno ang visa ng isang destinasyon, ipinapakita ito ng VIZA bago ka magsimula at direkta mo itong babayaran sa ahensyang nag-iisyu. Walang bayad na upgrade."
+      "text": "Nasa beta ang VIZA at libre muna sa ngayon. Hindi kami naniningil para sa aming tulong, at walang bayad na upgrade. Kapag may government visa fee ang isang destinasyon, ipinapakita ito ng VIZA bago ka magsimula at direkta mo itong babayaran sa issuing authority."
     },
     "company": {
       "title": "Detalye ng kumpanya",
@@ -2034,7 +1624,8 @@
       "phone": "Telepono at WhatsApp",
       "languages": "Mga wika",
       "languagesValue": "English at Chinese"
-    }
+    },
+    "tiersLede": "Piliin kung gaano karaming tulong ang gusto mo. Parehong libre habang nasa beta."
   },
   "contactPage": {
     "h1": "Makipag-ugnayan",

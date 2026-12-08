@@ -15,6 +15,7 @@ import chatSaveBlockRouter from './routes/chat-save-block.routes.js';
 import internalAutomationRouter from './routes/internal-automation/index.js';
 import submissionResultRouter from './routes/submission-result.routes.js';
 import passportScanRouter from './routes/passport-scan.routes.js';
+import { jobsRouter } from './routes/jobs.routes.js';
 import { createPassportScanAdmission } from './routes/passport-scan-admission.js';
 import ukAccountRouter from './routes/uk-account.routes.js';
 import franceVisasAccountRouter from './routes/france-visas-account.routes.js';
@@ -166,6 +167,9 @@ app.get('/health', async (_req, res) => {
 // Public, redacted service-status snapshot and secret-protected probe trigger.
 app.use('/api/public/status', publicStatusRouter);
 app.use('/api/internal/status', statusOperationsRouter);
+
+// Scheduled jobs called by pg_cron (secret-protected, see routes/jobs.routes.ts)
+app.use('/jobs', jobsRouter);
 
 // Admin routes
 app.use('/api/admin/reminders', adminRemindersRouter);

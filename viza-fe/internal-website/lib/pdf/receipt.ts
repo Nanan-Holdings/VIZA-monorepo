@@ -59,8 +59,9 @@ function buildHeader(
   invoice?: InvoiceMeta,
 ): PdfLine[] {
   const lines: PdfLine[] = [
-    { text: "VIZA Pte. Ltd.", size: 16, bold: true },
-    { text: "support@haggstorm.com  •  haggstorm.com" },
+    { text: "Kelin Studio Pte. Ltd. (UEN 202647352G)", size: 16, bold: true },
+    { text: "60 Paya Lebar Road, #06-28 Paya Lebar Square, Singapore 409051" },
+    { text: "support@viza.it.com" },
     { text: "" },
     { text: title, size: 18, bold: true },
     { text: `Order: ${order.id}` },
@@ -96,7 +97,7 @@ function buildLineItems(order: PdfOrder, invoice?: InvoiceMeta): PdfLine[] {
   let subtotal = 0;
   for (const l of order.lines) {
     out.push({
-      text: `  • [${l.kind}] ${l.description} — ${formatAmount(l.amountCents, l.currency)}`,
+      text: `  • [${l.kind}] ${l.description}, ${formatAmount(l.amountCents, l.currency)}`,
     });
     subtotal += l.amountCents;
   }
@@ -148,8 +149,10 @@ function buildFooter(invoice?: InvoiceMeta): PdfLine[] {
     {
       text: invoice
         ? "This is an invoice. Payment terms per the underlying engagement."
-        : "Thank you for your business. Refund policy per the VIZA Terms of Service.",
+        : "VIZA is in beta and free for now. VIZA does not charge applicants.",
     },
+    { text: "Government fees are paid directly to the issuing authority, never to VIZA. VIZA cannot guarantee approval." },
+    { text: "Uploaded documents are deleted within 90 days after your application is finished." },
     { text: "VIZA does not provide immigration legal advice." },
   ];
 }

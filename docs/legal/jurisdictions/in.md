@@ -19,7 +19,7 @@
 | Notice + consent (S.5) | Privacy Policy + LEGAL-002 signup gate. |
 | Consent manager interaction (S.6) | Open: India is rolling out a consent-manager registry; integration pending counsel guidance. |
 | Significant Data Fiduciary | Triggered above thresholds notified by the government; not yet at scale. Monitor. |
-| Cross-border restriction (S.16) | Permits transfers to all countries except those notified as restricted; default Singapore + global subprocessors are permissible at present. |
+| Cross-border restriction (S.16) | Permits transfers to all countries except those notified as restricted; data stays in India (Supabase Mumbai); other subprocessors outside India are permissible at present. |
 | Children's data (S.9) | Verifiable parental consent for minors under 18. Guardian-mode applications need to be flagged accordingly. |
 | Breach notification | To Data Protection Board on notification timelines (rules pending). |
 

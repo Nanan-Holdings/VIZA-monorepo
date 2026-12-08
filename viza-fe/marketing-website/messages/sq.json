@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Caktohet nga autoriteti",
     "priceService": "Shërbimi VIZA",
     "pillPaidToAuthority": "I paguhet autoritetit",
-    "priceTotalToViza": "Ju i paguani VIZA",
     "breadcrumbVisas": "Destinacionet e vizave",
     "serviceDescription": "VIZA i ndihmon njerëzit që jetojnë në Singapor të përgatitin, kontrollojnë dhe dorëzojnë aplikime {type} për {country}, me udhëzim nga AI dhe kontroll nga ekspertë.",
-    "offerDescription": "Tarifa e shërbimit VIZA. Tarifat qeveritare të vizës janë të veçanta dhe paguhen drejtpërdrejt tek autoriteti që e lëshon.",
     "dest": {
       "tabGlance": "Shkurt",
       "tabPassports": "Pasaportat",
@@ -262,6 +260,18 @@
       "startBody": "Filloni me pasaportën dhe datat e udhëtimit. Ndihma e VIZA është falas dhe tarifën qeveritare e paguani drejtpërdrejt tek autoriteti.",
       "startConsultBody": "Tregojini një konsulenti të VIZA ku jetoni, pasaportën dhe datat e udhëtimit. Ndihma e VIZA është falas.",
       "consultCta": "Flisni me një konsulent"
+    },
+    "priceTotalToViza": "Totali që merr VIZA",
+    "offerDescription": "VIZA është në beta dhe për momentin falas. Tarifat qeveritare për vizën janë të veçanta dhe paguhen drejtpërdrejt te autoriteti lëshues.",
+    "status": {
+      "live": "Dorëzim bashkë",
+      "assisted": "Me ekipin",
+      "consult": "Vetëm këshillim"
+    },
+    "statusNote": {
+      "live": "VIZA e plotëson formularin zyrtar bashkë me ju. Ju e dorëzoni dhe e paguani vetë çdo tarifë qeveritare në faqen zyrtare.",
+      "assisted": "Një konsulent i VIZA kontrollon përgjigjet dhe dokumentet tuaja, pastaj e dorëzon aplikimin në faqen zyrtare për ju.",
+      "consult": "Nuk mund ta dorëzojmë ende këtë vizë online. Flisni me një konsulent dhe do t'ju themi çfarë të bëni."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Ngarkoni skedar",
     "segCapture": "Bëni një foto",
     "dzTitle": "Lëshoni këtu foton e pasaportës",
-    "dzSub": "Ose klikoni për të zgjedhur. Skedari juaj enkriptohet dhe nuk ndahet kurrë",
     "dzBrowse": "Zgjidhni skedarin",
     "dzUpTo": "Deri në 10 MB",
     "reassureCheck": "Çdo detaj e kontrolloni vetë në ekranin tjetër përpara se të dërgohet diçka.",
@@ -317,9 +326,7 @@
     "headsUpBody": "nëse qeveria e {country} kërkon tarifë vize, ju ia paguani drejtpërdrejt asaj. VIZA nuk e mbledh dhe nuk e rrit kurrë atë shumë.",
     "yourApp": "Aplikimi juaj",
     "govFee": "Tarifa qeveritare",
-    "expressUpgrade": "Përmirësim ekspres",
     "total": "Totali",
-    "footEncrypted": "Enkriptuar nga fillimi në fund. VIZA nuk ju merr pagesë për këtë aplikim.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Falas",
     "failTitle": "Nuk arritëm ta lexojmë atë dokument",
@@ -341,7 +348,9 @@
     "vizaService": "Shërbimi VIZA",
     "govFeeSetByAuthority": "Caktohet nga autoriteti",
     "govFeeNote": "Çdo tarifë qeveritare për vizën i paguhet drejtpërdrejt autoritetit që e lëshon, jo VIZA-s.",
-    "completeBeforeStart": "Ju lutemi plotësoni elementet e theksuara më sipër para se të vazhdoni."
+    "completeBeforeStart": "Ju lutemi plotësoni elementet e theksuara më sipër para se të vazhdoni.",
+    "dzSub": "Ose klikoni për të zgjedhur. Skedari juaj dërgohet përmes një lidhjeje të enkriptuar.",
+    "footEncrypted": "Dërgohet përmes një lidhjeje të enkriptuar dhe fshihet brenda 90 ditëve pasi të përfundojë aplikimi juaj. VIZA nuk ju kërkon pagesë për këtë aplikim."
   },
   "explore": {
     "help": "Ndihmë",
@@ -360,7 +369,6 @@
     "mapHint": "Kaloni miun mbi një pikë të theksuar për të parë destinacionin",
     "sectionTitle": "Për pasaportat e {country}",
     "seeAll": "Shihni të {n}",
-    "footnote": "Shërbimi i VIZA është falas. Çdo tarifë qeveritare për vizën paguhet drejtpërdrejt tek autoriteti që e lëshon dhe ndryshon sipas vendit.",
     "fastTrack": "Procedurë e shpejtë",
     "cardType": "Lloji",
     "cardValid": "Vlefshmëria",
@@ -375,7 +383,8 @@
     "noMatch": "Asnjë pasaportë nuk përputhet me “{q}”",
     "filters": {
       "type": "Lloji i vizës"
-    }
+    },
+    "footnote": "VIZA është në beta dhe për momentin falas. Dorëzim bashkë: VIZA e plotëson formularin zyrtar, dhe ju e dorëzoni e paguani në faqen zyrtare. Me ekipin: një konsulent i VIZA e dorëzon për ju. Statuset u kontrolluan më 7 dhjetor 2026. Çdo tarifë qeveritare për vizën paguhet drejtpërdrejt te autoriteti lëshues."
   },
   "cities": {
     "viza-test": "Provë e pagesës live",
@@ -469,408 +478,13 @@
     "Visitor visa": "Vizë vizitori",
     "Tourist visa": "Vizë turistike"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Po punësojmë në",
-      "cities": [
-        "Shangai",
-        "Singapor"
-      ],
-      "openRoles": "28 vende pune të hapura",
-      "title": "Na ndihmoni t'i bëjmë kufijtë<br></br>të <em>zhduken</em>, <u>në heshtje,</u><br></br>me shpejtësinë e softuerit.",
-      "lead": "Po i kthejmë muajt e letrave për viza në orë softueri, për miliona njerëz që thjesht duan të hipin në avion. Sillni mjeshtërinë tuaj në një ekip që punon me afate reale.",
-      "ctaRoles": "Shihni të gjitha vendet e hapura",
-      "ctaWhy": "Pse ekzistojmë"
-    },
-    "board": {
-      "ariaLabel": "Tabela e nisjeve me vendet e hapura të punës në VIZA",
-      "head": "Vende të hapura · live",
-      "live": "Në kohë",
-      "cols": {
-        "req": "Nr.",
-        "role": "Roli",
-        "office": "Zyra",
-        "status": "Statusi"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Rrjedha e dokumenteve",
-          "status": "Imbarkim"
-        },
-        {
-          "role": "Dizajner produkti",
-          "sub": "Rrjedhat e aplikantëve",
-          "status": "Hapur"
-        },
-        {
-          "role": "Ndërlidhës me ambasadat",
-          "sub": "Partneritete qeveritare",
-          "status": "Thirrja e fundit"
-        },
-        {
-          "role": "Operacionet me klientët",
-          "sub": "Përshkallëzime të nivelit 2",
-          "status": "Hapur"
-        }
-      ],
-      "foot": "+24 role të tjera në inxhinieri, operacione dhe dizajn",
-      "browseAll": "Shihni të gjitha",
-      "chip1Label": "Punësojmë në",
-      "chip1Value": "4 zyra",
-      "chip2Label": "Përgjigja mesatare",
-      "chip2Value": "3.2 ditë deri në telefonatën e parë"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Viza të lëshuara përmes VIZA vitin e kaluar"
-      },
-      {
-        "label": "Destinacione të mbështetura me përpunim live"
-      },
-      {
-        "label": "Shkalla e miratimit për të gjitha llojet e vizave në 2025"
-      },
-      {
-        "label": "Njerëz në Shangai dhe Singapor"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Historia jonë",
-      "title": "Pjesa më e madhe e botës<br></br>ende udhëton me<br></br><em>letra të printuara.</em>",
-      "kicker1": "E nisëm VIZA në 2021 pasi kaluam shumë javë duke pritur në telefon me ambasadat. Sistemi për lëvizjen e njerëzve përtej kufijve është më i vjetër se interneti, dhe njerëzit e ngecur brenda tij meritojnë më shumë.",
-      "kicker2": "Sot, një ekip prej 340 vetash në katër zyra ndërton softuer, dorëzon dokumente dhe drejton operacione në 194 vende. E bëjmë ne punën e mërzitshme dhe lodhëse, që udhëtimi të ndihet si pjesa tjetër e internetit: disa prekje dhe jeni në rrugë.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Bashkëthemeluese dhe CEO · Singapor",
-      "beliefs": [
-        {
-          "title": "Jemi një kompani operacionesh që ndërton softuer.",
-          "body": "Gjysma e VIZA janë inxhinierë, dizajnerë dhe PM. Gjysma tjetër janë konsulentë, operacione dhe specialistë dokumentesh në vend. Asnjëra gjysmë nuk fiton pa tjetrën."
-        },
-        {
-          "title": "Aplikanti është gjithmonë klienti.",
-          "body": "Ambasadat, partnerët, linjat ajrore: të gjithë kanë rëndësi. Por personi që pret në radhë në 3 të mëngjesit duke rifreskuar një portal është ai për të cilin punojmë dhe me të cilin e masim veten."
-        },
-        {
-          "title": "Shpejtësia shtohet kur je i durueshëm me cilësinë.",
-          "body": "Lëvizim shpejt në dorëzimin e punës dhe ngadalë në vendimet e pakthyeshme. Një vendim i gabuar për vizë mund të prishë një dasmë, një punë, një varrim. E mbajmë këtë standard edhe kur na ngadalëson."
-        },
-        {
-          "title": "Distanca është problem UX, jo kufizim.",
-          "body": "Ekipet tona janë në katër zona kohore. Shkrimi asinkron, pronësia e qartë dhe kultura e mirë e dokumentimit janë mënyra si e shkëmbejmë kohën me besim, dhe si punojmë në mbarë botën pa e lodhur askënd."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Standardet tona",
-      "title": "Pesë gjëra që besojmë, edhe kur kushtojnë.",
-      "lead": "Vlerat shkruhen lehtë dhe zbatohen vështirë. Këto janë pesë që i përdorim vërtet gjatë punësimit, vlerësimeve dhe vendimeve të rralla të vështira.",
-      "cards": [
-        {
-          "title": "Thuaj të vërtetën, sidomos kur na kushton.",
-          "body": "Nëse një vizë nuk do të vijë në kohë, thuajeni sot, jo një ditë para fluturimit. Më mirë humbasim një shitje sesa të japim një gënjeshtër.",
-          "kicker": "Në praktikë → politika të publikuara, auditim i ndryshimeve"
-        },
-        {
-          "title": "Fito shpejtësinë. Mos u ndje thjesht i zënë.",
-          "body": "Festojmë vendimet dhe punën e dorëzuar, jo takimet dhe bisedat. Qëllimi është rezultati drejt misionit, jo lëvizja në kalendarin tuaj.",
-          "kicker": "Në praktikë → rishikim tremujor i rezultateve"
-        },
-        {
-          "title": "Mendo me pasaporta, jo me persona.",
-          "body": "Rregullat e vizave varen nga shtetësia. Një “përdorues” nuk ekziston, ekziston një mbajtës pasaporte filipinase që aplikon për Schengen. Ndërtojmë për njerëz të vërtetë, jo për mesatare.",
-          "kicker": "Në praktikë → specifikim produkti me pasaportën në fillim"
-        },
-        {
-          "title": "Shkruaji gjërat. Sidomos vendimet.",
-          "body": "Katër zyra, katër zona kohore. Nëse një vendim nuk është shkruar, nuk ka ndodhur. Wiki ynë është lexim i detyrueshëm; takimet ditore janë opsionale.",
-          "kicker": "Në praktikë → ADR, memo javore, asinkron në radhë të parë"
-        },
-        {
-          "title": "Qëndro pranë radhës.",
-          "body": "Çdo inxhinier bën një turn në tremujor në sallën e konsulentëve. Nuk mund ta heqësh me dizajn një pengesë që nuk e ke ndier kurrë në 11 të natës të dielën.",
-          "kicker": "Në praktikë → turne me rotacion në radhë"
-        },
-        {
-          "title": "Zgjidh versionin e gjatë.",
-          "body": "Përgjigja tridhjetë sekondëshe zakonisht është e gabuar. Investojmë në dokumentim të thellë, udhëzues pune të fortë dhe shpjegime që qëndrojnë, edhe kur versioni i lehtë do të mjaftonte.",
-          "kicker": "Në praktikë → manual hyrës, udhëzues pune publikë"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "Brenda VIZA",
-      "title": "Si duket vërtet<br></br>puna këtu.",
-      "lead": "Kemi zyra në dy qytete sepse punësojmë afër vendit ku dorëzohen aplikimet. Flasim me zë të lartë për fitoret, në heshtje për politikat, dhe jemi të sinqertë për sa shumë kemi ende për të ndërtuar.",
-      "photos": [
-        {
-          "label": "foto · selia në Singapor, hapësirë e hapur",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "foto · salla e radhës së konsulentëve",
-          "mark": "Luoshan Rd, Shangai"
-        },
-        {
-          "label": "foto · seancë në tabelë",
-          "mark": "Takim teknik jashtë zyrës, Bali"
-        },
-        {
-          "label": "foto · salla e operacioneve në Shangai",
-          "mark": "Pudong, Shangai"
-        },
-        {
-          "label": "foto · darkë ekipi",
-          "mark": "Takim i përgjithshëm, Lisbonë"
-        },
-        {
-          "label": "foto · vizitë me partnerë nga ambasada",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Punësojmë njerëz që kanë një mendim për vizat para se të vijnë. Deri në muajin e dytë, do ta keni më të fortë.”",
-      "pullBy": "Felix Adekunle, VP Engineering",
-      "para1": "VIZA ka autonomi të lartë dhe kontekst të lartë. Do të keni pronësi për gjithçka që bëni, buxhete reale, dhe pritshmërinë që t'ia shpjegoni arsyetimin e punës suaj pjesës tjetër të kompanisë.",
-      "para2": "Nëse doni që t'ju thonë çdo ditë çfarë të bëni, ky nuk është vendi i duhur. Nëse keni pritur që dikush t'ju japë timonin, ja ku është."
-    },
-    "how": {
-      "eyebrow": "Inxhinieria dhe operacionet në VIZA",
-      "title": "Si lëviz vërtet puna.",
-      "lead": "Nëse ndërtoni, dorëzoni ose dizajnoni këtu, kështu duket java juaj. Më pak ceremoni, më shumë punë e dorëzuar. Më pak Slack, më shumë vendime të shkruara.",
-      "cells": [
-        {
-          "title": "Pronësi nga fillimi në fund",
-          "body": "Ju e dizajnoni, e ndërtoni, e lëshoni dhe e mbani në prodhim. Pa radhë dorëzimi, pa plane të shkruara nga njerëz tre nivele larg. Nëse është i juaji, është vërtet i juaji."
-        },
-        {
-          "title": "Publikime çdo ditë, si rregull",
-          "body": "Shumica e ekipeve publikojnë disa herë në ditë. Ciklet e reagimit janë të shkurtra me qëllim, dhe një kthim mbrapsht prej tridhjetë minutash preferohet ndaj një debati tre javor."
-        },
-        {
-          "title": "Probleme reale dhe të ndërlikuara",
-          "body": "Kjo nuk është CRUD. Do të punoni me OCR dokumentesh, planifikim të ndjeshëm ndaj vonesave me 90+ portale qeveritare dhe rrjedha konsumatorësh të përdorura nga miliona."
-        },
-        {
-          "title": "Standardi është i lartë, haptazi",
-          "body": "Bëjmë rishikime dizajni në çift. Komentojmë rresht pas rreshti në PR. Besojmë se shija mësohet, dhe presim që njerëzit të ndihmojnë në mënyrë aktive të gjithë rreth tyre të bëhen më të mirë."
-        },
-        {
-          "title": "Një buxhet real për të mësuar",
-          "body": "$2,000 për person në vit, pa pyetje, për konferenca, libra, kurse, çdo gjë që kthehet në vlerë për punën që bëni këtu."
-        },
-        {
-          "title": "Arkitektura e shkruar nga ju",
-          "body": "RFC-të janë të hapura për të gjithë. Inxhinierë të rinj kanë formësuar infrastrukturën bazë në muajin e tyre të parë. Nëse keni një plan më të fortë, shkruajeni, ne do ta lexojmë."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Vende të hapura · përditësohen çdo javë",
-      "title": "Bëhuni pjesë e udhëtimit.",
-      "lead": "28 vende pune të hapura në katër zyra. Punësojmë në inxhinieri, dizajn, operacione, konsulencë dhe partneritete. Vendet e reja shfaqen të hënave.",
-      "allDepartments": "Të gjitha departamentet",
-      "deps": {
-        "eng": "Inxhinieri",
-        "design": "Dizajn",
-        "ops": "Operacione",
-        "consult": "Konsulentë",
-        "data": "Të dhëna dhe ML",
-        "gtm": "Marketing dhe GTM"
-      },
-      "showing": "Po shfaqen <strong>{count}</strong> role · të gjitha vendndodhjet · të gjitha ekipet",
-      "anyLocation": "Çdo vendndodhje",
-      "groupCount": "{count} të hapura",
-      "posSub": "{team} · punësojmë për mjeshtëri dhe gjykim, jo për prejardhje",
-      "locationLabel": "Vendndodhja",
-      "typeLabel": "Lloji",
-      "fullTime": "Me kohë të plotë",
-      "viewRole": "Shihni rolin",
-      "locations": {
-        "sg": "Singapor",
-        "sf": "Shangai",
-        "ldn": "Singapor",
-        "dxb": "Shangai"
-      },
-      "jobs": {
-        "backendPayments": "Inxhinier i lartë backend, Platforma",
-        "staffDocPipeline": "Staff Engineer: Rrjedha e dokumenteve",
-        "iosApplicant": "Inxhinier iOS: Aplikacioni i aplikantëve",
-        "platformInfra": "Inxhinier platforme: Infrastrukturë dhe siguri",
-        "frontendConsole": "Inxhinier frontend: Konsola e konsulentëve",
-        "emWeb": "Menaxher inxhinierie: Web",
-        "sre": "Inxhinier i besueshmërisë së sistemeve (SRE)",
-        "androidSenior": "Inxhinier i lartë Android",
-        "leadEmbassy": "Drejtues inxhinierie: Integrimet me ambasadat",
-        "productDesignerApplicant": "Dizajner i lartë produkti: Rrjedha e aplikantit",
-        "brandDesigner": "Dizajner i markës",
-        "designLeadConsultant": "Drejtues dizajni: Mjetet e konsulentëve",
-        "headOpsMe": "Drejtues i operacioneve, Lindja e Mesme",
-        "visaOpsSchengen": "Drejtues i operacioneve të vizave: Schengen",
-        "logistics": "Menaxher logjistike dhe korrierësh",
-        "processDocQa": "Inxhinier procesesh: Kontrolli i cilësisë së dokumenteve",
-        "opsAnalyst": "Analist operacionesh: Rezervimet",
-        "consultSchengen": "Konsulent vizash: Schengen",
-        "consultUs": "Konsulent vizash: SHBA B1/B2",
-        "consultUae": "Konsulent vizash: Leje qëndrimi në EBA",
-        "consultStudent": "Konsulent i lartë: Viza studentësh",
-        "consultApac": "Drejtues konsulentësh: Azi-Paqësor",
-        "consultUk": "Konsulent vizash: Mbretëria e Bashkuar",
-        "dataScientist": "Shkencëtar i lartë i të dhënave: Modelimi i miratimeve",
-        "mlOcr": "Inxhinier ML: OCR dhe AI për dokumente",
-        "perfMarketing": "Menaxher i marketingut të performancës",
-        "contentLead": "Drejtues përmbajtjeje: Tregimi",
-        "lifecycleCrm": "Menaxher i ciklit të klientit dhe CRM"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · program 12-javor",
-      "title": "Dymbëdhjetë javë. Një ekip produkti.<br></br><em>Një shans për të lëshuar diçka.</em>",
-      "para1": "Launchpad është programi ynë rezident për inxhinierë, PM dhe dizajnerë në fillim të karrierës, njerëz që përndryshe do t'u duheshin edhe dy vjet “përvojë” para se të merrnin një shans të vërtetë.",
-      "para2": "Do të punoni në çift me drejtues me përvojë, do të keni pronësinë e një pjese reale të produktit nga nisja deri në publikim dhe do të largoheni me diçka që do ta përdorin miliona njerëz. Rreth 60% e grupit marrin ofertë për punë me kohë të plotë.",
-      "meta": [
-        {
-          "k": "Kohëzgjatja",
-          "v": "12 javë"
-        },
-        {
-          "k": "Vendndodhja",
-          "v": "Në zyrë, në çdo seli"
-        },
-        {
-          "k": "Pagesa",
-          "v": "Mbi nivelin e tregut"
-        },
-        {
-          "k": "Grupi i ardhshëm",
-          "v": "Shtator 2026"
-        }
-      ],
-      "apply": "Aplikoni për Launchpad",
-      "readCohort": "Lexoni për grupin e 2025",
-      "projects": [
-        {
-          "k": "2024 · Inxhinieri",
-          "title": "Rishkrimi i rrjedhës OCR",
-          "meta1": "Në prodhim",
-          "meta2": "3.2× më shpejt"
-        },
-        {
-          "k": "2025 · Dizajn",
-          "title": "Ridizajnimi i rrjedhës Schengen",
-          "meta1": "14 vende live",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Produkt",
-          "title": "Planifikuesi i takimeve në ambasada",
-          "meta1": "9 ambasada",
-          "meta2": "40k takime/muaj"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Ne kujdesemi për ju (vërtet)",
-      "title": "Gjërat e mërzitshme,<br></br>të trajtuara si duhet.",
-      "lead": "Nuk mendojmë se përfitimet janë privilegj. Ato janë baza që i lejon njerëzit të japin më të mirën. Ja çfarë merr çdo punonjës i VIZA, në çdo zyrë, që në ditën e parë.",
-      "items": [
-        {
-          "title": "Shëndet i plotë, i rregulluar.",
-          "body": "Sigurim i plotë mjekësor, dentar dhe për shikimin që në ditën e parë, për ju, partnerin dhe fëmijët. Ne paguajmë primin, pa lojëra me franshizën."
-        },
-        {
-          "title": "Ndërtoni pasuri, jo vetëm pagë.",
-          "body": "Pagë bazë mbi nivelin e tregut në çdo treg ku punësojmë, plus një dhënie bujare aksionesh e lidhur me arritjet, jo vetëm me vitet e punës. E rifreskojmë çdo dy vjet."
-        },
-        {
-          "title": "Mësoni atë që ka vërtet rëndësi.",
-          "body": "Buxhet $2,000/vit për të mësuar, seanca të brendshme mësimore çdo muaj dhe kohë në kalendar, jo vetëm leje, për të ndjekur atë kurs ose atë konferencë."
-        },
-        {
-          "title": "Kënaqni klientët sikur të ishin paratë tuaja.",
-          "body": "Për çdo aplikant ka një buxhet $100 për vullnet të mirë përtej të zakonshmes. Pa miratim, pa përshkallëzim: rregullojeni, pastaj shkruani çfarë ndodhi."
-        },
-        {
-          "title": "Mendja > gjithçka.",
-          "body": "Mbështetje konfidenciale dhe profesionale për shëndetin mendor, pa pengesa nga sigurimi. Plus tre ditë “pa takime” në muaj, për gjithë kompaninë."
-        },
-        {
-          "title": "Përfitime udhëtimi (s'kishim si të mos i kishim).",
-          "body": "Merremi me viza, ndaj ekipi ynë duhet të udhëtojë me shpenzimet tona. Kredi udhëtimi $4k/vit, plus VIZA kujdeset për çdo vizë që mund t'ju duhet, menjëherë, brenda kompanisë."
-        },
-        {
-          "title": "Pushime bujare dhe të vërteta.",
-          "body": "30 ditë pushim me pagesë, plus festat e vendit tuaj, plus një javë pushim me pagesë mes 24 dhjetorit dhe 1 janarit. E ndjekim përdorimin dhe i nxitim njerëzit të marrin më shumë, jo më pak."
-        },
-        {
-          "title": "Pajisje, pa pyetje.",
-          "body": "Zgjidhni laptopin, monitorin dhe karrigen që në ditën e parë. Shtesë për punën nga shtëpia për ambientin tuaj. Ju besojmë se e dini çfarë ju duhet për të bërë punë të mirë."
-        },
-        {
-          "title": "Leje prindërore që funksionon vërtet.",
-          "body": "20 javë për kujdestarin kryesor, 12 për kujdestarin dytësor, plotësisht me pagesë. Plus një rikthim gradual, që të mos jeni me ritëm të plotë që në ditën e parë."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Ku punojmë",
-      "title": "Dy zyra, një produkt.",
-      "lead": "Punësojmë afër ambasadave, partnerëve dhe tregjeve që shërbejmë. Çdo zyrë ka edhe inxhinierë edhe operacione: nuk i ndajmë ekipet që ndërtojnë nga ata që drejtojnë punën e përditshme.",
-      "cards": [
-        {
-          "photo": "foto · Shangai",
-          "open": "6 të hapura",
-          "name": "Shangai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Zona Pilot e Tregtisë së Lirë e Kinës (Shangai)",
-          "tz": "GMT+8 · Operacionet në Kinë",
-          "since": "Që nga 2023"
-        },
-        {
-          "photo": "foto · selia në Singapor",
-          "open": "12 të hapura",
-          "name": "Singapor",
-          "addr1": "60 Paya Lebar Road, #06-28, Paya Lebar Square,",
-          "addr2": "Singapor 409051",
-          "tz": "GMT+8 · Selia për Azi-Paqësorin",
-          "since": "Seli · që nga 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Nuk e shihni rolin tuaj,<br></br>por doni të bashkoheni?",
-      "body": "Nëse keni një prejardhje të pazakontë dhe mendoni se do të na ndihmonit t'i lëvizim më shpejt udhëtarët e botës, duam t'ju dëgjojmë. Kemi punësuar shoferë autobusi, ish-punonjës ambasadash dhe juristë. Nuk kemi një tip të caktuar.",
-      "lead": "Aplikim i përgjithshëm",
-      "cta": "Na dërgoni historinë tuaj",
-      "note": "Përgjigjemi brenda 7 ditëve, edhe kur përgjigjja është jo."
-    },
-    "footer": {
-      "tagline": "VIZA ju ndihmon të planifikoni, të aplikoni dhe të ndiqni vizat lehtësisht në mbarë botën.",
-      "company": "Kompania",
-      "products": "Produktet",
-      "offices": "Zyrat",
-      "careers": "Karriera",
-      "contact": "Kontakt",
-      "security": "Siguria",
-      "privacy": "Privatësia",
-      "terms": "Kushtet",
-      "prodVisaReq": "Kërkesat për vizë",
-      "prodSchengen": "Kontrolli i takimeve Schengen",
-      "prodPhoto": "Krijuesi i fotos për vizë",
-      "prodHelpline": "Linja e urgjencës VIZA",
-      "prodStudent": "Vizë studenti",
-      "officeSg": "Singapor, selia",
-      "officeSf": "Shangai",
-      "copyright": "© VIZA, Të gjitha të drejtat të rezervuara"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Siguria në VIZA · përditësuar së fundi maj 2026",
       "title": "Privat. Transparent.<br></br><em>I sigurt që në fillim.</em>",
-      "lead": "Klientët në mbarë botën na besojnë miliona dokumente të ndjeshme: pasaporta, pasqyra bankare, foto. Ja saktësisht si i mbledhim, si i ruajmë dhe si e vërtetojmë se po e bëjmë siç duhet.",
       "ctaPrimary": "Si i mbrojmë të dhënat tuaja",
-      "ctaVdp": "Raportoni një dobësi"
+      "ctaVdp": "Raportoni një dobësi",
+      "eyebrow": "Siguria te VIZA · përditësuar së fundi në dhjetor 2026",
+      "lead": "Për të aplikuar për vizë na jepni dokumente të ndjeshme: pasaportën, fotografi, nganjëherë deklarata bankare. Ja saktësisht si i mbledhim, ku i ruajmë dhe kur i fshijmë."
     },
     "clearance": {
       "republicKey": "Republika e",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Enkriptimi",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 në ruajtje"
         },
         "region": {
           "k": "Rajoni",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Shpeshtësia e auditimit",
-          "v": "Çdo tremujor"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Ruajtja",
           "v": "Maksimumi 90 ditë"
+        },
+        "audit": {
+          "k": "Statusi",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referenca",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Gjatë transmetimit",
-      "transitVal": "TLS 1.3 nga fillimi në fund",
       "restLabel": "Në ruajtje",
-      "restVal": "AES-256, e lidhur me rajonin"
+      "restVal": "AES-256, ruajtur në Mumbai"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Dokumente të trajtuara në 2025, zero shkelje të të dhënave të klientëve"
-      },
       "retention": {
         "unit": "d",
-        "label": "Ruajtja maksimale e dokumenteve burimore pas lëshimit"
+        "label": "Numri maksimal i ditëve që i ruajmë dokumentet e ngarkuara pasi të përfundojë aplikimi juaj"
+      },
+      "docs": {
+        "label": "Numra kartash që kërkojmë ose ruajmë. VIZA është falas dhe nuk merr pagesa."
       },
       "pentests": {
-        "label": "Teste të jashtme depërtimi, të gjitha raportet të publikuara brenda kompanisë"
+        "unit": "rajon",
+        "label": "Të dhënat dhe dokumentet e aplikimit tuaj ruhen në një vend të vetëm: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "orë",
-        "label": "Koha mesatare për konfirmimin e një dobësie të raportuar"
+        "unit": "email",
+        "label": "Kjo është gjithçka që duhet për të fshirë dokumentet tuaja më herët: shkruani te support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Çfarë mbledhim",
       "title": "Pesë lloje dokumentesh.<br></br><em>Asgjë më shumë.</em>",
-      "copy1": "Një aplikim për vizë është çështje letrash. Mbledhim vetëm atë që kërkon shprehimisht një ambasadë dhe i anonimizojmë të dhënat kudo që është e mundur. Çdo dokument lidhet me një aplikim të vetëm, enkriptohet sapo merret dhe fshihet sipas një orari fiks.",
-      "copy2": "Nuk i shesim kurrë të dhënat tuaja. Nuk i ndajmë kurrë me palë të treta përveç konsullatës ose partnerit të përfshirë drejtpërdrejt në vizën tuaj.",
       "cards": {
         "payment": {
           "name": "Të dhënat e pagesës",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Pasqyrat bankare",
-          "meta": "të maskuara · vetëm pdf"
+          "meta": "nëse kërkohet"
         },
         "pastVisas": {
           "name": "Vizat e mëparshme",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pasaporta",
-          "meta": "MRZ e nxjerrë"
+          "meta": "lexohet nga AI"
         }
-      }
+      },
+      "copy1": "Një aplikim për vizë është punë me letra. Mbledhim vetëm atë që kërkon formulari qeveritar për vizën tuaj. Çdo dokument lidhet me një aplikim të vetëm dhe fshihet jo më vonë se 90 ditë pasi të përfundojë ai aplikim.",
+      "copy2": "Nuk i shesim kurrë të dhënat tuaja. I ndajmë vetëm me faqen qeveritare ku aplikoni dhe me shërbimet që e mbajnë VIZA në punë, të renditura në faqen tonë të informacionit të biznesit. Njëri prej tyre është OpenAI, që lexon skanimet e pasaportës për të plotësuar formularin tuaj."
     },
     "features": {
-      "eyebrow": "Shtatë kontrolle, gjithmonë aktive",
-      "title": "Si mbeten të dhënat tuaja<br></br>tuajat, nga fillimi në <em>fund.</em>",
-      "intro": "Gjendja bazë e çdo bajti në VIZA është “i enkriptuar, i kufizuar dhe me afat kohor.” Këto janë shtatë kontrollet që e bëjnë këtë realitet: jo synime, por ajo që është vërtet e ndërtuar në platformë sot.",
       "cells": {
         "minimise": {
-          "title": "Minimizimi dhe anonimizimi i të dhënave",
-          "body": "Mbledhim vetëm atë që kërkon vërtet një ambasadë ose partner për një aplikim të caktuar, dhe anonimizojmë kudo që pjesa tjetër e platformës e lejon. Fushat që nuk i shihni në formularët tanë janë fusha që nuk i ruajmë.",
-          "why": "<strong>Pse:</strong> një shkelje nuk mund të zbulojë të dhëna që nuk janë mbledhur kurrë."
+          "why": "<strong>Pse:</strong> një shkelje nuk mund të zbulojë të dhëna që nuk janë mbledhur kurrë.",
+          "title": "Minimizimi i të dhënave",
+          "body": "Kërkojmë vetëm atë që i duhet formularit qeveritar për vizën tuaj. Fushat që nuk i shihni në formularët tanë janë fusha që nuk i ruajmë."
         },
         "payments": {
           "title": "Pa të dhëna pagese",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Enkriptim në ruajtje",
-          "body": "Çdo dokument, mesazh dhe fushë metadatash në serverët e VIZA enkriptohet me AES-256 para se të shkruhet në disk. Çelësat ndërrohen automatikisht dhe ruhen në një KMS të mbështetur nga hardueri, që as ekipi ynë i infrastrukturës nuk mund ta lexojë drejtpërdrejt.",
-          "why": "<strong>Pse:</strong> disqet ose kopjet rezervë të vjedhura mbeten të palexueshme pa çelësat."
+          "body": "Dokumentet dhe të dhënat e aplikimit ruhen te Supabase në Mumbai, India, të enkriptuara në ruajtje me AES-256 nga ofruesi i ruajtjes. Skedarët qëndrojnë në ruajtje private dhe hapen vetëm përmes lidhjeve të nënshkruara me kohëzgjatje të shkurtër.",
+          "why": "<strong>Pse:</strong> një disk ose kopje rezervë e kopjuar nuk lexohet pa çelësat e ofruesit."
         },
         "inTransit": {
-          "title": "Enkriptim nga fillimi në fund",
-          "body": "I gjithë trafiku mes pajisjes suaj, serverëve tanë dhe konsullatave partnere përdor TLS 1.3 me pinning të rreptë. Ngarkimet e dokumenteve përdorin një kanal të veçantë dhe të nënshkruar, që as kundërshtarët në nivel rrjeti të mos shohin çfarë po dërgoni.",
-          "why": "<strong>Pse:</strong> rrjetet armiqësore, përfshirë Wi-Fi-në e aeroportit, nuk mund ta lexojnë aplikimin tuaj."
-        },
-        "audits": {
-          "title": "Auditime të rregullta sigurie",
-          "body": "Bëjmë një test të jashtëm depërtimi çdo tremujor, një auditim vjetor SOC 2 Type II dhe skanim të vazhdueshëm automatik të dobësive. Çdo gjetje regjistrohet me një afat rregullimi, dhe elementet e vonuara njoftojnë drejtuesin e inxhinierisë.",
-          "why": "<strong>Pse:</strong> kërcënimet ndryshojnë; mbrojtjet tona kontrollohen ndaj tyre me rregull."
+          "why": "<strong>Pse:</strong> rrjetet armiqësore, përfshirë Wi-Fi-në e aeroportit, nuk mund ta lexojnë aplikimin tuaj.",
+          "title": "Enkriptimi gjatë dërgimit",
+          "body": "I gjithë trafiku mes pajisjes suaj dhe VIZA përdor HTTPS (TLS). Ngarkimet shkojnë drejtpërdrejt në ruajtjen private përmes së njëjtës lidhje të enkriptuar."
         },
         "access": {
           "title": "Kontrolle të sigurta aksesi",
-          "body": "Aksesi i brendshëm në të dhënat e klientëve kufizohet sipas rolit, auditohet për çdo kërkesë dhe jepet me ngritje privilegjesh vetëm kur duhet. Konsulentët shohin vetëm aplikimin ku po punojnë. Çdo lexim regjistrohet për 12 muaj.",
-          "why": "<strong>Pse:</strong> gabimet dhe keqpërdorimet e brendshme mbeten të kufizuara, të gjurmueshme dhe të rishikueshme."
+          "body": "Vetëm ekipi i VIZA mund të hapë aplikime, përmes një paneli të veçantë për stafin me leje sipas roleve. Një konsulent e hap aplikimin tuaj vetëm për të punuar mbi të.",
+          "why": "<strong>Pse:</strong> më pak njerëz me qasje do të thotë më pak mënyra për të rrjedhur të dhënat."
+        },
+        "audits": {
+          "title": "Kontrollet që bëjmë",
+          "body": "VIZA është në beta dhe nuk ka pasur ende auditim të jashtëm sigurie apo test depërtimi. Do ta themi këtu kur ta ketë. Sot mbështetemi në një Content Security Policy të rreptë me raporte shkeljesh, monitorim gabimesh dhe rishikim kodi para çdo versioni.",
+          "why": "<strong>Pse:</strong> duhet të dini saktësisht çfarë është kontrolluar dhe çfarë jo."
         },
         "education": {
-          "title": "Edukimi dhe ndërgjegjësimi i përdoruesve",
-          "body": "Pjesa më e vështirë e sigurisë është ajo që nuk mund ta ndërtojmë për ju. Ju dërgojmë udhëzues të thjeshtë për phishing-un, mashtrimet me fotot e pasaportës dhe SMS-të nga ambasada të rreme sapo nisni një aplikim, dhe i shfaqim sërish brenda produktit sapo diçka duket e dyshimtë. Ju jeni vija e fundit e mbrojtjes; më mirë t'ju pajisim sesa t'ju fajësojmë.",
-          "why": "<strong>Pse:</strong> një aplikant i informuar mirë është kontrolli i sigurisë më i lirë dhe më efektiv që kemi."
+          "title": "Si ta dalloni një VIZA të rreme",
+          "body": "VIZA nuk kërkon kurrë numrin e kartës suaj, fjalëkalimet tuaja apo pagesë për VIZA. Tarifat qeveritare paguhen vetëm në faqen zyrtare të qeverisë. Nëse dikush që pretendon se është VIZA kërkon para ose fjalëkalim, nuk jemi ne: ridrejtojeni mesazhin te support@viza.it.com.",
+          "why": "<strong>Pse:</strong> mashtrimet që kopjojnë shërbimet e vizave janë të zakonshme, dhe një rregull i qartë është mbrojtja më e thjeshtë."
         }
-      }
+      },
+      "intro": "Këto janë shtatë gjërat që mbrojnë sot të dhënat tuaja te VIZA. Aty ku diçka nuk është ende në vend, e themi.",
+      "eyebrow": "Shtatë kontrolle",
+      "title": "Si i mbrojmë<br></br><em>të dhënat</em> tuaja."
     },
     "vdp": {
       "tag": "▲ Raportimi i dobësive · i hapur për të gjithë studiuesit",
       "title": "Gjetët diçka?<br></br><em>Duam ta dimë.</em>",
       "p1": "Siguria e përdoruesve dhe partnerëve tanë është gjithçka. Nëse mendoni se keni gjetur një dobësi të vërtetë që prek shërbimet e VIZA, do të donim të na e tregonit drejtpërdrejt, dhe do të punojmë me ju me respekt dhe shpejt për ta rregulluar.",
-      "p2": "Dërgoni gjetjet tuaja me email në <strong>hongyu_chen@u.nus.edu</strong>. Do ta konfirmojmë marrjen brenda një dite pune, edhe nëse rezulton se është tashmë e njohur ose jashtë fushës.",
       "meta": {
+        "lang": {
+          "k": "Gjuhët"
+        },
         "ack": {
-          "k": "Konfirmohet brenda",
-          "v": "'<' 24 orësh"
+          "k": "Kontakti"
         },
         "triage": {
-          "k": "Vlerësohet brenda",
-          "v": "3 ditësh pune"
-        },
-        "lang": {
-          "k": "Gjuhët",
-          "v": "EN · ID · AR"
+          "k": "Përgjigja",
+          "v": "Me email"
         },
         "pgp": {
-          "k": "Çelësi PGP",
-          "v": "0xVIZA · 2026"
+          "k": "Shpërblim për gabime",
+          "v": "Ende jo"
         }
       },
-      "ctaEmail": "Shkruani në hongyu_chen@u.nus.edu",
       "ctaScope": "Lexoni fushën e programit",
       "terminal": {
-        "title": "draft-raport · hongyu_chen@u.nus.edu",
         "l1": "# raport dobësie",
         "typeKey": "lloji:",
         "typeVal": "anashkalim-autentifikimi",
@@ -1027,9 +635,11 @@
         "impactKey": "ndikimi:",
         "impactVal": "marrje e llogarisë",
         "pocKey": "poc:",
-        "l7": "# ↳ enkriptuar për 0xVIZA",
-        "send": "dërgo"
-      }
+        "send": "dërgo",
+        "l7": "# ↳ dërguar përmes TLS"
+      },
+      "p2": "Dërgoni gjetjet tuaja me email te <strong>support@viza.it.com</strong>. Lexojmë çdo raport, përfshirë ata që rezultojnë të njohur tashmë ose jashtë fushëveprimit.",
+      "ctaEmail": "Shkruani te support@viza.it.com"
     },
     "report": {
       "eyebrow": "Raportimi i një dobësie",
@@ -1066,10 +676,10 @@
         "pill": "Brenda fushës",
         "heading": "Raporte që do t'i vlerësojmë në mënyrë aktive",
         "items": {
-          "web": "Aplikacionet web dhe API-të e VIZA në <code>*.viza.com</code>, përfshirë portalin e aplikantëve, konsolën e konsulentëve dhe pikat fundore të partnerëve.",
           "infra": "Infrastruktura dhe shërbimet në pronësi të VIZA: autentifikimi, rrjedha e dokumenteve, planifikimi.",
-          "mobile": "Aplikacionet celulare (iOS, Android) të publikuara nën llogarinë e zhvilluesit VIZA.",
-          "marketing": "Faqet publike të marketingut dhe përmbajtjes nën domene të kontrolluara nga VIZA."
+          "marketing": "Faqet publike të marketingut dhe përmbajtjes nën domene të kontrolluara nga VIZA.",
+          "web": "Aplikacionet web dhe API-t e VIZA në <code>viza.it.com</code> dhe <code>app.viza.it.com</code>, përfshirë portalin e aplikantit dhe panelin e stafit.",
+          "mobile": "Backend-i i VIZA dhe automatizimi në shfletues që plotëson formularët zyrtarë për aplikantët."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Do të shqyrtojmë çdo raport të vlefshëm dhe do të përgjigjemi brenda një dite pune, pavarësisht rëndësisë.",
           "2": "Do të komunikojmë me respekt: pa gjuhë mbrojtëse, pa justifikime të paqarta si “funksionon siç duhet”.",
           "3": "Do të marrim masat e duhura korrigjuese kur nevojitet dhe do t'ju tregojmë kur rregullimi të jetë publikuar.",
-          "4": "Do t'ju përmendim (me pëlqimin tuaj) në regjistrin tonë të ndryshimeve të sigurisë kur problemi të zgjidhet."
+          "4": "Do t'ju përmendim (me pëlqimin tuaj) sapo të rregullohet problemi."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "Përditësimet e programit",
-          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, ju lutemi na kontaktoni në hongyu_chen@u.nus.edu <em>para</em> se të vazhdoni.",
-          "meta": "rishikuar së fundi · maj 2026"
+          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, na kontaktoni te support@viza.it.com <em>përpara</em> se të vazhdoni.",
+          "meta": "rishikuar së fundi · dhjetor 2026"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Më mirë të dëgjojmë dy herë për një gjetje të vogël sesa të humbasim një herë një të madhe. Raportet shkojnë drejt e te një person i vërtetë në ekipin e sigurisë, pa portal biletash, pa robot vlerësimi.",
       "lead": "Drejt te siguria",
       "small": "Përgjigja mesatare: nën 24 orë, çdo ditë të javës."
-    },
-    "footer": {
-      "tagline": "VIZA ju ndihmon të planifikoni, të aplikoni dhe të ndiqni vizat lehtësisht në mbarë botën.",
-      "company": "Kompania",
-      "careers": "Karriera",
-      "contact": "Kontakt",
-      "security": "Siguria",
-      "privacy": "Privatësia",
-      "terms": "Kushtet",
-      "products": "Produktet",
-      "prodVisaReq": "Kërkesat për vizë",
-      "prodSchengen": "Kontrolli i takimeve Schengen",
-      "prodPhoto": "Krijuesi i fotos për vizë",
-      "prodHelpline": "Linja e urgjencës VIZA",
-      "prodStudent": "Vizë studenti",
-      "offices": "Zyrat",
-      "officeSg": "Singapor, selia",
-      "officeSf": "Shangai",
-      "copyright": "© VIZA, Të gjitha të drejtat të rezervuara"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "Faqja kryesore e VIZA",
-      "tagline": "Aplikime për vizë të përgatitura nga AI-ja e VIZA dhe të kontrolluara nga konsulentët tanë. Falas për t'u përdorur.",
       "explore": "Eksploroni",
       "follow": "Na ndiqni",
       "followOn": "Ndiqni VIZA në {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Kushtet",
       "kelin": "Një sipërmarrje e Kelin Studio",
       "refunds": "Rimbursimet",
-      "business": "Informacion për biznesin"
+      "business": "Informacion për biznesin",
+      "tagline": "Aplikime për vizë të përgatitura me AI të VIZA dhe konsulentët tanë. Në beta dhe për momentin falas."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Dërgoni mesazhin",
       "sending": "Po dërgohet",
       "success": "Faleminderit, mesazhi juaj na erdhi. Do t'ju përgjigjemi me email.",
-      "error": "Nuk arritëm ta dërgojmë mesazhin tuaj. Ju lutemi provoni sërish ose shkruani në hongyu_chen@u.nus.edu.",
-      "consent": "Duke dërguar, pranoni <privacy>Politikën e privatësisë</privacy> dhe <terms>Kushtet</terms> tona."
+      "consent": "Duke dërguar, pranoni <privacy>Politikën e privatësisë</privacy> dhe <terms>Kushtet</terms> tona.",
+      "error": "Nuk e dërguam dot mesazhin tuaj. Provoni përsëri ose shkruani te support@viza.it.com."
     },
     "gallery": {
       "title": "Destinacionet",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Çmimet",
-      "lede": "Dy mënyra për të aplikuar, të dyja falas.",
       "cta": "Na kontaktoni",
       "criteria": "Krahasoni",
       "guided": "I udhëzuar",
@@ -1934,7 +1524,8 @@
           "guided": "Aplikime të thjeshta",
           "full": "Raste të ndërlikuara ose një refuzim i mëparshëm"
         }
-      }
+      },
+      "lede": "Dy mënyra për të aplikuar, të dyja falas gjatë betës."
     },
     "why": {
       "title": "Pse VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "A merr VIZA pagesë për shërbimin e saj?",
-          "a": "Jo. Ndihma e VIZA është falas. Nëse një destinacion kërkon tarifë qeveritare për vizën, ju ia paguani drejtpërdrejt asaj qeverie."
+          "a": "Jo. VIZA është në beta dhe për momentin falas. Nëse një destinacion kërkon tarifë qeveritare për vizën, ju e paguani drejtpërdrejt te ajo qeveri."
         },
         "visas": {
           "q": "Me cilat viza mund t'ju ndihmojë VIZA?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Cili është ndryshimi mes I udhëzuar dhe Shërbim i plotë?",
-          "a": "Me I udhëzuar, AI-ja e VIZA ju udhëheq nëpër formular dhe listën e kontrollit, dhe ju vendosni për çdo përgjigje. Me Shërbim i plotë, një konsulent i përgatit përgjigjet bashkë me ju dhe kontrollon dokumentet tuaja. Të dyja janë falas."
+          "a": "Me opsionin I udhëzuar, AI i VIZA ju çon hap pas hapi nëpër formular dhe listën e kontrollit, dhe ju mbani kontrollin e çdo përgjigjeje. Me opsionin Shërbim i plotë, një konsulent i përgatit përgjigjet bashkë me ju dhe kontrollon dokumentet tuaja. Të dyja janë falas gjatë betës."
         },
         "language": {
           "q": "Cilat gjuhë mbështetni?",
-          "a": "Anglisht dhe kinezisht, në WhatsApp, WeChat, telefon dhe email."
+          "a": "Ekipi ynë përgjigjet në anglisht dhe kinezisht, në WhatsApp, WeChat, telefon dhe email. Faqja është e disponueshme në 60 gjuhë."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "Rreth VIZA",
     "intro": {
       "title": "Çfarë është VIZA",
-      "text": "VIZA përgatit, kontrollon dhe dorëzon aplikime për vizë për njerëzit që jetojnë në Singapor. AI-ja jonë bën punën me letrat dhe konsulentët tanë kontrollojnë çdo formular. Shërbimi është falas."
+      "text": "VIZA i ndihmon njerëzit që jetojnë në Singapor të përgatisin, kontrollojnë dhe dorëzojnë aplikime për vizë, me AI dhe një ekip të vogël konsulentësh. VIZA është në beta dhe për momentin falas."
     },
     "facts": {
       "destinations": "Destinacionet",
       "guides": "Udhëzues për viza",
       "arrival": "Udhëzues për kartat e mbërritjes",
-      "free": "Falas",
-      "freeLabel": "Shërbimi VIZA"
+      "freeLabel": "Shërbimi VIZA",
+      "free": "Falas në beta"
     },
     "tiersTitle": "I udhëzuar ose Shërbim i plotë",
-    "tiersLede": "Zgjidhni sa ndihmë dëshironi. Të dyja janë falas.",
     "free": {
       "title": "Shërbim falas",
-      "text": "VIZA nuk merr pagesë për ndihmën e saj. Kur një destinacion ka tarifë qeveritare për vizën, VIZA jua tregon para se të filloni dhe ju e paguani drejtpërdrejt tek autoriteti që e lëshon. Nuk ka përmirësime me pagesë."
+      "text": "VIZA është në beta dhe për momentin falas. Nuk kërkojmë pagesë për ndihmën tonë dhe nuk ka përmirësime me pagesë. Kur një destinacion ka tarifë qeveritare për vizën, VIZA e tregon përpara se të filloni, dhe ju e paguani drejtpërdrejt te autoriteti lëshues."
     },
     "company": {
       "title": "Të dhënat e kompanisë",
@@ -2034,7 +1624,8 @@
       "phone": "Telefon dhe WhatsApp",
       "languages": "Gjuhët",
       "languagesValue": "Anglisht dhe kinezisht"
-    }
+    },
+    "tiersLede": "Zgjidhni sa ndihmë dëshironi. Të dyja janë falas gjatë betës."
   },
   "contactPage": {
     "h1": "Kontakt",

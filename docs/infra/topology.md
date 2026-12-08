@@ -1,6 +1,6 @@
 # Production deployment topology (INFRA-007)
 
-> Last reviewed: 2026-07-30.
+> Last reviewed: 2026-12-07.
 
 ## Diagram
 
@@ -64,14 +64,16 @@
 
 | Service | Where | Image / runtime | Owner | Notes |
 |---|---|---|---|---|
-| Frontend (`viza-fe/internal-website`) | Vercel — production project on `app.haggstorm.com` | Next.js 16, Node 20 runtime | Engineering | Server actions + route handlers; no PII written outside Supabase. |
-| Database + Auth | Supabase (Singapore primary region) | Postgres 15 | Engineering | Single DB; RLS on every table. Daily logical backups + point-in-time-recovery enabled. |
-| Storage | Supabase Storage (submission-artifacts bucket) — same region | n/a | Engineering | INFRA-006 lifecycle: 90d hot → 365d glacier → delete. Mirror to R2 considered for hot bandwidth (deferred). |
-| Runner workers | Fly Machines, one app per country (`viza-runner-vn`, `viza-runner-uk`, …) | INFRA-001 image | Engineering | Region pinned to match INFRA-004 proxy egress; autoscaled by `scripts/autoscale-runners.ts` against `runner_queue_depth`. |
+| Frontend (`viza-fe/internal-website`) | Vercel, region bom1 (Mumbai) | Next.js 16, Node 20 runtime | Engineering | Server actions + route handlers; no PII written outside Supabase. |
+| Database + Auth | Supabase, Mumbai, India (AWS ap-south-1) | Postgres 15 | Engineering | Single DB; RLS on every table. Daily logical backups + point-in-time-recovery enabled. |
+| Storage | Supabase Storage (submission-artifacts bucket), same region (Mumbai) | n/a | Engineering | Uploaded documents and artefacts are deleted no later than 90 days after the application is finished by the hourly retention purge (`/jobs/retention-purge`); no longer-term tier. Mirror to R2 considered for hot bandwidth (deferred). |
+| Runner workers | Fly.io Machines (regions sin, iad, fra), one app per country (`viza-runner-vn`, `viza-runner-uk`, …) | INFRA-001 image | Engineering | Region pinned to match INFRA-004 proxy egress; autoscaled by `scripts/autoscale-runners.ts` against `runner_queue_depth`. |
 | Inbound mail | Cloudflare Email Routing → Email Worker `viza-email-worker` | Workers runtime | Engineering | INBOX-002 worker; bodies > 1 MB land in R2. |
 | Outbound transactional mail | Resend | Hosted | Engineering | Receipts (PAY-005) + OPS alerts (PAY-007 reconciliation, INFRA-003 violations). |
-| Payment processing | Stripe (Test + Live) | Hosted | Engineering | Stripe Tax enabled in live (PAY-006). Webhook → Vercel route handler. |
+| Payment processing | Stripe (code present, not charging) | Hosted | Engineering | VIZA is free during the beta; no applicant is charged. |
 | AI Companion | Anthropic API | Hosted | Engineering | Claude SDK direct (no LangChain). |
+| Passport OCR | OpenAI vision API | Hosted | Engineering | Extracts form fields from passport images. |
+| Agent backend | Render, Singapore | Node | Engineering | Marketing site is on Vercel sin1 (Singapore). |
 | Captcha | 2captcha | Hosted | Engineering | Per-portal where unavoidable. |
 | Cron / scheduled jobs | Supabase pg_cron + a small Cloud Run job | Mixed | Engineering | pg_cron owns retention purges (LEGAL-003) and inbound mail purge (INBOX-007); Cloud Run owns Stripe reconciliation (PAY-007) and the autoscaler (INFRA-003). |
 
@@ -90,16 +92,13 @@ size capacity against.
 | Cloudflare R2 (inbound mail bodies) | ~5 GB stored | < 1 |
 | Fly Machines (per-country workers, 5 active concurrent) | 5 × 1 vCPU × 256 MB × 24 × 30 ≈ | 60 |
 | Bright Data Residential proxy | 1k apps × ~50 MB egress × $7/GB | 350 |
-| Stripe (incl. card + Stripe Tax) | 2.9% + 30¢ × 1k × $99 | ~3 200 (revenue-linked, not infra) |
 | Anthropic Claude (Companion + extractor) | 1k apps × ~50k tokens × Sonnet 3.5 rate | 75 |
 | 2captcha | ~50% apps × $0.003 | 2 |
 | Resend | < 5k transactional | free tier |
 | Sentry / Logflare (proposed) | basic | 26 |
 | **Infra subtotal (excl. card processing)** | | **≈ 560** |
-| Card processing (Stripe) | passthrough | ~3 200 |
 
-At 1 000 apps × $99 agency fee = $99 000 gross. Infra is < 1 % of
-revenue at this scale. The proxy line dominates and is the first
+VIZA is free during the beta, so there is no revenue at this scale. The proxy line dominates and is the first
 lever to renegotiate.
 
 ## Disaster recovery + backup policy

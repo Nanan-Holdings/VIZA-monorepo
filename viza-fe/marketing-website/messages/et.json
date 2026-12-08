@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Määrab asutus",
     "priceService": "VIZA teenus",
     "pillPaidToAuthority": "Tasutakse asutusele",
-    "priceTotalToViza": "Maksad VIZA-le",
     "breadcrumbVisas": "Viisade sihtkohad",
     "serviceDescription": "VIZA aitab Singapuris elavatel inimestel tehisintellekti juhendamise ja asjatundliku inimkontrolliga ette valmistada, üle vaadata ja esitada taotlusi: {country} {type}.",
-    "offerDescription": "VIZA teenustasu. Riigi viisalõivud on eraldi ja tasutakse otse väljastavale asutusele.",
     "dest": {
       "tabGlance": "Ühe pilguga",
       "tabPassports": "Passid",
@@ -262,6 +260,18 @@
       "startBody": "Alusta oma passi ja reisikuupäevadega. VIZA abi on tasuta ja riigilõivu tasud otse asutusele.",
       "startConsultBody": "Anna VIZA konsultandile teada, kus sa elad, milline on sinu pass ja reisikuupäevad. VIZA abi on tasuta.",
       "consultCta": "Räägi konsultandiga"
+    },
+    "priceTotalToViza": "VIZA küsitav kogusumma",
+    "offerDescription": "VIZA on beetaversioonis ja praegu tasuta. Viisa riigilõivud on eraldi ja need makstakse otse väljastavale asutusele.",
+    "status": {
+      "live": "Otsene üleandmine",
+      "assisted": "Tiimi abiga",
+      "consult": "Ainult nõustamine"
+    },
+    "statusNote": {
+      "live": "VIZA täidab ametliku vormi koos sinuga. Sina esitad selle ja maksad ametlikul veebilehel võimaliku riigilõivu ise.",
+      "assisted": "VIZA konsultant kontrollib sinu vastuseid ja dokumente ning esitab seejärel taotluse sinu eest ametlikul veebilehel.",
+      "consult": "Seda viisat ei saa me veel veebis esitada. Räägi konsultandiga ja me ütleme sulle, mida teha."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Laadi fail üles",
     "segCapture": "Tee foto",
     "dzTitle": "Lohista passi foto siia",
-    "dzSub": "Või klõpsa ja vali fail. Su fail on krüptitud ning seda ei jagata kellegagi",
     "dzBrowse": "Vali fail",
     "dzUpTo": "Kuni 10 MB",
     "reassureCheck": "Enne kui midagi saadetakse, kontrollid järgmisel ekraanil iga detaili üle.",
@@ -317,9 +326,7 @@
     "headsUpBody": "kui riik {country} küsib viisalõivu, tasud selle otse neile. VIZA ei kogu ega suurenda seda summat kunagi.",
     "yourApp": "Sinu taotlus",
     "govFee": "Riigilõiv",
-    "expressUpgrade": "Kiirteenus",
     "total": "Kokku",
-    "footEncrypted": "Otsast lõpuni krüptitud. VIZA ei küsi selle taotluse eest sinult tasu.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Tasuta",
     "failTitle": "Seda dokumenti ei õnnestunud lugeda",
@@ -341,7 +348,9 @@
     "vizaService": "VIZA teenus",
     "govFeeSetByAuthority": "Määrab asutus",
     "govFeeNote": "Riigi viisalõiv tasutakse otse väljastavale asutusele, mitte VIZA-le.",
-    "completeBeforeStart": "Enne jätkamist täida ülal esiletõstetud kohad."
+    "completeBeforeStart": "Enne jätkamist täida ülal esiletõstetud kohad.",
+    "dzSub": "Või klõpsa sirvimiseks. Sinu fail saadetakse krüpteeritud ühenduse kaudu.",
+    "footEncrypted": "Saadetud krüpteeritud ühenduse kaudu ja kustutatud 90 päeva jooksul pärast taotluse lõppu. VIZA ei küsi sinult selle taotluse eest tasu."
   },
   "explore": {
     "help": "Abi",
@@ -360,7 +369,6 @@
     "mapHint": "Liigu kursoriga esiletõstetud punkti kohale, et sihtkohta eelvaadata",
     "sectionTitle": "{country} passidele",
     "seeAll": "Vaata kõiki {n}",
-    "footnote": "VIZA teenus on tasuta. Riigi viisalõiv tasutakse otse väljastavale asutusele ja see on riigiti erinev.",
     "fastTrack": "Kiirtee",
     "cardType": "Tüüp",
     "cardValid": "Kehtib",
@@ -375,7 +383,8 @@
     "noMatch": "Ükski pass ei vasta otsingule „{q}“",
     "filters": {
       "type": "Viisa tüüp"
-    }
+    },
+    "footnote": "VIZA on beetaversioonis ja praegu tasuta. Otsene üleandmine: VIZA täidab ametliku vormi ning sina esitad ja maksad ametlikul veebilehel. Tiimi abiga: VIZA konsultant esitab selle sinu eest. Olekud kontrollitud 7. detsembril 2026. Viisa riigilõiv makstakse otse väljastavale asutusele."
   },
   "cities": {
     "viza-test": "Reaalajas makse test",
@@ -469,408 +478,13 @@
     "Visitor visa": "Külastajaviisa",
     "Tourist visa": "Turistiviisa"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Värbame praegu:",
-      "cities": [
-        "Šanghai",
-        "Singapur"
-      ],
-      "openRoles": "28 avatud ametikohta",
-      "title": "Aita meil piirid<br></br><em>kaduma panna</em>, <u>vaikselt,</u><br></br>tarkvara kiirusel.",
-      "lead": "Muudame kuude pikkuse viisapaberimajanduse tundide pikkuseks tarkvaraks, miljonite inimeste jaoks, kes tahavad lihtsalt lennukile jõuda. Too oma oskus meeskonda, kes tarnib päris maailma tähtaegade vastu.",
-      "ctaRoles": "Vaata kõiki avatud ametikohti",
-      "ctaWhy": "Miks me olemas oleme"
-    },
-    "board": {
-      "ariaLabel": "Väljumistabloo, kus on loetletud VIZA avatud ametikohad",
-      "head": "Avatud ametikohad · reaalajas",
-      "live": "Õigel ajal",
-      "cols": {
-        "req": "Nr",
-        "role": "Roll",
-        "office": "Kontor",
-        "status": "Olek"
-      },
-      "rows": [
-        {
-          "role": "Staff-insener",
-          "sub": "Dokumendivoog",
-          "status": "Pardaleminek"
-        },
-        {
-          "role": "Tootedisainer",
-          "sub": "Taotlejate voogud",
-          "status": "Avatud"
-        },
-        {
-          "role": "Saatkondade sidusisik",
-          "sub": "Valitsuspartnerlused",
-          "status": "Viimane väljakuulutus"
-        },
-        {
-          "role": "Klienditegevus",
-          "sub": "2. taseme eskaleerimised",
-          "status": "Avatud"
-        }
-      ],
-      "foot": "+24 ametikohta veel inseneerias, operatsioonides ja disainis",
-      "browseAll": "Sirvi kõiki",
-      "chip1Label": "Värbame",
-      "chip1Value": "4 kontoris",
-      "chip2Label": "Keskmine vastus",
-      "chip2Value": "3.2 päeva esimese kõneni"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Eelmisel aastal VIZA kaudu väljastatud viisat"
-      },
-      {
-        "label": "Sihtkohta, mida toetame reaalajas menetlusega"
-      },
-      {
-        "label": "Kinnitamise määr kõigi viisatüüpide lõikes 2025. aastal"
-      },
-      {
-        "label": "Inimest Šanghais ja Singapuris"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Meie lugu",
-      "title": "Suurem osa maailmast<br></br>reisib endiselt<br></br><em>prinditud paberitega.</em>",
-      "kicker1": "Alustasime VIZA-t 2021. aastal, kui olime veetnud saatkondade ootejärjekorras ühe nädala liiga palju. Süsteem, mis liigutab inimesi üle piiride, on vanem kui internet ja selles kinni olevad inimesed väärivad paremat.",
-      "kicker2": "Täna annab 340-liikmeline meeskond neljas kontoris välja tarkvara, esitab dokumente ja juhib tegevust 194 riigis. Teeme igava, kurnava töö ära, et reisimine tunduks nagu ülejäänud internet: paar puudutust ja oledki teel.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Kaasasutaja ja tegevjuht · Singapur",
-      "beliefs": [
-        {
-          "title": "Oleme operatsioonide ettevõte, mis annab välja tarkvara.",
-          "body": "Pool VIZA-st on insenerid, disainerid ja tootejuhid. Teine pool on konsultandid, operatsioonide ja dokumentide spetsialistid kohapeal. Kumbki pool ei võida ilma teiseta."
-        },
-        {
-          "title": "Taotleja on alati klient.",
-          "body": "Saatkonnad, partnerid, lennufirmad: nad kõik loevad. Aga inimene, kes seisab kell 3 öösel järjekorras ja värskendab portaali, on see, kelle heaks me töötame ja kelle vastu end mõõdame."
-        },
-        {
-          "title": "Kiirus kasvab, kui oled kvaliteedi suhtes kannatlik.",
-          "body": "Liigume kiiresti väljaandmisel, aeglaselt pöördumatute otsuste puhul. Vale viisaotsus võib rikkuda pulmad, töökoha, matused. Hoiame seda latti ka siis, kui see meid aeglustab."
-        },
-        {
-          "title": "Kaugus on UX-i probleem, mitte piirang.",
-          "body": "Meie meeskonnad asuvad neljas ajavööndis. Asünkroonne kirjutamine, selge vastutus ja hea dokumenteerimiskultuur on see, kuidas vahetame aega usalduse vastu ning kuidas tarnime üle maailma kedagi ära kurnamata."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Mida me endalt nõuame",
-      "title": "Viis asja, mida usume ka siis, kui see on kallis.",
-      "lead": "Väärtusi on lihtne kirja panna ja raske nende järgi tegutseda. Need on viis, mida me tegelikult kasutame värbamisel, hindamisel ja harvadel rasketel otsustel.",
-      "cards": [
-        {
-          "title": "Räägi tõtt, eriti kui see meile maksab.",
-          "body": "Kui viisa ei jõua õigeks ajaks, ütle seda täna, mitte päev enne lendu. Pigem kaotame müügi kui tarnime valet.",
-          "kicker": "Praktikas → avaldatud poliitikad, muudatuste audit"
-        },
-        {
-          "title": "Teeni kiirus ära. Ära lihtsalt tunne end hõivatuna.",
-          "body": "Tähistame otsuseid ja valmis tööd, mitte koosolekuid ja jutulõngu. Mõte on läbilaskevõime missiooni suunas, mitte liikumine sinu kalendri vastu.",
-          "kicker": "Praktikas → kvartaalne läbilaskevõime ülevaade"
-        },
-        {
-          "title": "Mõtle passides, mitte personades.",
-          "body": "Viisareeglid on kodakondsuspõhised. „Kasutajat“ ei ole olemas, aga Filipiinide passi omanik, kes taotleb Schengeni viisat, on. Ehitame päris inimestele, mitte keskmistele.",
-          "kicker": "Praktikas → passipõhine toote spetsifikatsioon"
-        },
-        {
-          "title": "Pane asjad kirja. Eriti otsused.",
-          "body": "Neli kontorit, neli ajavööndit. Kui otsust ei ole kirja pandud, siis seda ei juhtunud. Meie wiki on kohustuslik lugemine, meie igapäevakoosolekud on vabatahtlikud.",
-          "kicker": "Praktikas → ADR-id, iganädalane memo, asünkroonne esmalt"
-        },
-        {
-          "title": "Püsi järjekorrale lähedal.",
-          "body": "Iga insener teeb kord kvartalis ühe vahetuse konsultandi korrusel. Hõõrdumist, mida sa pole pühapäeva õhtul kell 11 tundnud, ei saa disainist välja jätta.",
-          "kicker": "Praktikas → rotatsioonilised järjekorravahetused"
-        },
-        {
-          "title": "Vali pikk versioon.",
-          "body": "Kolmekümnesekundiline vastus on tavaliselt vale. Investeerime sügavasse dokumentatsiooni, töökindlatesse töökäikudesse ja selgitustesse, mis peavad vastu, isegi kui lihtne versioon sobiks.",
-          "kicker": "Praktikas → sisseelamise käsiraamat, avalikud töökäigud"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "VIZA seest",
-      "title": "Milline töö siin<br></br>tegelikult välja näeb.",
-      "lead": "Meil on kontorid kahes linnas, sest värbame sealt, kus taotlusi esitatakse. Oleme valjud võitude üle, vaiksed poliitika osas ja ausad selles, kui palju meil on veel ehitada.",
-      "photos": [
-        {
-          "label": "foto · Singapuri peakontor, avatud kontorimaa",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "foto · konsultandi järjekorrakorrus",
-          "mark": "Luoshan Rd, Šanghai"
-        },
-        {
-          "label": "foto · tahvlisessioon",
-          "mark": "Tehnikameeskonna väljasõit, Bali"
-        },
-        {
-          "label": "foto · Šanghai operatsioonide korrus",
-          "mark": "Pudong, Šanghai"
-        },
-        {
-          "label": "foto · meeskonna õhtusöök",
-          "mark": "Kogu meeskonna kokkutulek, Lissabon"
-        },
-        {
-          "label": "foto · saatkonna partneri külastus",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "„Värbame inimesi, kellel on viisade kohta arvamus juba enne liitumist. Teiseks kuuks on sul tugevam.“",
-      "pullBy": "Felix Adekunle, inseneeria asepresident",
-      "para1": "VIZA-s on suur autonoomia ja palju konteksti. Saad omaniku kõigele, mida teed, päris eelarved ja ootuse, et selgitad oma töö põhjendust ülejäänud ettevõttele.",
-      "para2": "Kui tahad, et sulle öeldaks iga päev, mida teha, siis see ei ole õige koht. Kui oled oodanud, et keegi ulataks sulle rooli, siis see on siin."
-    },
-    "how": {
-      "eyebrow": "Inseneeria ja operatsioonid VIZA-s",
-      "title": "Kuidas töö tegelikult liigub.",
-      "lead": "Kui sa ehitad, esitad või disainid siin, siis selline on sinu nädal. Vähem tseremooniat, rohkem valmis tööd. Vähem Slacki, rohkem kirja pandud otsuseid.",
-      "cells": [
-        {
-          "title": "Otsast lõpuni vastutus",
-          "body": "Sa disainid selle, ehitad, annad välja ja vastutad selle eest toodangus. Ei mingeid üleandmisjärjekordi ega teekaarte, mille on kirjutanud inimesed kolme kihi kaugusel. Kui see on sinu oma, on see tõesti sinu oma."
-        },
-        {
-          "title": "Väljalaske iga päev, vaikimisi",
-          "body": "Enamik meeskondi annab välja mitu korda päevas. Tagasisideahelad on tahtlikult lühikesed ja kolmekümneminutiline tagasipööramine on parem kui kolmenädalane vaidlus."
-        },
-        {
-          "title": "Päris, segased probleemid",
-          "body": "See ei ole CRUD. Töötad dokumentide OCR-i, viivitustundliku ajastamise kallal enam kui 90 riikliku portaali vastu ja tarbijavoogudega, mida kasutavad miljonid."
-        },
-        {
-          "title": "Lati on kõrgel, avalikult",
-          "body": "Teeme disainiülevaateid paaris. Kommenteerime PR-e real. Usume, et maitset saab õppida, ja ootame, et inimesed aitaksid aktiivselt kõigil enda ümber paremaks saada."
-        },
-        {
-          "title": "Päris õppeeelarve",
-          "body": "$2,000 inimese kohta aastas, küsimusi esitamata, konverentsideks, raamatuteks, kursusteks: kõigeks, mis tuleb tagasi tööle, mida siin teed."
-        },
-        {
-          "title": "Sinu kirjutatud arhitektuur",
-          "body": "RFC-d on avatud kõigile. Uued insenerid on kujundanud põhiinfrastruktuuri juba esimesel kuul. Kui sul on tugevam plaan, kirjuta see üles, loeme selle läbi."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Avatud ametikohad · uuendatud iganädalaselt",
-      "title": "Ole teekonna osa.",
-      "lead": "28 avatud ametikohta neljas kontoris. Värbame inseneeria, disaini, operatsioonide, konsultantide ja partnerluste valdkonda. Uued ametikohad ilmuvad esmaspäeviti.",
-      "allDepartments": "Kõik osakonnad",
-      "deps": {
-        "eng": "Inseneeria",
-        "design": "Disain",
-        "ops": "Operatsioonid",
-        "consult": "Konsultandid",
-        "data": "Andmed ja ML",
-        "gtm": "Turundus ja GTM"
-      },
-      "showing": "Näitan <strong>{count}</strong> ametikohta · kõik asukohad · kõik meeskonnad",
-      "anyLocation": "Mis tahes asukoht",
-      "groupCount": "{count} avatud",
-      "posSub": "{team} · värbame oskuse ja otsustusvõime, mitte tausta järgi",
-      "locationLabel": "Asukoht",
-      "typeLabel": "Tüüp",
-      "fullTime": "Täiskohaga",
-      "viewRole": "Vaata ametikohta",
-      "locations": {
-        "sg": "Singapur",
-        "sf": "Šanghai",
-        "ldn": "Singapur",
-        "dxb": "Šanghai"
-      },
-      "jobs": {
-        "backendPayments": "Vanem taustasüsteemi insener, platvorm",
-        "staffDocPipeline": "Staff-insener: dokumendivoog",
-        "iosApplicant": "iOS-insener: taotleja rakendus",
-        "platformInfra": "Platvormiinsener: infra ja turvalisus",
-        "frontendConsole": "Esiotsa insener: konsultandikonsool",
-        "emWeb": "Inseneeriajuht: veeb",
-        "sre": "Töökindlusinsener (SRE)",
-        "androidSenior": "Vanem Androidi insener",
-        "leadEmbassy": "Inseneeria juht: saatkondade integratsioonid",
-        "productDesignerApplicant": "Vanem tootedisainer: taotleja voog",
-        "brandDesigner": "Brändidisainer",
-        "designLeadConsultant": "Disainijuht: konsultandi tööriistad",
-        "headOpsMe": "Operatsioonide juht, Lähis-Ida",
-        "visaOpsSchengen": "Viisaoperatsioonide juht: Schengen",
-        "logistics": "Logistika ja kulleri juht",
-        "processDocQa": "Protsessiinsener: dokumentide kvaliteedikontroll",
-        "opsAnalyst": "Operatsioonianalüütik: broneeringud",
-        "consultSchengen": "Viisakonsultant: Schengen",
-        "consultUs": "Viisakonsultant: USA B1/B2",
-        "consultUae": "Viisakonsultant: AÜE elamisluba",
-        "consultStudent": "Vanemkonsultant: õppeviisad",
-        "consultApac": "Konsultantide juht: Aasia ja Vaikse ookeani piirkond",
-        "consultUk": "Viisakonsultant: UK",
-        "dataScientist": "Vanem andmeteadlane: kinnitamise modelleerimine",
-        "mlOcr": "ML-insener: OCR ja dokumendi-AI",
-        "perfMarketing": "Tulemusturunduse juht",
-        "contentLead": "Sisujuht: jutuvestmine",
-        "lifecycleCrm": "Elutsükli ja CRM-i juht"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12-nädalane programm",
-      "title": "Kaksteist nädalat. Üks tootemeeskond.<br></br><em>Üks võimalus midagi välja anda.</em>",
-      "para1": "Launchpad on meie elukohaprogramm algajatele inseneridele, tootejuhtidele ja disaineritele, inimestele, kes vajaksid muidu veel kaht aastat „kogemust“, enne kui saavad päris löögi.",
-      "para2": "Töötad koos vanemjuhtidega, vastutad päris tootepinna eest algusest väljalaskeni ja lahkud millegagi, mida kasutavad miljonid inimesed. Täiskohaga pakkumine tehakse umbes 60% rühmast.",
-      "meta": [
-        {
-          "k": "Kestus",
-          "v": "12 nädalat"
-        },
-        {
-          "k": "Asukoht",
-          "v": "Kontoris, mis tahes peakontor"
-        },
-        {
-          "k": "Stipendium",
-          "v": "Üle turu"
-        },
-        {
-          "k": "Järgmine rühm",
-          "v": "sept 2026"
-        }
-      ],
-      "apply": "Taotle Launchpadi",
-      "readCohort": "Loe 2025. aasta rühmast",
-      "projects": [
-        {
-          "k": "2024 · Inseneeria",
-          "title": "OCR-voo ümberkirjutus",
-          "meta1": "Toodangusse antud",
-          "meta2": "3.2× kiirem"
-        },
-        {
-          "k": "2025 · Disain",
-          "title": "Schengeni voo ümberdisain",
-          "meta1": "14 riiki töös",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Toode",
-          "title": "Saatkonna aegade planeerija",
-          "meta1": "9 saatkonda",
-          "meta2": "40k aega kuus"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Oleme sinu selja taga (päriselt)",
-      "title": "Igav kraam,<br></br>korralikult tehtud.",
-      "lead": "Me ei pea hüvesid lisaboonuseks. Need on baas, mis laseb inimestel teha oma parimat tööd. Siin on, mida iga VIZA töötaja igas kontoris esimesest päevast saab.",
-      "items": [
-        {
-          "title": "Põhjalik tervisekindlustus, korras.",
-          "body": "Täielik ravi-, hamba- ja nägemiskindlustus esimesest päevast, sulle, su partnerile ja lastele. Me maksame kindlustusmakse, ilma omavastutuse mängudeta."
-        },
-        {
-          "title": "Ehita varandust, mitte ainult palka.",
-          "body": "Üle turu põhipalk igal turul, kus värbame, pluss helde omakapitali toetus, mis on seotud verstapostidega, mitte ainult tööaastatega. Uuendame iga kahe aasta järel."
-        },
-        {
-          "title": "Õpi seda, mis tegelikult loeb.",
-          "body": "$2,000 aastas õppeeelarvet, igakuised sisekoolitused ja aeg kalendris, mitte ainult luba, et võtta see kursus või minna sellele konverentsile."
-        },
-        {
-          "title": "Rõõmusta kliente, nagu oleks see sinu raha.",
-          "body": "Iga taotleja jaoks on $100 eelarve heast tahtest üle ootuste. Ei mingit kinnitust, ei mingit eskaleerimist: paranda see ja kirjuta siis üles, mis juhtus."
-        },
-        {
-          "title": "Meel > kõik.",
-          "body": "Konfidentsiaalne, professionaalne vaimse tervise tugi, ilma kindlustusbürokraatiata. Lisaks kolm „koosolekuvaba“ päeva kuus, kogu ettevõttele."
-        },
-        {
-          "title": "Reisihüved (me pidime).",
-          "body": "Meie asi on viisad, meie meeskond peaks reisima meie kulul. $4k aastas reisikrediiti, pluss VIZA korraldab iga viisa, mida sul kunagi vaja läheb, kohe ja sisemiselt."
-        },
-        {
-          "title": "Helde, päris puhkus.",
-          "body": "30 päeva tasulist puhkust, pluss sinu riigi pühad, pluss tasuline nädal vaba 24. detsembri ja 1. jaanuari vahel. Jälgime kasutust ja julgustame inimesi võtma rohkem, mitte vähem."
-        },
-        {
-          "title": "Varustus, küsimusi esitamata.",
-          "body": "Vali esimesel päeval oma sülearvuti, monitor ja tool. Kodukontori toetus sinu töökoha jaoks. Usaldame, et sa tead, mida hea töö jaoks vaja on."
-        },
-        {
-          "title": "Lapsehoolduspuhkus, mis päriselt toimib.",
-          "body": "20 nädalat põhihooldajale, 12 teisele, täielikult tasutud. Pluss järkjärguline naasmine, et sa ei oleks esimesel päeval täisvõimsusel tagasi."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Kus me töötame",
-      "title": "Kaks kontorit, üks toode.",
-      "lead": "Värbame saatkondade, partnerite ja meie teenindatavate turgude lähedal. Igas kontoris on nii insenere kui operatsioonide inimesi: me ei lahuta ehitajaid neist, kes korrust juhivad.",
-      "cards": [
-        {
-          "photo": "foto · Šanghai",
-          "open": "6 avatud",
-          "name": "Šanghai",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Hiina (Šanghai) pilootvabakaubandustsoon",
-          "tz": "GMT+8 · Hiina operatsioonid",
-          "since": "Alates 2023"
-        },
-        {
-          "photo": "foto · Singapuri peakontor",
-          "open": "12 avatud",
-          "name": "Singapur",
-          "addr1": "60 Paya Lebar Road, #06-28 Paya Lebar Square",
-          "addr2": "Singapur 409051",
-          "tz": "GMT+8 · Aasia ja Vaikse ookeani piirkonna peakontor",
-          "since": "Peakontor · alates 2021"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Ei näe oma rolli,<br></br>aga tahad sisse?",
-      "body": "Kui sul on ebatavaline taust ja arvad, et aitaksid meil maailma reisijaid kiiremini liigutada, tahame sinust kuulda. Oleme palganud bussijuhte, endisi saatkonna töötajaid ja juriste. Meil ei ole kindlat tüüpi.",
-      "lead": "Üldine taotlus",
-      "cta": "Saada meile oma lugu",
-      "note": "Vastame 7 päeva jooksul, isegi kui vastus on ei."
-    },
-    "footer": {
-      "tagline": "VIZA aitab sul viisasid üle maailma sujuvalt planeerida, taotleda ja jälgida.",
-      "company": "Ettevõte",
-      "products": "Tooted",
-      "offices": "Kontorid",
-      "careers": "Karjäär",
-      "contact": "Kontakt",
-      "security": "Turvalisus",
-      "privacy": "Privaatsus",
-      "terms": "Tingimused",
-      "prodVisaReq": "Viisanõuded",
-      "prodSchengen": "Schengeni kohtumisaja kontroll",
-      "prodPhoto": "Viisafoto looja",
-      "prodHelpline": "VIZA hädaabiliin",
-      "prodStudent": "Õppeviisa",
-      "officeSg": "Singapur, peakontor",
-      "officeSf": "Šanghai",
-      "copyright": "© VIZA, kõik õigused kaitstud"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Turvalisus VIZA-s · viimati uuendatud mai 2026",
       "title": "Privaatne. Läbipaistev.<br></br><em>Vaikimisi turvaline.</em>",
-      "lead": "Kliendid üle maailma usaldavad meile miljoneid tundlikke dokumente: passe, pangaväljavõtteid, fotosid. Siin on täpselt kirjas, kuidas me neid kogume, hoiame ja tõestame, et teeme seda õigesti.",
       "ctaPrimary": "Kuidas me sinu andmeid kaitseme",
-      "ctaVdp": "Teata haavatavusest"
+      "ctaVdp": "Teata haavatavusest",
+      "eyebrow": "Turvalisus VIZAs · viimati uuendatud detsembris 2026",
+      "lead": "Viisa taotlemiseks annad meile tundlikke dokumente: oma passi, fotosid ja vahel ka kontoväljavõtteid. Siin on täpselt kirjas, kuidas me neid kogume, kus hoiame ja millal kustutame."
     },
     "clearance": {
       "republicKey": "Vabariik",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Krüpteerimine",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 salvestatuna"
         },
         "region": {
           "k": "Piirkond",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Auditite sagedus",
-          "v": "Kord kvartalis"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Säilitamine",
           "v": "Kuni 90 päeva"
+        },
+        "audit": {
+          "k": "Olek",
+          "v": "Beeta"
         }
       },
       "referenceKey": "Viide",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Edastamisel",
-      "transitVal": "Otsast lõpuni TLS 1.3",
       "restLabel": "Salvestatuna",
-      "restVal": "AES-256, regiooniga seotud"
+      "restVal": "AES-256, salvestatud Mumbais"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Dokumenti töödeldud 2025. aastal, null kliendiandmete rikkumist"
-      },
       "retention": {
         "unit": "p",
-        "label": "Lähtedokumentide maksimaalne säilitusaeg pärast väljastamist"
+        "label": "Maksimaalne päevade arv, mille jooksul hoiame üleslaaditud dokumente pärast taotluse lõppu"
+      },
+      "docs": {
+        "label": "Kaardinumbrid, mida me küsime või salvestame. VIZA on tasuta ega võta makseid vastu."
       },
       "pentests": {
-        "label": "Välised läbistustestid, kõik aruanded avaldatud sisemiselt"
+        "unit": "piirkond",
+        "label": "Sinu taotluse andmeid ja dokumente hoitakse ühes kohas: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "h",
-        "label": "Teatatud haavatavuse kättesaamise kinnitamise mediaanaeg"
+        "unit": "e-kiri",
+        "label": "On kõik, mis on vaja, et sinu dokumendid varem kustutataks: kirjuta aadressile support@viza.it.com"
       }
     },
     "docs": {
       "eyebrow": "Mida me kogume",
       "title": "Viis dokumenditüüpi.<br></br><em>Rohkem mitte.</em>",
-      "copy1": "Viisataotlus on paberitöö küsimus. Kogume ainult seda, mida saatkond selgesõnaliselt küsib, ja anonümiseerime kõikjal, kus võimalik. Iga dokument on seotud ühe taotlusega, krüpteeritakse kättesaamisel ja kustutatakse kindla ajakava järgi.",
-      "copy2": "Me ei müü kunagi sinu andmeid. Me ei jaga neid kolmandate osapooltega peale konsulaadi või partneri, kes on otseselt seotud sinu viisaga.",
       "cards": {
         "payment": {
           "name": "Makseandmed",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Pangaväljavõtted",
-          "meta": "maskeeritud · ainult pdf"
+          "meta": "kui vorm nõuab"
         },
         "pastVisas": {
           "name": "Varasemad viisad",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pass",
-          "meta": "MRZ loetud"
+          "meta": "loeb AI"
         }
-      }
+      },
+      "copy1": "Viisataotlus on paberimajandus. Kogume ainult seda, mida sinu viisa riigiasutuse vorm küsib. Iga dokument on seotud ühe taotlusega ja kustutatakse hiljemalt 90 päeva pärast selle taotluse lõppu.",
+      "copy2": "Me ei müü sinu andmeid kunagi. Jagame neid ainult riigiasutuse veebilehega, kuhu taotled, ja teenustega, mis VIZAt käigus hoiavad ning mis on loetletud meie äriteabe lehel. Üks neist on OpenAI, mis loeb passiskaneeringuid, et sinu vorm täita."
     },
     "features": {
-      "eyebrow": "Seitse kontrolli, alati sees",
-      "title": "Kuidas sinu andmed jäävad<br></br>sinu omaks, otsast <em>lõpuni.</em>",
-      "intro": "Iga VIZA baidi vaikeolek on „krüpteeritud, piiritletud ja ajaliselt piiratud“. Need seitse kontrolli teevad selle tõeks: mitte püüdlused, vaid see, mis on platvormi praegu tegelikult sisse ehitatud.",
       "cells": {
         "minimise": {
-          "title": "Andmete minimeerimine ja anonümiseerimine",
-          "body": "Kogume ainult seda, mida saatkond või partner antud taotluse jaoks tegelikult nõuab, ja anonümiseerime kõikjal, kus ülejäänud platvorm seda võimaldab. Väljad, mida meie vormides ei näe, on väljad, mida me ei salvesta.",
-          "why": "<strong>Miks:</strong> rikkumine ei saa paljastada andmeid, mida kunagi ei kogutud."
+          "why": "<strong>Miks:</strong> rikkumine ei saa paljastada andmeid, mida kunagi ei kogutud.",
+          "title": "Andmete minimeerimine",
+          "body": "Küsime ainult seda, mida sinu viisa riigiasutuse vorm vajab. Väljad, mida meie vormides ei näe, on väljad, mida me ei salvesta."
         },
         "payments": {
           "title": "Makseandmeid ei ole",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Krüpteerimine salvestatuna",
-          "body": "Iga dokument, sõnum ja metaandmete väli VIZA serverites krüpteeritakse AES-256-ga enne kettale jõudmist. Võtmeid vahetatakse automaatselt ja hoitakse riistvaraga toetatud KMS-is, mida ei saa otse lugeda isegi meie infrastruktuurimeeskond.",
-          "why": "<strong>Miks:</strong> varastatud kettad või varukoopiad jäävad ilma võtmeteta loetamatuks."
+          "body": "Dokumente ja taotluse andmeid hoitakse Supabase'is Mumbais, Indias, ning salvestusteenuse pakkuja krüpteerib need AES-256-ga. Failid asuvad privaatses salvestusruumis ja avanevad ainult lühiajaliste allkirjastatud linkide kaudu.",
+          "why": "<strong>Miks:</strong> kopeeritud ketas või varukoopia on ilma teenusepakkuja võtmeteta loetamatu."
         },
         "inTransit": {
-          "title": "Otsast lõpuni krüpteerimine",
-          "body": "Kogu liiklus sinu seadme, meie serverite ja partnerkonsulaatide vahel kasutab TLS 1.3 koos range sidumisega. Dokumentide üleslaadimised kasutavad eraldi allkirjastatud kanalit, et isegi võrgutasandi ründajad ei näeks, mida sa saadad.",
-          "why": "<strong>Miks:</strong> vaenulikud võrgud, sh lennujaama Wi-Fi, ei saa sinu taotlust lugeda."
-        },
-        "audits": {
-          "title": "Regulaarsed turvaauditid",
-          "body": "Teeme igas kvartalis välise läbistustesti, igal aastal SOC 2 Type II auditi ja pidevat automaatset haavatavuste skannimist. Iga leid logitakse parandamise tähtajaga ning hilinenud punktid teavitavad inseneeria juhti.",
-          "why": "<strong>Miks:</strong> ohud liiguvad, meie kaitset kontrollitakse nende vastu ajakava järgi."
+          "why": "<strong>Miks:</strong> vaenulikud võrgud, sh lennujaama Wi-Fi, ei saa sinu taotlust lugeda.",
+          "title": "Krüpteerimine edastamisel",
+          "body": "Kogu liiklus sinu seadme ja VIZA vahel kasutab HTTPS-i (TLS). Üleslaadimised lähevad otse privaatsesse salvestusruumi sama krüpteeritud ühenduse kaudu."
         },
         "access": {
           "title": "Turvalised juurdepääsukontrollid",
-          "body": "Sisemine juurdepääs kliendiandmetele on rollipõhine, auditeeritud iga päringu kaupa ja antakse õiguste ajutise tõstmisega. Konsultandid näevad alati ainult taotlust, millega nad parasjagu töötavad. Iga lugemine logitakse 12 kuud.",
-          "why": "<strong>Miks:</strong> sisemised vead ja kuritarvitused on piiratud, omistatavad ja üle vaadatavad."
+          "body": "Taotlusi saab avada ainult VIZA tiim, eraldi personalikonsooli kaudu, kus on rollipõhised õigused. Konsultant avab sinu taotluse ainult selle kallal töötamiseks.",
+          "why": "<strong>Miks:</strong> mida vähem inimesi pääseb ligi, seda vähem on võimalusi andmete lekkimiseks."
+        },
+        "audits": {
+          "title": "Kontrollid, mida teeme",
+          "body": "VIZA on beetaversioonis ja sellel pole veel olnud välist turvaauditit ega läbistustesti. Ütleme seda siin, kui see on tehtud. Täna toetume ranget Content Security Policy'le koos rikkumisaruannetega, vigade jälgimisele ja koodi ülevaatusele enne iga väljalaset.",
+          "why": "<strong>Miks:</strong> sa pead täpselt teadma, mida on kontrollitud ja mida mitte."
         },
         "education": {
-          "title": "Kasutajate harimine ja teadlikkus",
-          "body": "Turvalisuse kõige raskem osa on see, mida me sinu eest ei saa valmis teha. Saadame lihtsad juhendid andmepüügi, passifoto pettuste ja võltssaatkonna SMS-ide kohta kohe, kui alustad taotlust, ning toome need tootes uuesti esile, kui miski tundub kahtlane. Sa oled viimane kaitseliin ning pigem varustame sind kui süüdistame.",
-          "why": "<strong>Miks:</strong> hästi informeeritud taotleja on meie odavaim ja tõhusaim turvakontroll."
+          "title": "Kuidas ära tunda võlts-VIZA",
+          "body": "VIZA ei küsi kunagi sinu kaardinumbrit, paroole ega makset VIZAle. Riigilõive makstakse ainult ametlikul riigiasutuse veebilehel. Kui keegi, kes väidab end olevat VIZA, küsib raha või parooli, ei ole see meie: edasta sõnum aadressile support@viza.it.com.",
+          "why": "<strong>Miks:</strong> viisateenuseid kopeerivad pettused on tavalised ja selge reegel on lihtsaim kaitse."
         }
-      }
+      },
+      "intro": "Need on seitse asja, mis kaitsevad sinu andmeid VIZAs täna. Kui miski pole veel paigas, ütleme seda.",
+      "eyebrow": "Seitse kontrolli",
+      "title": "Kuidas kaitseme<br></br>sinu <em>andmeid.</em>"
     },
     "vdp": {
       "tag": "▲ Haavatavuste avalikustamine · avatud kõigile uurijatele",
       "title": "Leidsid midagi?<br></br><em>Tahame sellest kuulda.</em>",
       "p1": "Meie kasutajate ja partnerite turvalisus on kõik. Kui usud, et oled leidnud tegeliku haavatavuse, mis mõjutab VIZA teenuseid, anna sellest meile otse teada ning me teeme sinuga lugupidavalt ja kiiresti koostööd selle parandamiseks.",
-      "p2": "Saada oma leiud aadressile <strong>hongyu_chen@u.nus.edu</strong>. Kinnitame kättesaamise ühe tööpäeva jooksul, isegi kui selgub, et see on juba teada või väljaspool ulatust.",
       "meta": {
+        "lang": {
+          "k": "Keeled"
+        },
         "ack": {
-          "k": "Kinnitatud",
-          "v": "'<' 24 tunni jooksul"
+          "k": "Kontakt"
         },
         "triage": {
-          "k": "Hinnatud",
-          "v": "3 tööpäeva jooksul"
-        },
-        "lang": {
-          "k": "Keeled",
-          "v": "EN · ID · AR"
+          "k": "Vastus",
+          "v": "E-posti teel"
         },
         "pgp": {
-          "k": "PGP võti",
-          "v": "0xVIZA · 2026"
+          "k": "Vigade preemia",
+          "v": "Veel pole"
         }
       },
-      "ctaEmail": "Kirjuta: hongyu_chen@u.nus.edu",
       "ctaScope": "Loe ulatust",
       "terminal": {
-        "title": "aruande-mustand · hongyu_chen@u.nus.edu",
         "l1": "# haavatavuse aruanne",
         "typeKey": "tüüp:",
         "typeVal": "autentimise möödahiilimine",
@@ -1027,9 +635,11 @@
         "impactKey": "mõju:",
         "impactVal": "konto ülevõtmine",
         "pocKey": "tõend:",
-        "l7": "# ↳ krüpteeritud võtmega 0xVIZA",
-        "send": "saada"
-      }
+        "send": "saada",
+        "l7": "# ↳ saadetud TLS-iga"
+      },
+      "p2": "Saada oma leiud e-kirjaga aadressile <strong>support@viza.it.com</strong>. Loeme iga aruande läbi, ka need, mis osutuvad juba teadaolevaks või reguleerimisalast väljas olevaks.",
+      "ctaEmail": "Kirjuta aadressile support@viza.it.com"
     },
     "report": {
       "eyebrow": "Haavatavusest teatamine",
@@ -1066,10 +676,10 @@
         "pill": "Ulatuses",
         "heading": "Aruanded, mida aktiivselt hindame",
         "items": {
-          "web": "VIZA veebirakendused ja API-d aadressil <code>*.viza.com</code>, sh taotlejaportaal, konsultandikonsool ja partnerite lõpp-punktid.",
           "infra": "VIZA omanduses olev infrastruktuur ja teenused: autentimine, dokumendivoog, ajastamine.",
-          "mobile": "Mobiilirakendused (iOS, Android), mis on avaldatud VIZA arendajakonto all.",
-          "marketing": "Avalikud turundus- ja sisuveebilehed VIZA kontrollitavatel domeenidel."
+          "marketing": "Avalikud turundus- ja sisuveebilehed VIZA kontrollitavatel domeenidel.",
+          "web": "VIZA veebirakendused ja API-d aadressidel <code>viza.it.com</code> ja <code>app.viza.it.com</code>, sealhulgas taotleja portaal ja personalikonsool.",
+          "mobile": "VIZA taustasüsteem ja brauseri automatiseerimine, mis täidab taotlejate eest ametlikke vorme."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Vaatame üle iga kehtiva aruande ja vastame ühe tööpäeva jooksul, olenemata tõsidusest.",
           "2": "Suhtleme lugupidavalt: ilma kaitsva keelekasutuseta, ilma „nii oligi mõeldud“ lahtiseletamiseta.",
           "3": "Võtame vajaduse korral asjakohaseid parandusmeetmeid ja anname sulle teada, kui parandus on välja antud.",
-          "4": "Mainime sind (nõusolekul) oma turvamuudatuste logis, kui probleem on lahendatud."
+          "4": "Nimetame sind (nõusolekul) pärast probleemi parandamist."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "Programmi uuendused",
-          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uurimistöö vastab poliitikale, võta meiega ühendust aadressil hongyu_chen@u.nus.edu <em>enne</em> jätkamist.",
-          "meta": "viimati muudetud · mai 2026"
+          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uuring on poliitikaga kooskõlas, võta meiega ühendust aadressil support@viza.it.com <em>enne</em> jätkamist.",
+          "meta": "viimati läbi vaadatud · detsember 2026"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Pigem kuuleme väikesest leiust kaks korda kui jätame suure korra märkamata. Aruanded lähevad otse päris inimesele turvameeskonnas: ilma piletiportaalita ja ilma hindamisrobotita.",
       "lead": "Otse turvameeskonnale",
       "small": "Mediaanvastus alla 24 tunni, igal nädalapäeval."
-    },
-    "footer": {
-      "tagline": "VIZA aitab sul viisasid üle maailma sujuvalt planeerida, taotleda ja jälgida.",
-      "company": "Ettevõte",
-      "careers": "Karjäär",
-      "contact": "Kontakt",
-      "security": "Turvalisus",
-      "privacy": "Privaatsus",
-      "terms": "Tingimused",
-      "products": "Tooted",
-      "prodVisaReq": "Viisanõuded",
-      "prodSchengen": "Schengeni kohtumisaja kontroll",
-      "prodPhoto": "Viisafoto looja",
-      "prodHelpline": "VIZA hädaabiliin",
-      "prodStudent": "Õppeviisa",
-      "offices": "Kontorid",
-      "officeSg": "Singapur, peakontor",
-      "officeSf": "Šanghai",
-      "copyright": "© VIZA, kõik õigused kaitstud"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "VIZA avaleht",
-      "tagline": "VIZA tehisintellekti koostatud viisataotlused, mida meie konsultandid kontrollivad. Kasutamine on tasuta.",
       "explore": "Avasta",
       "follow": "Jälgi meid",
       "followOn": "Jälgi VIZA-t kanalis {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Tingimused",
       "kelin": "Kelin Studio ettevõtmine",
       "refunds": "Tagasimaksed",
-      "business": "Ettevõtte teave"
+      "business": "Ettevõtte teave",
+      "tagline": "Viisataotlused, mis on valmistatud ette VIZA tehisintellekti ja meie konsultantidega. Beetaversioonis ja praegu tasuta."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Saada sõnum",
       "sending": "Saadan",
       "success": "Aitäh, sinu sõnum on kätte saadud. Vastame e-postiga.",
-      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile hongyu_chen@u.nus.edu.",
-      "consent": "Sõnumi saatmisega nõustud meie <privacy>privaatsuspoliitika</privacy> ja <terms>tingimustega</terms>."
+      "consent": "Sõnumi saatmisega nõustud meie <privacy>privaatsuspoliitika</privacy> ja <terms>tingimustega</terms>.",
+      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile support@viza.it.com."
     },
     "gallery": {
       "title": "Sihtkohad",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Hinnad",
-      "lede": "Kaks viisi taotleda, mõlemad tasuta.",
       "cta": "Kirjuta meile",
       "criteria": "Võrdle",
       "guided": "Juhendatud",
@@ -1934,7 +1524,8 @@
           "guided": "Lihtsatele taotlustele",
           "full": "Keerulistele juhtumitele või varasema keeldumise korral"
         }
-      }
+      },
+      "lede": "Kaks viisi taotlemiseks, mõlemad on beetaperioodil tasuta."
     },
     "why": {
       "title": "Miks VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "Kas VIZA küsib oma teenuse eest tasu?",
-          "a": "Ei. VIZA abi on tasuta. Kui sihtkoht küsib riigi viisalõivu, tasud selle otse sellele riigile."
+          "a": "Ei. VIZA on beetaversioonis ja praegu tasuta. Kui sihtriik küsib viisa riigilõivu, maksad selle otse sellele riigile."
         },
         "visas": {
           "q": "Milliste viisadega VIZA aitab?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Mis vahe on Juhendatud ja Täisteenusel?",
-          "a": "Juhendatud teenuse puhul juhib VIZA tehisintellekt sind läbi vormi ja kontrollnimekirja ning kontroll iga vastuse üle jääb sinule. Täisteenuse puhul koostab konsultant vastused koos sinuga ja kontrollib sinu dokumente. Mõlemad on tasuta."
+          "a": "Juhendatud teenusega juhib VIZA tehisintellekt sind läbi vormi ja kontrollnimekirja ning iga vastus jääb sinu kontrolli alla. Täisteenusega koostab konsultant vastused koos sinuga ja kontrollib sinu dokumente. Mõlemad on beetaperioodil tasuta."
         },
         "language": {
           "q": "Milliseid keeli te toetate?",
-          "a": "Inglise ja hiina keelt, WhatsAppis, WeChatis, telefonil ja e-postiga."
+          "a": "Meie tiim vastab inglise ja hiina keeles WhatsAppis, WeChatis, telefoni teel ja e-posti teel. Veebileht on saadaval 60 keeles."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "VIZA-st",
     "intro": {
       "title": "Mis on VIZA",
-      "text": "VIZA valmistab ette, kontrollib ja esitab viisataotlusi Singapuris elavatele inimestele. Meie tehisintellekt teeb paberitöö ja meie konsultandid vaatavad iga vormi üle. Teenus on tasuta."
+      "text": "VIZA aitab Singapuris elavatel inimestel viisataotlusi ette valmistada, kontrollida ja esitada, kasutades tehisintellekti ja väikest konsultantide tiimi. VIZA on beetaversioonis ja praegu tasuta."
     },
     "facts": {
       "destinations": "Sihtkohad",
       "guides": "Viisajuhendid",
       "arrival": "Saabumiskaardi juhendid",
-      "free": "Tasuta",
-      "freeLabel": "VIZA teenus"
+      "freeLabel": "VIZA teenus",
+      "free": "Beetas tasuta"
     },
     "tiersTitle": "Juhendatud või Täisteenus",
-    "tiersLede": "Vali, kui palju abi soovid. Mõlemad on tasuta.",
     "free": {
       "title": "Tasuta teenus",
-      "text": "VIZA ei küsi oma abi eest tasu. Kui sihtkohal on riigi viisalõiv, näitab VIZA seda enne alustamist ja sina tasud selle otse väljastavale asutusele. Tasulisi lisavõimalusi ei ole."
+      "text": "VIZA on beetaversioonis ja praegu tasuta. Me ei võta oma abi eest tasu ning tasulisi täiendusi pole. Kui sihtriigil on viisa riigilõiv, näitab VIZA seda enne alustamist ja sina maksad selle otse väljastavale asutusele."
     },
     "company": {
       "title": "Ettevõtte andmed",
@@ -2034,7 +1624,8 @@
       "phone": "Telefon ja WhatsApp",
       "languages": "Keeled",
       "languagesValue": "Inglise ja hiina keel"
-    }
+    },
+    "tiersLede": "Vali, kui palju abi soovid. Mõlemad on beetaperioodil tasuta."
   },
   "contactPage": {
     "h1": "Kontakt",

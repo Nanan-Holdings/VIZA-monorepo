@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "Kurum belirler",
     "priceService": "VIZA hizmeti",
     "pillPaidToAuthority": "Kuruma ödenir",
-    "priceTotalToViza": "VIZA'ya ödediğiniz",
     "breadcrumbVisas": "Vize varış noktaları",
     "serviceDescription": "VIZA, Singapur'da yaşayan kişilerin {country} {type} başvurularını yapay zeka desteği ve uzman insan incelemesiyle hazırlamasına, gözden geçirmesine ve göndermesine yardım eder.",
-    "offerDescription": "VIZA hizmet bedeli. Devlet vize harçları ayrıdır ve doğrudan vizeyi veren kuruma ödenir.",
     "dest": {
       "tabGlance": "Bir bakışta",
       "tabPassports": "Pasaportlar",
@@ -262,6 +260,18 @@
       "startBody": "Pasaportunuz ve seyahat tarihlerinizle başlayın. VIZA'nın yardımı ücretsizdir ve devlet harcını doğrudan kuruma ödersiniz.",
       "startConsultBody": "Bir VIZA danışmanına nerede yaşadığınızı, pasaportunuzu ve seyahat tarihlerinizi söyleyin. VIZA'nın yardımı ücretsizdir.",
       "consultCta": "Bir danışmanla konuşun"
+    },
+    "priceTotalToViza": "VIZA tarafından tahsil edilen toplam",
+    "offerDescription": "VIZA beta aşamasında ve şimdilik ücretsiz. Devlet vize harçları ayrıdır ve doğrudan vizeyi veren makama ödenir.",
+    "status": {
+      "live": "Canlı devir",
+      "assisted": "Ekip destekli",
+      "consult": "Yalnızca danışma"
+    },
+    "statusNote": {
+      "live": "VIZA resmi formu sizinle birlikte doldurur. Formu siz gönderir ve varsa devlet harcını resmi sitede kendiniz ödersiniz.",
+      "assisted": "Bir VIZA danışmanı yanıtlarınızı ve belgelerinizi kontrol eder, ardından başvuruyu sizin adınıza resmi sitede yapar.",
+      "consult": "Bu vize için henüz çevrimiçi başvuru yapamıyoruz. Bir danışmanla konuşun, ne yapmanız gerektiğini söyleyelim."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Dosya yükle",
     "segCapture": "Fotoğraf çek",
     "dzTitle": "Pasaport fotoğrafınızı buraya bırakın",
-    "dzSub": "Ya da göz atmak için tıklayın. Dosyanız şifrelenir ve hiç paylaşılmaz",
     "dzBrowse": "Dosya seç",
     "dzUpTo": "En fazla 10 MB",
     "reassureCheck": "Hiçbir şey gönderilmeden önce sonraki ekranda her ayrıntıyı siz kontrol edersiniz.",
@@ -317,9 +326,7 @@
     "headsUpBody": "{country} hükümeti vize harcı alıyorsa, bunu doğrudan ona ödersiniz. VIZA bu tutarı asla toplamaz veya üzerine ek koymaz.",
     "yourApp": "Başvurunuz",
     "govFee": "Devlet harcı",
-    "expressUpgrade": "Ekspres yükseltme",
     "total": "Toplam",
-    "footEncrypted": "Uçtan uca şifrelidir. VIZA bu başvuru için sizden ücret almaz.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Ücretsiz",
     "failTitle": "Bu belgeyi okuyamadık",
@@ -341,7 +348,9 @@
     "vizaService": "VIZA hizmeti",
     "govFeeSetByAuthority": "Kurum belirler",
     "govFeeNote": "Devlet vize harcı varsa vizeyi veren kuruma ödenir, VIZA'ya değil.",
-    "completeBeforeStart": "Devam etmeden önce lütfen yukarıdaki vurgulanan öğeleri tamamlayın."
+    "completeBeforeStart": "Devam etmeden önce lütfen yukarıdaki vurgulanan öğeleri tamamlayın.",
+    "dzSub": "Ya da göz atmak için tıklayın. Dosyanız şifreli bir bağlantı üzerinden gönderilir.",
+    "footEncrypted": "Şifreli bir bağlantı üzerinden gönderilir ve başvurunuz tamamlandıktan sonra en geç 90 gün içinde silinir. VIZA bu başvuru için sizden ücret almaz."
   },
   "explore": {
     "help": "Yardım",
@@ -360,7 +369,6 @@
     "mapHint": "Önizleme için vurgulu bir noktanın üzerine gelin",
     "sectionTitle": "{country} pasaportları için",
     "seeAll": "Tümünü gör ({n})",
-    "footnote": "VIZA'nın hizmeti ücretsizdir. Devlet vize harcı varsa doğrudan vizeyi veren kuruma ödenir ve ülkeye göre değişir.",
     "fastTrack": "Hızlı yol",
     "cardType": "Tür",
     "cardValid": "Geçerlilik",
@@ -375,7 +383,8 @@
     "noMatch": "“{q}” ile eşleşen pasaport yok",
     "filters": {
       "type": "Vize türü"
-    }
+    },
+    "footnote": "VIZA beta aşamasında ve şimdilik ücretsiz. Canlı devir: VIZA resmi formu doldurur, siz resmi sitede gönderir ve ödersiniz. Ekip destekli: bir VIZA danışmanı sizin adınıza yapar. Durumlar 7 Aralık 2026 tarihinde kontrol edildi. Varsa devlet vize harcı doğrudan vizeyi veren makama ödenir."
   },
   "cities": {
     "viza-test": "Canlı ödeme testi",
@@ -469,408 +478,13 @@
     "Visitor visa": "Ziyaretçi vizesi",
     "Tourist visa": "Turist vizesi"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Şu anda işe alım yapılan şehirler:",
-      "cities": [
-        "Şanghay",
-        "Singapur"
-      ],
-      "openRoles": "28 açık pozisyon",
-      "title": "Sınırların <em>kaybolmasına</em> yardım edin:<br></br><u>sessizce,</u><br></br>yazılım hızında.",
-      "lead": "Aylarca süren vize evrak işini, sadece uçağa binmek isteyen milyonlarca insan için saatlik bir yazılıma çeviriyoruz. Zanaatınızı, gerçek dünya teslim tarihlerine karşı üretim yapan bir ekibe getirin.",
-      "ctaRoles": "Tüm açık pozisyonlara bakın",
-      "ctaWhy": "Neden varız"
-    },
-    "board": {
-      "ariaLabel": "VIZA'daki açık pozisyonları listeleyen kalkış panosu",
-      "head": "Açık pozisyonlar · canlı",
-      "live": "Zamanında",
-      "cols": {
-        "req": "No.",
-        "role": "Pozisyon",
-        "office": "Ofis",
-        "status": "Durum"
-      },
-      "rows": [
-        {
-          "role": "Kıdemli Mühendis",
-          "sub": "Belge hattı",
-          "status": "Biniş"
-        },
-        {
-          "role": "Ürün Tasarımcısı",
-          "sub": "Başvuru sahibi akışları",
-          "status": "Açık"
-        },
-        {
-          "role": "Büyükelçilik Bağlantı Görevlisi",
-          "sub": "Devlet ortaklıkları",
-          "status": "Son çağrı"
-        },
-        {
-          "role": "Müşteri Operasyonları",
-          "sub": "2. kademe yükseltmeler",
-          "status": "Açık"
-        }
-      ],
-      "foot": "Mühendislik, operasyon ve tasarımda +24 pozisyon daha",
-      "browseAll": "Tümüne göz atın",
-      "chip1Label": "İşe alım yapılan yer",
-      "chip1Value": "4 ofis",
-      "chip2Label": "Ort. yanıt",
-      "chip2Value": "İlk görüşmeye 3.2 gün"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "Geçen yıl VIZA aracılığıyla verilen vizeler"
-      },
-      {
-        "label": "Canlı işlemle desteklenen varış noktaları"
-      },
-      {
-        "label": "2025'te tüm vize türlerinde onay oranı"
-      },
-      {
-        "label": "Şanghay ve Singapur'daki insanlar"
-      }
-    ],
-    "mission": {
-      "eyebrow": "Hikayemiz",
-      "title": "Dünyanın çoğu<br></br>hâlâ <em>basılı evrakla</em><br></br>seyahat ediyor.",
-      "kicker1": "VIZA'yı 2021'de, büyükelçiliklerle telefonda bekleyerek geçirdiğimiz fazla bir hafta sonrasında kurduk. İnsanları sınırlardan geçiren sistem internetten daha eski ve içinde sıkışan insanlar daha iyisini hak ediyor.",
-      "kicker2": "Bugün dört ofiste 340 kişilik bir ekip yazılım üretiyor, belge dosyalıyor ve 194 ülkede operasyon yürütüyor. Seyahat, internetin geri kalanı gibi hissettirsin diye sıkıcı ve yorucu işi biz yapıyoruz: birkaç dokunuş, sonra yoldasınız.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Kurucu ortak ve CEO · Singapur",
-      "beliefs": [
-        {
-          "title": "Biz, yazılım üreten bir operasyon şirketiyiz.",
-          "body": "VIZA'nın yarısı mühendisler, tasarımcılar ve ürün yöneticileri. Diğer yarısı ülkelerdeki danışmanlar, operasyon ve belge uzmanları. Biri olmadan diğeri kazanamaz."
-        },
-        {
-          "title": "Müşteri her zaman başvuru sahibidir.",
-          "body": "Büyükelçilikler, iş ortakları, havayolları, hepsi önemli. Ama gece 3'te kuyrukta bir portalı yenileyen kişi, için çalıştığımız ve kendimizi ölçtüğümüz kişidir."
-        },
-        {
-          "title": "Kaliteye sabırlı olunca hız birikir.",
-          "body": "Ürün çıkarmada hızlı, geri alınamaz kararlarda yavaş hareket ederiz. Yanlış bir vize kararı bir düğünü, bir işi, bir cenazeyi mahvedebilir. Bu çıtayı bizi yavaşlatsa bile koruruz."
-        },
-        {
-          "title": "Mesafe bir kısıt değil, bir kullanıcı deneyimi sorunudur.",
-          "body": "Ekiplerimiz dört saat diliminde. Asenkron yazı, net sahiplik ve iyi bir doküman kültürü, zamanı güvenle takas etme yolumuz ve kimseyi yormadan dünya çapında üretim yapma biçimimiz."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Kendimizden beklediklerimiz",
-      "title": "Pahalıya mal olsa bile inandığımız beş şey.",
-      "lead": "Değerleri yazmak kolay, uygulamak zor. Bunlar, işe alımda, değerlendirmelerde ve nadir zor kararlarda gerçekten kullandığımız beş değer.",
-      "cards": [
-        {
-          "title": "Doğruyu söyleyin, özellikle bize pahalıya mal olduğunda.",
-          "body": "Bir vize zamanında çıkmayacaksa bunu bugün söyleyin, uçuştan bir gün önce değil. Bir yalan üretmektense bir satışı kaybetmeyi tercih ederiz.",
-          "kicker": "Uygulamada → yayınlanmış politikalar, değişiklik denetimi"
-        },
-        {
-          "title": "Hızı hak edin. Sadece meşgul hissetmeyin.",
-          "body": "Toplantıları ve yazışmaları değil, kararları ve teslim edilen işi kutlarız. Amaç, takvime karşı hareket değil, misyon karşısında verimliliktir.",
-          "kicker": "Uygulamada → üç aylık verimlilik değerlendirmesi"
-        },
-        {
-          "title": "Persona değil, pasaport düşünün.",
-          "body": "Vize kuralları uyruğa özgüdür. “Kullanıcı” diye biri yoktur, Schengen'e başvuran bir Filipin pasaport sahibi vardır. Ortalamalar için değil, gerçek insanlar için üretiriz.",
-          "kicker": "Uygulamada → önce pasaport yaklaşımlı ürün şartnamesi"
-        },
-        {
-          "title": "Yazıya dökün. Özellikle kararları.",
-          "body": "Dört ofis, dört saat dilimi. Bir karar yazılmadıysa, olmamıştır. Wiki'miz zorunlu okuma, günlük toplantılarımız isteğe bağlı.",
-          "kicker": "Uygulamada → ADR'ler, haftalık not, önce asenkron"
-        },
-        {
-          "title": "Kuyruğa yakın durun.",
-          "body": "Her mühendis üç ayda bir danışman katında bir vardiya yapar. Bir Pazar gecesi saat 11'de hissetmediğiniz sürtünmeyi tasarımdan çıkaramazsınız.",
-          "kicker": "Uygulamada → dönüşümlü kuyruk vardiyaları"
-        },
-        {
-          "title": "Uzun versiyonu seçin.",
-          "body": "Otuz saniyelik yanıt çoğunlukla yanlıştır. Kolay versiyon işe yarayacak olsa bile derin dokümantasyona, sağlam el kitaplarına ve sağlam açıklamalara yatırım yaparız.",
-          "kicker": "Uygulamada → uyum el kitabı, herkese açık el kitapları"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "VIZA'nın içi",
-      "title": "Burada çalışmak<br></br>gerçekte nasıl görünür.",
-      "lead": "İki şehirde ofislerimiz var çünkü başvuruların yapıldığı yere yakın işe alım yapıyoruz. Kazanımlar konusunda gürültülü, siyaset konusunda sessiz, ne kadar çok şey inşa etmemiz gerektiği konusunda dürüstüz.",
-      "photos": [
-        {
-          "label": "fotoğraf · singapur genel merkez, açık ofis",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "fotoğraf · danışman kuyruğu katı",
-          "mark": "Luoshan Yolu, Şanghay"
-        },
-        {
-          "label": "fotoğraf · beyaz tahta oturumu",
-          "mark": "Teknoloji toplantısı, Bali"
-        },
-        {
-          "label": "fotoğraf · şanghay operasyon katı",
-          "mark": "Pudong, Şanghay"
-        },
-        {
-          "label": "fotoğraf · ekip yemeği",
-          "mark": "Genel toplantı, Lizbon"
-        },
-        {
-          "label": "fotoğraf · büyükelçilik ortağı ziyareti",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "“Katılmadan önce vizeler hakkında fikri olan insanları işe alırız. İkinci ayın sonunda daha güçlü bir fikriniz olacak.”",
-      "pullBy": "Felix Adekunle, Mühendislik Başkan Yardımcısı",
-      "para1": "VIZA yüksek özerklik ve yüksek bağlam demektir. Yaptığınız her şey için bir sahip, gerçek bütçeler ve çalışmanızın arkasındaki gerekçeyi şirketin geri kalanına anlatma beklentisi alırsınız.",
-      "para2": "Her gün ne yapacağınızın söylenmesini istiyorsanız burası doğru yer değil. Birinin size direksiyonu vermesini bekliyorduysanız, tam burada."
-    },
-    "how": {
-      "eyebrow": "VIZA'da mühendislik ve operasyon",
-      "title": "İş gerçekte nasıl ilerler.",
-      "lead": "Burada üretiyor, dosyalıyor veya tasarlıyorsanız, haftanız böyle görünür. Daha az tören, daha çok teslim edilen iş. Daha az Slack, daha çok yazıya dökülen karar.",
-      "cells": [
-        {
-          "title": "Baştan sona sahiplik",
-          "body": "Tasarlar, üretir, yayınlar ve canlıda sahiplenirsiniz. Devir kuyrukları yok, üç kat uzaktaki insanların yazdığı yol haritaları yok. Sizinse, gerçekten sizin."
-        },
-        {
-          "title": "Varsayılan olarak her gün yayın",
-          "body": "Çoğu ekip günde birkaç kez yayın yapar. Geri bildirim döngüleri tasarım gereği sıkıdır ve otuz dakikalık bir geri alma, üç haftalık bir tartışmaya tercih edilir."
-        },
-        {
-          "title": "Gerçek, karmaşık sorunlar",
-          "body": "Bu basit bir CRUD işi değil. Belge OCR'ı, 90'dan fazla devlet portalına karşı gecikmeye duyarlı zamanlama ve milyonlarca kişinin kullandığı tüketici akışları üzerinde çalışırsınız."
-        },
-        {
-          "title": "Çıta yüksek, ve bu açıkça söylenir",
-          "body": "Tasarım incelemelerinde birlikte çalışırız. PR'lara satır içi yorum yazarız. Zevkin öğretilebilir olduğuna inanırız ve herkesin çevresindekilerin gelişmesine aktif olarak yardım etmesini bekleriz."
-        },
-        {
-          "title": "Gerçek bir öğrenme bütçesi",
-          "body": "Kişi başı yılda $2,000, soru sorulmadan; konferanslar, kitaplar, kurslar için, yani burada yaptığınız işe geri dönen her şey için."
-        },
-        {
-          "title": "Mimari sizin yazdığınız",
-          "body": "RFC'ler herkese açıktır. Yeni mühendisler ilk aylarında temel altyapıyı şekillendirdi. Daha güçlü bir planınız varsa yazın, okuruz."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Açık pozisyonlar · haftalık güncellenir",
-      "title": "Yolculuğun bir parçası olun.",
-      "lead": "Dört ofiste 28 açık pozisyon. Mühendislik, tasarım, operasyon, danışmanlık ve ortaklıklarda işe alım yapıyoruz. Yeni pozisyonlar Pazartesi günleri görünür.",
-      "allDepartments": "Tüm departmanlar",
-      "deps": {
-        "eng": "Mühendislik",
-        "design": "Tasarım",
-        "ops": "Operasyon",
-        "consult": "Danışmanlar",
-        "data": "Veri ve ML",
-        "gtm": "Pazarlama ve GTM"
-      },
-      "showing": "<strong>{count}</strong> pozisyon gösteriliyor · tüm konumlar · tüm ekipler",
-      "anyLocation": "Herhangi bir konum",
-      "groupCount": "{count} açık",
-      "posSub": "{team} · soy ağacına değil, zanaata ve muhakemeye göre işe alıyoruz",
-      "locationLabel": "Konum",
-      "typeLabel": "Tür",
-      "fullTime": "Tam zamanlı",
-      "viewRole": "Pozisyonu görüntüleyin",
-      "locations": {
-        "sg": "Singapur",
-        "sf": "Şanghay",
-        "ldn": "Singapur",
-        "dxb": "Şanghay"
-      },
-      "jobs": {
-        "backendPayments": "Kıdemli Backend Mühendisi, Platform",
-        "staffDocPipeline": "Kıdemli Mühendis: Belge Hattı",
-        "iosApplicant": "iOS Mühendisi: Başvuru Sahibi Uygulaması",
-        "platformInfra": "Platform Mühendisi: Altyapı ve Güvenlik",
-        "frontendConsole": "Frontend Mühendisi: Danışman Konsolu",
-        "emWeb": "Mühendislik Yöneticisi: Web",
-        "sre": "Site Güvenilirlik Mühendisi",
-        "androidSenior": "Kıdemli Android Mühendisi",
-        "leadEmbassy": "Mühendislik Lideri: Büyükelçilik Entegrasyonları",
-        "productDesignerApplicant": "Kıdemli Ürün Tasarımcısı: Başvuru Sahibi Akışı",
-        "brandDesigner": "Marka Tasarımcısı",
-        "designLeadConsultant": "Tasarım Lideri: Danışman Araçları",
-        "headOpsMe": "Operasyon Başkanı, Orta Doğu",
-        "visaOpsSchengen": "Vize Operasyonları Lideri: Schengen",
-        "logistics": "Lojistik ve Kurye Yöneticisi",
-        "processDocQa": "Süreç Mühendisi: Belge Kalite Kontrol",
-        "opsAnalyst": "Operasyon Analisti: Rezervasyonlar",
-        "consultSchengen": "Vize Danışmanı: Schengen",
-        "consultUs": "Vize Danışmanı: ABD B1/B2",
-        "consultUae": "Vize Danışmanı: BAE Oturumu",
-        "consultStudent": "Kıdemli Danışman: Öğrenci Vizeleri",
-        "consultApac": "Danışman Lideri: Asya-Pasifik",
-        "consultUk": "Vize Danışmanı: Birleşik Krallık",
-        "dataScientist": "Kıdemli Veri Bilimcisi: Onay Modelleme",
-        "mlOcr": "ML Mühendisi: OCR ve Belge Yapay Zekası",
-        "perfMarketing": "Performans Pazarlama Yöneticisi",
-        "contentLead": "İçerik Lideri: Hikaye Anlatımı",
-        "lifecycleCrm": "Yaşam Döngüsü ve CRM Yöneticisi"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12 haftalık program",
-      "title": "On iki hafta. Bir ürün ekibi.<br></br><em>Bir şey yayınlamak için bir şans.</em>",
-      "para1": "Launchpad, kariyerinin başındaki mühendisler, ürün yöneticileri ve tasarımcılar için rezidans programımız; yani gerçek bir şans bulmadan önce iki yıl daha “deneyim” kazanmaları gerekecek insanlar için.",
-      "para2": "Kıdemli liderlerle çalışacak, gerçek bir ürün yüzeyini başlangıçtan yayına kadar sahiplenecek ve milyonlarca kişinin kullanacağı bir şeyle ayrılacaksınız. Grubun yaklaşık %60'ına tam zamanlı teklif yapılır.",
-      "meta": [
-        {
-          "k": "Süre",
-          "v": "12 hafta"
-        },
-        {
-          "k": "Konum",
-          "v": "Ofiste, herhangi bir genel merkez"
-        },
-        {
-          "k": "Burs",
-          "v": "Piyasanın üzerinde"
-        },
-        {
-          "k": "Sonraki grup",
-          "v": "Eyl 2026"
-        }
-      ],
-      "apply": "Launchpad'e başvurun",
-      "readCohort": "2025 grubu hakkında okuyun",
-      "projects": [
-        {
-          "k": "2024 · Mühendislik",
-          "title": "OCR hattının yeniden yazımı",
-          "meta1": "Canlıya alındı",
-          "meta2": "3.2× daha hızlı"
-        },
-        {
-          "k": "2025 · Tasarım",
-          "title": "Schengen akışı yeniden tasarımı",
-          "meta1": "14 ülke yayında",
-          "meta2": "↑ %22 dönüşüm"
-        },
-        {
-          "k": "2025 · Ürün",
-          "title": "Büyükelçilik randevu planlayıcısı",
-          "meta1": "9 büyükelçilik",
-          "meta2": "ayda 40k randevu"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Arkanızdayız (gerçekten)",
-      "title": "Sıkıcı işler,<br></br>düzgünce halledildi.",
-      "lead": "Yan hakları bir ayrıcalık olarak görmüyoruz. İnsanların en iyi işlerini yapmasını sağlayan temel güvencedir. Her VIZA çalışanının, her ofiste, ilk günden aldıkları şunlar.",
-      "items": [
-        {
-          "title": "Kapsamlı sağlık, halledilmiş.",
-          "body": "İlk gününüzden itibaren tam tıbbi, diş ve göz sigortası; sizin, eşinizin ve çocuklarınız için. Primi biz öderiz, muafiyet oyunları yok."
-        },
-        {
-          "title": "Sadece maaş değil, servet biriktirin.",
-          "body": "İşe aldığımız her piyasada piyasanın üzerinde temel maaş, ayrıca yalnızca çalışılan yıllara değil kilometre taşlarına bağlı cömert bir hisse hibesi. Her iki yılda bir yeniliyoruz."
-        },
-        {
-          "title": "Gerçekten önemli olanı öğrenin.",
-          "body": "Yılda $2,000 öğrenme bütçesi, aylık iç eğitimler ve takvimde zaman, yani yalnızca izin değil, o kursa katılmak veya o konferansa gitmek için."
-        },
-        {
-          "title": "Müşterileri kendi paranızmış gibi memnun edin.",
-          "body": "Her başvuru sahibi için beklentinin ötesinde iyi niyet için $100 bütçe. Onay yok, yükseltme yok: düzeltin, sonra ne olduğunu yazın."
-        },
-        {
-          "title": "Zihin > her şey.",
-          "body": "Gizli, profesyonel ruh sağlığı desteği, sigorta engeli yok. Ayrıca şirket genelinde ayda üç “toplantısız” gün."
-        },
-        {
-          "title": "Seyahat avantajları (yapmak zorundaydık).",
-          "body": "Vize işi yapıyoruz, ekibimiz de bizden seyahat etmeli. Yılda $4k seyahat kredisi, ayrıca ihtiyaç duyacağınız her vizeyi VIZA halleder: anında, şirket içinde."
-        },
-        {
-          "title": "Cömert, gerçek izin.",
-          "body": "30 gün ücretli izin, artı ülkenizin tatilleri, artı 24 Aralık ile 1 Ocak arasında ücretli bir hafta tatil. Kullanımı takip eder, insanları daha az değil daha çok izin almaya teşvik ederiz."
-        },
-        {
-          "title": "Ekipman, soru yok.",
-          "body": "İlk gün dizüstü bilgisayarınızı, monitörünüzü ve sandalyenizi seçin. Kurulumunuz için evden çalışma desteği. İyi iş yapmak için neye ihtiyacınız olduğunu bildiğinize güveniyoruz."
-        },
-        {
-          "title": "Gerçekten işleyen ebeveyn izni.",
-          "body": "Birincil bakım verenler için 20 hafta, ikincil için 12 hafta, tamamen ücretli. Ayrıca kademeli dönüş, böylece ilk gün tam tempoya dönmezsiniz."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Nerede çalışıyoruz",
-      "title": "İki ofis, bir ürün.",
-      "lead": "Büyükelçiliklere, iş ortaklarına ve hizmet verdiğimiz pazarlara yakın işe alım yapıyoruz. Her ofiste hem mühendisler hem operasyon var; üreten ekiplerle sahayı yöneten ekipleri ayırmıyoruz.",
-      "cards": [
-        {
-          "photo": "fotoğraf · şanghay",
-          "open": "6 açık",
-          "name": "Şanghay",
-          "addr1": "Lane 1502, Luoshan Road,",
-          "addr2": "Çin (Şanghay) Pilot Serbest Ticaret Bölgesi",
-          "tz": "GMT+8 · Çin operasyonları",
-          "since": "2023'ten beri"
-        },
-        {
-          "photo": "fotoğraf · singapur genel merkez",
-          "open": "12 açık",
-          "name": "Singapur",
-          "addr1": "60 Paya Lebar Yolu, #06-28 Paya Lebar Square,",
-          "addr2": "Singapur 409051",
-          "tz": "GMT+8 · Asya-Pasifik genel merkezi",
-          "since": "Genel merkez · 2021'den beri"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Rolünüzü görmüyor ama<br></br>aramıza katılmak mı istiyorsunuz?",
-      "body": "Alışılmadık bir geçmişiniz varsa ve dünya yolcularını daha hızlı hareket ettirmemize yardım edeceğinizi düşünüyorsanız, sizden haber almak isteriz. Otobüs şoförlerini, eski büyükelçilik personelini ve avukatları işe aldık. Belirli bir tipimiz yok.",
-      "lead": "Genel başvuru",
-      "cta": "Hikayenizi bize gönderin",
-      "note": "Hayır olsa bile 7 gün içinde yanıt veririz."
-    },
-    "footer": {
-      "tagline": "VIZA, dünya genelinde vizelerinizi sorunsuzca planlamanıza, başvurmanıza ve takip etmenize yardım eder.",
-      "company": "Şirket",
-      "products": "Ürünler",
-      "offices": "Ofisler",
-      "careers": "Kariyer",
-      "contact": "İletişim",
-      "security": "Güvenlik",
-      "privacy": "Gizlilik",
-      "terms": "Şartlar",
-      "prodVisaReq": "Vize Şartları",
-      "prodSchengen": "Schengen Randevu Denetleyicisi",
-      "prodPhoto": "Vize Fotoğrafı Oluşturucu",
-      "prodHelpline": "VIZA Acil Yardım Hattı",
-      "prodStudent": "Öğrenci Vizesi",
-      "officeSg": "Singapur, Genel Merkez",
-      "officeSf": "Şanghay",
-      "copyright": "© VIZA, Tüm hakları saklıdır"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "VIZA'da güvenlik · son güncelleme Mayıs 2026",
       "title": "Gizli. Şeffaf.<br></br><em>Varsayılan olarak güvenli.</em>",
-      "lead": "Dünyanın dört bir yanındaki müşteriler bize milyonlarca hassas belge emanet ediyor: pasaportlar, banka ekstreleri, fotoğraflar. Bunları nasıl topladığımızı, nasıl sakladığımızı ve doğru yaptığımızı nasıl kanıtladığımızı tam olarak burada anlatıyoruz.",
       "ctaPrimary": "Verilerinizi nasıl koruyoruz",
-      "ctaVdp": "Güvenlik açığı bildirin"
+      "ctaVdp": "Güvenlik açığı bildirin",
+      "eyebrow": "VIZA'da güvenlik · son güncelleme Aralık 2026",
+      "lead": "Vize başvurusu için bize hassas belgeler verirsiniz: pasaportunuz, fotoğraflarınız, bazen banka hesap özetleriniz. Bunları nasıl topladığımız, nerede sakladığımız ve ne zaman sildiğimiz burada açıkça yazıyor."
     },
     "clearance": {
       "republicKey": "Cumhuriyeti",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Şifreleme",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / depolamada AES-256"
         },
         "region": {
           "k": "Bölge",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Denetim sıklığı",
-          "v": "Üç ayda bir"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Saklama",
           "v": "En fazla 90 gün"
+        },
+        "audit": {
+          "k": "Durum",
+          "v": "Beta"
         }
       },
       "referenceKey": "Referans",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Aktarım sırasında",
-      "transitVal": "Uçtan uca TLS 1.3",
       "restLabel": "Beklerken",
-      "restVal": "AES-256, bölgeye sabitlenmiş"
+      "restVal": "AES-256, Mumbai'de saklanır"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "2025'te işlenen belge, sıfır müşteri verisi ihlali"
-      },
       "retention": {
         "unit": "gün",
-        "label": "Kaynak belgelerin düzenlemeden sonra azami saklama süresi"
+        "label": "Başvurunuz tamamlandıktan sonra yüklenen belgeleri en fazla kaç gün sakladığımız"
+      },
+      "docs": {
+        "label": "İstediğimiz veya sakladığımız kart numaraları. VIZA ücretsizdir ve ödeme almaz."
       },
       "pentests": {
-        "label": "Harici sızma testleri, tüm raporlar şirket içinde yayınlanır"
+        "unit": "bölge",
+        "label": "Başvuru verileriniz ve belgeleriniz tek bir yerde saklanır: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "sa",
-        "label": "Bildirilen bir güvenlik açığının ortanca onaylanma süresi"
+        "unit": "e-posta",
+        "label": "Belgelerinizin erken silinmesi için yeterli olan tek şey: support@viza.it.com adresine yazmanız"
       }
     },
     "docs": {
       "eyebrow": "Ne topluyoruz",
       "title": "Beş belge türü.<br></br><em>Fazlası yok.</em>",
-      "copy1": "Vize başvurusu bir evrak işidir. Yalnızca bir büyükelçiliğin açıkça istediklerini topluyoruz ve mümkün olan her yerde anonimleştiriyoruz. Her belge tek bir başvuruya bağlıdır, alındığı anda şifrelenir ve belirli bir takvime göre silinir.",
-      "copy2": "Verilerinizi asla satmayız. Vizenizle doğrudan ilgili konsolosluk veya iş ortağı dışındaki üçüncü taraflarla da paylaşmayız.",
       "cards": {
         "payment": {
           "name": "Ödeme bilgileri",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Banka ekstreleri",
-          "meta": "maskelenir · yalnızca pdf"
+          "meta": "form isterse"
         },
         "pastVisas": {
           "name": "Eski vizeler",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Pasaport",
-          "meta": "MRZ çıkarılır"
+          "meta": "AI okur"
         }
-      }
+      },
+      "copy1": "Vize başvurusu bir evrak işidir. Yalnızca vizeniz için devlet formunun istediği bilgileri topluyoruz. Her belge tek bir başvuruya bağlıdır ve o başvuru tamamlandıktan sonra en geç 90 gün içinde silinir.",
+      "copy2": "Verilerinizi asla satmayız. Yalnızca başvurduğunuz devlet sitesiyle ve VIZA'yı çalıştıran hizmetlerle paylaşırız, bunlar işletme bilgileri sayfamızda listelenir. Bunlardan biri OpenAI'dır, formunuzu doldurmak için pasaport taramalarını okur."
     },
     "features": {
-      "eyebrow": "Her zaman açık yedi kontrol",
-      "title": "Verileriniz baştan sona<br></br>nasıl size ait <em>kalır.</em>",
-      "intro": "VIZA'daki her baytın varsayılan hali “şifreli, kapsamı belirli ve süreli”dir. Bunu sağlayan yedi kontrol, hedef değil, bugün platformda gerçekten çalışan şeylerdir.",
       "cells": {
         "minimise": {
-          "title": "Veri azaltma ve anonimleştirme",
-          "body": "Yalnızca bir büyükelçiliğin veya iş ortağının belirli bir başvuru için gerçekten istediklerini topluyoruz ve platformun izin verdiği her yerde geri kalanını anonimleştiriyoruz. Formlarımızda görmediğiniz alanlar, saklamadığımız alanlardır.",
-          "why": "<strong>Neden:</strong> hiç toplanmamış bir veri, bir ihlalde ortaya çıkamaz."
+          "why": "<strong>Neden:</strong> hiç toplanmamış bir veri, bir ihlalde ortaya çıkamaz.",
+          "title": "Veri azaltma",
+          "body": "Yalnızca vizeniz için devlet formunun gerektirdiğini istiyoruz. Formlarımızda görmediğiniz alanlar, saklamadığımız alanlardır."
         },
         "payments": {
           "title": "Ödeme verisi yok",
@@ -966,58 +576,55 @@
         },
         "atRest": {
           "title": "Bekleme halinde şifreleme",
-          "body": "VIZA sunucularındaki her belge, mesaj ve meta veri alanı, diske yazılmadan önce AES-256 ile şifrelenir. Anahtarlar otomatik olarak yenilenir ve altyapı ekibimizin bile doğrudan okuyamadığı, donanım destekli bir KMS içinde saklanır.",
-          "why": "<strong>Neden:</strong> çalınan diskler veya yedekler, anahtarlar olmadan okunamaz kalır."
+          "body": "Belgeler ve başvuru verileri Supabase ile Mumbai, India'da saklanır ve depolama sağlayıcısı tarafından AES-256 ile şifrelenir. Dosyalar özel depolamada durur ve yalnızca kısa ömürlü imzalı bağlantılarla açılır.",
+          "why": "<strong>Neden:</strong> kopyalanmış bir disk ya da yedek, sağlayıcının anahtarları olmadan okunamaz."
         },
         "inTransit": {
-          "title": "Uçtan uca şifreleme",
-          "body": "Cihazınız, sunucularımız ve iş ortağı konsolosluklar arasındaki tüm trafik, sıkı sabitlemeyle TLS 1.3 kullanır. Belge yüklemeleri ayrı, imzalı bir kanaldan yapılır, böylece ağ düzeyindeki saldırganlar bile ne gönderdiğinizi göremez.",
-          "why": "<strong>Neden:</strong> havalimanı Wi-Fi'ı dahil düşmanca ağlar başvurunuzu okuyamaz."
-        },
-        "audits": {
-          "title": "Düzenli güvenlik denetimleri",
-          "body": "Her çeyrekte harici bir sızma testi, yılda bir SOC 2 Type II denetimi ve sürekli otomatik güvenlik açığı taraması yapıyoruz. Her bulgu bir düzeltme tarihiyle kaydedilir ve geciken maddeler mühendislik lideri için uyarı üretir.",
-          "why": "<strong>Neden:</strong> tehditler değişir, savunmalarımız onlara karşı belirli bir takvimle denenir."
+          "why": "<strong>Neden:</strong> havalimanı Wi-Fi'ı dahil düşmanca ağlar başvurunuzu okuyamaz.",
+          "title": "Aktarımda şifreleme",
+          "body": "Cihazınız ile VIZA arasındaki tüm trafik HTTPS (TLS) kullanır. Yüklemeler aynı şifreli bağlantı üzerinden doğrudan özel depolamaya gider."
         },
         "access": {
           "title": "Güvenli erişim kontrolleri",
-          "body": "Müşteri verilerine iç erişim role göre sınırlandırılır, istek bazında denetlenir ve tam zamanında yetki yükseltmesiyle verilir. Danışmanlar yalnızca üzerinde çalıştıkları başvuruyu görür. Her okuma 12 ay boyunca kaydedilir.",
-          "why": "<strong>Neden:</strong> içeriden gelen hatalar ve kötüye kullanım sınırlı kalır, kime ait olduğu bellidir ve gözden geçirilebilir."
+          "body": "Başvuruları yalnızca VIZA ekibi açabilir, rol tabanlı yetkilere sahip ayrı bir personel konsolu üzerinden. Danışman başvurunuzu yalnızca üzerinde çalışmak için açar.",
+          "why": "<strong>Neden:</strong> erişimi olan kişi azaldıkça verinin sızabileceği yollar da azalır."
+        },
+        "audits": {
+          "title": "Yaptığımız kontroller",
+          "body": "VIZA beta aşamasındadır ve henüz dış bir güvenlik denetimi ya da sızma testi yapılmamıştır. Yapıldığında burada belirteceğiz. Bugün katı bir Content Security Policy ve ihlal raporları, hata izleme ve her sürümden önce kod incelemesine güveniyoruz.",
+          "why": "<strong>Neden:</strong> nelerin kontrol edildiğini, nelerin edilmediğini tam olarak bilmelisiniz."
         },
         "education": {
-          "title": "Kullanıcı eğitimi ve farkındalık",
-          "body": "Güvenliğin en zor kısmı, sizin yerinize yapamayacağımız kısımdır. Başvuruya başladığınız anda oltalama, pasaport fotoğrafı dolandırıcılıkları ve sahte büyükelçilik SMS'leri hakkında sade bir dille yazılmış rehberler gönderiyoruz. Bir şey ters göründüğünde de bunları ürünün içinde yeniden gösteriyoruz. Son savunma hattı sizsiniz, sizi suçlamak yerine donatmayı tercih ederiz.",
-          "why": "<strong>Neden:</strong> iyi bilgilendirilmiş bir başvuru sahibi, elimizdeki en ucuz ve en etkili güvenlik kontrolüdür."
+          "title": "Sahte VIZA nasıl anlaşılır",
+          "body": "VIZA sizden asla kart numaranızı, parolalarınızı veya VIZA'ya bir ödeme istemez. Devlet harçları yalnızca resmi devlet sitesinde ödenir. VIZA adına biri sizden para ya da parola isterse bu biz değiliz: mesajı support@viza.it.com adresine iletin.",
+          "why": "<strong>Neden:</strong> vize hizmetlerini taklit eden dolandırıcılıklar yaygındır ve net bir kural en kolay savunmadır."
         }
-      }
+      },
+      "intro": "VIZA'da verilerinizi bugün koruyan yedi şey bunlar. Henüz uygulanmayan bir şey varsa bunu açıkça söyleriz.",
+      "eyebrow": "Yedi kontrol"
     },
     "vdp": {
       "tag": "▲ Güvenlik açığı bildirimi · tüm araştırmacılara açık",
       "title": "Bir şey mi buldunuz?<br></br><em>Bunu duymak istiyoruz.</em>",
       "p1": "Kullanıcılarımızın ve iş ortaklarımızın güvenliği her şeyden önemlidir. VIZA hizmetlerini etkileyen gerçek bir güvenlik açığı bulduğunuzu düşünüyorsanız, bunu doğrudan bize bildirmenizi isteriz. Onu düzeltmek için sizinle saygıyla ve hızla çalışırız.",
-      "p2": "Bulgularınızı <strong>hongyu_chen@u.nus.edu</strong> adresine e-posta ile gönderin. Zaten bilinen veya kapsam dışı çıksa bile, aldığımızı bir iş günü içinde onaylarız.",
       "meta": {
+        "lang": {
+          "k": "Diller"
+        },
         "ack": {
-          "k": "Onay süresi",
-          "v": "'<' 24 saat"
+          "k": "İletişim"
         },
         "triage": {
-          "k": "Değerlendirme süresi",
-          "v": "3 iş günü"
-        },
-        "lang": {
-          "k": "Diller",
-          "v": "EN · ID · AR"
+          "k": "Yanıt",
+          "v": "E-posta ile"
         },
         "pgp": {
-          "k": "PGP anahtarı",
-          "v": "0xVIZA · 2026"
+          "k": "Hata ödülü",
+          "v": "Henüz yok"
         }
       },
-      "ctaEmail": "hongyu_chen@u.nus.edu adresine yazın",
       "ctaScope": "Kapsamı okuyun",
       "terminal": {
-        "title": "rapor-taslağı · hongyu_chen@u.nus.edu",
         "l1": "# güvenlik açığı raporu",
         "typeKey": "tür:",
         "typeVal": "kimlik-doğrulama-atlatma",
@@ -1027,9 +634,11 @@
         "impactKey": "etki:",
         "impactVal": "hesap ele geçirme",
         "pocKey": "kanıt:",
-        "l7": "# ↳ 0xVIZA için şifrelendi",
-        "send": "gönder"
-      }
+        "send": "gönder",
+        "l7": "# ↳ TLS üzerinden gönderildi"
+      },
+      "p2": "Bulgularınızı <strong>support@viza.it.com</strong> adresine e-postayla gönderin. Zaten bilinen ya da kapsam dışı çıkanlar dahil her raporu okuruz.",
+      "ctaEmail": "support@viza.it.com adresine e-posta gönderin"
     },
     "report": {
       "eyebrow": "Güvenlik açığı bildirme",
@@ -1066,10 +675,10 @@
         "pill": "Kapsamda",
         "heading": "Aktif olarak değerlendireceğimiz raporlar",
         "items": {
-          "web": "<code>*.viza.com</code> adresindeki VIZA web uygulamaları ve API'leri, başvuru sahibi portalı, danışman konsolu ve iş ortağı uç noktaları dahil.",
           "infra": "VIZA'nın sahip olduğu altyapı ve hizmetler: kimlik doğrulama, belge hattı, zamanlama.",
-          "mobile": "VIZA geliştirici hesabı altında yayınlanan mobil uygulamalar (iOS, Android).",
-          "marketing": "VIZA'nın kontrol ettiği alan adlarındaki, herkese açık pazarlama ve içerik siteleri."
+          "marketing": "VIZA'nın kontrol ettiği alan adlarındaki, herkese açık pazarlama ve içerik siteleri.",
+          "web": "<code>viza.it.com</code> ve <code>app.viza.it.com</code> adreslerindeki VIZA web uygulamaları ve API'ler, başvuru sahibi portalı ve personel konsolu dahil.",
+          "mobile": "VIZA arka ucu ve başvuru sahipleri için resmi formları dolduran tarayıcı otomasyonu."
         }
       },
       "out": {
@@ -1107,7 +716,7 @@
           "1": "Önem derecesi ne olursa olsun, geçerli her raporu inceler ve bir iş günü içinde yanıt veririz.",
           "2": "Saygılı bir dille iletişim kurarız: savunmacı ifadeler yok, “tasarlandığı gibi çalışıyor” savuşturması yok.",
           "3": "Gerektiğinde uygun düzeltme adımlarını atar ve düzeltme yayınlandığında size haber veririz.",
-          "4": "Sorun çözüldüğünde, onayınızla, güvenlik değişiklik günlüğümüzde sizi anarız."
+          "4": "Sorun giderildikten sonra (onayınızla) sizi anacağız."
         }
       }
     },
@@ -1127,8 +736,8 @@
         },
         "updates": {
           "title": "Program güncellemeleri",
-          "body": "VIZA bu programı istediği zaman değiştirme veya sona erdirme hakkını saklı tutar. Araştırmanızın politikayla uyumlu olup olmadığından emin değilseniz, devam etmeden <em>önce</em> hongyu_chen@u.nus.edu adresinden bize ulaşın.",
-          "meta": "son revizyon · Mayıs 2026"
+          "body": "VIZA bu programı istediği zaman değiştirme veya sonlandırma hakkını saklı tutar. Araştırmanızın politikayla uyumlu olup olmadığından emin değilseniz, devam etmeden <em>önce</em> support@viza.it.com adresinden bizimle iletişime geçin.",
+          "meta": "son revizyon · Aralık 2026"
         }
       }
     },
@@ -1137,25 +746,6 @@
       "body": "Küçük bir bulguyu iki kez duymayı, büyük birini bir kez kaçırmaya tercih ederiz. Raporlar doğrudan güvenlik ekibindeki gerçek bir kişiye gider: bilet portalı yok, değerlendirme robotu yok.",
       "lead": "Doğrudan güvenliğe",
       "small": "Ortanca yanıt süresi 24 saatin altında, haftanın her günü."
-    },
-    "footer": {
-      "tagline": "VIZA, dünya genelinde vizelerinizi sorunsuzca planlamanıza, başvurmanıza ve takip etmenize yardım eder.",
-      "company": "Şirket",
-      "careers": "Kariyer",
-      "contact": "İletişim",
-      "security": "Güvenlik",
-      "privacy": "Gizlilik",
-      "terms": "Şartlar",
-      "products": "Ürünler",
-      "prodVisaReq": "Vize Şartları",
-      "prodSchengen": "Schengen Randevu Denetleyicisi",
-      "prodPhoto": "Vize Fotoğrafı Oluşturucu",
-      "prodHelpline": "VIZA Acil Yardım Hattı",
-      "prodStudent": "Öğrenci Vizesi",
-      "offices": "Ofisler",
-      "officeSg": "Singapur, Genel Merkez",
-      "officeSf": "Şanghay",
-      "copyright": "© VIZA, Tüm hakları saklıdır"
     }
   },
   "status": {
@@ -1754,7 +1344,6 @@
     },
     "footer": {
       "home": "VIZA ana sayfa",
-      "tagline": "VIZA'nın yapay zekasının hazırladığı ve danışmanlarımızın kontrol ettiği vize başvuruları. Kullanımı ücretsiz.",
       "explore": "Keşfet",
       "follow": "Bizi takip edin",
       "followOn": "VIZA'yı {platform} üzerinde takip edin",
@@ -1775,7 +1364,8 @@
       "terms": "Şartlar",
       "kelin": "Bir Kelin Studio girişimi",
       "refunds": "İadeler",
-      "business": "İşletme bilgileri"
+      "business": "İşletme bilgileri",
+      "tagline": "VIZA'nın yapay zekası ve danışmanlarımızla hazırlanan vize başvuruları. Beta aşamasında ve şimdilik ücretsiz."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1389,8 @@
       "submit": "Mesaj gönder",
       "sending": "Gönderiliyor",
       "success": "Teşekkürler, mesajınız bize ulaştı. E-posta ile yanıtlayacağız.",
-      "error": "Mesajınız gönderilemedi. Lütfen tekrar deneyin veya hongyu_chen@u.nus.edu adresine e-posta gönderin.",
-      "consent": "Göndererek <privacy>Gizlilik Politikamızı</privacy> ve <terms>Şartlarımızı</terms> kabul etmiş olursunuz."
+      "consent": "Göndererek <privacy>Gizlilik Politikamızı</privacy> ve <terms>Şartlarımızı</terms> kabul etmiş olursunuz.",
+      "error": "Mesajınızı gönderemedik. Lütfen tekrar deneyin ya da support@viza.it.com adresine e-posta gönderin."
     },
     "gallery": {
       "title": "Varış noktaları",
@@ -1898,7 +1488,6 @@
     },
     "tiers": {
       "title": "Fiyatlandırma",
-      "lede": "Başvurmanın iki yolu, ikisi de ücretsiz.",
       "cta": "Bize yazın",
       "criteria": "Karşılaştır",
       "guided": "Rehberli",
@@ -1934,7 +1523,8 @@
           "guided": "Basit başvurular",
           "full": "Karmaşık durumlar veya geçmişte ret"
         }
-      }
+      },
+      "lede": "Başvurmanın iki yolu var, ikisi de beta süresince ücretsiz."
     },
     "why": {
       "title": "Neden VIZA",
@@ -1974,7 +1564,7 @@
       "items": {
         "cost": {
           "q": "VIZA hizmeti için ücret alır mı?",
-          "a": "Hayır. VIZA'nın yardımı ücretsizdir. Bir varış noktası devlet vize harcı alıyorsa, bunu doğrudan o devlete ödersiniz."
+          "a": "Hayır. VIZA beta aşamasında ve şimdilik ücretsiz. Bir varış noktası devlet vize harcı alıyorsa, bunu doğrudan o devlete siz ödersiniz."
         },
         "visas": {
           "q": "VIZA hangi vizelerde yardımcı olabilir?",
@@ -1986,11 +1576,11 @@
         },
         "tiers": {
           "q": "Rehberli ile Tam hizmet arasındaki fark nedir?",
-          "a": "Rehberli seçeneğinde VIZA'nın yapay zekası sizi form ve kontrol listesi boyunca yönlendirir, her yanıtın kontrolü sizde kalır. Tam hizmette bir danışman yanıtları sizinle birlikte hazırlar ve belgelerinizi kontrol eder. İkisi de ücretsizdir."
+          "a": "Rehberli seçeneğinde VIZA'nın yapay zekası formda ve kontrol listesinde size adım adım eşlik eder, her yanıtın kontrolü sizde kalır. Tam hizmette bir danışman yanıtları sizinle birlikte hazırlar ve belgelerinizi kontrol eder. İkisi de beta süresince ücretsiz."
         },
         "language": {
           "q": "Hangi dilleri destekliyorsunuz?",
-          "a": "İngilizce ve Çince, WhatsApp, WeChat, telefon ve e-posta üzerinden."
+          "a": "Ekibimiz İngilizce ve Çince yanıt verir: WhatsApp, WeChat, telefon ve e-posta üzerinden. Web sitesi 60 dilde kullanılabilir."
         }
       }
     },
@@ -2011,20 +1601,19 @@
     "h1": "VIZA hakkında",
     "intro": {
       "title": "VIZA nedir",
-      "text": "VIZA, Singapur'da yaşayan kişiler için vize başvurularını hazırlar, kontrol eder ve gönderir. Evrak işini yapay zekamız yapar, her formu danışmanlarımız inceler. Hizmet ücretsizdir."
+      "text": "VIZA, Singapur'da yaşayan kişilerin vize başvurularını yapay zeka ve küçük bir danışman ekibiyle hazırlamasına, kontrol etmesine ve yapmasına yardımcı olur. VIZA beta aşamasında ve şimdilik ücretsiz."
     },
     "facts": {
       "destinations": "Varış noktaları",
       "guides": "Vize rehberleri",
       "arrival": "Varış kartı rehberleri",
-      "free": "Ücretsiz",
-      "freeLabel": "VIZA hizmeti"
+      "freeLabel": "VIZA hizmeti",
+      "free": "Beta süresince ücretsiz"
     },
     "tiersTitle": "Rehberli veya Tam hizmet",
-    "tiersLede": "Ne kadar yardım istediğinizi seçin. İkisi de ücretsizdir.",
     "free": {
       "title": "Ücretsiz hizmet",
-      "text": "VIZA yardımı için ücret almaz. Bir varış noktasında devlet vize harcı varsa, VIZA başlamadan önce bunu gösterir ve harcı doğrudan vizeyi veren kuruma ödersiniz. Ücretli yükseltme yoktur."
+      "text": "VIZA beta aşamasında ve şimdilik ücretsiz. Yardımımız için ücret almıyoruz, ücretli yükseltme de yok. Bir varış noktasında devlet vize harcı varsa VIZA bunu başlamadan önce gösterir ve harcı doğrudan vizeyi veren makama siz ödersiniz."
     },
     "company": {
       "title": "Şirket bilgileri",
@@ -2034,7 +1623,8 @@
       "phone": "Telefon ve WhatsApp",
       "languages": "Diller",
       "languagesValue": "İngilizce ve Çince"
-    }
+    },
+    "tiersLede": "Ne kadar yardım istediğinizi seçin. İkisi de beta süresince ücretsiz."
   },
   "contactPage": {
     "h1": "İletişim",

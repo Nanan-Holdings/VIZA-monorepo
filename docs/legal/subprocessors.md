@@ -5,18 +5,26 @@
 > subprocessor change; the Privacy Policy and DPA reference this list
 > as the source of truth.
 
-**Last updated:** 2026-05-07.
+**Last updated:** 2026-12-07. Operator: Kelin Studio Pte. Ltd., Singapore. Contact: support@viza.it.com.
 
 ## Active subprocessors
 
 | Vendor | Service used | Categories of PII processed | Region(s) | DPA / SCC reference |
 |---|---|---|---|---|
-| Supabase | Postgres database, Auth, Storage | All applicant PII at rest | Asia-Pacific (Singapore) primary | Supabase DPA + SCC Module 2 |
-| Cloudflare | Email Routing, R2 (inbound .eml storage), Workers, DNS, CDN | Inbound mail bodies, alias map, request IPs (transient) | Global edge | Cloudflare DPA + SCC Module 2 |
-| Stripe | Card processing, Stripe Checkout | Payment metadata (charge id, card last-4, customer id) | US + EU | Stripe DPA |
+| Supabase | Postgres database, Auth, Storage | All applicant PII at rest, uploaded files | Mumbai, India (AWS ap-south-1) | Supabase DPA + SCC Module 2 |
+| OpenAI | Passport image field extraction (vision OCR) | Passport images | US / global | OpenAI DPA |
 | Anthropic | Claude API for the AI Companion | Form answers + chat transcripts (no passport scans, no photos) | US | Anthropic Commercial Terms + DPA |
-| 2captcha | Image-CAPTCHA solving on government portals | CAPTCHA images only (no applicant PII rendered into them) | EU / global | 2captcha terms (limited DPA — counsel TODO) |
+| Vercel | Hosting: portal (bom1, Mumbai), marketing site (sin1, Singapore) | Request data, IPs (transient) | Mumbai, India; Singapore | Vercel DPA |
+| Render | Hosting: agent backend | Applicant data in transit | Singapore | Render DPA |
+| Fly.io | Browser runners that fill in government forms | Application data in transit | Singapore, US East, Frankfurt | Fly.io DPA |
+| Browserbase | Remote browser sessions for portals that need them | Application data in transit | US / global | Browserbase terms |
+| Bright Data | Proxy routing for geo-gated portals | Network metadata (no applicant PII in payloads beyond the portal session) | Global | Bright Data terms |
+| Cloudflare | Email Routing, R2 (inbound .eml storage), Workers, DNS, CDN | Inbound mail bodies, alias map, request IPs (transient) | Global edge | Cloudflare DPA + SCC Module 2 |
+| 2Captcha | Image-CAPTCHA solving on government portals | CAPTCHA images only (no applicant PII rendered into them) | EU / global | 2Captcha terms (limited DPA, counsel TODO) |
 | Resend | Outbound transactional email (failure alerts to ops, account notifications to applicants) | Email address + message body | EU + US | Resend DPA |
+| Sentry | Error monitoring | Error traces (PII scrubbed where configured) | US / EU | Sentry DPA |
+| PostHog | Product analytics | Usage events | US / EU | PostHog DPA |
+| DeepSeek | Marketing content drafting (admin only) | None (no applicant data sent) | China / global | DeepSeek terms |
 
 ## Government portals (data recipients, not subprocessors)
 

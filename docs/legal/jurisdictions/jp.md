@@ -14,7 +14,7 @@ processing of personal information of Japanese residents.
 | Obligation | VIZA posture |
 |---|---|
 | Purpose specification + consent | Captured at signup. |
-| Cross-border transfer (APPI Art. 28) | Disclosure of recipient country + protection regime required. Privacy Policy §6 documents Singapore + global subprocessors; counsel TODO to confirm wording. |
+| Cross-border transfer (APPI Art. 28) | Disclosure of recipient country + protection regime required. Privacy Policy §6 documents India (Supabase storage), Singapore and other subprocessor regions; counsel TODO to confirm wording. |
 | Joint use disclosure (Art. 27) | Where we share with subprocessors that act as joint users (none today), we must publish the joint-use notice. |
 | Breach notification | PPC + affected individuals; thresholds in the 2022 amendments. |
 

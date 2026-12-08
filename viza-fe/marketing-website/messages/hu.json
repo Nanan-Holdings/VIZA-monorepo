@@ -220,10 +220,8 @@
     "govFeeSetByAuthorityShort": "A hatóság határozza meg",
     "priceService": "VIZA szolgáltatás",
     "pillPaidToAuthority": "A hatóságnak fizetendő",
-    "priceTotalToViza": "Ön fizet a VIZA-nak",
     "breadcrumbVisas": "Vízum úti célok",
     "serviceDescription": "A VIZA segít a Szingapúrban élőknek előkészíteni, ellenőrizni és benyújtani a(z) {country} {type} kérelmeket MI-támogatással és szakértői átnézéssel.",
-    "offerDescription": "A VIZA szolgáltatási díja. Az állami vízumdíjak külön értendők, és közvetlenül a kiállító hatóságnak fizetendők.",
     "dest": {
       "tabGlance": "Dióhéjban",
       "tabPassports": "Útlevelek",
@@ -262,6 +260,18 @@
       "startBody": "Kezdje az útlevelével és az utazás időpontjaival. A VIZA segítsége ingyenes, az állami díjat Ön közvetlenül a hatóságnak fizeti.",
       "startConsultBody": "Mondja el egy VIZA tanácsadónak, hol él, milyen útlevele van, és mikor utazik. A VIZA segítsége ingyenes.",
       "consultCta": "Beszélgetés tanácsadóval"
+    },
+    "priceTotalToViza": "A VIZA által felszámított összeg",
+    "offerDescription": "A VIZA béta üzemmódban van, és egyelőre ingyenes. Az állami vízumdíjak külön értendők, és közvetlenül a kiállító hatóságnak kell megfizetni őket.",
+    "status": {
+      "live": "Élő átadás",
+      "assisted": "Csapat segítségével",
+      "consult": "Csak konzultáció"
+    },
+    "statusNote": {
+      "live": "A VIZA Önnel együtt tölti ki a hivatalos űrlapot. Ön nyújtja be, és az esetleges állami díjat Ön fizeti meg a hivatalos oldalon.",
+      "assisted": "Egy VIZA tanácsadó ellenőrzi a válaszait és a dokumentumait, majd a hivatalos oldalon benyújtja helyette a kérelmet.",
+      "consult": "Ezt a vízumot még nem tudjuk online benyújtani. Beszéljen egy tanácsadóval, és megmondjuk, mi a teendő."
     }
   },
   "apply": {
@@ -276,7 +286,6 @@
     "segUpload": "Fájl feltöltése",
     "segCapture": "Fénykép készítése",
     "dzTitle": "Húzza ide az útlevélfotót",
-    "dzSub": "Vagy kattintson a tallózáshoz. A fájlja titkosított, és soha nem osztjuk meg.",
     "dzBrowse": "Fájl kiválasztása",
     "dzUpTo": "Legfeljebb 10 MB",
     "reassureCheck": "Mielőtt bármit elküldenénk, a következő képernyőn Ön ellenőrzi az összes adatot.",
@@ -317,9 +326,7 @@
     "headsUpBody": "ha {country} kormánya vízumdíjat számít fel, azt Ön közvetlenül nekik fizeti. A VIZA ezt az összeget soha nem szedi be, és nem emeli meg.",
     "yourApp": "Az Ön kérelme",
     "govFee": "Állami díj",
-    "expressUpgrade": "Gyorsított ügyintézés",
     "total": "Összesen",
-    "footEncrypted": "Végpontok közötti titkosítás. A VIZA nem számít fel díjat ezért a kérelemért.",
     "totalAmount": "SGD {amount}",
     "totalFree": "Ingyenes",
     "failTitle": "Nem tudtuk beolvasni a dokumentumot",
@@ -341,7 +348,9 @@
     "vizaService": "VIZA szolgáltatás",
     "govFeeSetByAuthority": "A hatóság határozza meg",
     "govFeeNote": "Az állami vízumdíjat közvetlenül a kiállító hatóságnak kell megfizetni, nem a VIZA-nak.",
-    "completeBeforeStart": "A folytatás előtt kérjük, töltse ki a fent kiemelt mezőket."
+    "completeBeforeStart": "A folytatás előtt kérjük, töltse ki a fent kiemelt mezőket.",
+    "dzSub": "Vagy kattintson a tallózáshoz. A fájl titkosított kapcsolaton keresztül kerül elküldésre.",
+    "footEncrypted": "Titkosított kapcsolaton keresztül küldjük, és a kérelem lezárása után 90 napon belül töröljük. A VIZA nem számít fel díjat ezért a kérelemért."
   },
   "explore": {
     "help": "Súgó",
@@ -360,7 +369,6 @@
     "mapHint": "Vigye az egeret egy kiemelt pontra az úti cél előnézetéhez",
     "sectionTitle": "{country} útlevéllel",
     "seeAll": "Mind megtekintése ({n})",
-    "footnote": "A VIZA szolgáltatása ingyenes. Az állami vízumdíjat közvetlenül a kiállító hatóságnak kell megfizetni, és országonként eltérő.",
     "fastTrack": "Gyorsított",
     "cardType": "Típus",
     "cardValid": "Érvényes",
@@ -375,7 +383,8 @@
     "noMatch": "Nincs találat erre: „{q}”",
     "filters": {
       "type": "Vízum típusa"
-    }
+    },
+    "footnote": "A VIZA béta üzemmódban van, és egyelőre ingyenes. Élő átadás: a VIZA kitölti a hivatalos űrlapot, Ön pedig a hivatalos oldalon nyújtja be és fizet. Csapat segítségével: egy VIZA tanácsadó nyújtja be helyette. Az állapotokat 2026. december 7-én ellenőriztük. Minden állami vízumdíjat közvetlenül a kiállító hatóságnak kell megfizetni."
   },
   "cities": {
     "viza-test": "Élő fizetési teszt",
@@ -469,408 +478,13 @@
     "Visitor visa": "Látogatói vízum",
     "Tourist visa": "Turistavízum"
   },
-  "careers": {
-    "hero": {
-      "nowHiring": "Most toborzunk itt:",
-      "cities": [
-        "Sanghaj",
-        "Szingapúr"
-      ],
-      "openRoles": "28 nyitott pozíció",
-      "title": "Segítsen nekünk eltüntetni<br></br><em>a határokat</em>: <u>csendben,</u><br></br>szoftversebességgel.",
-      "lead": "Hónapokig tartó vízumpapírmunkát változtatunk órákig tartó szoftveres folyamattá, olyan emberek millióinak, akik csak fel akarnak szállni egy repülőre. Hozza el a tudását egy csapatba, amely valós határidők ellen szállít.",
-      "ctaRoles": "Összes nyitott pozíció",
-      "ctaWhy": "Miért létezünk"
-    },
-    "board": {
-      "ariaLabel": "Indulási tábla a VIZA nyitott pozícióival",
-      "head": "Nyitott pozíciók · élő",
-      "live": "Időben",
-      "cols": {
-        "req": "Azon.",
-        "role": "Pozíció",
-        "office": "Iroda",
-        "status": "Állapot"
-      },
-      "rows": [
-        {
-          "role": "Staff Engineer",
-          "sub": "Dokumentumfeldolgozás",
-          "status": "Beszállás"
-        },
-        {
-          "role": "Termékdizájner",
-          "sub": "Kérelmezői folyamatok",
-          "status": "Nyitott"
-        },
-        {
-          "role": "Nagykövetségi összekötő",
-          "sub": "Kormányzati partnerségek",
-          "status": "Utolsó hívás"
-        },
-        {
-          "role": "Ügyfélműveletek",
-          "sub": "2. szintű eszkalációk",
-          "status": "Nyitott"
-        }
-      ],
-      "foot": "+24 további pozíció a fejlesztés, működés és dizájn területén",
-      "browseAll": "Összes megtekintése",
-      "chip1Label": "Toborzunk itt:",
-      "chip1Value": "4 iroda",
-      "chip2Label": "Átl. válaszidő",
-      "chip2Value": "3.2 nap az első hívásig"
-    },
-    "stats": [
-      {
-        "value": "2.4M",
-        "label": "A VIZA-n keresztül kiadott vízum tavaly"
-      },
-      {
-        "label": "Támogatott úti cél élő ügyintézéssel"
-      },
-      {
-        "label": "Jóváhagyási arány az összes vízumtípusnál 2025-ben"
-      },
-      {
-        "label": "Munkatárs Sanghajban és Szingapúrban"
-      }
-    ],
-    "mission": {
-      "eyebrow": "A történetünk",
-      "title": "A világ nagy része<br></br>még mindig<br></br><em>nyomtatott papírokkal utazik.</em>",
-      "kicker1": "2021-ben alapítottuk a VIZA-t, miután egyszer túl sok hetet töltöttünk a nagykövetségek várakoztatásában. Az emberek határokon át mozgatásának rendszere régebbi, mint az internet, és az abban elakadt emberek jobbat érdemelnek.",
-      "kicker2": "Ma egy négy irodára kiterjedő, 340 fős csapat szállít szoftvert, nyújt be dokumentumokat és működtet műveleteket 194 országban. Mi végezzük az unalmas, kimerítő munkát, hogy az utazás is olyan lehessen, mint az internet többi része: néhány koppintás, és már úton van.",
-      "founderName": "Mira Kohli",
-      "founderRole": "Társalapító és vezérigazgató · Szingapúr",
-      "beliefs": [
-        {
-          "title": "Mi egy olyan működtető cég vagyunk, amely szoftvert szállít.",
-          "body": "A VIZA fele mérnök, dizájner és termékmenedzser. A másik fele tanácsadó, működési munkatárs és dokumentumszakértő az adott országban. Egyik fél sem győz a másik nélkül."
-        },
-        {
-          "title": "A kérelmező mindig az ügyfél.",
-          "body": "A nagykövetségek, partnerek és légitársaságok mind számítanak. De az az ember, aki hajnali 3-kor a sorban állva frissít egy portált, az, akiért dolgozunk, és akihez magunkat mérjük."
-        },
-        {
-          "title": "A sebesség akkor halmozódik, ha türelmesek vagyunk a minőséggel.",
-          "body": "A szállításban gyorsak vagyunk, a visszafordíthatatlan döntésekben lassúak. Egy rossz vízumdöntés tönkreteheti az esküvőt, az állást, a temetést. Ezt a mércét akkor is tartjuk, ha lelassít minket."
-        },
-        {
-          "title": "A távolság UX-probléma, nem korlát.",
-          "body": "A csapataink négy időzónában ülnek. Az aszinkron írás, a világos felelősség és a jó dokumentációs kultúra révén cseréljük az időt bizalomra, és így szállítunk az egész világon anélkül, hogy bárkit kimerítenénk."
-        }
-      ]
-    },
-    "values": {
-      "eyebrow": "Amihez tartjuk magunkat",
-      "title": "Öt dolog, amiben hiszünk, akkor is, ha drága.",
-      "lead": "Az értékeket könnyű leírni és nehéz követni. Ez az az öt, amelyet valóban használunk a felvételnél, az értékeléseknél és a ritka nehéz döntéseknél.",
-      "cards": [
-        {
-          "title": "Mondjuk el az igazat, főleg ha az nekünk árt.",
-          "body": "Ha egy vízum nem érkezik meg időben, mondjuk meg ma, nem a repülés előtti napon. Inkább veszítünk el egy eladást, mint hogy hazugságot szállítsunk.",
-          "kicker": "A gyakorlatban → közzétett szabályzatok, változások auditja"
-        },
-        {
-          "title": "Szerezzünk lendületet. Ne csak elfoglaltnak érezzük magunkat.",
-          "body": "A döntéseket és a leszállított munkát ünnepeljük, nem az értekezleteket és a beszélgetéseket. A lényeg a küldetéshez mért teljesítmény, nem a naptárhoz mért mozgás.",
-          "kicker": "A gyakorlatban → negyedéves teljesítményértékelés"
-        },
-        {
-          "title": "Útlevelekben gondolkodjunk, ne perszónákban.",
-          "body": "A vízumszabályok állampolgárság szerintiek. „Felhasználó” nem létezik, de létezik egy fülöp-szigeteki útlevéllel rendelkező ember, aki Schengenbe igényel. Valódi embereknek építünk, nem átlagoknak.",
-          "kicker": "A gyakorlatban → útlevél-központú termékleírás"
-        },
-        {
-          "title": "Írjuk le a dolgokat. Főleg a döntéseket.",
-          "body": "Négy iroda, négy időzóna. Ha egy döntés nincs leírva, nem történt meg. A wikink kötelező olvasmány, a napi indító megbeszéléseink nem kötelezők.",
-          "kicker": "A gyakorlatban → ADR-ek, heti összefoglaló, aszinkron elsőbbség"
-        },
-        {
-          "title": "Maradjunk közel a sorhoz.",
-          "body": "Minden mérnök negyedévente egy műszakot tölt a tanácsadói szinten. Nem tervezhet ki olyan súrlódást, amelyet soha nem érzett vasárnap este 11-kor.",
-          "kicker": "A gyakorlatban → rotációs sormunkaműszakok"
-        },
-        {
-          "title": "Válasszuk a hosszú változatot.",
-          "body": "A harmincmásodperces válasz általában téves. Mély dokumentációba, megbízható forgatókönyvekbe és megálló magyarázatokba fektetünk, még akkor is, ha az egyszerű változat is megtenné.",
-          "kicker": "A gyakorlatban → beilleszkedési kézikönyv, nyilvános forgatókönyvek"
-        }
-      ]
-    },
-    "inside": {
-      "eyebrow": "A VIZA-n belül",
-      "title": "Milyen is valójában<br></br>itt dolgozni.",
-      "lead": "Két városban van irodánk, mert ott veszünk fel embereket, ahol a kérelmeket benyújtják. Hangosak vagyunk a sikereknél, csendesek a politikánál, és őszinték abban, mennyit kell még építenünk.",
-      "photos": [
-        {
-          "label": "fotó · szingapúri központ, nyitott iroda",
-          "mark": "Paya Lebar Square, SG"
-        },
-        {
-          "label": "fotó · tanácsadói sor szintje",
-          "mark": "Luoshan Rd, Sanghaj"
-        },
-        {
-          "label": "fotó · táblás ötletelés",
-          "mark": "Technikai csapatkirándulás, Bali"
-        },
-        {
-          "label": "fotó · sanghaji működési szint",
-          "mark": "Pudong, Sanghaj"
-        },
-        {
-          "label": "fotó · csapatvacsora",
-          "mark": "Teljes csapatos találkozó, Lisszabon"
-        },
-        {
-          "label": "fotó · nagykövetségi partnerlátogatás",
-          "mark": "Paya Lebar Square, SG"
-        }
-      ],
-      "pull": "„Olyan embereket veszünk fel, akiknek van véleményük a vízumokról, mielőtt csatlakoznak. A második hónapra erősebb lesz.”",
-      "pullBy": "Felix Adekunle, mérnöki alelnök",
-      "para1": "A VIZA nagy önállóságú és nagy kontextusú hely. Mindenhez lesz felelőse, valódi költségkerete, és elvárás, hogy elmagyarázza a munkája mögötti gondolatmenetet a cég többi részének.",
-      "para2": "Ha azt szeretné, hogy minden nap megmondják, mit csináljon, ez nem a megfelelő hely. Ha arra várt, hogy valaki a kezébe adja a kormányt, itt van."
-    },
-    "how": {
-      "eyebrow": "Fejlesztés és működés a VIZA-nál",
-      "title": "Hogyan halad valójában a munka.",
-      "lead": "Ha itt építkezik, nyújt be vagy tervez, így néz ki a hete. Kevesebb szertartás, több leszállított munka. Kevesebb Slack, több leírt döntés.",
-      "cells": [
-        {
-          "title": "Végponttól végpontig tartó felelősség",
-          "body": "Ön tervezi, építi, szállítja, és működteti élesben. Nincsenek átadási sorok, és nincsenek három szinttel távolabb írt ütemtervek. Ha az Öné, valóban az Öné."
-        },
-        {
-          "title": "Alapértelmezetten napi kiadások",
-          "body": "A legtöbb csapat naponta többször szállít. A visszacsatolási hurkok szándékosan szűkek, és a harmincperces visszafordítást előnyben részesítjük a háromhetes vitával szemben."
-        },
-        {
-          "title": "Valódi, kusza problémák",
-          "body": "Ez nem CRUD. Dokumentum-OCR-en, 90+ kormányzati portálhoz igazodó, késleltetésérzékeny ütemezésen és milliók által használt fogyasztói folyamatokon fog dolgozni."
-        },
-        {
-          "title": "Nyíltan magas a léc",
-          "body": "Párban csináljuk a dizájn-átnézéseket. Sorban kommentelünk a PR-eken. Hisszük, hogy az ízlés tanítható, és elvárjuk, hogy az emberek aktívan segítsenek mindenkinek maguk körül fejlődni."
-        },
-        {
-          "title": "Valódi tanulási keret",
-          "body": "$2,000 fejenként évente, kérdés nélkül, konferenciákra, könyvekre, tanfolyamokra, bármire, ami visszahat az itteni munkájára."
-        },
-        {
-          "title": "Az Ön által írt architektúra",
-          "body": "Az RFC-k mindenki számára nyitottak. Új mérnökök már az első hónapjukban alakították a központi infrastruktúrát. Ha erősebb terve van, írja le, elolvassuk."
-        }
-      ]
-    },
-    "roles": {
-      "eyebrow": "Nyitott pozíciók · hetente frissítve",
-      "title": "Legyen része az útnak.",
-      "lead": "28 nyitott pozíció négy irodában. Fejlesztésben, dizájnban, működésben, tanácsadásban és partnerségekben veszünk fel embereket. Az új pozíciók hétfőn jelennek meg.",
-      "allDepartments": "Minden részleg",
-      "deps": {
-        "eng": "Fejlesztés",
-        "design": "Dizájn",
-        "ops": "Működés",
-        "consult": "Tanácsadók",
-        "data": "Adat és gépi tanulás",
-        "gtm": "Marketing és piacra lépés"
-      },
-      "showing": "Megjelenítve: <strong>{count}</strong> pozíció · minden helyszín · minden csapat",
-      "anyLocation": "Bármely helyszín",
-      "groupCount": "{count} nyitott",
-      "posSub": "{team} · képességek és ítélőképesség alapján veszünk fel, nem hírnév alapján",
-      "locationLabel": "Helyszín",
-      "typeLabel": "Típus",
-      "fullTime": "Teljes munkaidő",
-      "viewRole": "Pozíció megtekintése",
-      "locations": {
-        "sg": "Szingapúr",
-        "sf": "Sanghaj",
-        "ldn": "Szingapúr",
-        "dxb": "Sanghaj"
-      },
-      "jobs": {
-        "backendPayments": "Vezető backend fejlesztő, Platform",
-        "staffDocPipeline": "Staff Engineer, Dokumentumfeldolgozás",
-        "iosApplicant": "iOS fejlesztő, Kérelmezői alkalmazás",
-        "platformInfra": "Platformmérnök, Infrastruktúra és biztonság",
-        "frontendConsole": "Frontend fejlesztő, Tanácsadói konzol",
-        "emWeb": "Fejlesztési vezető, Web",
-        "sre": "Üzemeltetésmegbízhatósági mérnök (SRE)",
-        "androidSenior": "Vezető Android fejlesztő",
-        "leadEmbassy": "Fejlesztési csapatvezető, Nagykövetségi integrációk",
-        "productDesignerApplicant": "Vezető termékdizájner, Kérelmezői folyamat",
-        "brandDesigner": "Arculattervező",
-        "designLeadConsultant": "Dizájnvezető, Tanácsadói eszközök",
-        "headOpsMe": "Működési vezető, Közel-Kelet",
-        "visaOpsSchengen": "Vízumműveleti vezető, Schengen",
-        "logistics": "Logisztikai és futárvezető",
-        "processDocQa": "Folyamatmérnök, Dokumentumminőség-ellenőrzés",
-        "opsAnalyst": "Működési elemző, Foglalások",
-        "consultSchengen": "Vízumtanácsadó, Schengen",
-        "consultUs": "Vízumtanácsadó, USA B1/B2",
-        "consultUae": "Vízumtanácsadó, EAE tartózkodás",
-        "consultStudent": "Vezető tanácsadó, Diákvízumok",
-        "consultApac": "Tanácsadói csapatvezető, Ázsia és a Csendes-óceán térsége",
-        "consultUk": "Vízumtanácsadó, Egyesült Királyság",
-        "dataScientist": "Vezető adatkutató, Jóváhagyási modellezés",
-        "mlOcr": "Gépi tanulási mérnök, OCR és dokumentum-MI",
-        "perfMarketing": "Teljesítménymarketing-menedzser",
-        "contentLead": "Tartalmi vezető, Történetmesélés",
-        "lifecycleCrm": "Életciklus- és CRM-menedzser"
-      }
-    },
-    "fellowship": {
-      "tag": "▲ VIZA Launchpad · 12 hetes program",
-      "title": "Tizenkét hét. Egy termékcsapat.<br></br><em>Egy esély, hogy szállítson valamit.</em>",
-      "para1": "A Launchpad a pályakezdő mérnökök, termékmenedzserek és dizájnerek rezidens programja, azoké, akiknek egyébként még két év „tapasztalatra” lenne szükségük, mielőtt valódi lehetőséget kapnának.",
-      "para2": "Vezető kollégákkal párban dolgozik, egy valódi termékfelület felelőse lesz az indulástól a kiadásig, és olyasmivel távozik, amit emberek milliói fognak használni. A csoport ~60%-a teljes munkaidős ajánlatot kap.",
-      "meta": [
-        {
-          "k": "Időtartam",
-          "v": "12 hét"
-        },
-        {
-          "k": "Helyszín",
-          "v": "Irodában, bármelyik központban"
-        },
-        {
-          "k": "Ösztöndíj",
-          "v": "Piaci szint feletti"
-        },
-        {
-          "k": "Következő csoport",
-          "v": "2026. szeptember"
-        }
-      ],
-      "apply": "Jelentkezés a Launchpadre",
-      "readCohort": "Olvasson a 2025-ös csoportról",
-      "projects": [
-        {
-          "k": "2024 · Fejlesztés",
-          "title": "OCR-folyamat újraírása",
-          "meta1": "Élesbe állítva",
-          "meta2": "3.2× gyorsabb"
-        },
-        {
-          "k": "2025 · Dizájn",
-          "title": "Schengen-folyamat újratervezése",
-          "meta1": "14 ország élő",
-          "meta2": "↑ 22% konv."
-        },
-        {
-          "k": "2025 · Termék",
-          "title": "Nagykövetségi időpont-ütemező",
-          "meta1": "9 nagykövetség",
-          "meta2": "40k időpont/hó"
-        }
-      ]
-    },
-    "benefits": {
-      "eyebrow": "Számíthat ránk (tényleg)",
-      "title": "Az unalmas dolgok,<br></br>rendesen elintézve.",
-      "lead": "Nem gondoljuk, hogy a juttatások extra előnyök. Ez az az alap, amely lehetővé teszi, hogy az emberek a legjobbat nyújtsák. Itt van, mit kap minden VIZA munkatárs, minden irodában, az első naptól.",
-      "items": [
-        {
-          "title": "Átfogó egészségügy, rendezve.",
-          "body": "Teljes orvosi, fogászati és látásellátás az első naptól, Önnek, a párjának és a gyerekeinek. Mi fizetjük a díjat, önrészes trükkök nélkül."
-        },
-        {
-          "title": "Építsen vagyont, ne csak fizetést.",
-          "body": "Piaci szint feletti alapbér minden piacon, ahol felveszünk, plusz bőkezű részvénycsomag, amely mérföldkövekhez kötött, nem csak az eltöltött évekhez. Kétévente frissítjük."
-        },
-        {
-          "title": "Tanuljon azt, ami valóban számít.",
-          "body": "$2,000/év tanulási keret, havi belső tudásmegosztók, és idő a naptárban, nem csak engedély arra, hogy elvégezze azt a tanfolyamot vagy elmenjen arra a konferenciára."
-        },
-        {
-          "title": "Örvendeztesse meg az ügyfeleket, mintha a saját pénze lenne.",
-          "body": "Minden kérelmező kap egy $100 keretet a jóindulat kifejezésére a kötelezőn felül. Jóváhagyás és eszkaláció nélkül: oldja meg, aztán írja le, mi történt."
-        },
-        {
-          "title": "A lélek előbbre való.",
-          "body": "Bizalmas, szakmai mentálhigiénés támogatás, biztosítási akadályok nélkül. Plusz havonta három „megbeszélésmentes” nap, vállalati szinten."
-        },
-        {
-          "title": "Utazási előnyök (muszáj volt).",
-          "body": "Mi vízumokkal foglalkozunk, a csapatunk pedig utazzon a mi költségünkre. $4k/év utazási keret, plusz a VIZA minden vízumot elintéz, amelyre szüksége lehet, azonnal, belsőleg."
-        },
-        {
-          "title": "Bőkezű, valódi szabadság.",
-          "body": "30 nap fizetett szabadság, plusz az Ön országának ünnepnapjai, plusz egy fizetett hét december 24. és január 1. között. Követjük a kivételt, és arra ösztönözzük az embereket, hogy többet vegyenek ki, ne kevesebbet."
-        },
-        {
-          "title": "Felszerelés, kérdés nélkül.",
-          "body": "Az első napon válassza ki a laptopját, monitorját és székét. Otthoni munkavégzési támogatás a beállításához. Megbízunk Önben, hogy tudja, mire van szüksége a jó munkához."
-        },
-        {
-          "title": "Szülői szabadság, amely tényleg működik.",
-          "body": "20 hét az elsődleges gondozóknak, 12 a másodlagosaknak, teljes fizetéssel. Plusz fokozatos visszatérés, hogy ne teljes gőzzel kelljen visszatérnie az első napon."
-        }
-      ]
-    },
-    "offices": {
-      "eyebrow": "Ahol dolgozunk",
-      "title": "Két iroda, egy termék.",
-      "lead": "A nagykövetségek, partnerek és az általunk kiszolgált piacok közelében veszünk fel embereket. Minden irodában vannak mérnökök és működési munkatársak is, nem választjuk szét az építő csapatokat azoktól, akik a szintet működtetik.",
-      "cards": [
-        {
-          "photo": "fotó · Sanghaj",
-          "open": "6 nyitott",
-          "name": "Sanghaj",
-          "addr1": "Luoshan Road 1502. sikátor,",
-          "addr2": "Kína (Sanghaj) Kísérleti Szabadkereskedelmi Övezet",
-          "tz": "GMT+8 · Kínai működés",
-          "since": "2023 óta"
-        },
-        {
-          "photo": "fotó · szingapúri központ",
-          "open": "12 nyitott",
-          "name": "Szingapúr",
-          "addr1": "Paya Lebar Road 60., #06-28, Paya Lebar Square,",
-          "addr2": "Szingapúr 409051",
-          "tz": "GMT+8 · Ázsia-Csendes-óceáni központ",
-          "since": "Központ · 2021 óta"
-        }
-      ]
-    },
-    "ctaStrip": {
-      "title": "Nem látja a saját pozícióját,<br></br>de csatlakozna?",
-      "body": "Ha szokatlan a háttere, és úgy gondolja, segítene nekünk gyorsabban mozgatni a világ utazóit, szívesen hallunk Önről. Vettünk már fel buszsofőrt, volt nagykövetségi munkatársat és ügyvédet. Nincs típusunk.",
-      "lead": "Általános jelentkezés",
-      "cta": "Meséljen a történetéről",
-      "note": "7 napon belül válaszolunk, még akkor is, ha nemleges."
-    },
-    "footer": {
-      "tagline": "A VIZA segít vízumot tervezni, igényelni és követni a világ bármely pontjára.",
-      "company": "Cég",
-      "products": "Termékek",
-      "offices": "Irodák",
-      "careers": "Karrier",
-      "contact": "Kapcsolat",
-      "security": "Biztonság",
-      "privacy": "Adatvédelem",
-      "terms": "Feltételek",
-      "prodVisaReq": "Vízumkövetelmények",
-      "prodSchengen": "Schengen időpontfigyelő",
-      "prodPhoto": "Vízumfotó-készítő",
-      "prodHelpline": "VIZA vészhelyzeti segélyvonal",
-      "prodStudent": "Diákvízum",
-      "officeSg": "Szingapúr, központ",
-      "officeSf": "Sanghaj",
-      "copyright": "© VIZA, Minden jog fenntartva"
-    }
-  },
   "security": {
     "hero": {
-      "eyebrow": "Biztonság a VIZA-nál · legutóbb frissítve: 2026. május",
       "title": "Privát. Átlátható.<br></br><em>Alapból biztonságos.</em>",
-      "lead": "A világ minden tájáról érkező ügyfelek bíznak ránk millió érzékeny dokumentumot: útleveleket, bankszámlakivonatokat, fényképeket. Itt pontosan leírjuk, hogyan gyűjtjük, tároljuk őket, és hogyan bizonyítjuk, hogy jól csináljuk.",
       "ctaPrimary": "Hogyan védjük az Ön adatait",
-      "ctaVdp": "Sebezhetőség bejelentése"
+      "ctaVdp": "Sebezhetőség bejelentése",
+      "eyebrow": "Biztonság a VIZA-nál · utolsó frissítés: 2026. december",
+      "lead": "A vízumkérelemhez érzékeny dokumentumokat ad át nekünk: az útlevelét, fényképeket, olykor bankszámlakivonatot. Itt van pontosan, hogyan gyűjtjük be ezeket, hol tároljuk őket, és mikor töröljük."
     },
     "clearance": {
       "republicKey": "Köztársaság:",
@@ -880,19 +494,19 @@
       "grid": {
         "encryption": {
           "k": "Titkosítás",
-          "v": "AES-256 / TLS 1.3"
+          "v": "TLS / AES-256 tárolás közben"
         },
         "region": {
           "k": "Régió",
-          "v": "SG · US · EU"
-        },
-        "audit": {
-          "k": "Auditok gyakorisága",
-          "v": "Negyedévente"
+          "v": "Mumbai, India"
         },
         "retention": {
           "k": "Megőrzés",
           "v": "legfeljebb 90 nap"
+        },
+        "audit": {
+          "k": "Állapot",
+          "v": "Béta"
         }
       },
       "referenceKey": "Hivatkozás",
@@ -900,32 +514,29 @@
     },
     "chips": {
       "transitLabel": "Átvitel közben",
-      "transitVal": "Végpontok közötti TLS 1.3",
       "restLabel": "Tároláskor",
-      "restVal": "AES-256, régióhoz kötve"
+      "restVal": "AES-256, Mumbaiban tárolva"
     },
     "stats": {
-      "docs": {
-        "value": "2.4M",
-        "label": "Feldolgozott dokumentum 2025-ben, ügyféladat-szivárgás nélkül"
-      },
       "retention": {
         "unit": "n",
-        "label": "A forrásdokumentumok maximális megőrzési ideje a kiállítás után"
+        "label": "Legfeljebb ennyi napig őrizzük meg a feltöltött dokumentumokat a kérelem lezárása után"
+      },
+      "docs": {
+        "label": "Bankkártyaszám, amit kérünk vagy tárolunk. A VIZA ingyenes, és nem fogad el fizetést."
       },
       "pentests": {
-        "label": "Külső behatolási tesztek, az összes jelentést belső használatra közzétettük"
+        "unit": "régió",
+        "label": "A kérelem adatait és dokumentumait egy helyen tároljuk: Mumbai, India (AWS ap-south-1)"
       },
       "ack": {
-        "unit": "ó",
-        "label": "Egy bejelentett sebezhetőség visszaigazolásának mediánideje"
+        "unit": "e-mail",
+        "label": "Ennyi elég ahhoz, hogy a dokumentumait korán töröljük: írjon a support@viza.it.com címre"
       }
     },
     "docs": {
       "eyebrow": "Mit gyűjtünk",
       "title": "Öt dokumentumtípus.<br></br><em>Semmi több.</em>",
-      "copy1": "A vízumkérelem papírmunka. Csak azt gyűjtjük, amit a nagykövetség kifejezetten kér, és ahol lehet, anonimizálunk. Minden dokumentum egyetlen kérelemhez kötődik, átvételkor titkosítjuk, és rögzített ütemezés szerint töröljük.",
-      "copy2": "Soha nem adjuk el az adatait. Nem osztjuk meg harmadik féllel, kivéve a vízumügyében közvetlenül érintett konzulátust vagy partnert.",
       "cards": {
         "payment": {
           "name": "Fizetési adatok",
@@ -937,7 +548,7 @@
         },
         "bank": {
           "name": "Bankszámlakivonatok",
-          "meta": "maszkolva · csak PDF"
+          "meta": "ha az űrlap kéri"
         },
         "pastVisas": {
           "name": "Korábbi vízumok",
@@ -945,19 +556,18 @@
         },
         "passport": {
           "name": "Útlevél",
-          "meta": "MRZ kiolvasva"
+          "meta": "MI olvassa"
         }
-      }
+      },
+      "copy1": "A vízumkérelem papírmunka. Csak azt gyűjtjük be, amit a vízumhoz tartozó állami űrlap kér. Minden dokumentum egyetlen kérelemhez kötődik, és legkésőbb 90 nappal a kérelem lezárása után törlődik.",
+      "copy2": "Soha nem adjuk el az adatait. Csak azzal az állami oldallal osztjuk meg, ahová a kérelmet benyújtja, és a VIZA-t működtető szolgáltatásokkal, amelyeket a vállalati információk oldalunkon sorolunk fel. Az egyik az OpenAI, amely az útlevélszkenneket olvassa az űrlap kitöltéséhez."
     },
     "features": {
-      "eyebrow": "Hét ellenőrzés, mindig bekapcsolva",
-      "title": "Hogyan marad az adata<br></br>az Öné, végpontig <em>védve.</em>",
-      "intro": "A VIZA-nál minden bájt alapállapota a „titkosított, hatókörhöz kötött és időben korlátozott”. Ezt a hét ellenőrzés biztosítja. Nem törekvések, hanem ami ma ténylegesen be van építve a platformba.",
       "cells": {
         "minimise": {
-          "title": "Adatminimalizálás és anonimizálás",
-          "body": "Csak azt gyűjtjük, amit egy nagykövetség vagy partner az adott kérelemhez ténylegesen megkövetel, és ahol a platform többi része engedi, anonimizálunk. Azok a mezők, amelyeket nem lát az űrlapjainkon, olyan mezők, amelyeket nem tárolunk.",
-          "why": "<strong>Miért:</strong> egy adatvédelmi incidens nem fedhet fel olyan adatot, amelyet soha nem gyűjtöttünk."
+          "why": "<strong>Miért:</strong> egy adatvédelmi incidens nem fedhet fel olyan adatot, amelyet soha nem gyűjtöttünk.",
+          "title": "Adatminimalizálás",
+          "body": "Csak azt kérjük, amire a vízumhoz tartozó állami űrlapnak szüksége van. Azokat a mezőket, amelyeket nem lát az űrlapjainkon, nem tároljuk."
         },
         "payments": {
           "title": "Nincsenek fizetési adatok",
@@ -966,58 +576,56 @@
         },
         "atRest": {
           "title": "Titkosítás tároláskor",
-          "body": "A VIZA szervereken minden dokumentum, üzenet és metaadat-mező AES-256 titkosítással védett, mielőtt a lemezre kerül. A kulcsokat automatikusan forgatjuk, és hardveresen védett KMS-ben tároljuk, amelyet még az infrastruktúra-csapatunk sem tud közvetlenül olvasni.",
-          "why": "<strong>Miért:</strong> az ellopott meghajtók vagy biztonsági mentések kulcsok nélkül olvashatatlanok maradnak."
+          "body": "A dokumentumokat és a kérelem adatait a Supabase tárolja Mumbaiban, Indiában, a tárhelyszolgáltató AES-256 titkosítással védi őket tárolás közben. A fájlok privát tárhelyen vannak, és csak rövid életű, aláírt hivatkozásokon keresztül nyílnak meg.",
+          "why": "<strong>Miért:</strong> egy lemásolt lemez vagy mentés a szolgáltató kulcsai nélkül olvashatatlan."
         },
         "inTransit": {
-          "title": "Végpontok közötti titkosítás",
-          "body": "Az Ön eszköze, a szervereink és a partner konzulátusok közötti teljes forgalom szigorú rögzítéssel TLS 1.3-at használ. A dokumentumfeltöltések külön, aláírt csatornán mennek, így még a hálózati szintű támadók sem látják, mit küld.",
-          "why": "<strong>Miért:</strong> ellenséges hálózatok, például a repülőtéri Wi-Fi sem olvashatják el a kérelmét."
-        },
-        "audits": {
-          "title": "Rendszeres biztonsági auditok",
-          "body": "Negyedévente külső behatolási tesztet, évente SOC 2 Type II auditot, folyamatosan pedig automatizált sebezhetőségi vizsgálatot futtatunk. Minden megállapítást javítási határidővel naplózunk, a lejárt tételek pedig riasztják a mérnöki vezetőt.",
-          "why": "<strong>Miért:</strong> a fenyegetések változnak, a védelmünket pedig időzítve ellenőrizzük velük szemben."
+          "why": "<strong>Miért:</strong> ellenséges hálózatok, például a repülőtéri Wi-Fi sem olvashatják el a kérelmét.",
+          "title": "Titkosítás átvitel közben",
+          "body": "Az eszköze és a VIZA közötti teljes forgalom HTTPS-t (TLS) használ. A feltöltések ugyanezen a titkosított kapcsolaton keresztül közvetlenül a privát tárhelyre mennek."
         },
         "access": {
           "title": "Biztonságos hozzáférés-szabályozás",
-          "body": "Az ügyféladatokhoz való belső hozzáférés szerepkörhöz kötött, kérésenként auditált, és időben korlátozott emeléssel adjuk. A tanácsadók csak azt a kérelmet látják, amelyen éppen dolgoznak. Minden olvasást 12 hónapig naplózunk.",
-          "why": "<strong>Miért:</strong> a belső hibák és visszaélések behatároltak, visszavezethetők és ellenőrizhetők."
+          "body": "Csak a VIZA csapata nyithatja meg a kérelmeket, egy külön munkatársi konzolon keresztül, szerepköralapú jogosultságokkal. A tanácsadó csak a munkához nyitja meg a kérelmét.",
+          "why": "<strong>Miért:</strong> minél kevesebb embernek van hozzáférése, annál kevesebb módon szivároghat ki az adat."
+        },
+        "audits": {
+          "title": "Az általunk végzett ellenőrzések",
+          "body": "A VIZA béta üzemmódban van, és még nem volt külső biztonsági auditja vagy behatolásteszt. Ha lesz, itt közöljük. Ma szigorú Content Security Policyra támaszkodunk szabálysértési jelentésekkel, hibafigyelésre és minden kiadás előtti kódellenőrzésre.",
+          "why": "<strong>Miért:</strong> pontosan tudnia kell, mit ellenőriztek már, és mit nem."
         },
         "education": {
-          "title": "Felhasználói oktatás és tudatosság",
-          "body": "A biztonság legnehezebb része az, amelyet nem tudunk Ön helyett megoldani. Közérthető útmutatókat küldünk adathalászatról, útlevélfotó-csalásokról és hamis nagykövetségi SMS-ekről, amint elkezdi a kérelmet, és a termékben is újra megjelenítjük őket, ha valami gyanúsnak tűnik. Ön az utolsó védvonal, és inkább felkészítjük, mint hibáztatjuk.",
-          "why": "<strong>Miért:</strong> a jól tájékozott kérelmező a legolcsóbb és leghatékonyabb biztonsági ellenőrzésünk."
+          "title": "Hogyan ismerje fel a hamis VIZA-t",
+          "body": "A VIZA soha nem kéri a bankkártyaszámát, a jelszavait, és nem kér a VIZA-nak fizetendő összeget. Az állami díjakat csak a hivatalos állami oldalon kell fizetni. Ha valaki a VIZA nevében pénzt vagy jelszót kér, az nem mi vagyunk: továbbítsa az üzenetet a support@viza.it.com címre.",
+          "why": "<strong>Miért:</strong> a vízumszolgáltatásokat utánzó csalások gyakoriak, és egy egyértelmű szabály a legegyszerűbb védekezés."
         }
-      }
+      },
+      "intro": "Ez az a hét dolog, ami ma védi az adatait a VIZA-nál. Ahol valami még nincs meg, azt kimondjuk.",
+      "eyebrow": "Hét védelem",
+      "title": "Így védjük<br></br>az <em>adatait.</em>"
     },
     "vdp": {
       "tag": "▲ Sebezhetőség-bejelentés · minden kutató számára nyitott",
       "title": "Talált valamit?<br></br><em>Szeretnénk tudni róla.</em>",
       "p1": "A felhasználóink és partnereink biztonsága mindennél fontosabb. Ha úgy gondolja, hogy valódi sebezhetőséget talált a VIZA szolgáltatásaiban, szeretnénk, ha közvetlenül szólna nekünk, és tisztelettel, gyorsan együtt dolgozunk a javításon.",
-      "p2": "Küldje el a megállapításait a <strong>hongyu_chen@u.nus.edu</strong> címre. Egy munkanapon belül visszaigazoljuk, még akkor is, ha kiderül, hogy már ismert vagy hatókörön kívüli.",
       "meta": {
+        "lang": {
+          "k": "Nyelvek"
+        },
         "ack": {
-          "k": "Visszaigazolás",
-          "v": "'<' 24 óra"
+          "k": "Kapcsolat"
         },
         "triage": {
-          "k": "Elbírálás",
-          "v": "3 munkanap"
-        },
-        "lang": {
-          "k": "Nyelvek",
-          "v": "EN · ID · AR"
+          "k": "Válasz",
+          "v": "E-mailben"
         },
         "pgp": {
-          "k": "PGP-kulcs",
-          "v": "0xVIZA · 2026"
+          "k": "Bug bounty",
+          "v": "Még nincs"
         }
       },
-      "ctaEmail": "E-mail: hongyu_chen@u.nus.edu",
       "ctaScope": "A hatókör elolvasása",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
         "l1": "# sebezhetőségi jelentés",
         "typeKey": "típus:",
         "typeVal": "authentication-bypass",
@@ -1027,9 +635,11 @@
         "impactKey": "hatás:",
         "impactVal": "fiókátvétel",
         "pocKey": "poc:",
-        "l7": "# ↳ titkosítva ehhez: 0xVIZA",
-        "send": "küldés"
-      }
+        "send": "küldés",
+        "l7": "# ↳ TLS-en keresztül elküldve"
+      },
+      "p2": "A megállapításait e-mailben küldje el a <strong>support@viza.it.com</strong> címre. Minden jelentést elolvasunk, azokat is, amelyekről kiderül, hogy már ismertek vagy nem tartoznak a hatókörbe.",
+      "ctaEmail": "Írjon a support@viza.it.com címre"
     },
     "report": {
       "eyebrow": "Sebezhetőség bejelentése",
@@ -1066,10 +676,10 @@
         "pill": "Hatókörön belül",
         "heading": "Jelentések, amelyeket aktívan elbírálunk",
         "items": {
-          "web": "A VIZA webalkalmazásai és API-jai a <code>*.viza.com</code> alatt, beleértve a kérelmezői portált, a tanácsadói konzolt és a partnervégpontokat.",
           "infra": "A VIZA tulajdonában lévő infrastruktúra és szolgáltatások: hitelesítés, dokumentumfeldolgozás, ütemezés.",
-          "mobile": "A VIZA fejlesztői fiókja alatt közzétett mobilalkalmazások (iOS, Android).",
-          "marketing": "A VIZA által ellenőrzött domaineken lévő nyilvános marketing- és tartalmi oldalak."
+          "marketing": "A VIZA által ellenőrzött domaineken lévő nyilvános marketing- és tartalmi oldalak.",
+          "web": "A VIZA webalkalmazásai és API-jai a <code>viza.it.com</code> és az <code>app.viza.it.com</code> címen, beleértve a jelentkezői portált és a munkatársi konzolt.",
+          "mobile": "A VIZA háttérrendszere és a böngészőautomatizálás, amely a hivatalos űrlapokat kitölti a jelentkezők helyett."
         }
       },
       "out": {
@@ -1107,7 +717,7 @@
           "1": "Minden érvényes jelentést átnézünk, és egy munkanapon belül válaszolunk, a súlyosságtól függetlenül.",
           "2": "Tisztelettel kommunikálunk, védekező stílus és semmitmondó „így működik, ahogy tervezték” válaszok nélkül.",
           "3": "Ahol szükséges, megtesszük a megfelelő helyreállítási lépéseket, és szólunk, amikor a javítás elkészült.",
-          "4": "Beleegyezésével megnevezzük Önt a biztonsági változásnaplónkban, amikor a probléma megoldódott."
+          "4": "A hiba javítása után (a hozzájárulásával) megemlítjük a nevét."
         }
       }
     },
@@ -1127,8 +737,8 @@
         },
         "updates": {
           "title": "A program frissítései",
-          "body": "A VIZA fenntartja a jogot, hogy a programot bármikor módosítsa vagy megszüntesse. Ha nem biztos benne, hogy a kutatása megfelel a szabályzatnak, kérjük, írjon a hongyu_chen@u.nus.edu címre, <em>mielőtt</em> továbblép.",
-          "meta": "legutóbb módosítva · 2026. május"
+          "body": "A VIZA fenntartja a jogot, hogy ezt a programot bármikor módosítsa vagy megszüntesse. Ha nem biztos benne, hogy a kutatása megfelel a szabályzatnak, kérjük, <em>mielőtt</em> továbbmenne, írjon nekünk a support@viza.it.com címre.",
+          "meta": "utolsó felülvizsgálat · 2026. december"
         }
       }
     },
@@ -1137,25 +747,6 @@
       "body": "Inkább hallunk kétszer egy kis észrevételről, mint hogy egyszer lemaradjunk egy nagyról. A jelentések közvetlenül a biztonsági csapat egy valódi tagjához kerülnek, jegykezelő portál és automatikus elbíráló robot nélkül.",
       "lead": "Közvetlenül a biztonsági csapatnak",
       "small": "Mediánválasz 24 órán belül, a hét minden napján."
-    },
-    "footer": {
-      "tagline": "A VIZA segít vízumot tervezni, igényelni és követni a világ bármely pontjára.",
-      "company": "Cég",
-      "careers": "Karrier",
-      "contact": "Kapcsolat",
-      "security": "Biztonság",
-      "privacy": "Adatvédelem",
-      "terms": "Feltételek",
-      "products": "Termékek",
-      "prodVisaReq": "Vízumkövetelmények",
-      "prodSchengen": "Schengen időpontfigyelő",
-      "prodPhoto": "Vízumfotó-készítő",
-      "prodHelpline": "VIZA vészhelyzeti segélyvonal",
-      "prodStudent": "Diákvízum",
-      "offices": "Irodák",
-      "officeSg": "Szingapúr, központ",
-      "officeSf": "Sanghaj",
-      "copyright": "© VIZA, Minden jog fenntartva"
     }
   },
   "status": {
@@ -1754,7 +1345,6 @@
     },
     "footer": {
       "home": "VIZA főoldal",
-      "tagline": "A VIZA MI-je előkészíti a vízumkérelmeket, tanácsadóink pedig ellenőrzik azokat. Ingyenesen használható.",
       "explore": "Felfedezés",
       "follow": "Kövessen minket",
       "followOn": "Kövesse a VIZA-t itt: {platform}",
@@ -1775,7 +1365,8 @@
       "terms": "Feltételek",
       "kelin": "A Kelin Studio vállalkozása",
       "refunds": "Visszatérítések",
-      "business": "Cégadatok"
+      "business": "Cégadatok",
+      "tagline": "A VIZA mesterséges intelligenciájával és tanácsadóinkkal előkészített vízumkérelmek. Béta üzemmódban, egyelőre ingyenes."
     },
     "form": {
       "fullName": {
@@ -1799,8 +1390,8 @@
       "submit": "Üzenet küldése",
       "sending": "Küldés folyamatban",
       "success": "Köszönjük, megkaptuk az üzenetét. E-mailben válaszolunk.",
-      "error": "Nem sikerült elküldeni az üzenetét. Kérjük, próbálja újra, vagy írjon a hongyu_chen@u.nus.edu címre.",
-      "consent": "A küldéssel elfogadja az <privacy>Adatvédelmi irányelveket</privacy> és a <terms>Feltételeket</terms>."
+      "consent": "A küldéssel elfogadja az <privacy>Adatvédelmi irányelveket</privacy> és a <terms>Feltételeket</terms>.",
+      "error": "Nem tudtuk elküldeni az üzenetet. Próbálja újra, vagy írjon a support@viza.it.com címre."
     },
     "gallery": {
       "title": "Úti célok",
@@ -1898,7 +1489,6 @@
     },
     "tiers": {
       "title": "Árak",
-      "lede": "Kétféleképpen igényelhet, mindkettő ingyenes.",
       "cta": "Kapcsolat",
       "criteria": "Összehasonlítás",
       "guided": "Vezetett",
@@ -1934,7 +1524,8 @@
           "guided": "Egyszerű kérelmek",
           "full": "Összetett esetek vagy korábbi elutasítás"
         }
-      }
+      },
+      "lede": "Két módja van a jelentkezésnek, mindkettő ingyenes a béta idején."
     },
     "why": {
       "title": "Miért a VIZA",
@@ -1974,7 +1565,7 @@
       "items": {
         "cost": {
           "q": "Számít fel díjat a VIZA a szolgáltatásáért?",
-          "a": "Nem. A VIZA segítsége ingyenes. Ha egy úti cél állami vízumdíjat kér, azt közvetlenül az adott kormánynak fizeti."
+          "a": "Nem. A VIZA béta üzemmódban van, és egyelőre ingyenes. Ha egy úti cél állami vízumdíjat számít fel, azt közvetlenül annak a kormánynak fizeti meg."
         },
         "visas": {
           "q": "Milyen vízumokhoz tud segíteni a VIZA?",
@@ -1986,11 +1577,11 @@
         },
         "tiers": {
           "q": "Mi a különbség a Vezetett és a Teljes körű között?",
-          "a": "A Vezetett csomagban a VIZA MI-je végigvezeti az űrlapon és az ellenőrzőlistán, Ön pedig minden válasz felett megtartja az irányítást. A Teljes körű csomagban egy tanácsadó Önnel együtt készíti elő a válaszokat, és ellenőrzi a dokumentumokat. Mindkettő ingyenes."
+          "a": "A Vezetett opciónál a VIZA mesterséges intelligenciája végigvezeti az űrlapon és az ellenőrzőlistán, és Ön minden válasz felett megtartja az irányítást. A Teljes körű opciónál egy tanácsadó Önnel együtt készíti elő a válaszokat, és ellenőrzi a dokumentumokat. Mindkettő ingyenes a béta idején."
         },
         "language": {
           "q": "Milyen nyelveken tudnak segíteni?",
-          "a": "Angolul és kínaiul, WhatsAppon, WeChaten, telefonon és e-mailben."
+          "a": "Csapatunk angolul és kínaiul válaszol, WhatsAppon, WeChaten, telefonon és e-mailben. A weboldal 60 nyelven érhető el."
         }
       }
     },
@@ -2011,20 +1602,19 @@
     "h1": "A VIZA-ról",
     "intro": {
       "title": "Mi a VIZA",
-      "text": "A VIZA Szingapúrban élő embereknek készíti elő, ellenőrzi és nyújtja be a vízumkérelmeket. Az MI végzi a papírmunkát, tanácsadóink pedig minden űrlapot átnéznek. A szolgáltatás ingyenes."
+      "text": "A VIZA segít a Szingapúrban élőknek vízumkérelmeket előkészíteni, ellenőrizni és benyújtani, mesterséges intelligenciával és egy kis tanácsadói csapattal. A VIZA béta üzemmódban van, és egyelőre ingyenes."
     },
     "facts": {
       "destinations": "Úti célok",
       "guides": "Vízumútmutatók",
       "arrival": "Beutazási kártya útmutatók",
-      "free": "Ingyenes",
-      "freeLabel": "VIZA szolgáltatás"
+      "freeLabel": "VIZA szolgáltatás",
+      "free": "Ingyenes a bétában"
     },
     "tiersTitle": "Vezetett vagy Teljes körű",
-    "tiersLede": "Válassza ki, mennyi segítségre van szüksége. Mindkettő ingyenes.",
     "free": {
       "title": "Ingyenes szolgáltatás",
-      "text": "A VIZA nem számít fel díjat a segítségért. Ha egy úti célnál állami vízumdíj van, a VIZA a kezdés előtt megmutatja, Ön pedig közvetlenül a kiállító hatóságnak fizeti be. Fizetős csomagok nincsenek."
+      "text": "A VIZA béta üzemmódban van, és egyelőre ingyenes. A segítségünkért nem számítunk fel díjat, és nincsenek fizetős csomagok. Ha egy úti célnál állami vízumdíj van, a VIZA a kezdés előtt megmutatja, és Ön közvetlenül a kiállító hatóságnak fizeti meg."
     },
     "company": {
       "title": "Cégadatok",
@@ -2034,7 +1624,8 @@
       "phone": "Telefon és WhatsApp",
       "languages": "Nyelvek",
       "languagesValue": "angol és kínai"
-    }
+    },
+    "tiersLede": "Válassza ki, mennyi segítséget szeretne. Mindkettő ingyenes a béta idején."
   },
   "contactPage": {
     "h1": "Kapcsolat",
