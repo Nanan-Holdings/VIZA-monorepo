@@ -165,6 +165,10 @@
     "businessInformation": {
       "title": "企业信息 | VIZA",
       "description": "VIZA 由新加坡公司 Kelin Studio Pte. Ltd. 运营。注册地址、UEN 和联系方式。"
+    },
+    "developers": {
+      "title": "开发者：VIZA MCP 服务器 | VIZA",
+      "description": "在 Claude、ChatGPT 和 Cursor 里查询签证规则、入境卡表格和政府网站状态。免费 MCP 服务器，无需登录。"
     }
   },
   "common": {
@@ -1826,7 +1830,8 @@
         "contact": "联系我们",
         "careers": "加入我们",
         "security": "安全",
-        "status": "系统状态"
+        "status": "系统状态",
+        "developers": "开发者"
       },
       "copyright": "© {year} VIZA 版权所有",
       "office": "注册地址：新加坡 Paya Lebar Road 60 号 Paya Lebar Square #06-28，邮编 409051",
@@ -2182,5 +2187,142 @@
   "og": {
     "band": "VIZA 服务免费 · 政府费用另计",
     "destSubtitle": "费用、材料与办理流程"
+  },
+  "developersPage": {
+    "title": "开发者",
+    "lede": "在 Claude、ChatGPT、Cursor 或你自己的智能体里直接使用 VIZA 的签证和入境卡数据。一个 MCP 地址，免费工具无需登录。",
+    "facts": {
+      "forms": "逐项整理的官方表格",
+      "fields": "中英双语表格字段",
+      "portals": "每 5 分钟检测一次的政府网站",
+      "destinations": "已整理入境规则的目的地"
+    },
+    "connect": {
+      "title": "连接",
+      "lede": "把这个地址粘贴到任何支持 MCP 的应用里，免费工具即可使用。",
+      "urlLabel": "MCP 服务器地址",
+      "repo": "GitHub 开源仓库：Kelin-Studio/viza-mcp",
+      "oneClick": "一键添加",
+      "clients": {
+        "claude": "设置，连接器，添加自定义连接器，然后粘贴地址。",
+        "chatgpt": "设置，应用，高级，打开开发者模式，用这个地址新建应用，选择无需认证。",
+        "claudeCode": "在终端运行这条命令。",
+        "cursor": "一键添加，或在 MCP 服务器里加入这个地址。",
+        "vscode": "一键添加，或写入 .vscode/mcp.json。",
+        "gemini": "在终端运行这条命令。"
+      }
+    },
+    "tools": {
+      "title": "工具",
+      "lede": "所有工具都只读。不会提交表格，不会读取任何人的申请，也不会收费。",
+      "colTool": "工具",
+      "colWhat": "用途",
+      "colPlan": "方案",
+      "items": {
+        "list_destinations": "所有目的地及其签证、电子旅行许可和入境卡，附产品代码和 VIZA 免费申请链接。",
+        "check_entry_requirements": "某本护照去某个目的地是否需要签证、最长停留时间、需要哪张入境卡，以及官方来源。",
+        "get_form_overview": "官方表格的每一个问题，按步骤列出，中英双语，并标明哪些必填。",
+        "get_portal_status": "政府签证或入境卡网站现在是否可用。",
+        "search_visa_knowledge": "搜索已审核的规则：时间、费用、材料、照片要求。每条结果都附来源。",
+        "get_form_schema": "完整表格：政府网站要求的每个选项值、校验规则和显示条件。",
+        "get_portal_incidents": "某个政府网站最近 90 天的故障记录和可用率估算。"
+      },
+      "tryLabel": "然后可以问",
+      "examples": [
+        "我持中国护照，周五飞曼谷，需要签证吗？TDAC 要填什么？",
+        "填马来西亚 MDAC 需要准备什么？",
+        "越南电子签证网站现在能用吗？"
+      ]
+    },
+    "plans": {
+      "title": "方案",
+      "lede": "免费版满足旅客的需要。Pro 版为产品提供完整、机器可读的表格和网站历史数据。",
+      "criteria": "包含",
+      "free": "免费",
+      "pro": "Pro",
+      "cta": "申请 Pro 密钥",
+      "rows": [
+        {
+          "label": "目的地、入境规则和网站状态",
+          "values": [
+            "有",
+            "有"
+          ]
+        },
+        {
+          "label": "每张表格的问题（中英双语）",
+          "values": [
+            "有",
+            "有"
+          ]
+        },
+        {
+          "label": "每次搜索的结果数",
+          "values": [
+            "5",
+            "20"
+          ]
+        },
+        {
+          "label": "完整表格结构：选项值、规则、条件",
+          "values": [
+            "无",
+            "有"
+          ]
+        },
+        {
+          "label": "政府网站故障历史（90 天）",
+          "values": [
+            "无",
+            "有"
+          ]
+        },
+        {
+          "label": "每分钟请求数",
+          "values": [
+            "60",
+            "600"
+          ]
+        },
+        {
+          "label": "登录",
+          "values": [
+            "无需",
+            "API 密钥"
+          ]
+        }
+      ],
+      "privacy": "这些是 VIZA 维护的参考数据：表格、规则和网站检测，绝不包含任何申请人的信息。Pro 密钥通过 Authorization: Bearer 或 X-API-Key 发送。"
+    },
+    "faq": {
+      "title": "常见问题",
+      "lede": "VIZA MCP 服务器如何运作。",
+      "items": [
+        {
+          "q": "什么是 MCP？",
+          "a": "模型上下文协议（MCP）让 AI 应用可以调用外部工具。添加一次 VIZA 的地址，聊天时 AI 就能帮你查签证规则和表格。"
+        },
+        {
+          "q": "免费吗？",
+          "a": "免费。五个免费工具无需账号和密钥。Pro 为基于 VIZA 数据开发的产品提供完整表格结构和网站历史数据。"
+        },
+        {
+          "q": "能帮我填写或提交表格吗？",
+          "a": "不能。工具只读。要填写并提交表格，AI 会带你到 VIZA 的免费平台，由专人检查你的申请。"
+        },
+        {
+          "q": "数据从哪里来？",
+          "a": "来自政府官方表格和网站，由 VIZA 整理和审核。每条规则都附来源和审核日期。最终是否准许入境由边检人员决定。"
+        },
+        {
+          "q": "入境卡是签证吗？",
+          "a": "不是。TDAC、MDAC、新加坡电子入境卡等都是入境申报。工具会把签证、电子旅行许可和入境卡分开处理。"
+        },
+        {
+          "q": "怎样获取 Pro 密钥？",
+          "a": "通过联系页面告诉我们你的产品和预计用量，我们会回复密钥和条款。"
+        }
+      ]
+    }
   }
 }

@@ -18,7 +18,7 @@ type Entry = MetadataRoute.Sitemap[number];
  * /status and /apply (noindex), and any locale's
  * blog until that locale has published posts.
  */
-const STATIC_ROUTES = ["/", "/visa", "/about", "/product", "/contact", "/arrival-cards", "/guides", "/careers", "/security", "/legal/privacy", "/legal/terms", "/refunds", "/business-information"];
+const STATIC_ROUTES = ["/", "/visa", "/about", "/product", "/contact", "/arrival-cards", "/guides", "/careers", "/security", "/developers", "/legal/privacy", "/legal/terms", "/refunds", "/business-information"];
 
 /** One sitemap row per locale in `locales`, each naming every sibling plus x-default. */
 function rows(

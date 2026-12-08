@@ -165,6 +165,10 @@
     "businessInformation": {
       "title": "Business Information | VIZA",
       "description": "VIZA is operated by Kelin Studio Pte. Ltd., a Singapore company. Registered address, UEN and contact details."
+    },
+    "developers": {
+      "title": "Developers: VIZA MCP Server for AI Apps | VIZA",
+      "description": "Visa rules, arrival-card forms and government portal status inside Claude, ChatGPT and Cursor. Free MCP server, no sign-in."
     }
   },
   "common": {
@@ -1825,7 +1829,8 @@
         "contact": "Contact",
         "careers": "Careers",
         "security": "Security",
-        "status": "Status"
+        "status": "Status",
+        "developers": "Developers"
       },
       "copyright": "© {year} VIZA. All rights reserved.",
       "office": "Registered office: 60 Paya Lebar Road, #06-28 Paya Lebar Square, Singapore 409051",
@@ -2181,5 +2186,142 @@
   "og": {
     "band": "VIZA is free. Government fees are separate.",
     "destSubtitle": "Fees and how to apply"
+  },
+  "developersPage": {
+    "title": "Developers",
+    "lede": "Use VIZA's visa and arrival-card data inside Claude, ChatGPT, Cursor or your own agent. One MCP address, no sign-in for the free tools.",
+    "facts": {
+      "forms": "Official forms mapped, field by field",
+      "fields": "Form fields in English and Chinese",
+      "portals": "Government portals checked every 5 minutes",
+      "destinations": "Destinations with entry rules"
+    },
+    "connect": {
+      "title": "Connect",
+      "lede": "Paste this address into any app that supports MCP. The free tools work straight away.",
+      "urlLabel": "MCP server address",
+      "repo": "Open source on GitHub: Kelin-Studio/viza-mcp",
+      "oneClick": "Add in one click",
+      "clients": {
+        "claude": "Settings, Connectors, Add custom connector, then paste the address.",
+        "chatgpt": "Settings, Apps, Advanced, turn on Developer mode, then create an app with the address and No authentication.",
+        "claudeCode": "Run this in your terminal.",
+        "cursor": "One click, or add the address under MCP servers.",
+        "vscode": "One click, or add it to .vscode/mcp.json.",
+        "gemini": "Run this in your terminal."
+      }
+    },
+    "tools": {
+      "title": "Tools",
+      "lede": "Every tool only reads. None of them submits a form, reads anyone's application or charges money.",
+      "colTool": "Tool",
+      "colWhat": "What it does",
+      "colPlan": "Plan",
+      "items": {
+        "list_destinations": "Every destination and its visas, travel authorisations and arrival cards, with product codes and the free VIZA apply link.",
+        "check_entry_requirements": "Whether a passport needs a visa for a destination, the longest stay, which arrival card is required, and the official source.",
+        "get_form_overview": "Every question on an official form, step by step, in English and Chinese, and which ones are required.",
+        "get_portal_status": "Whether a government visa or arrival-card site is up right now.",
+        "search_visa_knowledge": "Search reviewed rules on timing, fees, documents and photos. Every result has its source.",
+        "get_form_schema": "The full form: every option value as the government site expects it, validation rules and show-if conditions.",
+        "get_portal_incidents": "Up to 90 days of outages for one government portal, with an availability estimate."
+      },
+      "tryLabel": "Then ask",
+      "examples": [
+        "I hold a Chinese passport and fly to Bangkok on Friday. Do I need a visa, and what does the TDAC ask?",
+        "What do I need to fill in the Malaysia MDAC?",
+        "Is the Vietnam e-Visa site working right now?"
+      ]
+    },
+    "plans": {
+      "title": "Plans",
+      "lede": "Free covers what a traveller needs. Pro gives products the full, machine-readable forms and portal history.",
+      "criteria": "Included",
+      "free": "Free",
+      "pro": "Pro",
+      "cta": "Ask for a Pro key",
+      "rows": [
+        {
+          "label": "Destinations, entry rules and portal status",
+          "values": [
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "label": "Questions on each form (English and Chinese)",
+          "values": [
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "label": "Search results per query",
+          "values": [
+            "5",
+            "20"
+          ]
+        },
+        {
+          "label": "Full form schema: option values, rules, conditions",
+          "values": [
+            "No",
+            "Yes"
+          ]
+        },
+        {
+          "label": "Portal outage history (90 days)",
+          "values": [
+            "No",
+            "Yes"
+          ]
+        },
+        {
+          "label": "Requests per minute",
+          "values": [
+            "60",
+            "600"
+          ]
+        },
+        {
+          "label": "Sign-in",
+          "values": [
+            "None",
+            "API key"
+          ]
+        }
+      ],
+      "privacy": "The data is reference data VIZA maintains: forms, rules and portal checks. No applicant's details are ever part of it. Send a Pro key as Authorization: Bearer or X-API-Key."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lede": "How the VIZA MCP server works.",
+      "items": [
+        {
+          "q": "What is MCP?",
+          "a": "The Model Context Protocol lets an AI app call outside tools. Add VIZA's address once and the app can look up visa rules and forms for you while you chat."
+        },
+        {
+          "q": "Is it free?",
+          "a": "Yes. The five free tools need no account and no key. Pro adds the full form schemas and portal history for products built on VIZA's data."
+        },
+        {
+          "q": "Can it fill in or submit my form?",
+          "a": "No. The tools only read. To fill in and file a form, the AI sends you to VIZA's free portal, where a person checks your application."
+        },
+        {
+          "q": "Where does the data come from?",
+          "a": "From the official government forms and sites, mapped and reviewed by VIZA. Every rule carries its source and review date. Border officers always make the final decision."
+        },
+        {
+          "q": "Is an arrival card a visa?",
+          "a": "No. Arrival cards such as TDAC, MDAC and the SG Arrival Card are declarations. The tools keep visas, travel authorisations and arrival cards apart."
+        },
+        {
+          "q": "How do I get a Pro key?",
+          "a": "Send us a message through the contact page with your product and expected volume. We reply with a key and terms."
+        }
+      ]
+    }
   }
 }
