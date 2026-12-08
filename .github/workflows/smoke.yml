@@ -1,0 +1,50 @@
+name: Smoke tests
+
+# Read-only Playwright checks against the live site (home, key routes, console errors, OG tags, CTA, forms present).
+# The nightly run and the Slack alert live on the build pool (fleet/smoke/nightly.py), not here.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Override the site URL (a preview deployment)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Give Vercel time to deploy a merge
+        if: github.event_name == 'push'
+        run: sleep 240
+        working-directory: .
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          SMOKE_BASE_URL: ${{ github.event.inputs.base_url }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-results
+          path: |
+            smoke/test-results
+            smoke/results.json
+          if-no-files-found: ignore

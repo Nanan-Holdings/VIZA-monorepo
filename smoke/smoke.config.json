@@ -1,0 +1,17 @@
+{
+  "baseUrl": "https://viza.it.com",
+  "routes": [
+    "/",
+    "/visa",
+    "/visa/thailand",
+    "/visa/united-states",
+    "/arrival-cards",
+    "/arrival-cards/malaysia-mdac",
+    "/guides",
+    "/blog",
+    "/about",
+    "/contact",
+    "/legal/privacy"
+  ],
+  "name": "viza"
+}
