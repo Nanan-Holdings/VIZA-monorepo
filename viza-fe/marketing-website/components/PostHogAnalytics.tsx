@@ -60,6 +60,26 @@ let client: PostHogInterface | null = null;
 let loading = false;
 let lastExcluded: boolean | null = null;
 
+/* A/B tests (lib/experiments) read feature flags from the same instance. It is created after hydration,
+   so they ask for it here and are called back once it exists. */
+const readyListeners = new Set<(instance: PostHogInterface) => void>();
+
+export function getPostHogClient(): PostHogInterface | null {
+  return client;
+}
+
+/** Call back with the PostHog instance as soon as it exists (now, if it already does). Returns an unsubscribe. */
+export function whenPostHogReady(callback: (instance: PostHogInterface) => void): () => void {
+  if (client) {
+    callback(client);
+    return () => {};
+  }
+  readyListeners.add(callback);
+  return () => {
+    readyListeners.delete(callback);
+  };
+}
+
 function applyRoutePolicy(pathname: string) {
   if (!client) return;
   const excluded = isReplayExcludedPath(pathname);
@@ -131,6 +151,8 @@ export function PostHogAnalytics({ token }: { token: string }) {
           client = instance;
           applyRoutePolicy(window.location.pathname);
           mirrorDataLayer(instance);
+          readyListeners.forEach((listener) => listener(instance));
+          readyListeners.clear();
         },
       });
     });

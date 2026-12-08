@@ -10,6 +10,7 @@ import { displayGovernmentFeeSgd } from "@/lib/pricing";
 import { useCatalogue, type CatalogueCountry } from "@/components/CatalogueProvider";
 import "./visa-template.css";
 import VisaStructuredData from "@/components/VisaStructuredData";
+import { useVisaCtaFree } from "@/components/experiments/useVisaCtaFree";
 
 const FLAG_CDN = "https://hatscripts.github.io/circle-flags/flags";
 
@@ -28,6 +29,7 @@ export default function VisaCountryTemplate({ country }: { country: CountryMeta 
   const { launchedCountries } = useCatalogue();
   const applyHref = `/apply?country=${encodeURIComponent(country.slug)}`;
   const govFee = displayGovernmentFeeSgd(country.pricing);
+  const cardCta = useVisaCtaFree(true);
   const nearby = nearbyCountries(country.slug, launchedCountries);
   // Localized name/type with English data as the fallback.
   const localName = tc.has(country.slug) ? tc(country.slug) : country.name;
@@ -103,9 +105,9 @@ export default function VisaCountryTemplate({ country }: { country: CountryMeta 
               <p className="vt-gov-fee">
                 {govFee ? t("govFeePaidDirect", { fee: govFee }) : t("govFeeSetByAuthority")}
               </p>
-              <div className="vt-cta">
+              <div className="vt-cta" ref={cardCta.ref}>
                 <Link className="vt-btn" href={applyHref}>
-                  {t("startApplication")}
+                  {cardCta.free ? cardCta.freeLabel : t("startApplication")}
                 </Link>
               </div>
             </div>
