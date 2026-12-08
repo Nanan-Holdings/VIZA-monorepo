@@ -1046,7 +1046,7 @@
       "tag": "▲ Vulnerability disclosure · open to all researchers",
       "title": "Found something?<br></br><em>We want to hear about it.</em>",
       "p1": "The security of our users and partners is everything. If you believe you’ve identified a genuine vulnerability affecting VIZA services, we’d like you to tell us about it directly — and we’ll work with you respectfully and quickly to fix it.",
-      "p2": "Email your findings to <strong>hongyu_chen@u.nus.edu</strong>. We read every report, including ones that turn out to be already known or out of scope.",
+      "p2": "Email your findings to <strong>privacy@viza.it.com</strong>. We read every report, including ones that turn out to be already known or out of scope.",
       "meta": {
         "ack": {
           "k": "Acknowledged in",
@@ -1065,10 +1065,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Email hongyu_chen@u.nus.edu",
+      "ctaEmail": "Email privacy@viza.it.com",
       "ctaScope": "Read the scope",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
+        "title": "draft-report · privacy@viza.it.com",
         "l1": "# vulnerability report",
         "typeKey": "type:",
         "typeVal": "authentication-bypass",
@@ -1182,7 +1182,7 @@
         },
         "updates": {
           "title": "Program updates",
-          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at hongyu_chen@u.nus.edu <em>before</em> you proceed.",
+          "body": "VIZA reserves the right to modify or terminate this program at any time. If you are unsure whether your research aligns with the policy, please contact us at privacy@viza.it.com <em>before</em> you proceed.",
           "meta": "last revised · May 2026"
         }
       }
@@ -1191,7 +1191,7 @@
       "title": "See something off?<br></br>Tell our security team.",
       "body": "We’d rather hear about a small finding twice than miss a big one once. Reports come straight to our inbox, with no ticketing portal in between.",
       "lead": "Direct to security",
-      "email": "hongyu_chen@u.nus.edu",
+      "email": "privacy@viza.it.com",
       "small": "We reply by email."
     },
     "footer": {
@@ -1865,7 +1865,7 @@
       "submit": "Send message",
       "sending": "Sending",
       "success": "Thanks, your message is in. We will reply by email.",
-      "error": "We could not send your message. Please try again, or email hongyu_chen@u.nus.edu.",
+      "error": "We could not send your message. Please try again, or email privacy@viza.it.com.",
       "consent": "By sending, you agree to our <privacy>Privacy Policy</privacy> and <terms>Terms</terms>."
     },
     "gallery": {

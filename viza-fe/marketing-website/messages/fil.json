@@ -995,7 +995,7 @@
       "tag": "▲ Vulnerability disclosure · bukas sa lahat ng researcher",
       "title": "May nahanap ka?<br></br><em>Gusto naming marinig.</em>",
       "p1": "Pinakamahalaga ang seguridad ng mga user at partner namin. Kung naniniwala kang may natukoy kang totoong vulnerability na nakakaapekto sa mga serbisyo ng VIZA, gusto naming direkta mo itong sabihin sa amin, at makikipagtulungan kami sa iyo nang magalang at mabilis para ayusin ito.",
-      "p2": "I-email ang mga natuklasan mo sa <strong>hongyu_chen@u.nus.edu</strong>. Kikilalanin namin ang pagtanggap sa loob ng isang business day, kahit lumabas na kilala na ito o wala sa saklaw.",
+      "p2": "I-email ang mga natuklasan mo sa <strong>privacy@viza.it.com</strong>. Kikilalanin namin ang pagtanggap sa loob ng isang business day, kahit lumabas na kilala na ito o wala sa saklaw.",
       "meta": {
         "ack": {
           "k": "Kinikilala sa loob ng",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "I-email ang hongyu_chen@u.nus.edu",
+      "ctaEmail": "I-email ang privacy@viza.it.com",
       "ctaScope": "Basahin ang saklaw",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
+        "title": "draft-report · privacy@viza.it.com",
         "l1": "# ulat ng vulnerability",
         "typeKey": "uri:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Mga update sa programa",
-          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung tugma ang pananaliksik mo sa patakaran, makipag-ugnayan sa amin sa hongyu_chen@u.nus.edu <em>bago</em> ka magpatuloy.",
+          "body": "May karapatan ang VIZA na baguhin o tapusin ang programang ito anumang oras. Kung hindi ka sigurado kung tugma ang pananaliksik mo sa patakaran, makipag-ugnayan sa amin sa privacy@viza.it.com <em>bago</em> ka magpatuloy.",
           "meta": "huling binago · Mayo 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Ipadala ang mensahe",
       "sending": "Ipinapadala",
       "success": "Salamat, natanggap na namin ang mensahe mo. Sasagot kami sa email.",
-      "error": "Hindi naipadala ang mensahe mo. Subukan ulit, o mag-email sa hongyu_chen@u.nus.edu.",
+      "error": "Hindi naipadala ang mensahe mo. Subukan ulit, o mag-email sa privacy@viza.it.com.",
       "consent": "Sa pagpapadala, sumasang-ayon ka sa aming <privacy>Patakaran sa Privacy</privacy> at <terms>Mga Tuntunin</terms>."
     },
     "gallery": {

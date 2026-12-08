@@ -995,7 +995,7 @@
       "tag": "▲ Otkrivanje ranjivosti · otvoreno svim istraživačima",
       "title": "Našli ste nešto?<br></br><em>Želimo čuti o tome.</em>",
       "p1": "Sigurnost naših korisnika i partnera je sve. Ako mislite da ste pronašli stvarnu ranjivost koja utječe na usluge VIZA, želimo da nam to kažete izravno, a mi ćemo s vama surađivati s poštovanjem i brzo kako bismo je ispravili.",
-      "p2": "Pošaljite nalaze e-poštom na <strong>hongyu_chen@u.nus.edu</strong>. Potvrdit ćemo primitak u roku od jednog radnog dana, čak i ako se pokaže da je već poznato ili izvan opsega.",
+      "p2": "Pošaljite nalaze e-poštom na <strong>privacy@viza.it.com</strong>. Potvrdit ćemo primitak u roku od jednog radnog dana, čak i ako se pokaže da je već poznato ili izvan opsega.",
       "meta": {
         "ack": {
           "k": "Potvrda u roku",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Pišite na hongyu_chen@u.nus.edu",
+      "ctaEmail": "Pišite na privacy@viza.it.com",
       "ctaScope": "Pročitajte opseg",
       "terminal": {
-        "title": "nacrt-izvješća · hongyu_chen@u.nus.edu",
+        "title": "nacrt-izvješća · privacy@viza.it.com",
         "l1": "# izvješće o ranjivosti",
         "typeKey": "vrsta:",
         "typeVal": "zaobilaženje-autentifikacije",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Izmjene programa",
-          "body": "VIZA zadržava pravo izmjene ili prekida ovog programa u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s politikom, javite nam se na hongyu_chen@u.nus.edu <em>prije</em> nego što nastavite.",
+          "body": "VIZA zadržava pravo izmjene ili prekida ovog programa u bilo kojem trenutku. Ako niste sigurni je li vaše istraživanje u skladu s politikom, javite nam se na privacy@viza.it.com <em>prije</em> nego što nastavite.",
           "meta": "zadnja izmjena · svibanj 2026."
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Pošaljite poruku",
       "sending": "Slanje",
       "success": "Hvala, vaša poruka je stigla. Odgovorit ćemo e-poštom.",
-      "error": "Poruku nismo mogli poslati. Pokušajte ponovno ili pišite na hongyu_chen@u.nus.edu.",
+      "error": "Poruku nismo mogli poslati. Pokušajte ponovno ili pišite na privacy@viza.it.com.",
       "consent": "Slanjem prihvaćate našu <privacy>Politiku privatnosti</privacy> i <terms>Uvjete</terms>."
     },
     "gallery": {

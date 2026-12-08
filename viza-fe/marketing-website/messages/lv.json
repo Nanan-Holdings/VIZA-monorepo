@@ -995,7 +995,7 @@
       "tag": "▲ Ievainojamību atklāšana · atvērta visiem pētniekiem",
       "title": "Kaut ko atradāt?<br></br><em>Mēs vēlamies par to uzzināt.</em>",
       "p1": "Mūsu lietotāju un partneru drošība ir viss. Ja uzskatāt, ka esat atklājis īstu ievainojamību, kas ietekmē VIZA pakalpojumus, vēlamies, lai jūs par to pastāstītu mums tieši, un mēs ar jums strādāsim cieņpilni un ātri, lai to novērstu.",
-      "p2": "Nosūtiet savus konstatējumus uz <strong>hongyu_chen@u.nus.edu</strong>. Mēs apstiprināsim saņemšanu vienas darbdienas laikā, pat ja izrādīsies, ka tas jau ir zināms vai ārpus apjoma.",
+      "p2": "Nosūtiet savus konstatējumus uz <strong>privacy@viza.it.com</strong>. Mēs apstiprināsim saņemšanu vienas darbdienas laikā, pat ja izrādīsies, ka tas jau ir zināms vai ārpus apjoma.",
       "meta": {
         "ack": {
           "k": "Apstiprināts",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Rakstīt uz hongyu_chen@u.nus.edu",
+      "ctaEmail": "Rakstīt uz privacy@viza.it.com",
       "ctaScope": "Lasīt apjomu",
       "terminal": {
-        "title": "ziņojuma melnraksts · hongyu_chen@u.nus.edu",
+        "title": "ziņojuma melnraksts · privacy@viza.it.com",
         "l1": "# ziņojums par ievainojamību",
         "typeKey": "veids:",
         "typeVal": "autentifikācijas apiešana",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Programmas atjauninājumi",
-          "body": "VIZA patur tiesības jebkurā laikā mainīt vai pārtraukt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums uz hongyu_chen@u.nus.edu <em>pirms</em> turpināt.",
+          "body": "VIZA patur tiesības jebkurā laikā mainīt vai pārtraukt šo programmu. Ja neesat pārliecināts, vai jūsu pētījums atbilst politikai, lūdzu, sazinieties ar mums uz privacy@viza.it.com <em>pirms</em> turpināt.",
           "meta": "pēdējoreiz pārskatīts · 2026. gada maijā"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Nosūtīt ziņu",
       "sending": "Sūta",
       "success": "Paldies, jūsu ziņa ir saņemta. Atbildēsim pa e-pastu.",
-      "error": "Neizdevās nosūtīt ziņu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz hongyu_chen@u.nus.edu.",
+      "error": "Neizdevās nosūtīt ziņu. Lūdzu, mēģiniet vēlreiz vai rakstiet uz privacy@viza.it.com.",
       "consent": "Nosūtot jūs piekrītat mūsu <privacy>privātuma politikai</privacy> un <terms>noteikumiem</terms>."
     },
     "gallery": {

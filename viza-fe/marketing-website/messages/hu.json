@@ -995,7 +995,7 @@
       "tag": "▲ Sebezhetőség-bejelentés · minden kutató számára nyitott",
       "title": "Talált valamit?<br></br><em>Szeretnénk tudni róla.</em>",
       "p1": "A felhasználóink és partnereink biztonsága mindennél fontosabb. Ha úgy gondolja, hogy valódi sebezhetőséget talált a VIZA szolgáltatásaiban, szeretnénk, ha közvetlenül szólna nekünk, és tisztelettel, gyorsan együtt dolgozunk a javításon.",
-      "p2": "Küldje el a megállapításait a <strong>hongyu_chen@u.nus.edu</strong> címre. Egy munkanapon belül visszaigazoljuk, még akkor is, ha kiderül, hogy már ismert vagy hatókörön kívüli.",
+      "p2": "Küldje el a megállapításait a <strong>privacy@viza.it.com</strong> címre. Egy munkanapon belül visszaigazoljuk, még akkor is, ha kiderül, hogy már ismert vagy hatókörön kívüli.",
       "meta": {
         "ack": {
           "k": "Visszaigazolás",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "E-mail: hongyu_chen@u.nus.edu",
+      "ctaEmail": "E-mail: privacy@viza.it.com",
       "ctaScope": "A hatókör elolvasása",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
+        "title": "draft-report · privacy@viza.it.com",
         "l1": "# sebezhetőségi jelentés",
         "typeKey": "típus:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "A program frissítései",
-          "body": "A VIZA fenntartja a jogot, hogy a programot bármikor módosítsa vagy megszüntesse. Ha nem biztos benne, hogy a kutatása megfelel a szabályzatnak, kérjük, írjon a hongyu_chen@u.nus.edu címre, <em>mielőtt</em> továbblép.",
+          "body": "A VIZA fenntartja a jogot, hogy a programot bármikor módosítsa vagy megszüntesse. Ha nem biztos benne, hogy a kutatása megfelel a szabályzatnak, kérjük, írjon a privacy@viza.it.com címre, <em>mielőtt</em> továbblép.",
           "meta": "legutóbb módosítva · 2026. május"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Üzenet küldése",
       "sending": "Küldés folyamatban",
       "success": "Köszönjük, megkaptuk az üzenetét. E-mailben válaszolunk.",
-      "error": "Nem sikerült elküldeni az üzenetét. Kérjük, próbálja újra, vagy írjon a hongyu_chen@u.nus.edu címre.",
+      "error": "Nem sikerült elküldeni az üzenetét. Kérjük, próbálja újra, vagy írjon a privacy@viza.it.com címre.",
       "consent": "A küldéssel elfogadja az <privacy>Adatvédelmi irányelveket</privacy> és a <terms>Feltételeket</terms>."
     },
     "gallery": {

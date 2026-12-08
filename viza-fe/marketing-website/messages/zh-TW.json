@@ -999,7 +999,7 @@
       "tag": "▲ 漏洞揭露 · 歡迎所有研究人員",
       "title": "發現了什麼嗎？<br></br><em>我們想知道。</em>",
       "p1": "使用者與合作夥伴的安全對我們至關重要。如果您認為發現了影響 VIZA 服務的真實漏洞，請直接告訴我們，我們會以尊重的態度與您合作，盡快修復。",
-      "p2": "請將發現寄至 <strong>hongyu_chen@u.nus.edu</strong>。每份報告我們都會閱讀，包括已知或不在範圍內的問題。",
+      "p2": "請將發現寄至 <strong>privacy@viza.it.com</strong>。每份報告我們都會閱讀，包括已知或不在範圍內的問題。",
       "meta": {
         "ack": {
           "k": "確認收到",
@@ -1018,10 +1018,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "寄信至 hongyu_chen@u.nus.edu",
+      "ctaEmail": "寄信至 privacy@viza.it.com",
       "ctaScope": "閱讀範圍說明",
       "terminal": {
-        "title": "報告草稿 · hongyu_chen@u.nus.edu",
+        "title": "報告草稿 · privacy@viza.it.com",
         "l1": "# 漏洞通報",
         "typeKey": "類型：",
         "typeVal": "繞過身分驗證",
@@ -1131,7 +1131,7 @@
         },
         "updates": {
           "title": "計畫更新",
-          "body": "VIZA 保留隨時修改或終止本計畫的權利。若不確定您的研究是否符合本政策，請在進行<em>之前</em>先寄信至 hongyu_chen@u.nus.edu 與我們聯絡。",
+          "body": "VIZA 保留隨時修改或終止本計畫的權利。若不確定您的研究是否符合本政策，請在進行<em>之前</em>先寄信至 privacy@viza.it.com 與我們聯絡。",
           "meta": "最後修訂 · 2026 年 5 月"
         }
       }
@@ -1804,7 +1804,7 @@
       "submit": "傳送訊息",
       "sending": "傳送中",
       "success": "謝謝，我們已收到您的訊息，會以電子郵件回覆。",
-      "error": "訊息無法送出。請再試一次，或寄信至 hongyu_chen@u.nus.edu。",
+      "error": "訊息無法送出。請再試一次，或寄信至 privacy@viza.it.com。",
       "consent": "送出即表示您同意我們的<privacy>隱私權政策</privacy>與<terms>條款</terms>。"
     },
     "gallery": {

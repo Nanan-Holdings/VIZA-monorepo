@@ -995,7 +995,7 @@
       "tag": "▲ Kuripoti udhaifu · wazi kwa watafiti wote",
       "title": "Umegundua kitu?<br></br><em>Tunataka kukisikia.</em>",
       "p1": "Usalama wa watumiaji na washirika wetu ni kila kitu. Ukiamini umegundua udhaifu halisi unaoathiri huduma za VIZA, tungependa utuambie moja kwa moja, nasi tutafanya kazi nawe kwa heshima na haraka kuurekebisha.",
-      "p2": "Tuma matokeo yako kwa barua pepe kwa <strong>hongyu_chen@u.nus.edu</strong>. Tutakiri kupokea ndani ya siku moja ya kazi, hata kama itabainika kuwa tayari inajulikana au iko nje ya wigo.",
+      "p2": "Tuma matokeo yako kwa barua pepe kwa <strong>privacy@viza.it.com</strong>. Tutakiri kupokea ndani ya siku moja ya kazi, hata kama itabainika kuwa tayari inajulikana au iko nje ya wigo.",
       "meta": {
         "ack": {
           "k": "Kukiri ndani ya",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Tuma barua pepe kwa hongyu_chen@u.nus.edu",
+      "ctaEmail": "Tuma barua pepe kwa privacy@viza.it.com",
       "ctaScope": "Soma wigo",
       "terminal": {
-        "title": "rasimu-ya-ripoti · hongyu_chen@u.nus.edu",
+        "title": "rasimu-ya-ripoti · privacy@viza.it.com",
         "l1": "# ripoti ya udhaifu",
         "typeKey": "aina:",
         "typeVal": "kupita-uthibitishaji",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Masasisho ya mpango",
-          "body": "VIZA inahifadhi haki ya kubadilisha au kusitisha mpango huu wakati wowote. Ikiwa huna uhakika kama utafiti wako unaendana na sera, tafadhali wasiliana nasi kwa hongyu_chen@u.nus.edu <em>kabla</em> ya kuendelea.",
+          "body": "VIZA inahifadhi haki ya kubadilisha au kusitisha mpango huu wakati wowote. Ikiwa huna uhakika kama utafiti wako unaendana na sera, tafadhali wasiliana nasi kwa privacy@viza.it.com <em>kabla</em> ya kuendelea.",
           "meta": "imerekebishwa mwisho · Mei 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Tuma ujumbe",
       "sending": "Inatuma",
       "success": "Asante, ujumbe wako umepokelewa. Tutajibu kwa barua pepe.",
-      "error": "Hatukuweza kutuma ujumbe wako. Tafadhali jaribu tena, au tuandikie barua pepe kwa hongyu_chen@u.nus.edu.",
+      "error": "Hatukuweza kutuma ujumbe wako. Tafadhali jaribu tena, au tuandikie barua pepe kwa privacy@viza.it.com.",
       "consent": "Kwa kutuma, unakubali <privacy>Sera yetu ya Faragha</privacy> na <terms>Masharti</terms>."
     },
     "gallery": {

@@ -995,7 +995,7 @@
       "tag": "▲ Nahlasovanie zraniteľností · otvorené pre všetkých výskumníkov",
       "title": "Našli ste niečo?<br></br><em>Chceme o tom vedieť.</em>",
       "p1": "Bezpečnosť našich používateľov a partnerov je pre nás všetko. Ak sa domnievate, že ste našli skutočnú zraniteľnosť služieb VIZA, povedzte nám o nej priamo a my s vami budeme slušne a rýchlo pracovať na oprave.",
-      "p2": "Svoje zistenia pošlite na <strong>hongyu_chen@u.nus.edu</strong>. Prijatie potvrdíme do jedného pracovného dňa, aj keď sa ukáže, že už je známe alebo mimo rozsahu.",
+      "p2": "Svoje zistenia pošlite na <strong>privacy@viza.it.com</strong>. Prijatie potvrdíme do jedného pracovného dňa, aj keď sa ukáže, že už je známe alebo mimo rozsahu.",
       "meta": {
         "ack": {
           "k": "Potvrdenie do",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Napísať na hongyu_chen@u.nus.edu",
+      "ctaEmail": "Napísať na privacy@viza.it.com",
       "ctaScope": "Prečítať rozsah",
       "terminal": {
-        "title": "koncept-hlásenia · hongyu_chen@u.nus.edu",
+        "title": "koncept-hlásenia · privacy@viza.it.com",
         "l1": "# hlásenie zraniteľnosti",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Aktualizácie programu",
-          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá politike, kontaktujte nás na hongyu_chen@u.nus.edu <em>pred</em> pokračovaním.",
+          "body": "VIZA si vyhradzuje právo tento program kedykoľvek zmeniť alebo ukončiť. Ak si nie ste istí, či váš výskum zodpovedá politike, kontaktujte nás na privacy@viza.it.com <em>pred</em> pokračovaním.",
           "meta": "naposledy upravené · máj 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Odoslať správu",
       "sending": "Odosiela sa",
       "success": "Ďakujeme, vaša správa dorazila. Odpovieme e-mailom.",
-      "error": "Správu sa nepodarilo odoslať. Skúste to prosím znova alebo napíšte na hongyu_chen@u.nus.edu.",
+      "error": "Správu sa nepodarilo odoslať. Skúste to prosím znova alebo napíšte na privacy@viza.it.com.",
       "consent": "Odoslaním súhlasíte s našimi <privacy>Zásadami ochrany súkromia</privacy> a <terms>Podmienkami</terms>."
     },
     "gallery": {

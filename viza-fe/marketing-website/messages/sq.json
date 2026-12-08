@@ -995,7 +995,7 @@
       "tag": "▲ Raportimi i dobësive · i hapur për të gjithë studiuesit",
       "title": "Gjetët diçka?<br></br><em>Duam ta dimë.</em>",
       "p1": "Siguria e përdoruesve dhe partnerëve tanë është gjithçka. Nëse mendoni se keni gjetur një dobësi të vërtetë që prek shërbimet e VIZA, do të donim të na e tregonit drejtpërdrejt, dhe do të punojmë me ju me respekt dhe shpejt për ta rregulluar.",
-      "p2": "Dërgoni gjetjet tuaja me email në <strong>hongyu_chen@u.nus.edu</strong>. Do ta konfirmojmë marrjen brenda një dite pune, edhe nëse rezulton se është tashmë e njohur ose jashtë fushës.",
+      "p2": "Dërgoni gjetjet tuaja me email në <strong>privacy@viza.it.com</strong>. Do ta konfirmojmë marrjen brenda një dite pune, edhe nëse rezulton se është tashmë e njohur ose jashtë fushës.",
       "meta": {
         "ack": {
           "k": "Konfirmohet brenda",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Shkruani në hongyu_chen@u.nus.edu",
+      "ctaEmail": "Shkruani në privacy@viza.it.com",
       "ctaScope": "Lexoni fushën e programit",
       "terminal": {
-        "title": "draft-raport · hongyu_chen@u.nus.edu",
+        "title": "draft-raport · privacy@viza.it.com",
         "l1": "# raport dobësie",
         "typeKey": "lloji:",
         "typeVal": "anashkalim-autentifikimi",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Përditësimet e programit",
-          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, ju lutemi na kontaktoni në hongyu_chen@u.nus.edu <em>para</em> se të vazhdoni.",
+          "body": "VIZA rezervon të drejtën ta ndryshojë ose ta ndërpresë këtë program në çdo kohë. Nëse nuk jeni të sigurt nëse kërkimi juaj përputhet me politikën, ju lutemi na kontaktoni në privacy@viza.it.com <em>para</em> se të vazhdoni.",
           "meta": "rishikuar së fundi · maj 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Dërgoni mesazhin",
       "sending": "Po dërgohet",
       "success": "Faleminderit, mesazhi juaj na erdhi. Do t'ju përgjigjemi me email.",
-      "error": "Nuk arritëm ta dërgojmë mesazhin tuaj. Ju lutemi provoni sërish ose shkruani në hongyu_chen@u.nus.edu.",
+      "error": "Nuk arritëm ta dërgojmë mesazhin tuaj. Ju lutemi provoni sërish ose shkruani në privacy@viza.it.com.",
       "consent": "Duke dërguar, pranoni <privacy>Politikën e privatësisë</privacy> dhe <terms>Kushtet</terms> tona."
     },
     "gallery": {

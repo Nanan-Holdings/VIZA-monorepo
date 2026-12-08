@@ -995,7 +995,7 @@
       "tag": "▲ Varsling om sårbarheter · åpent for alle forskere",
       "title": "Funnet noe?<br></br><em>Vi vil gjerne høre om det.</em>",
       "p1": "Sikkerheten til brukerne og partnerne våre er alt. Hvis du tror du har funnet en reell sårbarhet som påvirker VIZAs tjenester, vil vi at du forteller oss det direkte, så jobber vi respektfullt og raskt sammen med deg for å utbedre den.",
-      "p2": "Send funnene dine på e-post til <strong>hongyu_chen@u.nus.edu</strong>. Vi bekrefter mottak innen én arbeidsdag, selv om det viser seg at det allerede er kjent eller utenfor omfanget.",
+      "p2": "Send funnene dine på e-post til <strong>privacy@viza.it.com</strong>. Vi bekrefter mottak innen én arbeidsdag, selv om det viser seg at det allerede er kjent eller utenfor omfanget.",
       "meta": {
         "ack": {
           "k": "Bekreftet innen",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Send e-post til hongyu_chen@u.nus.edu",
+      "ctaEmail": "Send e-post til privacy@viza.it.com",
       "ctaScope": "Les omfanget",
       "terminal": {
-        "title": "utkast-rapport · hongyu_chen@u.nus.edu",
+        "title": "utkast-rapport · privacy@viza.it.com",
         "l1": "# sårbarhetsrapport",
         "typeKey": "type:",
         "typeVal": "omgåelse av autentisering",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Oppdateringer av programmet",
-          "body": "VIZA forbeholder seg retten til å endre eller avslutte dette programmet når som helst. Hvis du er usikker på om undersøkelsene dine er i tråd med retningslinjen, ta kontakt på hongyu_chen@u.nus.edu <em>før</em> du går videre.",
+          "body": "VIZA forbeholder seg retten til å endre eller avslutte dette programmet når som helst. Hvis du er usikker på om undersøkelsene dine er i tråd med retningslinjen, ta kontakt på privacy@viza.it.com <em>før</em> du går videre.",
           "meta": "sist revidert · mai 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Send melding",
       "sending": "Sender",
       "success": "Takk, meldingen din er mottatt. Vi svarer på e-post.",
-      "error": "Vi kunne ikke sende meldingen din. Prøv igjen, eller send e-post til hongyu_chen@u.nus.edu.",
+      "error": "Vi kunne ikke sende meldingen din. Prøv igjen, eller send e-post til privacy@viza.it.com.",
       "consent": "Ved å sende godtar du <privacy>personvernerklæringen</privacy> og <terms>vilkårene</terms> våre."
     },
     "gallery": {

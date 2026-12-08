@@ -995,7 +995,7 @@
       "tag": "▲ Pendedahan kerentanan · terbuka kepada semua penyelidik",
       "title": "Jumpa sesuatu?<br></br><em>Kami mahu tahu.</em>",
       "p1": "Keselamatan pengguna dan rakan kongsi kami adalah segalanya. Jika anda percaya anda telah menemui kerentanan sebenar yang menjejaskan perkhidmatan VIZA, kami mahu anda memberitahu kami secara terus, dan kami akan bekerjasama dengan anda secara hormat dan pantas untuk membaikinya.",
-      "p2": "E-melkan penemuan anda ke <strong>hongyu_chen@u.nus.edu</strong>. Kami akan mengakui penerimaan dalam satu hari bekerja, walaupun ia ternyata sudah diketahui atau di luar skop.",
+      "p2": "E-melkan penemuan anda ke <strong>privacy@viza.it.com</strong>. Kami akan mengakui penerimaan dalam satu hari bekerja, walaupun ia ternyata sudah diketahui atau di luar skop.",
       "meta": {
         "ack": {
           "k": "Diakui dalam",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "E-mel hongyu_chen@u.nus.edu",
+      "ctaEmail": "E-mel privacy@viza.it.com",
       "ctaScope": "Baca skop",
       "terminal": {
-        "title": "draf-laporan · hongyu_chen@u.nus.edu",
+        "title": "draf-laporan · privacy@viza.it.com",
         "l1": "# laporan kerentanan",
         "typeKey": "jenis:",
         "typeVal": "pintasan-pengesahan",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Kemas kini program",
-          "body": "VIZA berhak mengubah atau menamatkan program ini pada bila-bila masa. Jika anda tidak pasti sama ada penyelidikan anda selaras dengan dasar ini, sila hubungi kami di hongyu_chen@u.nus.edu <em>sebelum</em> anda meneruskan.",
+          "body": "VIZA berhak mengubah atau menamatkan program ini pada bila-bila masa. Jika anda tidak pasti sama ada penyelidikan anda selaras dengan dasar ini, sila hubungi kami di privacy@viza.it.com <em>sebelum</em> anda meneruskan.",
           "meta": "semakan terakhir · Mei 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Hantar mesej",
       "sending": "Menghantar",
       "success": "Terima kasih, mesej anda telah diterima. Kami akan membalas melalui e-mel.",
-      "error": "Kami tidak dapat menghantar mesej anda. Sila cuba lagi, atau e-mel hongyu_chen@u.nus.edu.",
+      "error": "Kami tidak dapat menghantar mesej anda. Sila cuba lagi, atau e-mel privacy@viza.it.com.",
       "consent": "Dengan menghantar, anda bersetuju dengan <privacy>Dasar Privasi</privacy> dan <terms>Terma</terms> kami."
     },
     "gallery": {
