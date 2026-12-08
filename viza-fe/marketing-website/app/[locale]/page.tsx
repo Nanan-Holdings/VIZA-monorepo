@@ -17,6 +17,7 @@ import PostCards from "@/design-system/sections/PostCards";
 import FaqSection from "@/design-system/sections/FaqSection";
 import CtaBand from "@/design-system/sections/CtaBand";
 import Button from "@/design-system/ui/Button";
+import HomeHeroActions from "@/components/experiments/HomeHeroActions";
 import { Check, Languages, Tag } from "@/design-system/ui/Icons";
 import { HOME_FAQ, TYPE_IMAGES, guideImage, homeTiers } from "@/lib/site-content";
 import { buildLocalePath } from "@/lib/locales";
@@ -96,6 +97,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           primary={{ label: tAll("cta.startFreeApplication"), href: "/apply" }}
           secondary={{ label: t("hero.browse"), href: "#destinations" }}
           aside={<HeroPicks label={t("hero.picks")} picks={picks} />}
+          actions={
+            <HomeHeroActions
+              start={{ label: tAll("cta.startFreeApplication"), href: "/apply" }}
+              browse={{ label: t("hero.browse"), href: "#destinations" }}
+            />
+          }
         />
 
         <DestinationGallery />
