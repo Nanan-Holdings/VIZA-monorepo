@@ -99,7 +99,7 @@ try {
 
 // ---- Titles and descriptions ------------------------------------------------------------------------------
 const chars = (s) => [...s].length;
-const PAGE_KEYS = ["guides", "home", "apply", "contact", "careers", "security", "status", "privacy", "terms", "product", "events"];
+const PAGE_KEYS = ["guides", "home", "apply", "contact", "careers", "security", "status", "privacy", "terms", "product", "events", "developers"];
 
 for (const locale of ENABLED_LOCALES) {
   const m = messages[locale];

@@ -76,7 +76,7 @@ async function guideFor(kind, locale, slug) {
   return applyOverlay(base, readJson(`translations/${locale}/${kind}/${slug}.json`));
 }
 
-const PAGES = ["home", "visaIndex", "about", "product", "contact", "careers", "security", "status", "apply", "events", "privacy", "terms", "refunds", "businessInformation"];
+const PAGES = ["home", "visaIndex", "about", "product", "contact", "careers", "security", "status", "apply", "events", "privacy", "terms", "refunds", "businessInformation", "developers"];
 // Phase C: the arrival card hub (messages pages.arrivalCards) and one card per guide in lib/arrival-cards/<locale>/.
 const GUIDE_SLUGS = ["malaysia-mdac", "singapore-sg-arrival-card", "japan-visit-japan-web", "thailand-tdac", "korea-e-arrival-card", "indonesia-all-indonesia"];
 // Phase D: the guides hub (messages pages.guides). Each guide has its own photo preview, made by scripts/og-blog.sh into public/og/guides/.
