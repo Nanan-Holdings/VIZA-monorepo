@@ -1968,6 +1968,7 @@ export async function fillPhEtravelOfficialDeclaration(
   let portalText = await page.locator("body").innerText().catch(() => "");
   const postSignatureEvidencePath = phEtravelPostSignatureEvidencePath({ payload, seaPortFlow });
   const postSignatureSemantics: PhEtravelPostSignatureSemantic[] = [];
+  let companionRetries = 0;
   const hasNoAccompaniedFamily = payload.accompaniedUnder18Count === "0" &&
     payload.accompanied18PlusCount === "0";
 
@@ -2120,9 +2121,12 @@ export async function fillPhEtravelOfficialDeclaration(
       continue;
     }
     if (postSignatureSemantic === "no_companion_confirmation" && canContinueObservedAirWizard &&
-      postSignatureSemantics.length === 2 && postSignatureSemantics[0] === "signature" &&
-      postSignatureSemantics[1] === "family") {
-      postSignatureSemantics.push("no_companion_confirmation");
+      postSignatureSemantics[0] === "signature" &&
+      postSignatureSemantics.join(",") !== "signature,family,no_companion_confirmation") {
+      // The no-companion prompt only follows Family Member(s), and this path
+      // already requires zero accompanying family, so confirm it whenever it
+      // shows after the signature.
+      postSignatureSemantics.splice(0, postSignatureSemantics.length, "signature", "family", "no_companion_confirmation");
       if (!await clickVisibleButton(page, /^yes$|^confirm$|^continue$|proceed|not traveling with a companion/i)) {
         throw new PhEtravelFormFillError(
           "Philippines eTravel companion confirmation did not expose a confirmation control.",
@@ -2139,7 +2143,12 @@ export async function fillPhEtravelOfficialDeclaration(
     if (completedObservedAirCompanionSequence &&
       (postSignatureSemantic === "family" || postSignatureSemantic === "no_companion_confirmation")) {
       // The modal/backdrop can remain in body text briefly after Yes closes.
-      // Give the Summary transition time to replace it before reclassifying.
+      // Give the Summary transition time to replace it before reclassifying;
+      // if the prompt is still open, the earlier Yes did not register.
+      if (postSignatureSemantic === "no_companion_confirmation" && companionRetries < 3) {
+        companionRetries += 1;
+        await clickVisibleButton(page, /^yes$/i).catch(() => false);
+      }
       await page.waitForTimeout(1_000);
       continue;
     }
