@@ -213,14 +213,42 @@ export default async function RootLayout({
             (function () {
               if (window.__vizaMarketingClickTracking) return;
               window.__vizaMarketingClickTracking = true;
+              /* Same two-step send as lib/analytics.ts trackEvent: the plain object feeds the
+                 PostHog mirror, and gtag("event") is what actually reaches GA4 (gtag.js ignores
+                 plain dataLayer objects when there is no GTM container). */
+              function ga4(name, params) {
+                window.dataLayer = window.dataLayer || [];
+                if (!window.gtag) window.gtag = function () { window.dataLayer.push(arguments); };
+                window.gtag('event', name, params);
+              }
               function push(event, params) {
                 window.dataLayer = window.dataLayer || [];
-                window.dataLayer.push(Object.assign({
-                  event: event,
+                var full = Object.assign({
                   page_path: window.location.pathname,
                   page_location: window.__vizaAnalyticsPageLocation()
-                }, params || {}));
+                }, params || {});
+                window.dataLayer.push(Object.assign({ event: event }, full));
+                try {
+                  ga4(event, full);
+                  if (event === 'contact_channel_click') ga4('contact_click', Object.assign({ method: full.channel }, full));
+                } catch (err) {}
               }
+              /* Ad click ids and UTMs of the landing, kept 90 days (first and last touch) and sent with the
+                 contact form (components/ContactForm). Only written on a landing that carries one. */
+              try {
+                var q = new URLSearchParams(window.location.search);
+                var keys = ['gclid','gbraid','wbraid','fbclid','ttclid','msclkid','utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+                var t = {};
+                keys.forEach(function (k) { var v = q.get(k); if (v) t[k] = v.slice(0, 200); });
+                if (Object.keys(t).length) {
+                  t.landing = window.location.pathname;
+                  t.ts = Date.now();
+                  var a = JSON.parse(localStorage.getItem('vz_attr') || '{}');
+                  if (!a.first || Date.now() - a.first.ts > 7776e6) a.first = t;
+                  a.last = t;
+                  localStorage.setItem('vz_attr', JSON.stringify(a));
+                }
+              } catch (err) {}
               document.addEventListener('click', function (event) {
                 var target = event.target;
                 if (!target || !target.closest) return;
@@ -247,6 +275,8 @@ export default async function RootLayout({
                       channel: url.protocol.replace(':', ''),
                       link_text: label
                     });
+                  } else if (url.hostname === 'wa.me' || url.hostname === 'api.whatsapp.com') {
+                    push('contact_channel_click', { channel: 'whatsapp', link_text: label });
                   }
                 } catch (err) {}
               }, true);

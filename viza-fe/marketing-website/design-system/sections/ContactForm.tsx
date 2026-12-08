@@ -5,6 +5,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import { trackEvent } from "@/lib/analytics";
 
+/** First and last ad click id or UTM landing (stored by the layout's click tracker), as one line for the lead email. */
+function readAttribution(): string {
+  try {
+    const a = JSON.parse(localStorage.getItem("vz_attr") || "{}") as Record<string, Record<string, string | number> | undefined>;
+    const line = (t?: Record<string, string | number>) =>
+      t ? Object.entries(t).filter(([k]) => k !== "ts").map(([k, v]) => `${k}=${v}`).join(" ") : "";
+    return [a.first && `first: ${line(a.first)}`, a.last && `last: ${line(a.last)}`].filter(Boolean).join(" | ").slice(0, 900);
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Contact form posting to /api/contact (proxied to the portal, which needs a name, an email and a message).
  * "short" is the Framer CTA form (name, email, message); "full" adds phone and destination for /contact.
@@ -34,6 +46,7 @@ export default function ContactForm({ variant = "short", formId }: { variant?: "
           message: data.get("message"),
           website: data.get("website"),
           locale,
+          attribution: readAttribution(),
         }),
       });
       const json = (await res.json()) as { ok?: boolean };

@@ -27,6 +27,8 @@ interface ContactPayload {
   reasons?: string[];
   message: string;
   locale?: string;
+  /** First and last ad click id or UTM landing from the marketing site (no personal data). */
+  attribution?: string;
   /** Honeypot — bots fill it, humans never see it. */
   website?: string;
 }
@@ -121,6 +123,7 @@ export async function POST(req: Request) {
     body.destination ? `Destination: ${clean(body.destination, 80)}` : null,
     reasons.length ? `Reasons: ${reasons.join(", ")}` : null,
     body.locale ? `Locale: ${clean(body.locale, 10)}` : null,
+    clean(body.attribution, 900) ? `Attribution: ${clean(body.attribution, 900)}` : null,
     "",
     "Message:",
     message,
