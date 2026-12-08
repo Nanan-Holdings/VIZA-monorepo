@@ -995,7 +995,7 @@
       "tag": "▲ Divulgació de vulnerabilitats · oberta a tots els investigadors",
       "title": "Has trobat alguna cosa?<br></br><em>Volem saber-ho.</em>",
       "p1": "La seguretat dels nostres usuaris i socis ho és tot. Si creus que has identificat una vulnerabilitat real que afecta els serveis de VIZA, volem que ens ho diguis directament, i treballarem amb tu amb respecte i rapidesa per arreglar-la.",
-      "p2": "Envia les teves troballes per correu electrònic a <strong>hongyu_chen@u.nus.edu</strong>. Confirmarem la recepció en un dia hàbil, encara que resulti que ja la coneixíem o que queda fora de l'abast.",
+      "p2": "Envia les teves troballes per correu electrònic a <strong>privacy@viza.it.com</strong>. Confirmarem la recepció en un dia hàbil, encara que resulti que ja la coneixíem o que queda fora de l'abast.",
       "meta": {
         "ack": {
           "k": "Confirmació en",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Escriu a hongyu_chen@u.nus.edu",
+      "ctaEmail": "Escriu a privacy@viza.it.com",
       "ctaScope": "Llegeix l'abast",
       "terminal": {
-        "title": "esborrany-informe · hongyu_chen@u.nus.edu",
+        "title": "esborrany-informe · privacy@viza.it.com",
         "l1": "# informe de vulnerabilitat",
         "typeKey": "tipus:",
         "typeVal": "elusió-d'autenticació",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Actualitzacions del programa",
-          "body": "VIZA es reserva el dret de modificar o finalitzar aquest programa en qualsevol moment. Si no tens clar si la teva investigació s'ajusta a la política, contacta amb nosaltres a hongyu_chen@u.nus.edu <em>abans</em> de continuar.",
+          "body": "VIZA es reserva el dret de modificar o finalitzar aquest programa en qualsevol moment. Si no tens clar si la teva investigació s'ajusta a la política, contacta amb nosaltres a privacy@viza.it.com <em>abans</em> de continuar.",
           "meta": "última revisió · maig del 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Envia el missatge",
       "sending": "S'està enviant",
       "success": "Gràcies, hem rebut el teu missatge. Et respondrem per correu electrònic.",
-      "error": "No hem pogut enviar el teu missatge. Torna-ho a provar o escriu a hongyu_chen@u.nus.edu.",
+      "error": "No hem pogut enviar el teu missatge. Torna-ho a provar o escriu a privacy@viza.it.com.",
       "consent": "En enviar-lo, acceptes la nostra <privacy>Política de privadesa</privacy> i les <terms>Condicions</terms>."
     },
     "gallery": {

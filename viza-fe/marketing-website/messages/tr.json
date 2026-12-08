@@ -995,7 +995,7 @@
       "tag": "▲ Güvenlik açığı bildirimi · tüm araştırmacılara açık",
       "title": "Bir şey mi buldunuz?<br></br><em>Bunu duymak istiyoruz.</em>",
       "p1": "Kullanıcılarımızın ve iş ortaklarımızın güvenliği her şeyden önemlidir. VIZA hizmetlerini etkileyen gerçek bir güvenlik açığı bulduğunuzu düşünüyorsanız, bunu doğrudan bize bildirmenizi isteriz. Onu düzeltmek için sizinle saygıyla ve hızla çalışırız.",
-      "p2": "Bulgularınızı <strong>hongyu_chen@u.nus.edu</strong> adresine e-posta ile gönderin. Zaten bilinen veya kapsam dışı çıksa bile, aldığımızı bir iş günü içinde onaylarız.",
+      "p2": "Bulgularınızı <strong>privacy@viza.it.com</strong> adresine e-posta ile gönderin. Zaten bilinen veya kapsam dışı çıksa bile, aldığımızı bir iş günü içinde onaylarız.",
       "meta": {
         "ack": {
           "k": "Onay süresi",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "hongyu_chen@u.nus.edu adresine yazın",
+      "ctaEmail": "privacy@viza.it.com adresine yazın",
       "ctaScope": "Kapsamı okuyun",
       "terminal": {
-        "title": "rapor-taslağı · hongyu_chen@u.nus.edu",
+        "title": "rapor-taslağı · privacy@viza.it.com",
         "l1": "# güvenlik açığı raporu",
         "typeKey": "tür:",
         "typeVal": "kimlik-doğrulama-atlatma",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Program güncellemeleri",
-          "body": "VIZA bu programı istediği zaman değiştirme veya sona erdirme hakkını saklı tutar. Araştırmanızın politikayla uyumlu olup olmadığından emin değilseniz, devam etmeden <em>önce</em> hongyu_chen@u.nus.edu adresinden bize ulaşın.",
+          "body": "VIZA bu programı istediği zaman değiştirme veya sona erdirme hakkını saklı tutar. Araştırmanızın politikayla uyumlu olup olmadığından emin değilseniz, devam etmeden <em>önce</em> privacy@viza.it.com adresinden bize ulaşın.",
           "meta": "son revizyon · Mayıs 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Mesaj gönder",
       "sending": "Gönderiliyor",
       "success": "Teşekkürler, mesajınız bize ulaştı. E-posta ile yanıtlayacağız.",
-      "error": "Mesajınız gönderilemedi. Lütfen tekrar deneyin veya hongyu_chen@u.nus.edu adresine e-posta gönderin.",
+      "error": "Mesajınız gönderilemedi. Lütfen tekrar deneyin veya privacy@viza.it.com adresine e-posta gönderin.",
       "consent": "Göndererek <privacy>Gizlilik Politikamızı</privacy> ve <terms>Şartlarımızı</terms> kabul etmiş olursunuz."
     },
     "gallery": {

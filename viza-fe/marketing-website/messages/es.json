@@ -995,7 +995,7 @@
       "tag": "▲ Divulgación de vulnerabilidades · abierta a todos los investigadores",
       "title": "¿Encontró algo?<br></br><em>Queremos saberlo.</em>",
       "p1": "La seguridad de nuestros usuarios y socios lo es todo. Si cree haber identificado una vulnerabilidad real que afecte a los servicios de VIZA, nos gustaría que nos la comunicara directamente, y trabajaremos con usted con respeto y rapidez para corregirla.",
-      "p2": "Envíe sus hallazgos por correo electrónico a <strong>hongyu_chen@u.nus.edu</strong>. Acusaremos recibo en un día hábil, incluso si resulta ser algo ya conocido o fuera del alcance.",
+      "p2": "Envíe sus hallazgos por correo electrónico a <strong>privacy@viza.it.com</strong>. Acusaremos recibo en un día hábil, incluso si resulta ser algo ya conocido o fuera del alcance.",
       "meta": {
         "ack": {
           "k": "Acuse de recibo en",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Escribir a hongyu_chen@u.nus.edu",
+      "ctaEmail": "Escribir a privacy@viza.it.com",
       "ctaScope": "Leer el alcance",
       "terminal": {
-        "title": "borrador-informe · hongyu_chen@u.nus.edu",
+        "title": "borrador-informe · privacy@viza.it.com",
         "l1": "# informe de vulnerabilidad",
         "typeKey": "tipo:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Actualizaciones del programa",
-          "body": "VIZA se reserva el derecho de modificar o terminar este programa en cualquier momento. Si no está seguro de que su investigación se ajuste a la política, escríbanos a hongyu_chen@u.nus.edu <em>antes</em> de continuar.",
+          "body": "VIZA se reserva el derecho de modificar o terminar este programa en cualquier momento. Si no está seguro de que su investigación se ajuste a la política, escríbanos a privacy@viza.it.com <em>antes</em> de continuar.",
           "meta": "última revisión · mayo de 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Enviar mensaje",
       "sending": "Enviando",
       "success": "Gracias, recibimos su mensaje. Le responderemos por correo electrónico.",
-      "error": "No pudimos enviar su mensaje. Inténtelo de nuevo o escriba a hongyu_chen@u.nus.edu.",
+      "error": "No pudimos enviar su mensaje. Inténtelo de nuevo o escriba a privacy@viza.it.com.",
       "consent": "Al enviar, usted acepta nuestra <privacy>Política de privacidad</privacy> y los <terms>Términos</terms>."
     },
     "gallery": {

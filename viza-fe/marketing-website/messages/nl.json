@@ -995,7 +995,7 @@
       "tag": "▲ Melden van kwetsbaarheden · open voor alle onderzoekers",
       "title": "Iets gevonden?<br></br><em>Dat horen we graag.</em>",
       "p1": "De veiligheid van onze gebruikers en partners gaat boven alles. Denk je een echte kwetsbaarheid in VIZA-diensten te hebben gevonden, vertel het ons dan rechtstreeks. We werken respectvol en snel met je samen aan een oplossing.",
-      "p2": "Mail je bevindingen naar <strong>hongyu_chen@u.nus.edu</strong>. We bevestigen de ontvangst binnen één werkdag, ook als het een bekende kwestie blijkt of buiten het bereik valt.",
+      "p2": "Mail je bevindingen naar <strong>privacy@viza.it.com</strong>. We bevestigen de ontvangst binnen één werkdag, ook als het een bekende kwestie blijkt of buiten het bereik valt.",
       "meta": {
         "ack": {
           "k": "Bevestigd binnen",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Mail hongyu_chen@u.nus.edu",
+      "ctaEmail": "Mail privacy@viza.it.com",
       "ctaScope": "Lees het bereik",
       "terminal": {
-        "title": "conceptmelding · hongyu_chen@u.nus.edu",
+        "title": "conceptmelding · privacy@viza.it.com",
         "l1": "# melding van kwetsbaarheid",
         "typeKey": "type:",
         "typeVal": "authenticatie-omzeiling",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Updates van het programma",
-          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact op via hongyu_chen@u.nus.edu <em>voordat</em> je verdergaat.",
+          "body": "VIZA behoudt zich het recht voor dit programma op elk moment te wijzigen of te beëindigen. Weet je niet zeker of je onderzoek binnen het beleid past, neem dan contact op via privacy@viza.it.com <em>voordat</em> je verdergaat.",
           "meta": "laatst herzien · mei 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Bericht versturen",
       "sending": "Versturen",
       "success": "Bedankt, je bericht is binnen. We antwoorden per e-mail.",
-      "error": "We konden je bericht niet versturen. Probeer het opnieuw of mail naar hongyu_chen@u.nus.edu.",
+      "error": "We konden je bericht niet versturen. Probeer het opnieuw of mail naar privacy@viza.it.com.",
       "consent": "Door te versturen ga je akkoord met ons <privacy>Privacybeleid</privacy> en onze <terms>Voorwaarden</terms>."
     },
     "gallery": {

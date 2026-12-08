@@ -995,7 +995,7 @@
       "tag": "▲ Haavatavuste avalikustamine · avatud kõigile uurijatele",
       "title": "Leidsid midagi?<br></br><em>Tahame sellest kuulda.</em>",
       "p1": "Meie kasutajate ja partnerite turvalisus on kõik. Kui usud, et oled leidnud tegeliku haavatavuse, mis mõjutab VIZA teenuseid, anna sellest meile otse teada ning me teeme sinuga lugupidavalt ja kiiresti koostööd selle parandamiseks.",
-      "p2": "Saada oma leiud aadressile <strong>hongyu_chen@u.nus.edu</strong>. Kinnitame kättesaamise ühe tööpäeva jooksul, isegi kui selgub, et see on juba teada või väljaspool ulatust.",
+      "p2": "Saada oma leiud aadressile <strong>privacy@viza.it.com</strong>. Kinnitame kättesaamise ühe tööpäeva jooksul, isegi kui selgub, et see on juba teada või väljaspool ulatust.",
       "meta": {
         "ack": {
           "k": "Kinnitatud",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Kirjuta: hongyu_chen@u.nus.edu",
+      "ctaEmail": "Kirjuta: privacy@viza.it.com",
       "ctaScope": "Loe ulatust",
       "terminal": {
-        "title": "aruande-mustand · hongyu_chen@u.nus.edu",
+        "title": "aruande-mustand · privacy@viza.it.com",
         "l1": "# haavatavuse aruanne",
         "typeKey": "tüüp:",
         "typeVal": "autentimise möödahiilimine",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Programmi uuendused",
-          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uurimistöö vastab poliitikale, võta meiega ühendust aadressil hongyu_chen@u.nus.edu <em>enne</em> jätkamist.",
+          "body": "VIZA jätab endale õiguse seda programmi igal ajal muuta või lõpetada. Kui sa ei ole kindel, kas sinu uurimistöö vastab poliitikale, võta meiega ühendust aadressil privacy@viza.it.com <em>enne</em> jätkamist.",
           "meta": "viimati muudetud · mai 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Saada sõnum",
       "sending": "Saadan",
       "success": "Aitäh, sinu sõnum on kätte saadud. Vastame e-postiga.",
-      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile hongyu_chen@u.nus.edu.",
+      "error": "Sinu sõnumit ei õnnestunud saata. Proovi uuesti või kirjuta aadressile privacy@viza.it.com.",
       "consent": "Sõnumi saatmisega nõustud meie <privacy>privaatsuspoliitika</privacy> ja <terms>tingimustega</terms>."
     },
     "gallery": {

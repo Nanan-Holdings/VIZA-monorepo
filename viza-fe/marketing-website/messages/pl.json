@@ -995,7 +995,7 @@
       "tag": "▲ Zgłaszanie podatności · otwarte dla wszystkich badaczy",
       "title": "Znalazłeś coś?<br></br><em>Chcemy o tym usłyszeć.</em>",
       "p1": "Bezpieczeństwo użytkowników i partnerów jest dla nas najważniejsze. Jeśli uważasz, że znalazłeś prawdziwą lukę dotyczącą usług VIZA, powiedz nam o tym wprost, a my szybko i z szacunkiem pomożemy ją naprawić.",
-      "p2": "Wyślij swoje ustalenia na <strong>hongyu_chen@u.nus.edu</strong>. Potwierdzimy odbiór w ciągu jednego dnia roboczego, nawet jeśli okaże się, że to już znane lub poza zakresem.",
+      "p2": "Wyślij swoje ustalenia na <strong>privacy@viza.it.com</strong>. Potwierdzimy odbiór w ciągu jednego dnia roboczego, nawet jeśli okaże się, że to już znane lub poza zakresem.",
       "meta": {
         "ack": {
           "k": "Potwierdzenie w ciągu",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Napisz na hongyu_chen@u.nus.edu",
+      "ctaEmail": "Napisz na privacy@viza.it.com",
       "ctaScope": "Przeczytaj zakres",
       "terminal": {
-        "title": "szkic-raportu · hongyu_chen@u.nus.edu",
+        "title": "szkic-raportu · privacy@viza.it.com",
         "l1": "# raport o podatności",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Zmiany programu",
-          "body": "VIZA zastrzega sobie prawo do zmiany lub zakończenia programu w dowolnym czasie. Jeśli nie masz pewności, czy Twoje badania zgadzają się z polityką, skontaktuj się z nami pod adresem hongyu_chen@u.nus.edu <em>zanim</em> przejdziesz dalej.",
+          "body": "VIZA zastrzega sobie prawo do zmiany lub zakończenia programu w dowolnym czasie. Jeśli nie masz pewności, czy Twoje badania zgadzają się z polityką, skontaktuj się z nami pod adresem privacy@viza.it.com <em>zanim</em> przejdziesz dalej.",
           "meta": "ostatnia zmiana · maj 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Wyślij wiadomość",
       "sending": "Wysyłanie",
       "success": "Dziękujemy, wiadomość dotarła. Odpowiemy e-mailem.",
-      "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na hongyu_chen@u.nus.edu.",
+      "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na privacy@viza.it.com.",
       "consent": "Wysyłając, akceptujesz naszą <privacy>Politykę prywatności</privacy> i <terms>Regulamin</terms>."
     },
     "gallery": {

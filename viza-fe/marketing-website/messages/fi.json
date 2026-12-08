@@ -995,7 +995,7 @@
       "tag": "▲ Haavoittuvuuksien ilmoittaminen · avoin kaikille tutkijoille",
       "title": "Löysitkö jotain?<br></br><em>Haluamme kuulla siitä.</em>",
       "p1": "Käyttäjiemme ja kumppaneidemme turvallisuus on kaikki kaikessa. Jos uskot löytäneesi aidon haavoittuvuuden, joka vaikuttaa VIZAn palveluihin, kerro siitä meille suoraan, ja teemme kanssasi yhteistyötä kunnioittavasti ja nopeasti sen korjaamiseksi.",
-      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>hongyu_chen@u.nus.edu</strong>. Vahvistamme vastaanoton yhden arkipäivän kuluessa, vaikka se osoittautuisi jo tunnetuksi tai soveltamisalan ulkopuoliseksi.",
+      "p2": "Lähetä havaintosi sähköpostilla osoitteeseen <strong>privacy@viza.it.com</strong>. Vahvistamme vastaanoton yhden arkipäivän kuluessa, vaikka se osoittautuisi jo tunnetuksi tai soveltamisalan ulkopuoliseksi.",
       "meta": {
         "ack": {
           "k": "Vastaanotto vahvistettu",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Lähetä sähköposti: hongyu_chen@u.nus.edu",
+      "ctaEmail": "Lähetä sähköposti: privacy@viza.it.com",
       "ctaScope": "Lue soveltamisala",
       "terminal": {
-        "title": "draft-report · hongyu_chen@u.nus.edu",
+        "title": "draft-report · privacy@viza.it.com",
         "l1": "# haavoittuvuusraportti",
         "typeKey": "tyyppi:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Ohjelman päivitykset",
-          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, vastaako tutkimuksesi käytäntöä, ota yhteyttä osoitteessa hongyu_chen@u.nus.edu <em>ennen</em> kuin jatkat.",
+          "body": "VIZA pidättää oikeuden muuttaa tai lopettaa tämän ohjelman milloin tahansa. Jos et ole varma, vastaako tutkimuksesi käytäntöä, ota yhteyttä osoitteessa privacy@viza.it.com <em>ennen</em> kuin jatkat.",
           "meta": "viimeksi tarkistettu · toukokuu 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Lähetä viesti",
       "sending": "Lähetetään",
       "success": "Kiitos, viestisi on perillä. Vastaamme sähköpostitse.",
-      "error": "Viestin lähetys ei onnistunut. Yritä uudelleen tai lähetä sähköpostia osoitteeseen hongyu_chen@u.nus.edu.",
+      "error": "Viestin lähetys ei onnistunut. Yritä uudelleen tai lähetä sähköpostia osoitteeseen privacy@viza.it.com.",
       "consent": "Lähettämällä hyväksyt <privacy>tietosuojaselosteemme</privacy> ja <terms>käyttöehtomme</terms>."
     },
     "gallery": {

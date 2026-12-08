@@ -995,7 +995,7 @@
       "tag": "▲ Divulgarea vulnerabilităților · deschis tuturor cercetătorilor",
       "title": "Ai găsit ceva?<br></br><em>Vrem să aflăm.</em>",
       "p1": "Securitatea utilizatorilor și partenerilor noștri înseamnă totul. Dacă crezi că ai identificat o vulnerabilitate reală care afectează serviciile VIZA, vrem să ne spui direct, iar noi vom lucra cu tine cu respect și repede pentru a o remedia.",
-      "p2": "Trimite constatările pe e-mail la <strong>hongyu_chen@u.nus.edu</strong>. Confirmăm primirea într-o zi lucrătoare, chiar dacă se dovedește a fi deja cunoscută sau în afara domeniului.",
+      "p2": "Trimite constatările pe e-mail la <strong>privacy@viza.it.com</strong>. Confirmăm primirea într-o zi lucrătoare, chiar dacă se dovedește a fi deja cunoscută sau în afara domeniului.",
       "meta": {
         "ack": {
           "k": "Confirmare în",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Scrie la hongyu_chen@u.nus.edu",
+      "ctaEmail": "Scrie la privacy@viza.it.com",
       "ctaScope": "Citește domeniul",
       "terminal": {
-        "title": "raport-ciornă · hongyu_chen@u.nus.edu",
+        "title": "raport-ciornă · privacy@viza.it.com",
         "l1": "# raport de vulnerabilitate",
         "typeKey": "tip:",
         "typeVal": "ocolire-autentificare",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Actualizări ale programului",
-          "body": "VIZA își rezervă dreptul de a modifica sau de a închide acest program în orice moment. Dacă nu ești sigur că cercetarea ta respectă politica, scrie-ne la hongyu_chen@u.nus.edu <em>înainte</em> de a continua.",
+          "body": "VIZA își rezervă dreptul de a modifica sau de a închide acest program în orice moment. Dacă nu ești sigur că cercetarea ta respectă politica, scrie-ne la privacy@viza.it.com <em>înainte</em> de a continua.",
           "meta": "ultima revizuire · mai 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Trimite mesajul",
       "sending": "Se trimite",
       "success": "Mulțumim, mesajul tău a ajuns. Îți vom răspunde pe e-mail.",
-      "error": "Nu am putut trimite mesajul. Încearcă din nou sau scrie la hongyu_chen@u.nus.edu.",
+      "error": "Nu am putut trimite mesajul. Încearcă din nou sau scrie la privacy@viza.it.com.",
       "consent": "Prin trimitere, ești de acord cu <privacy>Politica de confidențialitate</privacy> și <terms>Termenii</terms> noștri."
     },
     "gallery": {

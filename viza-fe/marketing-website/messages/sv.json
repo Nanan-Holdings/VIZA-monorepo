@@ -995,7 +995,7 @@
       "tag": "▲ Rapportering av sårbarheter · öppet för alla forskare",
       "title": "Hittat något?<br></br><em>Vi vill gärna höra om det.</em>",
       "p1": "Säkerheten för våra användare och partner är allt. Om du tror att du har hittat en verklig sårbarhet som påverkar VIZA:s tjänster vill vi att du berättar det direkt för oss, så arbetar vi respektfullt och snabbt med dig för att åtgärda den.",
-      "p2": "Mejla dina fynd till <strong>hongyu_chen@u.nus.edu</strong>. Vi bekräftar mottagandet inom en arbetsdag, även om det visar sig vara redan känt eller utanför omfattningen.",
+      "p2": "Mejla dina fynd till <strong>privacy@viza.it.com</strong>. Vi bekräftar mottagandet inom en arbetsdag, även om det visar sig vara redan känt eller utanför omfattningen.",
       "meta": {
         "ack": {
           "k": "Bekräftas inom",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Mejla hongyu_chen@u.nus.edu",
+      "ctaEmail": "Mejla privacy@viza.it.com",
       "ctaScope": "Läs omfattningen",
       "terminal": {
-        "title": "utkast-rapport · hongyu_chen@u.nus.edu",
+        "title": "utkast-rapport · privacy@viza.it.com",
         "l1": "# sårbarhetsrapport",
         "typeKey": "typ:",
         "typeVal": "authentication-bypass",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Programuppdateringar",
-          "body": "VIZA förbehåller sig rätten att ändra eller avsluta det här programmet när som helst. Om du är osäker på om din forskning stämmer med policyn, kontakta oss på hongyu_chen@u.nus.edu <em>innan</em> du fortsätter.",
+          "body": "VIZA förbehåller sig rätten att ändra eller avsluta det här programmet när som helst. Om du är osäker på om din forskning stämmer med policyn, kontakta oss på privacy@viza.it.com <em>innan</em> du fortsätter.",
           "meta": "senast reviderad · maj 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Skicka meddelande",
       "sending": "Skickar",
       "success": "Tack, ditt meddelande har kommit fram. Vi svarar via e-post.",
-      "error": "Vi kunde inte skicka ditt meddelande. Försök igen eller mejla hongyu_chen@u.nus.edu.",
+      "error": "Vi kunde inte skicka ditt meddelande. Försök igen eller mejla privacy@viza.it.com.",
       "consent": "Genom att skicka godkänner du vår <privacy>integritetspolicy</privacy> och våra <terms>villkor</terms>."
     },
     "gallery": {

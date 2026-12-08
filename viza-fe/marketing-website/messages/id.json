@@ -995,7 +995,7 @@
       "tag": "▲ Pengungkapan kerentanan · terbuka untuk semua peneliti",
       "title": "Menemukan sesuatu?<br></br><em>Kami ingin mendengarnya.</em>",
       "p1": "Keamanan pengguna dan mitra kami adalah segalanya. Jika Anda yakin telah menemukan kerentanan nyata yang memengaruhi layanan VIZA, beri tahu kami secara langsung. Kami akan bekerja sama dengan Anda secara hormat dan cepat untuk memperbaikinya.",
-      "p2": "Kirim temuan Anda ke <strong>hongyu_chen@u.nus.edu</strong>. Kami akan mengonfirmasi penerimaan dalam satu hari kerja, meskipun ternyata masalahnya sudah diketahui atau di luar cakupan.",
+      "p2": "Kirim temuan Anda ke <strong>privacy@viza.it.com</strong>. Kami akan mengonfirmasi penerimaan dalam satu hari kerja, meskipun ternyata masalahnya sudah diketahui atau di luar cakupan.",
       "meta": {
         "ack": {
           "k": "Dikonfirmasi dalam",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "Email hongyu_chen@u.nus.edu",
+      "ctaEmail": "Email privacy@viza.it.com",
       "ctaScope": "Baca cakupannya",
       "terminal": {
-        "title": "draf-laporan · hongyu_chen@u.nus.edu",
+        "title": "draf-laporan · privacy@viza.it.com",
         "l1": "# laporan kerentanan",
         "typeKey": "jenis:",
         "typeVal": "bypass-autentikasi",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Pembaruan program",
-          "body": "VIZA berhak mengubah atau menghentikan program ini kapan saja. Jika Anda ragu apakah riset Anda sesuai dengan kebijakan ini, hubungi kami di hongyu_chen@u.nus.edu <em>sebelum</em> melanjutkan.",
+          "body": "VIZA berhak mengubah atau menghentikan program ini kapan saja. Jika Anda ragu apakah riset Anda sesuai dengan kebijakan ini, hubungi kami di privacy@viza.it.com <em>sebelum</em> melanjutkan.",
           "meta": "terakhir direvisi · Mei 2026"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Kirim pesan",
       "sending": "Mengirim",
       "success": "Terima kasih, pesan Anda sudah kami terima. Kami akan membalas lewat email.",
-      "error": "Pesan Anda tidak dapat dikirim. Silakan coba lagi, atau kirim email ke hongyu_chen@u.nus.edu.",
+      "error": "Pesan Anda tidak dapat dikirim. Silakan coba lagi, atau kirim email ke privacy@viza.it.com.",
       "consent": "Dengan mengirim, Anda menyetujui <privacy>Kebijakan Privasi</privacy> dan <terms>Ketentuan</terms> kami."
     },
     "gallery": {

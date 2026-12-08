@@ -995,7 +995,7 @@
       "tag": "▲ Zaiflik haqida xabar berish · barcha tadqiqotchilar uchun ochiq",
       "title": "Nimadir topdingizmi?<br></br><em>Bu haqda eshitishni istaymiz.</em>",
       "p1": "Foydalanuvchilarimiz va hamkorlarimiz xavfsizligi biz uchun hamma narsa. VIZA xizmatlariga ta’sir qiladigan haqiqiy zaiflikni aniqladim deb hisoblasangiz, bu haqda bevosita bizga aytishingizni istaymiz, biz esa hurmat bilan va tez tuzatish uchun siz bilan ishlaymiz.",
-      "p2": "Topilmalaringizni <strong>hongyu_chen@u.nus.edu</strong> manziliga yuboring. Allaqachon ma’lum yoki doiradan tashqari bo‘lib chiqsa ham, qabul qilinganini bir ish kuni ichida tasdiqlaymiz.",
+      "p2": "Topilmalaringizni <strong>privacy@viza.it.com</strong> manziliga yuboring. Allaqachon ma’lum yoki doiradan tashqari bo‘lib chiqsa ham, qabul qilinganini bir ish kuni ichida tasdiqlaymiz.",
       "meta": {
         "ack": {
           "k": "Tasdiqlash muddati",
@@ -1014,10 +1014,10 @@
           "v": "0xVIZA · 2026"
         }
       },
-      "ctaEmail": "hongyu_chen@u.nus.edu ga yozing",
+      "ctaEmail": "privacy@viza.it.com ga yozing",
       "ctaScope": "Doirani o‘qing",
       "terminal": {
-        "title": "hisobot-qoralama · hongyu_chen@u.nus.edu",
+        "title": "hisobot-qoralama · privacy@viza.it.com",
         "l1": "# zaiflik hisoboti",
         "typeKey": "turi:",
         "typeVal": "autentifikatsiyani aylanib o‘tish",
@@ -1127,7 +1127,7 @@
         },
         "updates": {
           "title": "Dastur yangilanishlari",
-          "body": "VIZA bu dasturni istalgan vaqtda o‘zgartirish yoki tugatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> hongyu_chen@u.nus.edu manziliga murojaat qiling.",
+          "body": "VIZA bu dasturni istalgan vaqtda o‘zgartirish yoki tugatish huquqini saqlab qoladi. Tadqiqotingiz siyosatga mos kelishiga ishonchingiz komil bo‘lmasa, davom etishdan <em>oldin</em> privacy@viza.it.com manziliga murojaat qiling.",
           "meta": "oxirgi tahrir · 2026-yil may"
         }
       }
@@ -1799,7 +1799,7 @@
       "submit": "Xabar yuborish",
       "sending": "Yuborilmoqda",
       "success": "Rahmat, xabaringiz yetib keldi. Elektron pochta orqali javob beramiz.",
-      "error": "Xabaringizni yuborib bo‘lmadi. Iltimos, qayta urinib ko‘ring yoki hongyu_chen@u.nus.edu manziliga yozing.",
+      "error": "Xabaringizni yuborib bo‘lmadi. Iltimos, qayta urinib ko‘ring yoki privacy@viza.it.com manziliga yozing.",
       "consent": "Yuborish orqali siz <privacy>Maxfiylik siyosati</privacy> va <terms>Shartlar</terms>ga rozilik bildirasiz."
     },
     "gallery": {
