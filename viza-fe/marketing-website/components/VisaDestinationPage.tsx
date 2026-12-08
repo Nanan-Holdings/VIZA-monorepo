@@ -15,6 +15,7 @@ import { useCatalogue, type CatalogueCountry } from "@/components/CatalogueProvi
 import { isPublished, type CountryMeta } from "@/lib/countries";
 import { displayGovernmentFeeSgd, governmentFeeSgd } from "@/lib/pricing";
 import type { DestinationContent, IconName } from "@/lib/visa-content/types";
+import { useVisaCtaFree } from "@/components/experiments/useVisaCtaFree";
 import "./visa-dest.css";
 
 /**
@@ -116,6 +117,7 @@ export default function VisaDestinationPage({
   const applyHref = `/apply?country=${encodeURIComponent(country.slug)}`;
   const ctaHref = consultOnly ? "/contact" : applyHref;
   const ctaLabel = consultOnly ? d("consultCta") : t("priceCta");
+  const cardCta = useVisaCtaFree(!consultOnly);
   const localName = tc.has(country.slug) ? tc(country.slug) : country.name;
   const nameOf = (slug: string, fallback: string) => (tc.has(slug) ? tc(slug) : fallback);
   const govFeeValue = governmentFeeSgd(country.pricing);
@@ -212,9 +214,11 @@ export default function VisaDestinationPage({
                     <dd>{t("priceFree")}</dd>
                   </div>
                 </dl>
-                <Button href={ctaHref} block>
-                  {ctaLabel}
-                </Button>
+                <div ref={cardCta.ref} style={{ display: "contents" }}>
+                  <Button href={ctaHref} block>
+                    {cardCta.free ? cardCta.freeLabel : ctaLabel}
+                  </Button>
+                </div>
                 <p className="ds-caption dp-apply-foot">
                   <Shield size={14} />
                   {content.price.foot}

@@ -12,6 +12,7 @@ import { useCatalogue } from "@/components/CatalogueProvider";
 import ComingSoon from "@/components/ComingSoon";
 import SiteFooter from "@/components/SiteFooter";
 import { trackEvent } from "@/lib/analytics";
+import ApplyReassure from "@/components/experiments/ApplyReassure";
 
 type PassportExtraction = {
   surname: string;
@@ -734,6 +735,8 @@ export default function ApplyClient() {
                     <span>{tA("dzUpTo")}</span>
                   </div>
                 </div>
+
+                <ApplyReassure />
 
                 {scanFailure && (
                   <div className="scan-failed" role="alert">

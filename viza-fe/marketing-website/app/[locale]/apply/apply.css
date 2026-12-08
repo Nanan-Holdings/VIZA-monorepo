@@ -179,6 +179,18 @@
     border-radius: 4px; font-weight: 500; color: var(--fg-2);
   }
 
+  /* Slot for the apply-reassure test line: same height in both arms, so nothing shifts when the flag arrives. */
+  .apply-reassure {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font: 400 13px/20px var(--font-sans);
+    color: var(--fg-2);
+  }
+  @media (max-width: 600px) {
+    .apply-reassure { min-height: 40px; }
+  }
+
   .tips {
     margin-top: 20px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;

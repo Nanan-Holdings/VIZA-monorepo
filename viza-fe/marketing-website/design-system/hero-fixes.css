@@ -42,3 +42,8 @@
     backdrop-filter: blur(10px);
   }
 }
+
+/* Home hero A/B test `home-hero-order`: "Browse" leads. Order only, no size change. */
+.ds-hero-actions .ds-hero-btn--first {
+  order: -1;
+}
