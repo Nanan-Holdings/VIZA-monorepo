@@ -240,6 +240,23 @@ test("normalizeSgacPortalPayload treats standard airline flight numbers as comme
   assert.equal(payload.transport.flightNo, "121");
 });
 
+test("normalizeSgacPortalPayload keeps an all-digit private flight number private", () => {
+  const payload = normalizeSgacPortalPayload(
+    basePayload({
+      countrySpecific: {
+        ...basePayload().countrySpecific,
+        air_transport_type: "private",
+        transport_number: "2231321",
+      },
+    }),
+    { now: new Date("2026-06-12T08:00:00+08:00") },
+  );
+
+  assert.equal(payload.transport.mode, "air");
+  assert.equal(payload.transport.airTransportType, "other");
+  assert.equal(payload.transport.transportNumber, "2231321");
+});
+
 test("normalizeSgacPortalPayload maps land transport branch into ICA vehicle fields", () => {
   const payload = normalizeSgacPortalPayload(
     basePayload({

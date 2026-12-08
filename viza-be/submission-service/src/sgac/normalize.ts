@@ -439,8 +439,17 @@ function normalizeCarrierForIca(
   };
 }
 
+/**
+ * Overrides an applicant's private/cargo choice only for a real airline flight
+ * such as "SQ121". Airline codes always contain a letter, so an all-digit
+ * private flight number such as "2231321" must stay private.
+ */
 function looksLikeCommercialFlightNumber(split: { carrierCodeQuery: string; flightNo: string }): boolean {
-  return /^[A-Z0-9]{2,3}$/.test(split.carrierCodeQuery) && /^\d+[A-Z]?$/.test(split.flightNo);
+  return (
+    /^[A-Z0-9]{2,3}$/.test(split.carrierCodeQuery) &&
+    /[A-Z]/.test(split.carrierCodeQuery) &&
+    /^\d+[A-Z]?$/.test(split.flightNo)
+  );
 }
 
 function normalizeSeaTransportType(raw: string): "cruise" | "commercial_vessel" | "ferry" | "private_craft" {
