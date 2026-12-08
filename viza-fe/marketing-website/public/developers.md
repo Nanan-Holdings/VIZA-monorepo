@@ -21,7 +21,10 @@ https://viza.it.com/mcp
 - **ChatGPT:** Settings, Apps, Advanced, turn on Developer mode, create an app with the address and No authentication.
 - **Claude Code:** `claude mcp add --transport http viza https://viza.it.com/mcp`
 - **Cursor / VS Code:** add the address as an HTTP MCP server.
+- **Gemini CLI:** `gemini extensions install https://github.com/Kelin-Studio/viza-mcp --ref release`
 - **Any MCP client:** server card at <https://viza.it.com/.well-known/mcp/server-card.json>.
+
+Source, plugins and skills: <https://github.com/Kelin-Studio/viza-mcp> (MIT).
 
 ## Tools
 

@@ -1,0 +1,159 @@
+/* /developers: connection details, tools and plans for the VIZA MCP server. Design-system tokens only. */
+
+.dev-code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--brand-50);
+  color: var(--fg-1);
+  font: 500 14px/1.4 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dev-code--big {
+  font-size: clamp(16px, 2.4vw, 24px);
+  padding: 12px 16px;
+}
+
+.dev-url {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-clients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dev-client {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dev-client-name {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-heading);
+  color: var(--fg-1);
+}
+
+.dev-link {
+  color: var(--brand-500);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.dev-link:hover {
+  text-decoration: underline;
+}
+
+.dev-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.dev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.dev-table th,
+.dev-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.dev-table thead th {
+  font: 500 13px/1 var(--font-sans);
+  color: var(--fg-2);
+}
+
+.dev-table tbody tr:last-child th,
+.dev-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dev-plan {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dev-plan--free {
+  background: var(--brand-50);
+  color: var(--brand-500);
+}
+
+.dev-plan--pro {
+  background: var(--fg-1);
+  color: #fff;
+}
+
+.dev-ask ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.dev-note {
+  max-width: 760px;
+}
+
+@media (max-width: 1023px) {
+  .dev-clients {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dev-clients {
+    grid-template-columns: 1fr;
+  }
+
+  .dev-table,
+  .dev-table tbody,
+  .dev-table tr,
+  .dev-table th,
+  .dev-table td {
+    display: block;
+  }
+
+  .dev-table thead {
+    display: none;
+  }
+
+  .dev-table tr {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .dev-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .dev-table th,
+  .dev-table td {
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .dev-table td:last-child {
+    padding-top: 8px;
+  }
+}

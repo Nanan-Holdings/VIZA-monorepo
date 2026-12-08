@@ -24,6 +24,7 @@ const COMPANY = [
   { key: "contact", href: "/contact" },
   { key: "security", href: "/security" },
   { key: "status", href: "/status" },
+  { key: "developers", href: "/developers" },
 ] as const;
 
 /**
