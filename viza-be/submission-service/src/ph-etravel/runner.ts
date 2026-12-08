@@ -191,17 +191,109 @@ async function saveReferenceQr(page: Page, referenceNumber: string, logs: string
   return null;
 }
 
-async function capturePhEtravelAuthoritativeResult(
-  page: Page,
-  logs: string[],
-  screenshots: string[],
-): Promise<{
+/**
+ * The official reference of the submitted dashboard record for this trip:
+ * each Travel History card reads "Reference Number <ref> Flight Details
+ * ARRIVAL VIA AIR <mm/dd/yyyy>". Null unless exactly one record matches.
+ */
+export function findPhEtravelDashboardReference(
+  dashboardText: string,
+  travelType: "ARRIVAL" | "DEPARTURE",
+  travelDate: string,
+): string | null {
+  const [year, month, day] = travelDate.slice(0, 10).split("-");
+  if (!year || !month || !day) return null;
+  const shownDate = `${month}/${day}/${year}`;
+  const matches = dashboardText
+    .split(/for immigration clearance/i)
+    .slice(1)
+    .flatMap((record) => {
+      const reference = safeOfficialReference(record.match(/reference number\s+(\S+)/i)?.[1] ?? null);
+      const flight = record.match(/(arrival|departure)\s+via\s+(?:air|sea)\s+(\d{2}\/\d{2}\/\d{4})/i);
+      if (!reference || !flight) return [];
+      return (flight[1] as string).toUpperCase() === travelType && flight[2] === shownDate ? [reference] : [];
+    });
+  return matches.length === 1 ? (matches[0] as string) : null;
+}
+
+type PhEtravelAuthoritativeResult = {
   portalText: string;
   portalUrl: string;
   qrCodes: string[];
   authoritativeRead: PhEtravelAuthoritativeRegistrationRead;
   qrRender: PhEtravelDerivedQrRenderMetadata;
-}> {
+};
+
+/**
+ * When the post-submit route exposes no registration id or reference, read
+ * the submitted record for this trip from the official dashboard and open
+ * its own QR code. Success still needs the reference shown on the QR page
+ * and a captured QR, exactly as on the direct path.
+ */
+async function recoverPhEtravelResultFromDashboard(
+  page: Page,
+  payload: PhEtravelPortalPayload,
+  logs: string[],
+  screenshots: string[],
+): Promise<PhEtravelAuthoritativeResult | null> {
+  const isDeparture = payload.travelType === "DEPARTURE";
+  const travelDate = isDeparture ? payload.departureDate : payload.arrivalDate;
+  await page.goto(PH_ETRAVEL_OFFICIAL_PORTAL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 }).catch(() => undefined);
+  await page.getByText(/travel history/i).first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
+  await dismissDutyFreeAdvertisement(page, logs).catch(() => false);
+  const reference = findPhEtravelDashboardReference(
+    await bodyText(page),
+    isDeparture ? "DEPARTURE" : "ARRIVAL",
+    travelDate ?? "",
+  );
+  logs.push(`ph_etravel_dashboard_result_read reference=${reference ? "present" : "missing"}`);
+  if (!reference) return null;
+
+  const record = page.locator("div")
+    .filter({ hasText: reference })
+    .filter({ has: page.getByText(/^\s*qr\s*code\s*$/i) })
+    .last();
+  const qrLink = record.getByText(/^\s*qr\s*code\s*$/i).first();
+  const popup = page.context().waitForEvent("page", { timeout: 8_000 }).catch(() => null);
+  await qrLink.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+  const target = (await popup) ?? page;
+  await target.waitForLoadState("domcontentloaded", { timeout: 30_000 }).catch(() => undefined);
+  await target.waitForFunction(
+    (value) => (document.body?.innerText ?? "").includes(value),
+    reference,
+    { timeout: 30_000 },
+  ).catch(() => undefined);
+  await target.waitForTimeout(2_000);
+  const portalText = await bodyText(target);
+  if (!portalText.includes(reference)) return null;
+  const qrPath = await saveReferenceQr(target, reference, logs);
+  screenshots.push(await saveScreenshot(target, "official-result-dashboard", logs));
+  if (!qrPath) return null;
+  return {
+    portalText,
+    portalUrl: target.url(),
+    qrCodes: [qrPath],
+    authoritativeRead: {
+      source: "official_registration_result_read",
+      postSubmitRead: true,
+      referenceNumber: reference,
+      stableReference: true,
+    },
+    qrRender: {
+      renderer: "official_client_reference_qr",
+      renderedForReference: reference,
+      rendered: true,
+      referenceValueValidated: true,
+    },
+  };
+}
+
+async function capturePhEtravelAuthoritativeResult(
+  page: Page,
+  payload: PhEtravelPortalPayload,
+  logs: string[],
+  screenshots: string[],
+): Promise<PhEtravelAuthoritativeResult> {
   await page.waitForTimeout(2_000);
   let registrationId = extractPhEtravelRegistrationId(page.url());
   if (!registrationId) {
@@ -211,6 +303,8 @@ async function capturePhEtravelAuthoritativeResult(
     registrationId = extractPhEtravelRegistrationId(page.url());
   }
   if (!registrationId) {
+    const recovered = await recoverPhEtravelResultFromDashboard(page, payload, logs, screenshots);
+    if (recovered) return recovered;
     throw new PhEtravelPortalError(
       "Philippines eTravel final POST completed without an observable registration identifier for safe result recovery.",
       {
@@ -231,6 +325,8 @@ async function capturePhEtravelAuthoritativeResult(
     await page.waitForTimeout(Math.min(1_000 * attempt, 4_000));
   }
   if (!referenceNumber) {
+    const recovered = await recoverPhEtravelResultFromDashboard(page, payload, logs, screenshots);
+    if (recovered) return recovered;
     throw new PhEtravelPortalError(
       "Philippines eTravel did not expose a stable official reference after final submission.",
       {
@@ -3042,7 +3138,7 @@ async function runPhEtravelPortalSubmissionWithBrowser(
     // The final POST itself is never sufficient success evidence. Re-read the
     // authenticated official registration, then capture the QR rendered from
     // that exact stable reference before returning submitted=true.
-    const evidence = await capturePhEtravelAuthoritativeResult(page, logs, screenshots);
+    const evidence = await capturePhEtravelAuthoritativeResult(page, payload, logs, screenshots);
     return buildPhEtravelSuccessFromPortalText(
       payload,
       evidence.portalText,
