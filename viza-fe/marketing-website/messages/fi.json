@@ -279,6 +279,7 @@
     "dzSub": "Tai selaa napsauttamalla. Tiedostosi salataan eikä sitä koskaan jaeta",
     "dzBrowse": "Valitse tiedosto",
     "dzUpTo": "Enintään 10 MB",
+    "reassureCheck": "Tarkistat jokaisen tiedon seuraavalla näytöllä, ennen kuin mitään lähetetään.",
     "tip1Title": "Kaikki neljä kulmaa näkyvissä",
     "tip1Sub": "Rajaa koko tietosivu, myös alareunan konekielinen osa (MRZ).",
     "tip2Title": "Kirkas ja tasainen valaistus",
