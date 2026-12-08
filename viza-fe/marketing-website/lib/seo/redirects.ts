@@ -1,5 +1,5 @@
 /**
- * Permanent redirects shared by next.config.ts and app/sitemap.ts. The sitemap leaves out any blog slug that
+ * Permanent redirects shared by next.config.ts and lib/seo/sitemap-entries.ts. The sitemap leaves out any blog slug that
  * redirects, so it never lists a URL that answers 308.
  */
 export interface SiteRedirect {
