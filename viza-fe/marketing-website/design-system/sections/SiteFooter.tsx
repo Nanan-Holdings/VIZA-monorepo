@@ -4,7 +4,7 @@ import { visaHref } from "@/lib/countries";
 import Logo from "../ui/Logo";
 
 /** Destination pages linked from the footer, by search demand from Singapore. */
-const DESTINATIONS = ["united-states", "united-kingdom", "china", "thailand", "indonesia", "malaysia", "schengen", "australia"] as const;
+const DESTINATIONS = ["united-states", "united-kingdom", "china", "vietnam", "thailand", "indonesia", "schengen", "australia"] as const;
 
 /** Arrival cards, labelled by their official product names (the same in every language). */
 const ARRIVAL_CARDS = [

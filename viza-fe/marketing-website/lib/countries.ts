@@ -53,10 +53,11 @@ export const COUNTRIES: CountryMeta[] = [
   { slug: "australia", portalCountry: "australia", name: "Australia", city: "Sydney · Melbourne", flagCode: "au", type: "Visitor 600", visaType: "AU_VISITOR_600", validity: "1 year", image: HERO("australia"), tag: "evisa", launched: true },
   { slug: "saudi-arabia", portalCountry: "saudi_arabia", name: "Saudi Arabia", city: "Riyadh · AlUla", flagCode: "sa", type: "e-Visa", visaType: "SA_E_VISA", validity: "365 days", image: HERO("saudi-arabia"), tag: "fast", launched: true },
   { slug: "united-kingdom", portalCountry: "united_kingdom", name: "United Kingdom", city: "London · Edinburgh", flagCode: "gb", type: "Standard Visitor", visaType: "UK_STANDARD_VISITOR", validity: "6 months", image: HERO("united-kingdom"), tag: "evisa", launched: true },
-  // Vietnam, Japan and South Korea taken down on 7 Dec 2026: their portal submissions keep failing.
-  // Coming-soon page, out of the sitemap and lists. Set launched back to true (or publish them in the portal catalogue) once they work.
-  { slug: "vietnam", portalCountry: "vietnam", name: "Vietnam", city: "Hanoi · Hoi An", flagCode: "vn", type: "e-Visa", visaType: "VN_E_VISA", validity: "90 days", image: HERO("vietnam"), tag: "fast", launched: false },
+  // Vietnam taken down 7 Dec 2026 and back on 9 Dec 2026: the portal VN_E_VISA flow runs to the official final review and hands off to the applicant.
+  { slug: "vietnam", portalCountry: "vietnam", name: "Vietnam", city: "Hanoi · Hoi An", flagCode: "vn", type: "e-Visa", visaType: "VN_E_VISA", validity: "90 days", image: HERO("vietnam"), tag: "fast", launched: true },
   { slug: "malaysia", portalCountry: "malaysia", name: "Malaysia", city: "KL · Penang", flagCode: "my", type: "e-Visa", visaType: "MY_TOURIST_E_VISA", validity: "3 months", image: HERO("malaysia"), tag: "fast", launched: true },
+  // Japan and South Korea taken down on 7 Dec 2026: their portal submissions keep failing.
+  // Coming-soon page, out of the sitemap and lists. Set launched back to true (or publish them in the portal catalogue) once they work.
   { slug: "japan", portalCountry: "japan", name: "Japan", city: "Tokyo · Kyoto", flagCode: "jp", type: "Tourist", visaType: "JP_TOURIST", validity: "90 days", image: HERO("japan"), tag: "evisa", launched: false },
   { slug: "united-states", portalCountry: "united_states", name: "United States", city: "NYC · LA", flagCode: "us", type: "B1/B2", visaType: "B1_B2", validity: "10 years", image: HERO("united-states"), tag: "evisa", launched: true },
   { slug: "canada", portalCountry: "canada", name: "Canada", city: "Toronto · Vancouver", flagCode: "ca", type: "Visitor visa", visaType: "CA_TRV", validity: "10 years", image: HERO("canada"), tag: "evisa", launched: true },
