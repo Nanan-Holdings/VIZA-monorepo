@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -118,6 +119,7 @@ async function saveScreenshot(
   logs: string[],
   sensitiveValues: string[] = [],
 ): Promise<string> {
+  reportRunProgress(name);
   const filePath = path.join(dir, `${name}-${Date.now()}.png`);
   await page.evaluate((values) => {
     const stateKey = "__vizaKrEacScreenshotState";

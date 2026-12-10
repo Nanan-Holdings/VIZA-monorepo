@@ -11,6 +11,8 @@ import {
 } from "./execution-context.js";
 import { NeedsHumanError, sanitizeRunnerError } from "./types.js";
 import { releaseInFlightApplicationAfterTerminalRunnerFailure } from "./release-stuck-application.js";
+import { withRunProgress } from "../run-progress.js";
+import { reportRunnerJobProgress } from "./runner-job-progress.js";
 
 export { RunnerJobOwnershipLostError } from "./execution-context.js";
 export type { RunnerExecutionContext } from "./execution-context.js";
@@ -678,7 +680,14 @@ export async function drainAndRun(opts: DrainOpts): Promise<DrainResult> {
     leaseTimer.unref?.();
     let handlerError: unknown = null;
     try {
-      await opts.handler(job, execution);
+      if (client === defaultClient) {
+        await withRunProgress(
+          (stage) => reportRunnerJobProgress(job.id, opts.workerId, stage),
+          () => opts.handler(job, execution),
+        );
+      } else {
+        await opts.handler(job, execution);
+      }
     } catch (error) {
       handlerError = error;
     }

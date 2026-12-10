@@ -45,9 +45,43 @@ describe("WaitingCard DS-160 checkpoints", () => {
     expect(smoothProgress.serverProgress.at(-1)).toBe(46);
   });
 
-  it("shows no DS-160 notes for other visas", () => {
-    render(<WaitingCard status="running" stage="filling_form" serverProgress={50} visaType="UK_STANDARD_VISITOR" />);
-    expect(screen.queryByText(/You can close or leave this page/)).toBeNull();
+  it("shows the same time notes for every visa, arrival cards included", () => {
+    render(
+      <WaitingCard
+        status="running"
+        country="PH"
+        visaType="PH_ETRAVEL_ARRIVAL_CARD"
+        queueStage="ph_step:form_step_5"
+        startedAt={new Date(Date.now() - 125_000).toISOString()}
+      />,
+    );
+    expect(screen.getByText(/Filling: Declaration page 5/)).toBeTruthy();
+    expect(screen.getByText(/Running for 2 min 5 s/)).toBeTruthy();
+    expect(screen.getByText(/the whole run usually takes 8–15 minutes/)).toBeTruthy();
+    expect(screen.getByText(/You can close or leave this page/)).toBeTruthy();
+  });
+
+  it("keeps a stalled run on the progress card with a no-update note, not a failure", () => {
+    render(
+      <WaitingCard
+        status="stalled"
+        country="SG"
+        visaType="SG_ARRIVAL_CARD"
+        queueStage="sgac_step:sgac_visit"
+      />,
+    );
+    expect(screen.getByText(/Submitting your application/)).toBeTruthy();
+    expect(screen.getByText(/has not updated for a while; still waiting for the result/)).toBeTruthy();
+    expect(screen.queryByText(/failed|did not complete/i)).toBeNull();
+    expect(smoothProgress.serverProgress.at(-1)).toBe(55);
+  });
+
+  it("does not move the bar on a timer before the first checkpoint", () => {
+    render(<WaitingCard status="running" serverProgress={88} country="MY" visaType="MY_MDAC_ARRIVAL_CARD" />);
+    act(() => {
+      vi.advanceTimersByTime(120_000);
+    });
+    expect(smoothProgress.serverProgress.at(-1)).toBeLessThanOrEqual(9);
   });
 });
 
@@ -94,7 +128,7 @@ describe("WaitingCard France-Visas checkpoints", () => {
     expect(smoothProgress.serverProgress.at(-1)).toBe(36);
   });
 
-  it("falls back to the phase bar for France stages it does not know", () => {
+  it("keeps the start checkpoint for France stages it does not know", () => {
     render(
       <WaitingCard
         status="running"
@@ -106,6 +140,7 @@ describe("WaitingCard France-Visas checkpoints", () => {
       />,
     );
     expect(screen.queryByText(/Filling:/)).toBeNull();
-    expect(screen.getByText(/The whole run usually takes 2–5 minutes/)).toBeTruthy();
+    expect(screen.getByText(/the whole run usually takes 2–5 minutes/)).toBeTruthy();
+    expect(smoothProgress.serverProgress.at(-1)).toBeLessThanOrEqual(9);
   });
 });

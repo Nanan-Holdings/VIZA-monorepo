@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -90,6 +91,7 @@ interface Handles {
 }
 
 async function screenshot(page: Page, artifactDir: string, name: string): Promise<string> {
+  reportRunProgress(name);
   fs.mkdirSync(artifactDir, { recursive: true });
   const file = path.join(artifactDir, `${name}-${Date.now()}.png`);
   await page.screenshot({ path: file, fullPage: true });

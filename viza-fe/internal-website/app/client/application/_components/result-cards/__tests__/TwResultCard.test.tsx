@@ -264,9 +264,10 @@ describe("TwResultCard", () => {
       />,
     );
 
-    expect(screen.getByText("台湾官网自动填写任务已排队")).toBeInTheDocument();
+    // Taiwan runs use the shared progress card, driven by the run checkpoint.
+    expect(screen.getByText("正在提交您的申请")).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText("正在上传台湾申请文件")).toBeInTheDocument();
+      expect(screen.getByText(/正在填写：上传申请文件/)).toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/applications/application-id/submission-status",
@@ -319,7 +320,7 @@ describe("TwResultCard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("正在填写台湾官网申请表")).toBeInTheDocument();
+      expect(screen.getByText(/正在填写：填写申请表/)).toBeInTheDocument();
     });
     expect(screen.queryByText("台湾官网自动填写未完成")).not.toBeInTheDocument();
   });
@@ -392,6 +393,6 @@ describe("TwResultCard", () => {
       );
     });
     expect(onResubmit).not.toHaveBeenCalled();
-    expect(screen.getByText("台湾官网自动填写任务已排队")).toBeInTheDocument();
+    expect(screen.getByText("正在提交您的申请")).toBeInTheDocument();
   });
 });

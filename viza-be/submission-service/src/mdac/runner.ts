@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -37,6 +38,7 @@ export class MdacPortalError extends Error {
 }
 
 async function saveScreenshot(page: Page, name: string, logs: string[]): Promise<string> {
+  reportRunProgress(name);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "viza-mdac-"));
   const filePath = path.join(dir, `${name}-${Date.now()}.png`);
   await page.screenshot({ path: filePath, fullPage: true });

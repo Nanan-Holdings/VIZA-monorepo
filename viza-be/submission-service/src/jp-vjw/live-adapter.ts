@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -86,6 +87,7 @@ function normalizeOptionText(value: string): string {
 }
 
 async function capturePage(context: JpVjwLiveAdapterContext, name: string): Promise<string> {
+  reportRunProgress(name);
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "viza-jp-vjw-live-"));
   const filePath = path.join(directory, `${name}-${Date.now()}.png`);
   const dateVariants = [context.payload.dateOfBirth, context.payload.passportExpiryDate]

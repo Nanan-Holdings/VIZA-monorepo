@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -142,6 +143,7 @@ function blockedResult(payload: KeEtaPortalPayload, code: string, message: strin
 }
 
 async function saveScreenshot(page: Page, name: string): Promise<string> {
+  reportRunProgress(name);
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "viza-ke-eta-"));
   const filePath = path.join(directory, `${name}-${Date.now()}.png`);
   await page.screenshot({ path: filePath, fullPage: true });

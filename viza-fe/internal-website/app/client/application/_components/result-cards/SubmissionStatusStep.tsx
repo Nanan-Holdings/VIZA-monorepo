@@ -2685,16 +2685,9 @@ export function SubmissionStatusStep({
 
   if (
     isTaiwanSubmission &&
-    (
-      snapshotIsActive ||
-      effectiveStatus === "queued" ||
-      effectiveStatus === "running" ||
-      failed ||
-      stalled ||
-      actionWithResult ||
-      completedWithResult
-    )
+    (failed || actionWithResult || completedWithResult)
   ) {
+    // Queued, running and stalled Taiwan runs use the shared progress card below.
     return (
       <div className="space-y-4">
         <TwResultCard
@@ -2706,7 +2699,7 @@ export function SubmissionStatusStep({
           result={buildTwResultFromStatus({
             result: effectiveResult,
             snapshot,
-            status: failed || stalled ? "failed" : effectiveStatus,
+            status: failed ? "failed" : effectiveStatus,
             error: retryError ?? effectiveError,
           })}
         />
@@ -2726,25 +2719,6 @@ export function SubmissionStatusStep({
                 ? "官网任务已经结束，但 VIZA 没有获取并保存可下载的官方二维码，因此本次提交不视为成功。请重新提交，系统只会在二维码成功保存后显示提交成功。"
                 : "The official task ended without a downloadable QR code being captured and stored by VIZA, so this submission is not considered successful. Retry the submission; success will only be shown after the QR code is stored."
               : effectiveError)
-          }
-          retryModes={retryModes}
-          onRetry={handleRetry}
-          showFranceAccount={isFranceSubmission(country, visaType)}
-        />
-      </div>
-    );
-  }
-
-  if (stalled) {
-    return (
-      <div className="space-y-4">
-        <FailureCard
-          applicationId={applicationId ?? undefined}
-          errorMessage={
-            retryError ??
-            effectiveMessage ??
-            effectiveError ??
-            "Submission job stalled because the worker did not pick it up in time."
           }
           retryModes={retryModes}
           onRetry={handleRetry}
@@ -2814,12 +2788,15 @@ export function SubmissionStatusStep({
   }
 
   // No resubmit while a run is queued or in flight (same as DS-160): a second
-  // France-Visas run would file a duplicate official application. Failed and
-  // stalled runs offer the retry through FailureCard above.
+  // France-Visas run would file a duplicate official application. Failed runs
+  // offer the retry through FailureCard above.
   return (
     <div className="space-y-4">
       <WaitingCard
-        status={vietnamPrearrivalAwaitingQr ? "running" : effectiveStatus}
+        // A run without recent heartbeats has not failed: it keeps the
+        // progress card (with a "no recent update" line) until the worker
+        // returns a result or a failure.
+        status={vietnamPrearrivalAwaitingQr ? "running" : stalled ? "stalled" : effectiveStatus}
         stage={vietnamPrearrivalAwaitingQr ? "confirming_result" : effectiveStage}
         serverProgress={vietnamPrearrivalAwaitingQr ? 99 : effectiveProgress}
         message={
@@ -2838,6 +2815,20 @@ export function SubmissionStatusStep({
         visaType={visaType}
         queueStage={
           snapshot?.queue && snapshot.queue.id === effectiveQueueId ? snapshot.queue.currentStage ?? null : null
+        }
+        startedAt={
+          snapshot?.queue && snapshot.queue.id === effectiveQueueId ? snapshot.queue.createdAt ?? null : null
+        }
+        staleAction={
+          stalled && retryModes[0]
+            ? {
+                label: retryModes[0].label,
+                busy: resubmitting,
+                onClick: () => {
+                  void handleRetry(retryModes[0].mode).catch(() => undefined);
+                },
+              }
+            : null
         }
       />
     </div>

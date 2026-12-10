@@ -312,6 +312,7 @@ import { indonesiaHandoffInspector } from "./indonesia/handoff.js";
 import { taiwanHandoffInspector } from "./tw/handoff.js";
 import { sgacHandoffInspector } from "./sgac/handoff.js";
 import { vietnamHandoffInspector } from "./vietnam/handoff.js";
+import { withRunProgress } from "./run-progress.js";
 import {
   hasCountryRunnerWork,
   hasIndonesiaWorkerWork,
@@ -2428,28 +2429,51 @@ async function updateOwnedDs160Queue(
 }
 
 /**
- * Record how far a DS-160 run has got (for example `ceac_page:passport`) so
- * the applicant's progress bar can follow the real CEAC page. Only writes
- * while this worker still owns the row and it is still processing, so a
- * late report never overwrites a terminal stage. Never throws.
+ * Record how far a run has got (for example `ceac_page:passport` or
+ * `ph_step:review`) so the applicant's progress bar follows real checkpoints.
+ * Only writes while the row is still in this run's processing status (and,
+ * when the row is leased, while this worker still owns it), so a late report
+ * never overwrites a terminal stage. Never throws.
  */
+async function reportQueueProgress(
+  item: SubmissionQueueItem,
+  processingStatus: string,
+  stage: string,
+): Promise<void> {
+  const now = new Date().toISOString();
+  let query = supabase
+    .from("submission_queue")
+    .update({ current_stage: stage, heartbeat_at: now, updated_at: now })
+    .eq("id", item.id)
+    .eq("status", processingStatus);
+  const ownerId = item.locked_by?.trim();
+  if (ownerId) query = query.eq("locked_by", ownerId);
+  const { error } = await query;
+  if (error) {
+    console.warn(`[progress] Progress report ${stage} failed: ${error.message}`);
+  }
+}
+
+/** Runs a portal run with its checkpoints reported as `<prefix>:<step>`. */
+function withQueueRunProgress<T>(
+  item: SubmissionQueueItem,
+  processingStatus: string,
+  prefix: string,
+  run: () => Promise<T>,
+): Promise<T> {
+  return withRunProgress(
+    (step) => reportQueueProgress(item, processingStatus, `${prefix}:${step}`),
+    run,
+  );
+}
+
 async function reportDs160Progress(
   item: SubmissionQueueItem,
   processingStatus: string,
   stage: string,
 ): Promise<void> {
-  const ownerId = item.locked_by?.trim();
-  if (!ownerId) return;
-  const now = new Date().toISOString();
-  const { error } = await supabase
-    .from("submission_queue")
-    .update({ current_stage: stage, heartbeat_at: now, updated_at: now })
-    .eq("id", item.id)
-    .eq("locked_by", ownerId)
-    .eq("status", processingStatus);
-  if (error) {
-    console.warn(`[ceac] Progress report ${stage} failed: ${error.message}`);
-  }
+  if (!item.locked_by?.trim()) return;
+  await reportQueueProgress(item, processingStatus, stage);
 }
 
 async function processDs160Item(
@@ -7132,8 +7156,8 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
     portalHeartbeatTimer = setInterval(() => {
       void supabase
         .from("submission_queue")
+        // Heartbeat only: `current_stage` carries the latest sgac_step checkpoint.
         .update({
-          current_stage: "running_ica_portal",
           heartbeat_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
@@ -7150,9 +7174,11 @@ async function processSgacLiveItem(item: SubmissionQueueItem): Promise<void> {
 
     let portalResult: Awaited<ReturnType<typeof runSgacPortalSubmission>>;
     try {
-      portalResult = await runSgacPortalSubmission(portalPayload, {
-        headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
-      });
+      portalResult = await withQueueRunProgress(item, "sgac_live_assisted_processing", "sgac_step", () =>
+        runSgacPortalSubmission(portalPayload, {
+          headless: process.env.SGAC_PLAYWRIGHT_HEADLESS !== "false",
+        }),
+      );
     } finally {
       stopPortalHeartbeat();
     }
@@ -7510,13 +7536,17 @@ async function processVietnamPrearrivalLiveItem(item: SubmissionQueueItem): Prom
       })
       .eq("id", item.id);
 
-    const portalResult = await runVietnamPrearrivalPortalSubmission(
-      normalizeVnPrearrivalPortalPayload(payload),
-      {
-        headless: process.env.VN_PREARRIVAL_PLAYWRIGHT_HEADLESS !== "false",
-        stopBeforeSubmit: process.env.VN_PREARRIVAL_STOP_BEFORE_SUBMIT === "1",
-        applicantId: profile.id,
-      },
+    const vnPrearrivalPayload = normalizeVnPrearrivalPortalPayload(payload);
+    const portalResult = await withQueueRunProgress(
+      item,
+      "vn_prearrival_live_assisted_processing",
+      "vnpa_step",
+      () =>
+        runVietnamPrearrivalPortalSubmission(vnPrearrivalPayload, {
+          headless: process.env.VN_PREARRIVAL_PLAYWRIGHT_HEADLESS !== "false",
+          stopBeforeSubmit: process.env.VN_PREARRIVAL_STOP_BEFORE_SUBMIT === "1",
+          applicantId: profile.id,
+        }),
     );
     const screenshotArtifacts = await uploadArrivalCardArtifacts({
       authUserId: artifactOwnerId,
@@ -7883,16 +7913,22 @@ async function processDigitalArrivalCardLiveItem(item: SubmissionQueueItem, code
       qrRender?: Awaited<ReturnType<typeof runPhEtravelPortalSubmission>>["qrRender"];
     };
     if (isMdac) {
-      const resultMdac = await runMdacPortalSubmission(normalizeMdacPortalPayload(payload), {
-        headless: readBooleanEnv("MDAC_WORKER_PLAYWRIGHT_HEADLESS", false),
-        stopBeforeSubmit: process.env.MDAC_STOP_BEFORE_SUBMIT === "1",
-      });
+      const mdacPayload = normalizeMdacPortalPayload(payload);
+      const resultMdac = await withQueueRunProgress(item, processingStatus, "mdac_step", () =>
+        runMdacPortalSubmission(mdacPayload, {
+          headless: readBooleanEnv("MDAC_WORKER_PLAYWRIGHT_HEADLESS", false),
+          stopBeforeSubmit: process.env.MDAC_STOP_BEFORE_SUBMIT === "1",
+        }),
+      );
       portalResult = resultMdac;
     } else if (isTdac) {
-      const resultTdac = await runTdacPortalSubmission(normalizeTdacPortalPayload(payload), {
-        headless: process.env.TDAC_PLAYWRIGHT_HEADLESS !== "false",
-        stopBeforeSubmit: process.env.TDAC_STOP_BEFORE_SUBMIT === "1",
-      });
+      const tdacPayload = normalizeTdacPortalPayload(payload);
+      const resultTdac = await withQueueRunProgress(item, processingStatus, "tdac_step", () =>
+        runTdacPortalSubmission(tdacPayload, {
+          headless: process.env.TDAC_PLAYWRIGHT_HEADLESS !== "false",
+          stopBeforeSubmit: process.env.TDAC_STOP_BEFORE_SUBMIT === "1",
+        }),
+      );
       portalResult = resultTdac;
     } else {
       const existingPhAccount = await loadPhEtravelAccount(profile.id);
@@ -7922,7 +7958,8 @@ async function processDigitalArrivalCardLiveItem(item: SubmissionQueueItem, code
       let resultPh: Awaited<ReturnType<typeof runPhEtravelPortalSubmission>>;
       while (true) {
         try {
-          resultPh = await runPhEtravelPortalSubmission(normalizePhEtravelPortalPayload(payload), {
+          const phPayload = normalizePhEtravelPortalPayload(payload);
+          const phOptions: Parameters<typeof runPhEtravelPortalSubmission>[1] = {
             headless: process.env.PH_ETRAVEL_PLAYWRIGHT_HEADLESS !== "false",
             stopBeforeSubmit: readBooleanEnv("PH_ETRAVEL_STOP_BEFORE_SUBMIT", true),
             applicantId: profile.id,
@@ -7945,7 +7982,10 @@ async function processDigitalArrivalCardLiveItem(item: SubmissionQueueItem, code
                 status: "pending_registration",
               });
             },
-          });
+          };
+          resultPh = await withQueueRunProgress(item, processingStatus, "ph_step", () =>
+            runPhEtravelPortalSubmission(phPayload, phOptions),
+          );
           break;
         } catch (error) {
           if (!isRetryablePhEtravelPortalError(error) || phAttempts >= 1) {

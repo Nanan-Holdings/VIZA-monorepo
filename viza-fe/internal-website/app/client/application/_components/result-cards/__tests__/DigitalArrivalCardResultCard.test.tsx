@@ -180,9 +180,9 @@ describe("DigitalArrivalCardResultCard", () => {
     expect(localizeProgressMessage("云端任务正在继续。", true)).toBe("云端任务正在继续。");
   });
 
-  it("completes the three loading phases gradually without following an early backend stage", () => {
+  it("holds the start checkpoint instead of following a timer or an early backend stage", () => {
     vi.useFakeTimers();
-    const { rerender } = render(
+    render(
       <WaitingCard
         applicationId="app-monotonic-stage"
         persistenceKey="submission-run:queue-monotonic-stage"
@@ -200,71 +200,19 @@ describe("DigitalArrivalCardResultCard", () => {
         .find((element) => element.closest("ol"))
         ?.closest("li");
 
-    expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
-      "aria-valuenow",
-      "0",
-    );
-
     act(() => {
-      vi.advanceTimersByTime(4_000);
+      vi.advanceTimersByTime(120_000);
     });
-    expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
-      "aria-valuenow",
-      "5",
+    const progress = Number(
+      screen.getByRole("progressbar", { name: "提交进度" }).getAttribute("aria-valuenow"),
     );
+    expect(progress).toBeGreaterThan(0);
+    expect(progress).toBeLessThanOrEqual(9);
     expect(phaseItem("正在校验英文版答案")).toHaveClass("border-brand-500");
     expect(phaseItem("正在填写官网表单")).not.toHaveClass("border-brand-500");
-    expect(phaseItem("正在等待检查点或结果")).not.toHaveClass("border-brand-500");
-    expect(screen.getByText("正在整理并校验官网所需的英文答案。")).toBeInTheDocument();
     expect(
       screen.queryByText("Fly 云端已到达官方付款阶段，正在等待支付结果或银行验证。"),
     ).not.toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(24_000);
-    });
-    expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
-      "aria-valuenow",
-      "35",
-    );
-    expect(phaseItem("正在校验英文版答案")).toHaveClass("border-brand-200");
-    expect(phaseItem("正在填写官网表单")).toHaveClass("border-brand-500");
-    expect(phaseItem("正在等待检查点或结果")).not.toHaveClass("border-brand-500");
-    expect(screen.getByText("正在填写官网表单。")).toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(26_400);
-    });
-    expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
-      "aria-valuenow",
-      "68",
-    );
-    expect(phaseItem("正在校验英文版答案")).toHaveClass("border-brand-200");
-    expect(phaseItem("正在填写官网表单")).toHaveClass("border-brand-200");
-    expect(phaseItem("正在等待检查点或结果")).toHaveClass("border-brand-500");
-    expect(
-      screen.getByText("接下来需要支付官方费用。VIZA 顾问会通过邮件把官方付款链接发给你，你在官方网站付款即可。"),
-    ).toBeInTheDocument();
-
-    rerender(
-      <WaitingCard
-        applicationId="app-monotonic-stage"
-        persistenceKey="submission-run:queue-monotonic-stage"
-        progressCycleKey="queue-monotonic-stage"
-        status="running"
-        stage="preparing"
-        serverProgress={12}
-        message="正在准备官网填写任务。"
-      />,
-    );
-
-    expect(phaseItem("正在等待检查点或结果")).toHaveClass("border-brand-500");
-    expect(phaseItem("正在校验英文版答案")).toHaveClass("border-brand-200");
-    expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
-      "aria-valuenow",
-      "68",
-    );
-    expect(screen.getByText("正在等待官网检查点或最终结果。")).toBeInTheDocument();
   });
 
   it("restores Vietnam submission progress after the status card remounts", async () => {
@@ -313,9 +261,9 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "4",
     );
-    expect(window.sessionStorage.getItem(`viza:smooth-progress:${persistenceKey}`)).toBe("5");
+    expect(window.sessionStorage.getItem(`viza:smooth-progress:${persistenceKey}`)).toBe("4");
 
     first.unmount();
     render(<SubmissionStatusStep {...props} />);
@@ -325,7 +273,7 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "4",
     );
     window.sessionStorage.removeItem(`viza:smooth-progress:${persistenceKey}`);
   });
@@ -355,13 +303,13 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     view.rerender(<SubmissionStatusStep {...props} submissionStarting={false} />);
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     act(() => {
@@ -369,7 +317,7 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "6",
+      "2",
     );
   });
 
@@ -444,7 +392,7 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     view.rerender(<SubmissionStatusStep {...props} submissionStarting={false} />);
@@ -455,7 +403,7 @@ describe("DigitalArrivalCardResultCard", () => {
     expect(statusCall).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
   });
 
@@ -484,13 +432,13 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     view.rerender(<SubmissionStatusStep {...props} submissionStarting={false} />);
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     const oldCycleStorageKey = Array.from({ length: window.sessionStorage.length }, (_, index) =>
@@ -514,13 +462,13 @@ describe("DigitalArrivalCardResultCard", () => {
     });
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     view.rerender(<SubmissionStatusStep {...props} submissionStarting={false} />);
     expect(screen.getByRole("progressbar", { name: "提交进度" })).toHaveAttribute(
       "aria-valuenow",
-      "5",
+      "2",
     );
 
     const cycleStorageKeys = Array.from({ length: window.sessionStorage.length }, (_, index) =>

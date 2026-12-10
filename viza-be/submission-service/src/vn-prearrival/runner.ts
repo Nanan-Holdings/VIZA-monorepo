@@ -1,3 +1,4 @@
+import { reportRunProgress } from "../run-progress.js";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -65,6 +66,7 @@ export class VnPrearrivalPortalError extends Error {
 }
 
 async function saveScreenshot(page: Page, dir: string, name: string, logs: string[]): Promise<string | null> {
+  reportRunProgress(name);
   const filePath = path.join(dir, `${name}.png`);
   try {
     await page.screenshot({ path: filePath, fullPage: true });

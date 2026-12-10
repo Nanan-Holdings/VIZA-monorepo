@@ -13,10 +13,13 @@ import { useSmoothProgress } from "@/hooks/use-smooth-progress";
 import { isChineseLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import type { SubmissionResultStatus } from "@/lib/submission-result";
-import { ds160ProgressForStage, type Ds160ProgressPhase } from "@/lib/ds160-progress";
-import { franceProgressForStage } from "@/lib/france-progress";
-import { ukProgressForStage } from "@/lib/uk-progress";
-import { isDs160VisaType, isUkStandardVisitorApplication } from "@/lib/submission-queue";
+import {
+  runProgressForStage,
+  runStartCheckpoint,
+  typicalRunRange,
+  type RunProgressInfo,
+  type RunProgressPhase,
+} from "@/lib/submission-checkpoints";
 
 export type SubmissionVisualStatus =
   | "scheduled"
@@ -78,7 +81,7 @@ function phaseIndexForProgress(progress: number): number {
   return 2;
 }
 
-const CHECKPOINT_PHASE_INDEX: Record<Ds160ProgressPhase, number> = {
+const CHECKPOINT_PHASE_INDEX: Record<RunProgressPhase, number> = {
   preparing: 0,
   filling: 1,
   confirming: 2,
@@ -111,6 +114,24 @@ function useCheckpointCreep(base: number | null, ceiling: number | null): number
   const seconds = elapsed.base === base ? elapsed.seconds : 0;
   const creep = Math.floor(seconds / CHECKPOINT_CREEP_SECONDS_PER_PERCENT);
   return Math.max(base, Math.min(ceiling, base + creep));
+}
+
+/** "已用时 3 分 12 秒" for a run queued at `startedAt`, ticking every second. */
+function useElapsedLabel(startedAt: string | null, isZh: boolean): string | null {
+  const startMs = startedAt ? Date.parse(startedAt) : Number.NaN;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!Number.isFinite(startMs)) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, [startMs]);
+  if (!Number.isFinite(startMs)) return null;
+  const seconds = Math.max(0, Math.floor((now - startMs) / 1000));
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return isZh
+    ? `已用时 ${minutes > 0 ? `${minutes} 分 ` : ""}${rest} 秒`
+    : `Running for ${minutes > 0 ? `${minutes} min ` : ""}${rest} s`;
 }
 
 function normalizeStatus(status: SubmissionVisualStatus | null | undefined): string {
@@ -268,6 +289,8 @@ function WaitingCardBody({
   country,
   visaType,
   queueStage,
+  startedAt,
+  staleAction,
   onVisualComplete,
 }: {
   status: SubmissionVisualStatus | null;
@@ -283,6 +306,10 @@ function WaitingCardBody({
   visaType?: string | null;
   /** The queue row's `current_stage`, e.g. `ceac_page:passport` for DS-160. */
   queueStage?: string | null;
+  /** When this run was queued, for the elapsed-time line. */
+  startedAt?: string | null;
+  /** Lets the applicant start the run again while it has no recent update. */
+  staleAction?: { label: string; onClick: () => void; busy?: boolean } | null;
   onVisualComplete?: () => void;
 }) {
   const locale = useLocale();
@@ -308,29 +335,39 @@ function WaitingCardBody({
         ? 1
         : 0);
   const reportedPhaseProgress = PHASE_PROGRESS[reportedPhaseIdx] ?? PHASE_PROGRESS[0];
-  // DS-160, France-Visas and UK runs report the official page they reached:
-  // show that checkpoint, and creep slowly toward (never past) the next one
-  // while the page is filled.
-  const isDs160Run = isDs160VisaType(visaType);
-  const isUkRun = isUkStandardVisitorApplication(country, visaType);
-  const isCheckpointRun = isDs160Run || isFrance || isUkRun;
-  const runCheckpoint =
-    normalizedStatus !== "running"
-      ? null
-      : isDs160Run
-        ? ds160ProgressForStage(queueStage)
-        : isFrance
-          ? franceProgressForStage(queueStage)
-          : isUkRun
-            ? ukProgressForStage(queueStage)
-            : null;
+  // Every run reports the official checkpoint it reached: show that
+  // checkpoint, and creep slowly toward (never past) the next one while the
+  // page is filled. A stage that is not a checkpoint keeps the last one.
+  const isActiveRun =
+    normalizedStatus === "running" || normalizedStatus === "queued" || normalizedStatus === "stalled";
+  const isStaleRun = normalizedStatus === "stalled";
+  const reportedCheckpoint =
+    isActiveRun && normalizedStatus !== "queued" ? runProgressForStage(country, visaType, queueStage) : null;
+  const cycle = progressCycleKey ?? null;
+  const [heldCheckpoint, setHeldCheckpoint] = useState<{ cycle: string | null; info: RunProgressInfo } | null>(null);
+  const heldForCycle = heldCheckpoint?.cycle === cycle ? heldCheckpoint.info : null;
+  if (
+    reportedCheckpoint &&
+    (!heldForCycle || reportedCheckpoint.progress > heldForCycle.progress ||
+      (reportedCheckpoint.progress === heldForCycle.progress && reportedCheckpoint.key !== heldForCycle.key))
+  ) {
+    setHeldCheckpoint({ cycle, info: reportedCheckpoint });
+  }
+  const knownCheckpoint = isActiveRun
+    ? reportedCheckpoint && (!heldForCycle || reportedCheckpoint.progress >= heldForCycle.progress)
+      ? reportedCheckpoint
+      : heldForCycle
+    : null;
+  const runCheckpoint = isActiveRun
+    ? knownCheckpoint ?? runStartCheckpoint(normalizedStatus !== "queued")
+    : null;
   const checkpointCreepProgress = useCheckpointCreep(
     runCheckpoint?.progress ?? null,
-    runCheckpoint?.ceiling ?? null,
+    isStaleRun ? runCheckpoint?.progress ?? null : runCheckpoint?.ceiling ?? null,
   );
-  const showRunNotes =
-    isCheckpointRun && (normalizedStatus === "running" || normalizedStatus === "queued");
-  const typicalRunRange = isDs160Run ? "5–10" : isUkRun ? "3–6" : "2–5";
+  const showRunNotes = isActiveRun;
+  const runRange = typicalRunRange(country, visaType);
+  const elapsedLabel = useElapsedLabel(isActiveRun ? startedAt ?? null : null, isZh);
   const visualServerProgress =
     completeStatus
       ? 100
@@ -429,7 +466,7 @@ function WaitingCardBody({
   }, [applicationId, isFrance, officialAccount]);
 
   const progressMessage = (() => {
-    if (runCheckpoint) {
+    if (knownCheckpoint && runCheckpoint) {
       const label = isZh ? runCheckpoint.labelZh : runCheckpoint.labelEn;
       if (runCheckpoint.phase !== "filling") return isZh ? `${label}。` : `${label}.`;
       return isZh
@@ -441,8 +478,8 @@ function WaitingCardBody({
     if (failedStatus && localizedError) return localizedError;
     if (normalizeStatus(status) === "stalled") {
       return isZh
-        ? "仍在等待检查点或结果，但后台任务最近没有更新。请稍后重试或联系支持。"
-        : "Still waiting for a checkpoint or result, but the background worker has not updated recently.";
+        ? "云端暂时没有更新，仍在等待结果。"
+        : "The cloud run has not updated for a while; still waiting for the result.";
     }
     if (waitingForUser) {
       return isZh
@@ -576,15 +613,26 @@ function WaitingCardBody({
             <p className="flex items-start gap-2">
               <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
               <span>
+                {elapsedLabel ? `${elapsedLabel}${isZh ? "，" : ". "}` : ""}
                 {runCheckpoint
                   ? isZh
-                    ? `预计还需约 ${runCheckpoint.minutesLeft} 分钟（整个流程通常需要 ${typicalRunRange} 分钟）。`
-                    : `About ${runCheckpoint.minutesLeft} min left (the whole run usually takes ${typicalRunRange} minutes).`
+                    ? `预计还需约 ${runCheckpoint.minutesLeft} 分钟（整个流程通常需要 ${runRange} 分钟）。`
+                    : `About ${runCheckpoint.minutesLeft} min left (the whole run usually takes ${runRange} minutes).`
                   : isZh
-                    ? `整个流程通常需要 ${typicalRunRange} 分钟。`
-                    : `The whole run usually takes ${typicalRunRange} minutes.`}
+                    ? `整个流程通常需要 ${runRange} 分钟。`
+                    : `The whole run usually takes ${runRange} minutes.`}
               </span>
             </p>
+            {isStaleRun ? (
+              <p className="flex items-start gap-2">
+                <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
+                <span>
+                  {isZh
+                    ? "云端暂时没有更新，仍在等待结果。有结果后本页面会自动更新。"
+                    : "The cloud run has not updated for a while; still waiting for the result. This page will update when it arrives."}
+                </span>
+              </p>
+            ) : null}
             <p className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
               <span>
@@ -594,6 +642,19 @@ function WaitingCardBody({
               </span>
             </p>
           </div>
+        ) : null}
+
+        {isStaleRun && staleAction ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={staleAction.busy}
+            onClick={staleAction.onClick}
+          >
+            {staleAction.busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {staleAction.label}
+          </Button>
         ) : null}
 
         <ol className="grid gap-2 sm:grid-cols-3" aria-label={isZh ? "提交阶段" : "Submission phases"}>

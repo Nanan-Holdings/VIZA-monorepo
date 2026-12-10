@@ -94,6 +94,8 @@ type RunnerJobRow = {
   started_at: string | null;
   leased_until?: string | null;
   finished_at: string | null;
+  /** The run's latest checkpoint (runner_job.metadata.progress_stage). */
+  progress_stage?: string | null;
 };
 
 // Keep the status endpoint on the smallest durable queue projection. The
@@ -103,7 +105,7 @@ const SUBMISSION_QUEUE_STATUS_SELECT =
   "id, status, attempts, mode, provider, last_error, error_code, error_message, current_stage, heartbeat_at, manual_action_status, official_status, official_portal_url, payment_status, vn_result_payload, created_at, updated_at";
 
 const RUNNER_JOB_STATUS_SELECT =
-  "id, status, attempts, last_error, available_at, enqueued_at, started_at, leased_until, finished_at";
+  "id, status, attempts, last_error, available_at, enqueued_at, started_at, leased_until, finished_at, progress_stage:metadata->>progress_stage";
 
 type DerivedStatus = {
   status: SubmissionApiStatus;
@@ -1022,8 +1024,10 @@ export function runnerPoolJobToQueueRow(
     error_code: null,
     error_message: row.last_error,
     current_stage:
-      status === "running"
-        ? "official_portal_submission"
+      status === "running" || status === "paused"
+        ? row.progress_stage?.trim()
+          ? `${flowKey}:${row.progress_stage.trim()}`
+          : "official_portal_submission"
         : status === "queued"
           ? runnerJobIsScheduled(row)
             ? "scheduled_for_submission_window"

@@ -26,6 +26,7 @@
  * degrade to a safe no-op (field left blank) when a control isn't found.
  */
 
+import { reportRunProgress } from "../run-progress.js";
 import type { Page } from "@playwright/test";
 import { startTwSession, type TwSession } from "./session";
 import {
@@ -1050,6 +1051,7 @@ async function fillTwEntryPermitApplicationOnce(
     await clickEnterApplication(page, { allowEmailVerifyBoundary: true });
     pagesFilled.push("entry");
     checkpoint = "entry";
+    reportRunProgress(checkpoint);
     officialLoginAuth ??= await maybeCompleteOfficialLoginIfPresent(
       page,
       input,
@@ -1061,6 +1063,7 @@ async function fillTwEntryPermitApplicationOnce(
 
     if (isTwApplyVerifyUrl(page.url())) {
       checkpoint = "email_verify";
+      reportRunProgress(checkpoint);
       await verifyTwEmail(page, input.applicantId, input.email, emailVerificationTimeoutMs, emailOtpProvider, fieldAudit);
       emailVerified = true;
       pagesFilled.push("email_verification");
@@ -1070,23 +1073,27 @@ async function fillTwEntryPermitApplicationOnce(
     await acceptTermsModal(page);
     pagesFilled.push("terms_modal");
     checkpoint = "terms";
+    reportRunProgress(checkpoint);
 
     await dismissTwPhotoSpecModalIfPresent(page);
 
     await fillTwDeliveryLocationTabStrict(page, input.answers, fieldAudit);
     pagesFilled.push("delivery_location");
     checkpoint = "delivery";
+    reportRunProgress(checkpoint);
 
     await switchToApplicationFormTab(page);
 
     if (!emailVerified) {
       checkpoint = "email_verify";
+      reportRunProgress(checkpoint);
       await verifyTwEmail(page, input.applicantId, input.email, emailVerificationTimeoutMs, emailOtpProvider, fieldAudit);
       emailVerified = true;
       pagesFilled.push("email_verification");
     }
 
     checkpoint = "form";
+    reportRunProgress(checkpoint);
     const operations = buildTwApplicationFieldOperations(
       page,
       input.answers,
@@ -1103,6 +1110,7 @@ async function fillTwEntryPermitApplicationOnce(
     });
     pagesFilled.push("application_repair_loop", `repair_rounds_${repairResult.rounds}`, "ready_for_applicant");
     checkpoint = "captcha_boundary";
+    reportRunProgress(checkpoint);
     options.executionContext?.assertOwned();
 
     const runMetadata = await buildTwRunMetadata({
