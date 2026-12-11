@@ -22,7 +22,9 @@ export function getSubmissionStatusPollDelay(
 ): number {
   const exponent = failureCount > 0
     ? Math.min(Math.max(Math.floor(failureCount) - 1, 0), 3)
-    : Math.min(Math.max(Math.floor(stablePollCount), 0), 3);
+    // An unchanged snapshot backs off only to 10s, so a new worker
+    // checkpoint reaches the progress bar quickly.
+    : Math.min(Math.max(Math.floor(stablePollCount), 0), 1);
   return Math.min(
     SUBMISSION_STATUS_POLL_BASE_DELAY_MS * 2 ** exponent,
     SUBMISSION_STATUS_POLL_MAX_DELAY_MS,

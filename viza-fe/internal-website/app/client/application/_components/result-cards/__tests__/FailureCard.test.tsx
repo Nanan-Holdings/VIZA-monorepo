@@ -151,4 +151,19 @@ describe("FailureCard", () => {
     expect(screen.getByText(/云端任务未能完成/u)).toBeInTheDocument();
     expect(container.querySelector(".border-destructive\\/40")).not.toBeNull();
   });
+
+  it("names the arrival-card answer the official summary disagreed with", () => {
+    render(
+      <FailureCard errorMessage="Official eTravel summary does not match the applicant answers: First time visiting Philippines." />,
+    );
+    expect(
+      screen.getByText(/官网核对页上的以下答案与你填写的不一致：First time visiting Philippines。VIZA 已在最终提交前停止/u),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/错误详情已记录/u)).not.toBeInTheDocument();
+  });
+
+  it("says the official site could not be opened and nothing was submitted", () => {
+    render(<FailureCard errorMessage="Official Philippines eTravel portal could not be reached by the runner." />);
+    expect(screen.getByText(/云端浏览器暂时无法打开官网，申请尚未提交/u)).toBeInTheDocument();
+  });
 });

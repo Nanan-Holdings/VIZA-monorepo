@@ -527,6 +527,21 @@ beforeEach(() => {
 });
 
 describe("long form page orchestration", () => {
+  it("never creates the user's own draft when the requested application cannot be opened", async () => {
+    const { getTeamApplicationContext } = await import("@/app/actions/application-group");
+    const { ensureDraftApplication } = await import("@/app/actions/visa-application-answers");
+    vi.mocked(getTeamApplicationContext).mockResolvedValueOnce({ ok: false, reason: "Unauthorized" } as never);
+    vi.mocked(ensureDraftApplication).mockClear();
+    const { default: ApplicationPage } = await import("../page");
+    render(<ApplicationPage />);
+
+    await waitFor(() => expect(getTeamApplicationContext).toHaveBeenCalled());
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    expect(ensureDraftApplication).not.toHaveBeenCalled();
+  });
+
   it("disables submit while supporting documents are still loading", async () => {
     const pending = Promise.withResolvers<unknown>();
     testState.documentCenterResponse = pending.promise;

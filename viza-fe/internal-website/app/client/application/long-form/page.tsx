@@ -5244,6 +5244,10 @@ export default function ApplicationPage() {
 
   const ensurePassportOcrApplication = useCallback(async () => {
     if (appState.applicationId) return appState.applicationId;
+    // A requested application loads through loadData. When it cannot be
+    // opened (another applicant's, or missing), never fall back to creating
+    // the user's own draft: that would also archive their older application.
+    if (explicitApplicationId) return null;
     if (koreaSchemaUnavailable) return null;
     if (!canCreateKoreaArrivalCardDraft({
       isKoreaArrivalCard: isKoreaEArrivalCard,

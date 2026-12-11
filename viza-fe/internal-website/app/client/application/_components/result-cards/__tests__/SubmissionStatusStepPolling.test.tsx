@@ -162,7 +162,7 @@ describe("SubmissionStatusStep status polling", () => {
     vi.unstubAllGlobals();
   });
 
-  it("backs off unchanged successful snapshots at 5, 10, 20, then 30 seconds", async () => {
+  it("backs off unchanged successful snapshots at 5, then every 10 seconds", async () => {
     vi.useFakeTimers();
     const snapshot = createSnapshot();
     const fetchMock = vi.fn().mockResolvedValue(createResponse(snapshot));
@@ -175,14 +175,14 @@ describe("SubmissionStatusStep status polling", () => {
     for (const [delay, expectedCalls] of [
       [5_000, 2],
       [10_000, 3],
-      [20_000, 4],
-      [30_000, 5],
+      [10_000, 4],
+      [10_000, 5],
     ] as const) {
       await advanceAndFlush(delay);
       expect(statusRequestCount(fetchMock)).toBe(expectedCalls);
     }
 
-    await advanceAndFlush(29_999);
+    await advanceAndFlush(9_999);
     expect(statusRequestCount(fetchMock)).toBe(5);
     await advanceAndFlush(1);
     expect(statusRequestCount(fetchMock)).toBe(6);
@@ -268,9 +268,9 @@ describe("SubmissionStatusStep status polling", () => {
     await advanceAndFlush(10_000);
     const callsBeforeTimestampChange = statusRequestCount(fetchMock);
     changed = true;
-    await advanceAndFlush(20_000);
+    await advanceAndFlush(10_000);
     expect(statusRequestCount(fetchMock)).toBe(callsBeforeTimestampChange + 1);
-    await advanceAndFlush(29_999);
+    await advanceAndFlush(9_999);
     expect(statusRequestCount(fetchMock)).toBe(callsBeforeTimestampChange + 1);
     await advanceAndFlush(1);
     expect(statusRequestCount(fetchMock)).toBe(callsBeforeTimestampChange + 2);

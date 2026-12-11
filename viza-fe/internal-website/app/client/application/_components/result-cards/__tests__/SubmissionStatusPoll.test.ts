@@ -28,12 +28,11 @@ describe("submission status polling", () => {
     expect(getSubmissionStatusPollDelay(20)).toBe(SUBMISSION_STATUS_POLL_MAX_DELAY_MS);
   });
 
-  it("backs off stable successful snapshots while keeping stage changes responsive", () => {
+  it("backs off stable snapshots only to 10s so new checkpoints show quickly", () => {
     expect(getSubmissionStatusPollDelay(0, 0)).toBe(5_000);
     expect(getSubmissionStatusPollDelay(0, 1)).toBe(10_000);
-    expect(getSubmissionStatusPollDelay(0, 2)).toBe(20_000);
-    expect(getSubmissionStatusPollDelay(0, 3)).toBe(SUBMISSION_STATUS_POLL_MAX_DELAY_MS);
-    expect(getSubmissionStatusPollDelay(0, 20)).toBe(SUBMISSION_STATUS_POLL_MAX_DELAY_MS);
+    expect(getSubmissionStatusPollDelay(0, 2)).toBe(10_000);
+    expect(getSubmissionStatusPollDelay(0, 20)).toBe(10_000);
   });
 
   it("keeps polling a stalled queue so a late worker pickup can recover the UI", () => {

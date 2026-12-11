@@ -140,6 +140,13 @@ function localizedFailureMessage(errorMessage: string, isZh: boolean): string {
   if (normalized.includes("worker did not pick it up")) {
     return "云端任务未被及时领取，请重新提交。";
   }
+  if (/portal could not be reached by the runner/i.test(errorMessage)) {
+    return "云端浏览器暂时无法打开官网，申请尚未提交。请稍后重新提交。";
+  }
+  const summaryMismatch = errorMessage.match(/summary does not match the applicant answers:\s*(.+?)\.?\s*$/i);
+  if (summaryMismatch) {
+    return `官网核对页上的以下答案与你填写的不一致：${summaryMismatch[1]}。VIZA 已在最终提交前停止，申请尚未提交。请检查这一项后重新提交。`;
+  }
   return "云端任务未能完成，错误详情已记录。请重新提交；如果仍然失败，请联系支持人员。";
 }
 
@@ -349,8 +356,8 @@ export function FailureCard({
                 ? "云端提交任务没有及时推进。你的答案已保存；请直接重新提交，VIZA 会创建新的云端任务并继续跟踪。"
                 : "The cloud submission job did not advance in time. Your answers are saved; submit again to create a new cloud job and continue tracking it.")
             : (isZh
-                ? "官网在填写申请时返回错误。你的答案已保存，可以直接重新提交。"
-                : "The portal returned an error while we were filing your application. Your answers are saved — you can retry without re-entering anything.")}
+                ? "云端提交没有完成，原因见下方。你的答案已保存，可以直接重新提交。"
+                : "The cloud submission did not complete; the reason is below. Your answers are saved — you can retry without re-entering anything.")}
         </p>
         {vnPrearrivalVisaNumberError ? (
           <ClientErrorAlert
