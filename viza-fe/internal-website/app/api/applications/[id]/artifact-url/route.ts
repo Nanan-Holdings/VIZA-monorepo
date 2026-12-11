@@ -2,19 +2,9 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getImpersonationSession } from "@/lib/impersonation-session";
+import { artifactBelongsToApplication, normalizeArtifactPath } from "@/lib/submission-artifact-access";
 
 const ARTIFACT_BUCKET = "submission-artifacts";
-
-function normalizeArtifactPath(value: string | null): string | null {
-  const path = value?.trim().replace(/\\/g, "/");
-  if (!path) return null;
-  if (path.startsWith("/") || path.includes("..") || /^https?:\/\//i.test(path)) return null;
-  return path;
-}
-
-function belongsToApplication(path: string, applicationId: string): boolean {
-  return path.split("/").includes(applicationId);
-}
 
 export async function GET(
   request: Request,
@@ -27,18 +17,17 @@ export async function GET(
   if (!applicationId || !path) {
     return NextResponse.json({ error: "Missing application id or artifact path" }, { status: 400 });
   }
-  if (!belongsToApplication(path, applicationId)) {
-    return NextResponse.json({ error: "Artifact does not belong to this application" }, { status: 403 });
-  }
-
   const admin = createAdminClient();
   const { data: app, error: appErr } = await admin
     .from("applications")
-    .select("id, applicant_id")
+    .select("id, applicant_id, submission_result")
     .eq("id", applicationId)
     .maybeSingle();
   if (appErr || !app) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
+  }
+  if (!(await artifactBelongsToApplication(admin, path, applicationId, app.submission_result))) {
+    return NextResponse.json({ error: "Artifact does not belong to this application" }, { status: 403 });
   }
 
   const impersonation = await getImpersonationSession();

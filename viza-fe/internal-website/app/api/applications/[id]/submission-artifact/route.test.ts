@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isArtifactReferencedBySubmissionResult } from "./route-handler";
+import { isArtifactReferencedBySubmissionResult } from "@/lib/submission-artifact-access";
 
 describe("isArtifactReferencedBySubmissionResult", () => {
   const qrPath =
