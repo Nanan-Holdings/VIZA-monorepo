@@ -57,7 +57,9 @@ const cp = (
 /** Every flow starts the same way before its official site opens. */
 const PREPARING: readonly RunCheckpoint[] = [
   cp("queued", 2, "Waiting for a cloud runner", "正在等待云端任务启动", "preparing"),
-  cp("mapping_answers", 4, "Checking your English answers", "正在校验英文版答案", "preparing"),
+  // A started run spends this step checking answers and, mostly, starting the
+  // remote browser, which can take a few minutes before the site opens.
+  cp("mapping_answers", 4, "Starting the cloud browser", "正在启动云端浏览器并核对答案", "preparing"),
 ];
 
 const OPENING = (progress: number, key: string, siteEn: string, siteZh: string) =>
@@ -345,8 +347,19 @@ export function runProgressForStage(
  * The checkpoint shown before a run reports one: waiting for a runner while
  * queued, checking the answers once it has started.
  */
-export function runStartCheckpoint(started = false): RunProgressInfo {
-  return lookupFlow(GENERIC_FLOW, started ? "mapping_answers" : "queued") as RunProgressInfo;
+export function runStartCheckpoint(
+  started = false,
+  country?: string | null,
+  visaType?: string | null,
+): RunProgressInfo {
+  const checkpoint = lookupFlow(GENERIC_FLOW, started ? "mapping_answers" : "queued") as RunProgressInfo;
+  // Estimate from this flow's typical length, so the time left never
+  // contradicts the "usually takes X–Y minutes" range shown beside it.
+  const maxMinutes = Number(typicalRunRange(country, visaType).split("–")[1]) || GENERIC_FLOW.typicalMinutes[1];
+  return {
+    ...checkpoint,
+    minutesLeft: Math.max(1, Math.ceil(((100 - checkpoint.progress) / 100) * maxMinutes)),
+  };
 }
 
 /** "5–10" style range of a typical run, in minutes. */

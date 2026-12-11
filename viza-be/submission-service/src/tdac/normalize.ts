@@ -80,6 +80,25 @@ function departureTransportAnswers(
   return { modeOfTravel, modeOfTransport, transportOther, transportNumber };
 }
 
+/** The official occupation field accepts English letters, spaces and punctuation only. */
+const TDAC_OCCUPATION_PATTERN = /^[A-Za-z][A-Za-z\s.,'&()/-]*$/;
+
+/**
+ * Occupation as English text. Shared profile answers can hold another
+ * country's occupation code (e.g. "0800") in `occupation`, with the readable
+ * English value in `occupation_en`; TDAC rejects digits as "Invalid format".
+ */
+function tdacOccupation(answers: Record<string, unknown>, profileOccupation: unknown, missing: string[]): string {
+  const candidates = [answers.occupation_en, answers.occupation, profileOccupation].map(text).filter(Boolean);
+  if (candidates.length === 0) {
+    missing.push("answers.occupation");
+    return "";
+  }
+  const english = candidates.find((candidate) => TDAC_OCCUPATION_PATTERN.test(candidate));
+  if (!english) missing.push("answers.occupation(english_text)");
+  return english ?? candidates[0];
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -226,7 +245,7 @@ export function normalizeTdacPortalPayload(payload: SubmissionPayload): TdacPort
     nationality: requireFirstText([answers.nationality, personal.nationality], "answers.nationality", missing),
     dateOfBirth: requireFirstText([answers.date_of_birth, personal.dateOfBirth], "answers.date_of_birth", missing),
     gender: requireFirstText([answers.gender, answers.sex, personal.gender], "answers.gender", missing),
-    occupation: requireFirstText([answers.occupation, personal.occupation], "answers.occupation", missing),
+    occupation: tdacOccupation(answers, personal.occupation, missing),
     visaNumber: firstText([answers.visa_number]),
     residenceCountry: requireFirstText(
       [answers.country_territory_of_residence, personal.nationality],

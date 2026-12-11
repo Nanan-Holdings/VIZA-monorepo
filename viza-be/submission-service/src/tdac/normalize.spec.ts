@@ -174,3 +174,16 @@ test("TDAC payload requires every departure transport answer once any is given",
     transportNumber: "TEST2",
   });
 });
+
+test("TDAC payload sends the English occupation, never another country's code", () => {
+  const payload = tdacPayloadWithoutReturnFlight();
+  payload.countrySpecific = {
+    ...payload.countrySpecific,
+    occupation: "0800",
+    occupation_en: "Software Engineer",
+  };
+  assert.equal(normalizeTdacPortalPayload(payload).occupation, "Software Engineer");
+
+  payload.countrySpecific = { ...payload.countrySpecific, occupation_en: "" };
+  assert.throws(() => normalizeTdacPortalPayload(payload), /answers\.occupation\(english_text\)/);
+});

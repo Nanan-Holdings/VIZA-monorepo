@@ -58,8 +58,8 @@ type FvOfficialAccount = {
 const PHASES: Phase[] = [
   {
     id: "preparing",
-    labelEn: "Validating English answers",
-    labelZh: "正在校验英文版答案",
+    labelEn: "Preparing the submission",
+    labelZh: "正在准备提交",
   },
   {
     id: "filling",
@@ -359,7 +359,7 @@ function WaitingCardBody({
       : heldForCycle
     : null;
   const runCheckpoint = isActiveRun
-    ? knownCheckpoint ?? runStartCheckpoint(normalizedStatus !== "queued")
+    ? knownCheckpoint ?? runStartCheckpoint(normalizedStatus !== "queued", country, visaType)
     : null;
   const checkpointCreepProgress = useCheckpointCreep(
     runCheckpoint?.progress ?? null,

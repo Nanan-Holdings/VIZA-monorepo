@@ -208,7 +208,7 @@ describe("DigitalArrivalCardResultCard", () => {
     );
     expect(progress).toBeGreaterThan(0);
     expect(progress).toBeLessThanOrEqual(9);
-    expect(phaseItem("正在校验英文版答案")).toHaveClass("border-brand-500");
+    expect(phaseItem("正在准备提交")).toHaveClass("border-brand-500");
     expect(phaseItem("正在填写官网表单")).not.toHaveClass("border-brand-500");
     expect(
       screen.queryByText("Fly 云端已到达官方付款阶段，正在等待支付结果或银行验证。"),

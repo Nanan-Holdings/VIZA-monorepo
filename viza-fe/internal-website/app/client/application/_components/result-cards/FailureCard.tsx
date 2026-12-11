@@ -147,8 +147,24 @@ function localizedFailureMessage(errorMessage: string, isZh: boolean): string {
   if (summaryMismatch) {
     return `官网核对页上的以下答案与你填写的不一致：${summaryMismatch[1]}。VIZA 已在最终提交前停止，申请尚未提交。请检查这一项后重新提交。`;
   }
+  if (/answers\.occupation\(english_text\)/i.test(errorMessage)) {
+    return "官网的职业一栏只接受英文。请把职业改成英文（例如 Software Engineer）后重新提交。申请尚未提交。";
+  }
+  const officialValidation = errorMessage.match(/official \S+ form validation failed before ([a-z-]+)/i);
+  if (officialValidation) {
+    const page = OFFICIAL_FORM_PAGE_LABELS_ZH[officialValidation[1].toLowerCase().split("-")[0]] ?? "表单";
+    return `官网认为“${page}”页上有一项格式不正确，VIZA 已停止，申请尚未提交。请检查这一页的答案（只能使用英文字母和数字）后重新提交。`;
+  }
   return "云端任务未能完成，错误详情已记录。请重新提交；如果仍然失败，请联系支持人员。";
 }
+
+/** Official form pages named in worker validation errors ("before personal-continue"). */
+const OFFICIAL_FORM_PAGE_LABELS_ZH: Record<string, string> = {
+  personal: "旅客信息",
+  trip: "抵达和离境信息",
+  accommodation: "住宿信息",
+  health: "健康申报",
+};
 
 function isWorkerPickupError(errorMessage?: string): boolean {
   const normalized = (errorMessage ?? "").toLowerCase();

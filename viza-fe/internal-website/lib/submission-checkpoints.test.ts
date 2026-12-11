@@ -69,4 +69,12 @@ describe("submission checkpoints", () => {
     expect(typicalRunRange("PH", "PH_ETRAVEL_ARRIVAL_CARD")).toBe("8–15");
     expect(typicalRunRange("US", "DS160")).toBe("5–10");
   });
+
+  it("estimates the start of a run from that flow's typical length", () => {
+    // TDAC usually takes 3–6 minutes, so the start must not promise 10.
+    const tdacStart = runStartCheckpoint(true, "TH", "TH_TDAC_ARRIVAL_CARD");
+    expect(typicalRunRange("TH", "TH_TDAC_ARRIVAL_CARD")).toBe("3–6");
+    expect(tdacStart.minutesLeft).toBeLessThanOrEqual(6);
+    expect(tdacStart.labelZh).toContain("云端浏览器");
+  });
 });

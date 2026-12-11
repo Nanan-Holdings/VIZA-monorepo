@@ -2125,7 +2125,9 @@ export async function runTdacPortalSubmission(
     }
 
     const personalFormReady = await openTdacAddRoute(page, logs, screenshots);
-    screenshots.push(await saveScreenshot(page, "after-entry", logs));
+    // "after-entry" is also the applicant's "form opened" checkpoint, so only
+    // report it once the official form has actually loaded.
+    screenshots.push(await saveScreenshot(page, personalFormReady ? "after-entry" : "form-not-loaded", logs));
     if (!personalFormReady) {
       const text = await page.locator("body").innerText({ timeout: 10_000 }).catch(() => "");
       throw new TdacPortalError("Official TDAC form did not finish loading after retries.", {

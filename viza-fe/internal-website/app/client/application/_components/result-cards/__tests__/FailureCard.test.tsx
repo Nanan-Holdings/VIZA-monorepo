@@ -166,4 +166,17 @@ describe("FailureCard", () => {
     render(<FailureCard errorMessage="Official Philippines eTravel portal could not be reached by the runner." />);
     expect(screen.getByText(/云端浏览器暂时无法打开官网，申请尚未提交/u)).toBeInTheDocument();
   });
+
+  it("names the official page that rejected an answer's format", () => {
+    render(
+      <FailureCard errorMessage="Official TDAC form validation failed before personal-continue: Official TDAC message: ↪ Invalid format." />,
+    );
+    expect(screen.getByText(/官网认为“旅客信息”页上有一项格式不正确/u)).toBeInTheDocument();
+    expect(screen.queryByText(/错误详情已记录/u)).not.toBeInTheDocument();
+  });
+
+  it("asks for an English occupation when only a code is saved", () => {
+    render(<FailureCard errorMessage="TDAC payload is missing: answers.occupation(english_text)" />);
+    expect(screen.getByText(/职业一栏只接受英文/u)).toBeInTheDocument();
+  });
 });
