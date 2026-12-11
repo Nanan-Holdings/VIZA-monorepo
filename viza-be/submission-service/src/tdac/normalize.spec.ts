@@ -106,3 +106,71 @@ test("TDAC payload preserves conditional health answers and rejects an unknown p
     /answers\.purpose_of_travel\(official_option\)/,
   );
 });
+
+function tdacPayloadWithoutReturnFlight(): SubmissionPayload {
+  return {
+    payloadVersion: "1",
+    countryCode: "TH",
+    visaType: "TH_TDAC_ARRIVAL_CARD",
+    applicationId: "no-return-flight",
+    dryRun: false,
+    idempotencyKey: "no-return-flight",
+    personal: {},
+    trip: {},
+    metadata: {},
+    countrySpecific: {
+      family_name: "TEST",
+      first_name: "TRAVELLER",
+      passport_number: "TEST123",
+      nationality: "CHN",
+      date_of_birth: "1990-01-01",
+      gender: "male",
+      occupation: "TESTER",
+      country_territory_of_residence: "SGP",
+      city_state_of_residence: "SINGAPORE",
+      phone_country_code: "65",
+      phone_number: "80000000",
+      email_address: "test@example.com",
+      arrival_date: "2026-12-13",
+      departure_date: "2026-12-20",
+      country_boarded: "SGP",
+      purpose_of_travel: "holiday",
+      arrival_mode_of_travel: "air",
+      arrival_mode_of_transport: "commercial_flight",
+      arrival_transport_number: "TEST1",
+      flight_number: "TEST1",
+      accommodation_type: "hotel",
+      province: "bangkok",
+      address_in_thailand: "1 TEST ROAD",
+      countries_visited_last_14_days: "SGP",
+    },
+  };
+}
+
+test("TDAC payload accepts a trip with no return flight booked", () => {
+  const normalized = normalizeTdacPortalPayload(tdacPayloadWithoutReturnFlight());
+  assert.equal(normalized.departureDate, "2026-12-20");
+  // The arrival flight must never be reused as the return flight.
+  assert.equal(normalized.departureTransport, null);
+});
+
+test("TDAC payload requires every departure transport answer once any is given", () => {
+  const payload = tdacPayloadWithoutReturnFlight();
+  payload.countrySpecific = { ...payload.countrySpecific, departure_mode_of_travel: "air" };
+  assert.throws(
+    () => normalizeTdacPortalPayload(payload),
+    /answers\.departure_mode_of_transport.*answers\.departure_transport_number/,
+  );
+
+  payload.countrySpecific = {
+    ...payload.countrySpecific,
+    departure_mode_of_transport: "commercial_flight",
+    departure_transport_number: "TEST2",
+  };
+  assert.deepEqual(normalizeTdacPortalPayload(payload).departureTransport, {
+    modeOfTravel: "air",
+    modeOfTransport: "commercial_flight",
+    transportOther: "",
+    transportNumber: "TEST2",
+  });
+});

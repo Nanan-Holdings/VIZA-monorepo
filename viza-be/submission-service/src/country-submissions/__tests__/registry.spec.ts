@@ -678,6 +678,21 @@ test("from-records: maps Thailand TDAC profile and alias fields into runner-requ
   assert.equal(answers.phone_country_code, "86");
   assert.equal(answers.occupation, "Software Engineer");
   assert.equal(provider.validate(tdacApplication).ok, true);
+
+  // No return flight booked yet: the official form leaves departure transport optional.
+  const withoutReturn = {
+    ...tdacApplication,
+    answers: { ...answers },
+  };
+  delete withoutReturn.answers.departure_mode_of_travel;
+  delete withoutReturn.answers.departure_mode_of_transport;
+  delete withoutReturn.answers.departure_transport_number;
+  assert.equal(provider.validate(withoutReturn).ok, true);
+
+  // Once a departure mode is chosen, the flight number is required again.
+  withoutReturn.answers.departure_mode_of_travel = "air";
+  const partial = provider.validate(withoutReturn);
+  assert.equal(partial.ok, false);
 });
 
 test("registry: Vietnam provider retains seeded answers in dry-run payload", () => {

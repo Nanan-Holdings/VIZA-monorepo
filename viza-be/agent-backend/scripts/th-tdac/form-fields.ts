@@ -40,6 +40,9 @@ const rules = (labelZh: string, extra: Record<string, unknown> = {}) => ({ label
 const showIf = (expression: string) => ({ showIf: expression });
 const STEP_TRAVELLER = "旅客信息";
 const STEP_TRIP = "抵达及离境信息";
+// Official TDAC leaves departure transport optional until any part is entered.
+const DEPARTURE_TRANSPORT_HELPER_ZH = "还没订返程可以留空；填写其中一项后，离境交通方式、交通工具和航班号都需要填写。";
+const DEPARTURE_TRANSPORT_HELPER_EN = "Leave blank if your return is not booked yet. Once you fill any of these, departure mode, transport and flight number are all required.";
 const STEP_ACCOMMODATION = "住宿信息";
 const STEP_HEALTH = "健康申报";
 const NON_TRANSIT_ONLY = "is_transit_traveler !== yes";
@@ -306,22 +309,24 @@ export const TH_TDAC_FORM_FIELDS: ThTdacFieldDef[] = [
     field_name: "departure_mode_of_travel",
     label: "Departure Mode of Travel",
     field_type: "radio",
-    required: true,
+    required: false,
     step_number: 2,
     step_name: STEP_TRIP,
     display_order: 10,
     options: TDAC_TRAVEL_MODE_OPTIONS,
-    validation_rules: rules("离境交通方式"),
+    validation_rules: rules("离境交通方式", { helper_zh: DEPARTURE_TRANSPORT_HELPER_ZH, helper_en: DEPARTURE_TRANSPORT_HELPER_EN }),
   },
   {
     field_name: "departure_mode_of_transport",
     label: "Departure Mode of Transport",
     field_type: "select",
-    required: true,
+    required: false,
     step_number: 2,
     step_name: STEP_TRIP,
     display_order: 11,
     validation_rules: rules("离境交通工具类型", {
+      helper_zh: DEPARTURE_TRANSPORT_HELPER_ZH,
+      helper_en: DEPARTURE_TRANSPORT_HELPER_EN,
       dependent_on: "departure_mode_of_travel",
       dependent_options: transportDependentOptions,
     }),
@@ -341,11 +346,11 @@ export const TH_TDAC_FORM_FIELDS: ThTdacFieldDef[] = [
     field_name: "departure_transport_number",
     label: "Flight No./Vehicle No.",
     field_type: "text",
-    required: true,
+    required: false,
     step_number: 2,
     step_name: STEP_TRIP,
     display_order: 13,
-    validation_rules: rules("离境航班号/车辆或船舶编号"),
+    validation_rules: rules("离境航班号/车辆或船舶编号", { helper_zh: DEPARTURE_TRANSPORT_HELPER_ZH, helper_en: DEPARTURE_TRANSPORT_HELPER_EN }),
   },
 
   {

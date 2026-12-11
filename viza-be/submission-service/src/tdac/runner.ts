@@ -1604,18 +1604,25 @@ async function fillTdacTripStep(
   }
   await fillInputAny(page, ["input[formcontrolname='arrFlightNo']", "input[formcontrolname='arrVehicleNo']", "input[formcontrolname='arrivalTransportNo']", "#mat-input-11"], payload.arrivalTransportNumber.toUpperCase(), logs, "arrival_transport_number");
   await fillMaterialDateInput(page, "input[formcontrolname='deptDate']", departure.slashDate, logs);
-  await clickRadioByText(page, tdacTravelModeLabel(payload.departureModeOfTravel), logs, 1);
-  await selectMatSelect(page, "mat-select[formcontrolname='deptTranModeId']", tdacTransportLabel(payload.departureModeOfTransport), logs);
-  if (payload.departureModeOfTransport === "others" && payload.departureTransportOther) {
-    await fillVisibleInputNearMatSelect(
-      page,
-      "mat-select[formcontrolname='deptTranModeId']",
-      payload.departureTransportOther.toUpperCase(),
-      logs,
-      "departure_transport_other",
-    );
+  const departureTransport = payload.departureTransport;
+  if (departureTransport) {
+    await clickRadioByText(page, tdacTravelModeLabel(departureTransport.modeOfTravel), logs, 1);
+    await selectMatSelect(page, "mat-select[formcontrolname='deptTranModeId']", tdacTransportLabel(departureTransport.modeOfTransport), logs);
+    if (departureTransport.modeOfTransport === "others" && departureTransport.transportOther) {
+      await fillVisibleInputNearMatSelect(
+        page,
+        "mat-select[formcontrolname='deptTranModeId']",
+        departureTransport.transportOther.toUpperCase(),
+        logs,
+        "departure_transport_other",
+      );
+    }
+    await fillInputAny(page, ["input[formcontrolname='deptFlightNo']", "input[formcontrolname='deptVehicleNo']", "input[formcontrolname='departureTransportNo']", "#mat-input-14"], departureTransport.transportNumber.toUpperCase(), logs, "departure_transport_number");
+  } else {
+    // Touching any departure transport control makes the official form require
+    // all of them, so a traveller without a booked return leaves them untouched.
+    logs.push("departure_transport: not provided; official departure transport section left empty");
   }
-  await fillInputAny(page, ["input[formcontrolname='deptFlightNo']", "input[formcontrolname='deptVehicleNo']", "input[formcontrolname='departureTransportNo']", "#mat-input-14"], payload.departureTransportNumber.toUpperCase(), logs, "departure_transport_number");
   if (payload.isTransitTraveler) {
     await checkTransitPassenger(page, logs);
   }

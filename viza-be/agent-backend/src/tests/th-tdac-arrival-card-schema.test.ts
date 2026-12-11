@@ -464,6 +464,17 @@ describe("Thailand TDAC arrival-card schema seed", () => {
     );
   });
 
+  test("leaves departure transport optional like the official form", () => {
+    expect(field("departure_date")?.required).toBe(true);
+    for (const name of ["departure_mode_of_travel", "departure_mode_of_transport", "departure_transport_number"]) {
+      expect(field(name)?.required, name).toBe(false);
+      expect(field(name)?.validation_rules, name).toMatchObject({
+        helper_zh: expect.stringContaining("留空"),
+        helper_en: expect.stringContaining("Leave blank"),
+      });
+    }
+  });
+
   test("requires accommodation fields only for non-transit travellers", () => {
     for (const name of ["accommodation_type", "province", "address_in_thailand"]) {
       expect(field(name)?.required, name).toBe(true);

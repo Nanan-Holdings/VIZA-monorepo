@@ -35,10 +35,11 @@ export interface TdacPortalPayload {
   arrivalModeOfTransport: string;
   arrivalTransportOther?: string;
   arrivalTransportNumber: string;
-  departureModeOfTravel: string;
-  departureModeOfTransport: string;
-  departureTransportOther?: string;
-  departureTransportNumber: string;
+  /**
+   * Null when the traveller has not booked a return yet. The official form
+   * requires departure mode and flight only once any of them is entered.
+   */
+  departureTransport: TdacDepartureTransport | null;
   isTransitTraveler: boolean;
   accommodationType?: string;
   accommodationTypeOther?: string;
@@ -49,6 +50,34 @@ export interface TdacPortalPayload {
   postalCode?: string;
   countriesVisitedLast14Days: string[];
   yellowFeverVaccinationCertificate?: boolean;
+}
+
+export interface TdacDepartureTransport {
+  modeOfTravel: string;
+  modeOfTransport: string;
+  transportOther: string;
+  transportNumber: string;
+}
+
+/**
+ * Departure transport is all-or-nothing, as on the official form. Only the
+ * explicit departure answers count: the generic transport/flight answers hold
+ * the arrival flight and must never be reused for the return.
+ */
+function departureTransportAnswers(
+  answers: Record<string, unknown>,
+  missing: string[],
+): TdacDepartureTransport | null {
+  const modeOfTravel = text(answers.departure_mode_of_travel);
+  const modeOfTransport = text(answers.departure_mode_of_transport);
+  const transportNumber = text(answers.departure_transport_number);
+  const transportOther = text(answers.departure_transport_other);
+  if (!modeOfTravel && !modeOfTransport && !transportNumber) return null;
+  if (!modeOfTravel) missing.push("answers.departure_mode_of_travel");
+  if (!modeOfTransport) missing.push("answers.departure_mode_of_transport");
+  if (!transportNumber) missing.push("answers.departure_transport_number");
+  if (modeOfTransport === "others" && !transportOther) missing.push("answers.departure_transport_other");
+  return { modeOfTravel, modeOfTransport, transportOther, transportNumber };
 }
 
 function text(value: unknown): string {
@@ -157,19 +186,9 @@ export function normalizeTdacPortalPayload(payload: SubmissionPayload): TdacPort
     "answers.arrival_mode_of_travel",
     missing,
   );
-  const departureModeOfTravel = requireFirstText(
-    [answers.departure_mode_of_travel, answers.mode_of_travel],
-    "answers.departure_mode_of_travel",
-    missing,
-  );
   const arrivalModeOfTransport = requireFirstText(
     [answers.arrival_mode_of_transport, answers.mode_of_transport],
     "answers.arrival_mode_of_transport",
-    missing,
-  );
-  const departureModeOfTransport = requireFirstText(
-    [answers.departure_mode_of_transport, answers.mode_of_transport],
-    "answers.departure_mode_of_transport",
     missing,
   );
   const arrivalTransportNumber = requireFirstText(
@@ -177,11 +196,7 @@ export function normalizeTdacPortalPayload(payload: SubmissionPayload): TdacPort
     "answers.arrival_transport_number",
     missing,
   );
-  const departureTransportNumber = requireFirstText(
-    [answers.departure_transport_number, answers.transport_number, answers.flight_number, answers.vehicle_or_vessel_number],
-    "answers.departure_transport_number",
-    missing,
-  );
+  const departureTransport = departureTransportAnswers(answers, missing);
   const countriesVisitedLast14Days = listAnswer(answers.countries_visited_last_14_days);
   if (countriesVisitedLast14Days.length === 0) missing.push("answers.countries_visited_last_14_days");
 
@@ -231,10 +246,7 @@ export function normalizeTdacPortalPayload(payload: SubmissionPayload): TdacPort
     arrivalModeOfTransport,
     arrivalTransportOther: firstText([answers.arrival_transport_other]),
     arrivalTransportNumber,
-    departureModeOfTravel,
-    departureModeOfTransport,
-    departureTransportOther: firstText([answers.departure_transport_other]),
-    departureTransportNumber,
+    departureTransport,
     isTransitTraveler,
     accommodationType,
     accommodationTypeOther: firstText([answers.accommodation_type_other]),
@@ -251,7 +263,6 @@ export function normalizeTdacPortalPayload(payload: SubmissionPayload): TdacPort
 
   if (fields.purposeOfTravel === "others" && !fields.purposeOfTravelOther) missing.push("answers.purpose_of_travel_other");
   if (fields.arrivalModeOfTransport === "others" && !fields.arrivalTransportOther) missing.push("answers.arrival_transport_other");
-  if (fields.departureModeOfTransport === "others" && !fields.departureTransportOther) missing.push("answers.departure_transport_other");
   if (!fields.isTransitTraveler && fields.accommodationType === "others" && !fields.accommodationTypeOther) {
     missing.push("answers.accommodation_type_other");
   }

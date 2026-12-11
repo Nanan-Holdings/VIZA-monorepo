@@ -373,6 +373,10 @@ const WHEN_TDAC_ARRIVAL_TRANSPORT_OTHER = {
   key: "answers.arrival_mode_of_transport",
   equals: "others",
 };
+const WHEN_TDAC_DEPARTURE_MODE_CHOSEN = {
+  key: "answers.departure_mode_of_travel",
+  in: ["air", "land", "sea"],
+};
 const WHEN_TDAC_DEPARTURE_TRANSPORT_OTHER = {
   key: "answers.departure_mode_of_transport",
   equals: "others",
@@ -406,10 +410,12 @@ const TDAC_REQUIRED_FIELDS: FieldRequirement[] = [
   arrivalCardField("arrival_transport_number", "Arrival flight / vehicle / vessel number", "trip", WHEN_TDAC_AIR),
   arrivalCardField("arrival_transport_number", "Arrival flight / vehicle / vessel number", "trip", WHEN_TDAC_LAND),
   arrivalCardField("arrival_transport_number", "Arrival flight / vehicle / vessel number", "trip", WHEN_TDAC_SEA),
-  arrivalCardField("departure_mode_of_travel", "Departure mode of travel", "trip"),
-  arrivalCardField("departure_mode_of_transport", "Departure mode of transport", "trip"),
+  // Departure transport is optional on the official form until any part of it
+  // is entered (no return booked yet); normalizeTdacPortalPayload enforces the
+  // all-or-nothing rule for partial answers.
+  arrivalCardField("departure_mode_of_transport", "Departure mode of transport", "trip", WHEN_TDAC_DEPARTURE_MODE_CHOSEN),
   arrivalCardField("departure_transport_other", "Other departure transport", "trip", WHEN_TDAC_DEPARTURE_TRANSPORT_OTHER),
-  arrivalCardField("departure_transport_number", "Departure flight / vehicle / vessel number", "trip"),
+  arrivalCardField("departure_transport_number", "Departure flight / vehicle / vessel number", "trip", WHEN_TDAC_DEPARTURE_MODE_CHOSEN),
   arrivalCardField("accommodation_type", "Accommodation type", "trip", WHEN_TDAC_NOT_TRANSIT),
   arrivalCardField("accommodation_type_other", "Other accommodation type", "trip", WHEN_TDAC_ACCOMMODATION_OTHER),
   arrivalCardField("address_in_thailand", "Address in Thailand", "trip", WHEN_TDAC_NOT_TRANSIT),
