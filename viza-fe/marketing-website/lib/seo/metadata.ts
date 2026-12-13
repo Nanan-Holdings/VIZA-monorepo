@@ -55,11 +55,16 @@ export function clipTitle(title: string): string {
   return `${clip(title, 60 - suffix.length)}${suffix}`;
 }
 
-/** Static 1200x630 JPEG for a page key in a locale, falling back to English when that locale has no card yet. */
+/**
+ * Static 1200x630 JPEG for a page key in a locale (public/og/<locale>/<key>.jpg, made by scripts/og.mjs in the shared
+ * page-preview layout). A locale with no card for the key uses the English one; a key with no card at all uses the
+ * generic page card ("page"), never the landing card.
+ */
 export function ogImagePath(key: string, locale: string): string {
-  const keys = (ogManifest as Record<string, string[]>)[locale];
-  const useLocale = keys?.includes(key) ? locale : DEFAULT_LOCALE;
-  return `/og/${useLocale}/${key}.jpg`;
+  const manifest = ogManifest as Record<string, string[]>;
+  if (manifest[locale]?.includes(key)) return `/og/${locale}/${key}.jpg`;
+  if (manifest[DEFAULT_LOCALE]?.includes(key)) return `/og/${DEFAULT_LOCALE}/${key}.jpg`;
+  return manifest[locale]?.includes("page") ? `/og/${locale}/page.jpg` : `/og/${DEFAULT_LOCALE}/page.jpg`;
 }
 
 /** Guide link preview: the guide's own photo with the VIZA logo, 1200x630, one file for every locale (public/og/guides/<slug>.jpg, made by scripts/og-blog.sh). */
@@ -92,7 +97,7 @@ export function pageMetadata({
   description,
   path,
   locale,
-  ogKey = "home",
+  ogKey = "page",
   image,
   imageAlt,
   noindex = false,
