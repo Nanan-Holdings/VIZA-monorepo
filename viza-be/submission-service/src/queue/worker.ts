@@ -616,6 +616,7 @@ export async function drainAndRun(opts: DrainOpts): Promise<DrainResult> {
     const execution: RunnerExecutionContext = {
       jobId: job.id,
       workerId: opts.workerId,
+      attempt: job.attempts + 1,
       signal: controller.signal,
       assertOwned: () => {
         if (ownershipLost || controller.signal.aborted) {

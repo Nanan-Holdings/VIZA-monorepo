@@ -609,6 +609,7 @@ export async function runMdacPortalSubmission(
     () => createArrivalCardBrowserSession({
       prefix: "MDAC",
       headless: options.headless,
+      attempt: options.executionContext?.attempt,
     }),
     (resource) => resource.close(),
   );

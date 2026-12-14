@@ -1292,6 +1292,8 @@ export async function runVietnamPrearrivalPortalSubmission(
     session = await launchVnPrearrivalBrowserSession(
       options.executionContext?.signal,
       options.headless,
+      createArrivalCardBrowserSession,
+      options.executionContext?.attempt,
     );
     abortSession = () => {
       void session?.close().catch(() => undefined);
@@ -1688,10 +1690,11 @@ export async function launchVnPrearrivalBrowserSession(
   signal: AbortSignal | undefined,
   headless: boolean | undefined,
   browserSessionFactory: typeof createArrivalCardBrowserSession = createArrivalCardBrowserSession,
+  attempt?: number,
 ): Promise<ArrivalCardBrowserSession> {
   return launchAbortableResource(
     signal,
-    () => browserSessionFactory({ prefix: "VN_PREARRIVAL", headless }),
+    () => browserSessionFactory({ prefix: "VN_PREARRIVAL", headless, attempt }),
     (resource) => resource.close(),
   );
 }

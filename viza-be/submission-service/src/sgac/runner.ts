@@ -345,8 +345,8 @@ export async function prepareSgacApplicantHandoff(input: {
   }
 }
 
-async function launch(headless: boolean): Promise<Handles> {
-  const session = await createArrivalCardBrowserSession({ prefix: "SGAC", headless });
+async function launch(headless: boolean, attempt: number | undefined): Promise<Handles> {
+  const session = await createArrivalCardBrowserSession({ prefix: "SGAC", headless, attempt });
   try {
     await session.page.setViewportSize({ width: 1365, height: 950 });
     session.page.setDefaultTimeout(30_000);
@@ -411,7 +411,7 @@ async function withSgacBrowser(
   const handoffMode = options.applicantHandoff === true;
   const handles = await launchAbortableResource(
     options.executionContext?.signal,
-    () => (handoffMode ? launchForApplicantHandoff() : launch(headless)),
+    () => (handoffMode ? launchForApplicantHandoff() : launch(headless, options.executionContext?.attempt)),
     async (resource) => closeHandles(resource, false),
   );
   let keepSessionForApplicant = false;

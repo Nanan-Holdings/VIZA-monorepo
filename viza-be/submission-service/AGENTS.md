@@ -837,6 +837,13 @@ and must fail closed; callers must not perform a direct table settlement.
   Sessions block ads by default (`blockAds`); set
   `<PREFIX>_BROWSERBASE_BLOCK_ADS=false` only for a country whose official
   site breaks without them.
+  Proxied sessions also abort text fonts and third-party analytics
+  (`src/browserbase-traffic.ts`; icon fonts and all images still load); opt out
+  with `<PREFIX>_BROWSERBASE_BLOCK_HEAVY_RESOURCES=false`.
+  `<PREFIX>_BROWSERBASE_PROXY_FROM_ATTEMPT=2` runs the first queue attempt
+  without the paid proxy and retries with it; the pool sets this for MDAC, TDAC,
+  SGAC and VN_PREARRIVAL. The worker passes the 1-based attempt on
+  `RunnerExecutionContext.attempt`; calls outside the queue keep the proxy.
 - Browserbase usage budget: the Developer plan includes 1 GB of proxy traffic a
   month and charges $12/GB beyond it, so proxy traffic is the cost to protect.
   Develop and debug runners against a local browser

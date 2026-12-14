@@ -23,6 +23,8 @@ const ENV_NAMES = [
   "MDAC_BROWSERBASE_PROXIES",
   "MDAC_BROWSERBASE_VERIFIED",
   "MDAC_BROWSERBASE_BLOCK_ADS",
+  "MDAC_BROWSERBASE_PROXY_FROM_ATTEMPT",
+  "MDAC_BROWSERBASE_BLOCK_HEAVY_RESOURCES",
   "MDAC_BROWSERBASE_REGION",
   "MDAC_BROWSERBASE_COUNTRY",
   "MDAC_BROWSERBASE_TIMEOUT_SECONDS",
@@ -149,6 +151,70 @@ test("releases a session id when Browserbase returns no connect URL", async () =
     assert.equal(requests.length, 2);
     assert.equal(requests[1]?.url, "https://api.browserbase.com/v1/sessions/orphan-session");
     assert.deepEqual(JSON.parse(String(requests[1]?.init?.body)), { status: "REQUEST_RELEASE" });
+  } finally {
+    restoreEnvironment(snapshot);
+  }
+});
+
+type SessionFetch = NonNullable<Parameters<typeof createBrowserbaseCloudSession>[0]["fetchImpl"]>;
+
+function sessionFetch(bodies: Array<Record<string, unknown>>): SessionFetch {
+  return async (_input, init) => {
+    if (init?.body) bodies.push(JSON.parse(String(init.body)) as Record<string, unknown>);
+    return new Response(JSON.stringify({ id: "session-proxy", connectUrl: "wss://example.invalid" }), {
+      status: 201,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+}
+
+test("skips the paid proxy on the first queue attempt only when the country opts in", async () => {
+  const snapshot = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
+  process.env.BROWSERBASE_API_KEY = "test-secret";
+  process.env.MDAC_BROWSERBASE_PROXIES = "true";
+  process.env.MDAC_BROWSERBASE_PROXY_FROM_ATTEMPT = "2";
+  try {
+    const bodies: Array<Record<string, unknown>> = [];
+    const first = await createBrowserbaseCloudSession({ prefix: "MDAC", attempt: 1, fetchImpl: sessionFetch(bodies) });
+    const retry = await createBrowserbaseCloudSession({ prefix: "MDAC", attempt: 2, fetchImpl: sessionFetch(bodies) });
+    const direct = await createBrowserbaseCloudSession({ prefix: "MDAC", fetchImpl: sessionFetch(bodies) });
+    assert.equal(first.proxiesEnabled, false);
+    assert.equal("proxies" in (bodies[0] ?? {}), false);
+    assert.equal(retry.proxiesEnabled, true);
+    assert.equal(direct.proxiesEnabled, true);
+  } finally {
+    restoreEnvironment(snapshot);
+  }
+});
+
+test("blocks fonts and analytics only on proxied sessions", async () => {
+  const snapshot = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
+  process.env.BROWSERBASE_API_KEY = "test-secret";
+  process.env.MDAC_BROWSERBASE_PROXY_FROM_ATTEMPT = "2";
+  try {
+    const routeCalls: number[] = [];
+    const connect = async (attempt: number) => {
+      const context = {
+        pages: () => [],
+        route: async () => { routeCalls.push(attempt); },
+        newPage: async () => ({}),
+      } as unknown as BrowserContext;
+      const onDisconnect: Array<() => void> = [];
+      const browser = {
+        once: (_event: string, listener: () => void) => { onDisconnect.push(listener); return browser; },
+        contexts: () => [context],
+      } as unknown as Browser;
+      await connectBrowserbaseCloudBrowser({
+        prefix: "MDAC",
+        attempt,
+        fetchImpl: sessionFetch([]),
+        connectOverCDPImpl: async () => browser,
+      });
+      for (const listener of onDisconnect) listener();
+    };
+    await connect(1);
+    await connect(2);
+    assert.deepEqual(routeCalls, [2]);
   } finally {
     restoreEnvironment(snapshot);
   }
@@ -319,6 +385,7 @@ test("releases a created Browserbase session when context/page setup fails", asy
   let browserClosed = false;
   const context = {
     pages: () => [],
+    route: async () => undefined,
     newPage: async () => { throw new Error("page setup failed"); },
   } as unknown as BrowserContext;
   const browser = {

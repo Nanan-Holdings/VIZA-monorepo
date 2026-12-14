@@ -1768,6 +1768,7 @@ export async function runTdacPortalSubmission(
     () => createArrivalCardBrowserSession({
       prefix: "TDAC",
       headless: options.headless,
+      attempt: options.executionContext?.attempt,
     }),
     (resource) => resource.close(),
   );
@@ -2033,6 +2034,7 @@ export async function runTdacPortalSubmission(
         () => createArrivalCardBrowserSession({
           prefix: "TDAC",
           headless: options.headless,
+          attempt: options.executionContext?.attempt,
         }),
         (resource) => resource.close(),
       );

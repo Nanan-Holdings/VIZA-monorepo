@@ -101,6 +101,8 @@ export async function createArrivalCardBrowserSession(options: {
   prefix: ArrivalCardBrowserPrefix;
   headless?: boolean;
   forceLocal?: boolean;
+  /** 1-based queue attempt; see `<PREFIX>_BROWSERBASE_PROXY_FROM_ATTEMPT`. */
+  attempt?: number;
 }): Promise<ArrivalCardBrowserSession> {
   const diagnostics: string[] = [];
   // A country runner can explicitly opt into Browserbase to avoid a configured
@@ -156,7 +158,10 @@ export async function createArrivalCardBrowserSession(options: {
 
   if (preferBrowserbase) {
     try {
-      const cloudSession = await connectBrowserbaseCloudBrowser({ prefix: options.prefix });
+      const cloudSession = await connectBrowserbaseCloudBrowser({
+        prefix: options.prefix,
+        attempt: options.attempt,
+      });
       const { browser, context, page } = cloudSession;
       diagnostics.push(
         `${options.prefix.toLowerCase()}_browserbase_connected proxies=${cloudSession.proxiesEnabled}`,

@@ -19,6 +19,8 @@ export interface RunnerExecutionContext {
   readonly jobId: string;
   readonly workerId: string;
   readonly signal: AbortSignal;
+  /** 1-based attempt number of this claim (1 = first try). */
+  readonly attempt?: number;
   /** Throw when the worker no longer owns the live database lease. */
   assertOwned(): void;
   /** Named checkpoint alias for readability at irreversible boundaries. */

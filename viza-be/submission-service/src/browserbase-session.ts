@@ -1,4 +1,5 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { installProxyTrafficSaver, proxyAllowedForAttempt } from "./browserbase-traffic";
 
 export type BrowserbaseRegion =
   | "us-west-2"
@@ -142,6 +143,8 @@ export async function createBrowserbaseCloudSession(options: {
   timeoutSeconds?: number;
   /** Default true. Applicant handoffs pass false so the applicant's own verification is never solved. */
   solveCaptchas?: boolean;
+  /** 1-based queue attempt; lets a country skip the paid proxy on its first try. */
+  attempt?: number;
 }): Promise<BrowserbaseCloudSession> {
   const apiKey = process.env.BROWSERBASE_API_KEY?.trim();
   if (!apiKey) {
@@ -150,7 +153,10 @@ export async function createBrowserbaseCloudSession(options: {
     );
   }
 
-  const proxiesEnabled = readBoolean(`${options.prefix}_BROWSERBASE_PROXIES`, true);
+  const proxiesEnabled = readBoolean(`${options.prefix}_BROWSERBASE_PROXIES`, true) && proxyAllowedForAttempt(
+    readPositiveInteger(`${options.prefix}_BROWSERBASE_PROXY_FROM_ATTEMPT`, 1),
+    options.attempt,
+  );
   const verifiedEnabled = readBoolean(`${options.prefix}_BROWSERBASE_VERIFIED`, false);
   // Ads and trackers only add paid proxy traffic; a country can opt out if its
   // official site breaks without them.
@@ -657,6 +663,8 @@ export async function connectBrowserbaseCloudBrowser(options: {
   keepAlive?: boolean;
   timeoutSeconds?: number;
   solveCaptchas?: boolean;
+  /** 1-based queue attempt, passed through to the proxy decision. */
+  attempt?: number;
   /** Test-only transport injection; production callers omit this. */
   fetchImpl?: FetchLike;
   /** Test-only CDP injection; production callers use Playwright directly. */
@@ -671,6 +679,12 @@ export async function connectBrowserbaseCloudBrowser(options: {
     browser = await connectOverCDP(cloudSession.connectUrl, { timeout: 45_000 });
     browser.once("disconnected", release);
     const context = browser.contexts()[0] ?? await browser.newContext({ acceptDownloads: true });
+    if (
+      cloudSession.proxiesEnabled &&
+      readBoolean(`${options.prefix}_BROWSERBASE_BLOCK_HEAVY_RESOURCES`, true)
+    ) {
+      await installProxyTrafficSaver(context);
+    }
     const page = context.pages()[0] ?? await context.newPage();
     return {
       sessionId: cloudSession.id,
