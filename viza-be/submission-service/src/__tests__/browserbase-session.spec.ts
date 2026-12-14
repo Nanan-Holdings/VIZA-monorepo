@@ -22,6 +22,7 @@ const ENV_NAMES = [
   "US_APPOINTMENT_BROWSERBASE_TIMEOUT_SECONDS",
   "MDAC_BROWSERBASE_PROXIES",
   "MDAC_BROWSERBASE_VERIFIED",
+  "MDAC_BROWSERBASE_BLOCK_ADS",
   "MDAC_BROWSERBASE_REGION",
   "MDAC_BROWSERBASE_COUNTRY",
   "MDAC_BROWSERBASE_TIMEOUT_SECONDS",
@@ -69,7 +70,7 @@ test("creates a Malaysia Browserbase proxy session without a project id", async 
     assert.deepEqual(requestBody.proxies, [
       { type: "browserbase", geolocation: { country: "MY" } },
     ]);
-    assert.deepEqual(requestBody.browserSettings, { solveCaptchas: true });
+    assert.deepEqual(requestBody.browserSettings, { solveCaptchas: true, blockAds: true });
     assert.equal((capturedInit?.headers as Record<string, string>)["X-BB-API-Key"], "test-secret");
     assert.equal(result.replayUrl, "https://www.browserbase.com/sessions/session-123");
   } finally {
@@ -153,6 +154,29 @@ test("releases a session id when Browserbase returns no connect URL", async () =
   }
 });
 
+test("lets a country turn off ad blocking when its official site needs it", async () => {
+  const snapshot = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
+  process.env.BROWSERBASE_API_KEY = "test-secret";
+  process.env.MDAC_BROWSERBASE_BLOCK_ADS = "false";
+  try {
+    let capturedInit: RequestInit | undefined;
+    await createBrowserbaseCloudSession({
+      prefix: "MDAC",
+      fetchImpl: async (_input, init) => {
+        capturedInit = init;
+        return new Response(JSON.stringify({ id: "session-ads", connectUrl: "wss://example.invalid" }), {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        });
+      },
+    });
+    const requestBody = JSON.parse(String(capturedInit?.body)) as Record<string, unknown>;
+    assert.deepEqual(requestBody.browserSettings, { solveCaptchas: true });
+  } finally {
+    restoreEnvironment(snapshot);
+  }
+});
+
 test("requests a Verified Browser only when the country runner enables it", async () => {
   const snapshot = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
   process.env.BROWSERBASE_API_KEY = "test-secret";
@@ -170,7 +194,7 @@ test("requests a Verified Browser only when the country runner enables it", asyn
       },
     });
     const requestBody = JSON.parse(String(capturedInit?.body)) as Record<string, unknown>;
-    assert.deepEqual(requestBody.browserSettings, { solveCaptchas: true, verified: true });
+    assert.deepEqual(requestBody.browserSettings, { solveCaptchas: true, blockAds: true, verified: true });
     assert.equal(result.verifiedEnabled, true);
   } finally {
     restoreEnvironment(snapshot);

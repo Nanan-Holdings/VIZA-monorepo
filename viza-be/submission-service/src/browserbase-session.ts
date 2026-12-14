@@ -152,6 +152,9 @@ export async function createBrowserbaseCloudSession(options: {
 
   const proxiesEnabled = readBoolean(`${options.prefix}_BROWSERBASE_PROXIES`, true);
   const verifiedEnabled = readBoolean(`${options.prefix}_BROWSERBASE_VERIFIED`, false);
+  // Ads and trackers only add paid proxy traffic; a country can opt out if its
+  // official site breaks without them.
+  const blockAds = readBoolean(`${options.prefix}_BROWSERBASE_BLOCK_ADS`, true);
   const region = readRegion(`${options.prefix}_BROWSERBASE_REGION`);
   const country = process.env[`${options.prefix}_BROWSERBASE_COUNTRY`]?.trim().toUpperCase()
     || DEFAULT_COUNTRY_BY_PREFIX[options.prefix]
@@ -177,6 +180,7 @@ export async function createBrowserbaseCloudSession(options: {
     region,
     browserSettings: {
       solveCaptchas: options.solveCaptchas ?? true,
+      ...(blockAds ? { blockAds: true } : {}),
       ...(verifiedEnabled ? { verified: true } : {}),
     },
     userMetadata: {

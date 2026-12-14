@@ -25,6 +25,7 @@ import { normalizeVnPrearrivalPortalPayload, routeVnPrearrivalEmailAnswers, VnPr
 import { runVietnamPrearrivalPortalSubmission, VnPrearrivalPortalError } from "../vn-prearrival/runner.js";
 import { loadCountrySubmissionContext } from "./answers.js";
 import { NeedsHumanError, RetryableRunnerError, type DispatchOutcome } from "./types.js";
+import { isRetryablePortalErrorCode } from "./portal-retry.js";
 import {
   RunnerJobOwnershipLostError,
   requirePoolExecutionIdentity,
@@ -244,7 +245,7 @@ function portalErrorDetails(error: unknown): {
       summary: error.portalSummary ?? error.message,
       screenshots: error.screenshotPaths,
       logs: [],
-      retryable: true,
+      retryable: isRetryablePortalErrorCode(error.code),
       blocked: false,
     };
   }
@@ -255,7 +256,7 @@ function portalErrorDetails(error: unknown): {
       summary: error.portalSummary ?? error.message,
       screenshots: error.screenshotPaths,
       logs: error.logs,
-      retryable: true,
+      retryable: isRetryablePortalErrorCode(error.code),
       blocked: false,
     };
   }
@@ -266,7 +267,7 @@ function portalErrorDetails(error: unknown): {
       summary: error.portalSummary,
       screenshots: error.screenshotPaths,
       logs: error.logs,
-      retryable: true,
+      retryable: isRetryablePortalErrorCode(error.code),
       blocked: false,
     };
   }

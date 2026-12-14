@@ -834,6 +834,17 @@ and must fail closed; callers must not perform a direct table settlement.
   never be logged. MDAC keeps this provider explicitly gated by
   `MDAC_BROWSERBASE_ENABLED` and defaults to requiring Browserbase proxy access
   when enabled.
+  Sessions block ads by default (`blockAds`); set
+  `<PREFIX>_BROWSERBASE_BLOCK_ADS=false` only for a country whose official
+  site breaks without them.
+- Browserbase usage budget: the Developer plan includes 1 GB of proxy traffic a
+  month and charges $12/GB beyond it, so proxy traffic is the cost to protect.
+  Develop and debug runners against a local browser
+  (`<PREFIX>_BROWSERBASE_ENABLED=false`, headed if needed) and use Browserbase
+  only for the final live check or a real applicant submission. Pool jobs must
+  not retry an official-site rejection of the applicant's answers: list such
+  portal error codes in `src/queue/portal-retry.ts` so the job stops on the
+  first attempt instead of spending more sessions.
 - `src/appointment-free-smoke.ts` and
   `scripts/run-appointment-free-smoke.ts`: Browserbase reachability validation
   for China USVisaScheduling, China France TLScontact, and Japan VFS/JVAC
