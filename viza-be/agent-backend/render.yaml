@@ -28,10 +28,14 @@ services:
         value: "false"
       - key: ANTHROPIC_API_KEY
         sync: false
-      # Passport-scan OCR (POST /api/passport-scan/extract) runs on OpenAI
-      # vision, not Anthropic — without this the route returns 500
-      # "OCR service not configured". Optional model override defaults to
-      # gpt-4o-mini in code.
+      # Chat, field guidance and passport-scan OCR run on DeepSeek.
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      # Keep "false" until every deployed portal sends visa chat tickets, then
+      # set "true" so sockets without a ticket are refused.
+      - key: VISA_CHAT_REQUIRE_TICKET
+        value: "false"
+      # Optional: OCR fallback when DEEPSEEK_API_KEY is unset, and embeddings.
       - key: OPENAI_API_KEY
         sync: false
       - key: OPENAI_PASSPORT_SCAN_MODEL

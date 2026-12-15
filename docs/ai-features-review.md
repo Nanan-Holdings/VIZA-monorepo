@@ -429,3 +429,12 @@ DeepSeek 做不了的（没有识图、语音、向量化接口）：护照 OCR�
 - 后端还有一个 OpenAI 护照识别接口 `/api/passport-scan/extract`，只给"OCR 一致性"面板用，这次没改。
 - 人脸比对仍默认 mock，需要的话要选服务商。
 - `viza-be/agent-backend/AGENTS.md` 和 `src/routes/AGENTS.md` 里还提到已删除的校验接口；这两个文件有别的会话未提交的修改，我没动。
+
+## 14. 后端先上线的过渡方案（2026-12-15）
+
+线上门户在 Vercel 被 402 卡住，还是旧版本，连聊天时不带票据。为了让后端可以先上线：
+
+- 后端加了过渡模式。没带票据的连接暂时照旧放行（按消息里的 `user_id`，会话仍要属于这个用户），并打日志。带票据的连接走全部新校验；票据无效或过期一律拒绝。
+- 门户上线后，在 Render 设置 `VISA_CHAT_REQUIRE_TICKET=true`，没带票据的连接就会被拒绝。在这之前，原来"冒用 `user_id`"的漏洞对不带票据的连接仍然存在。
+- 后端 `/api/passport-scan/extract` 改为优先用 DeepSeek 识图，没有 DeepSeek key 时才用 OpenAI。本地用合成样例护照实测 1.2 秒，字段全对。
+- 本地验证：默认模式下，没票据能连、坏票据被拒、冒用 `user_id` 返回 FORBIDDEN；设 `VISA_CHAT_REQUIRE_TICKET=true` 后，没票据被拒。

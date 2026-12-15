@@ -371,13 +371,13 @@ as an acknowledgeable warning. Passing this check only navigates to the
 existing Review step; it never triggers official submission. Review editing is
 allowed before success and locked after successful submission.
 
-The backend's separate `viza-be/agent-backend/src/routes/validate-application.ts` contains fixed Indonesia
-B211A/C1 checks plus optional RAG/LLM semantic checking. It is not the universal
-cross-country validator. Neither it nor source citations establish complete
-legal compliance or sentence-by-sentence factual validation. Legacy backend
-validation/translation handlers also lack uniform authentication/ownership
-enforcement; service-role access must not be assumed safe because RLS exists
-elsewhere.
+The review page's AI check (`viza-fe/internal-website/app/api/applications/[id]/ai-check`)
+checks the owner's real answers against that country's knowledge and only gives
+advice; it never blocks submission. The old Indonesia-only backend validator was
+removed. Neither the AI check nor source citations establish complete legal
+compliance or sentence-by-sentence factual validation. Legacy backend
+translation handlers still lack uniform authentication/ownership enforcement;
+service-role access must not be assumed safe because RLS exists elsewhere.
 
 ## OCR And Payment Boundaries
 

@@ -37,7 +37,11 @@ CORS_ORIGINS=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 DATABASE_URL=
+DEEPSEEK_API_KEY=
+# Optional: passport OCR fallback when DEEPSEEK_API_KEY is unset, and embeddings.
 OPENAI_API_KEY=
+# Set to true once every deployed portal sends visa chat tickets.
+VISA_CHAT_REQUIRE_TICKET=false
 # Required only when using application translation routes (one of these is enough).
 GOOGLE_AI_API_KEY=
 GOOGLE_TRANSLATE_API_KEY=
@@ -47,11 +51,10 @@ TELEGRAM_BOT_TOKEN=
 
 Notes:
 
-- `OPENAI_API_KEY` powers VIZA chat, field guidance, application validation,
-  passport OCR, and RAG embeddings. The chat default is `gpt-4o-mini`; field
-  guidance defaults to `gpt-5.5`; validation defaults to `gpt-4o-mini`.
-  The model override order is route-specific and uses the corresponding
-  `OPENAI_*_MODEL`, then `OPENAI_CHAT_MODEL`, then `OPENAI_MODEL`.
+- `DEEPSEEK_API_KEY` powers VIZA chat, field guidance and passport OCR
+  (`DEEPSEEK_MODEL`, default `deepseek-chat`; `DEEPSEEK_VISION_MODEL`
+  overrides the OCR model). `OPENAI_API_KEY` is only the OCR fallback and the
+  embeddings key (`OPENAI_EMBEDDINGS_ENABLED=true`).
 - `GOOGLE_AI_API_KEY` or `GOOGLE_TRANSLATE_API_KEY` powers translation routes;
   neither is required for chat/RAG startup. `TELEGRAM_BOT_TOKEN` is optional
   and is used only by the Telegram webhook/news-monitor path.

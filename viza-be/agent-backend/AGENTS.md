@@ -13,10 +13,11 @@ routes, Socket.IO streaming chat, RAG retrieval, field guidance, application
 translation/validation, Supabase service-role access, Drizzle migrations, and
 form/RAG seed scripts.
 
-OpenAI is the backend AI provider for chat generation, field guidance,
-application semantic validation, passport OCR, and embeddings. Keep
-`OPENAI_API_KEY` as the single model-provider key unless a future task
-explicitly reintroduces another provider.
+DeepSeek (`DEEPSEEK_API_KEY`, `getTextModel()` in
+`src/utils/openai-client.ts`) is the backend AI provider for chat generation,
+field guidance and passport OCR (`deepseek-chat` reads images). OpenAI is only
+the passport-OCR fallback when no DeepSeek key is set, and the embeddings
+provider when `OPENAI_EMBEDDINGS_ENABLED=true`.
 
 ## Key Flows
 
@@ -51,8 +52,13 @@ explicitly reintroduces another provider.
   `visa_knowledge_releases`.
 - Conversation state: `src/services/visa-conversation-state.service.ts`.
 - Field guidance: `src/routes/field-guidance.routes.ts`.
-- Application translation/validation: `src/routes/translation.routes.ts` and
-  `src/routes/validate-application.ts`.
+- Application translation: `src/routes/translation.routes.ts`. Application
+  validation moved to the portal (`app/api/applications/[id]/ai-check`); the
+  backend no longer has a validation route.
+- Visa chat login: `/visa` sockets carry a portal-signed ticket
+  (`src/socket/visa-chat-ticket.ts`). Until `VISA_CHAT_REQUIRE_TICKET=true`,
+  sockets without a ticket are still accepted with the old payload `user_id`
+  so a portal deployed before the ticket change keeps working.
 - Website internal automation: `src/routes/internal-automation/**`,
   `src/services/internal-automation/**`, `src/db/schema.ts`, and
   `drizzle/0013_internal_automation_loop.sql`.

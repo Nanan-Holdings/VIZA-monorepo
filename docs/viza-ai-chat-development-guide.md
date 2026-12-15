@@ -350,7 +350,7 @@ polling 被多副本后端拒绝后仍会尝试 WebSocket。多副本运行时�
 
 `src/index.ts` 启动时调用 `initSentry()`；`SENTRY_DSN` 存在时才尝试动态加载 `@sentry/node`，trace sample rate 为 0.1，加载失败只记录错误。LangSmith 只有配置 helper 和 client，当前 chat/RAG 路径没有导入或创建 LangSmith run，配置中的旧 `model_name` 不能当作实际运行模型。容量统计通过聚合状态接口暴露，`/api/internal/status/capacity` 需要 `CAPACITY_STATUS_SECRET`。
 
-这里的后端 Express app 没有全局 Supabase bearer-token middleware；`/api/validate-application`、`/api/field-guidance`、`/api/applications` translation routes 直接挂载，`/visa` handler 也按 payload 接受 `user_id` 和 `session_id`。生产部署必须由可信的服务端代理或外部边界同时完成 caller authentication 和 applicant/session ownership 校验后再转发；前端登录状态本身不能保护直连 backend，也不能把一次本地 `/health` 成功当作 route ownership 验证。
+这里的后端 Express app 没有全局 Supabase bearer-token middleware；`/api/field-guidance`、`/api/applications` translation routes 直接挂载。`/visa` 连接要带门户签发的票据，票据里的用户才算数，会话也要属于该用户；在 `VISA_CHAT_REQUIRE_TICKET=true` 之前，没带票据的旧门户连接仍按 payload 的 `user_id` 放行。生产部署必须由可信的服务端代理或外部边界同时完成 caller authentication 和 applicant/session ownership 校验后再转发；前端登录状态本身不能保护直连 backend，也不能把一次本地 `/health` 成功当作 route ownership 验证。
 
 ## 10. 当前实现与边界
 
@@ -360,7 +360,7 @@ polling 被多副本后端拒绝后仍会尝试 WebSocket。多副本运行时�
 - 后端每轮先写入或恢复最近 50 条可见消息，再合并 `VisaConversationState`、entry-rule 结果和 RAG context。结构化 state 位于 `visa_chat_sessions.memory_json`，通过 `memory_revision` 做 CAS；冲突时 namespace reload/rebase，最多重试一次。
 - RAG 使用 `text-embedding-3-small`、1536 维和共享 retrieval policy。intent-filtered vector 可放宽到 broad vector，但成功查询无匹配时会保留空结果；只有 provider/vector 失败才使用未排序的 active-release REST fallback。默认值、真实 embedding 评测、失败候选和分块准入边界见 [RAG 参数实验](../viza-be/agent-backend/evals/README.md)。字段辅助因 query 增补及 context 截断单独保留 `5 / 0.03`，不把 Chat 检索结果直接当作该链路的最优值。
 - country seed 当前是 61 个文件、159 个 documents、559 个 chunks，其中 70 个 `form_requirements` documents；backend registry 有 61 个 destination，`VISA_SERVICE_COUNTRIES` 开放 56 个，`mexico`、`morocco`、`nepal`、`qatar`、`russia` 仍是 dormant reference。上述是 checked-in 文件统计，不是部署数据库计数。
-- `/api/field-guidance` 将字段元数据检查、public RAG 和可选的结构化 OpenAI guidance 组合起来；其 field-level cache 最多 256 项、TTL 15 分钟。`/api/validate-application` 仍是 Indonesia B211A/C1 的 hard rules + optional OpenAI semantic review + fixed Indonesia knowledge context，不能描述为跨国家通用 validator。中文输入到英文提交的持久化翻译由独立 Google `zh` 到 `en` route 负责。
+- `/api/field-guidance` 将字段元数据检查、public RAG 和可选的结构化 OpenAI guidance 组合起来；其 field-level cache 最多 256 项、TTL 15 分钟。申请校验已移到门户的 `/api/applications/[id]/ai-check`（只读本人申请的真实答案和该国知识库，只给建议、不拦提交），后端不再有校验接口。中文输入到英文提交的持久化翻译由独立 Google `zh` 到 `en` route 负责。
 - 代码已有本地 unit/contract tests、VIZA agent eval/robustness scripts，以及 `load:concurrency`、`load:online-capacity`、`load:local-rls` 等容量 harness；这些结果用于本地回归和失败诊断，不能替代生产 provider、鉴权、RAG release 或多副本 SLO 验证。
 
 需要在部署和运营时确认的边界：
@@ -399,7 +399,7 @@ npm run type-check
 
 本节描述可重复的源码级检查，不把历史开发日志当作当前部署状态：
 
-- 后端已有针对 RAG、conversation state snapshot/persistence、chat bootstrap/completion/concurrency、field-guidance cache、validation knowledge cache 和 capacity status 的 unit/contract tests，例如 src/services/visa-knowledge.service.test.ts、src/services/visa-conversation-state.persistence.test.ts、src/socket/chat-turn-bootstrap.test.ts、src/socket/chat-concurrency.test.ts、src/routes/field-guidance-cache.test.ts、src/routes/validate-application-knowledge-cache.test.ts 和 src/routes/capacity-status.routes.test.ts。
+- 后端已有针对 RAG、conversation state snapshot/persistence、chat bootstrap/completion/concurrency、field-guidance cache 和 capacity status 的 unit/contract tests，例如 src/services/visa-knowledge.service.test.ts、src/services/visa-conversation-state.persistence.test.ts、src/socket/chat-turn-bootstrap.test.ts、src/socket/chat-concurrency.test.ts、src/routes/field-guidance-cache.test.ts 和 src/routes/capacity-status.routes.test.ts。
 - Agent eval/robustness 与 field copilot 脚本分别是 npm run test:visa-agent-evals、npm run test:visa-agent-robustness 和 npm run test:field-guidance-copilot；本地容量 harness 包括 npm run load:concurrency、npm run load:online-capacity、npm run load:local-rls。本地容量脚本和失败报告依赖各自的 fixture、Supabase 目标或 secret 配置，不能证明生产 provider、鉴权、active RAG release 或多副本容量已经验证。
 - 修改后按范围运行 frontend/backend type-check 与 lint；对 chat 变更还要做 /client/chat route smoke，对 agent-backend 至少检查 /health。未登录 /client/chat 重定向只证明前端页面 guard，不能证明 backend Socket 或 REST route 的 Supabase token/session ownership。
 - 要验证真实 RAG，必须在目标环境确认当前 61 个 JSON seed、staged release、1536 维 embeddings、match_visa_chunks RPC 和 promotion gate 均可用；否则运行时可能走 filtered REST fallback。seed 文件计数不等于 Supabase 表计数。
