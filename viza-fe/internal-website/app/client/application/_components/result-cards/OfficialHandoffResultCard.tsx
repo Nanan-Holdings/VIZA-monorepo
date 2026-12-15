@@ -28,6 +28,11 @@ export interface OfficialHandoffResult {
   handoffId: string;
   handoffExpiresAt?: string;
   handoffExpired?: boolean;
+  /**
+   * Set by the claim RPC (0245) when the applicant first opened the session.
+   * Until then handoffExpiresAt is the shorter open-by time.
+   */
+  handoffOpenedAt?: string;
   /** The official portal logged the session out before the handoff expired (0210). */
   officialSessionLost?: boolean;
   handoffReadyAt?: string;
@@ -77,7 +82,12 @@ export function OfficialHandoffResultCard({
   // Taiwan: no review page and no fee on the official site at this step; the
   // applicant types the final CAPTCHA and clicks 確認資料.
   const isTaiwan = result.targetCountry === "TW";
-  const expiresAtMs = result.handoffExpiresAt ? Date.parse(result.handoffExpiresAt) : Number.NaN;
+  // Opening extends the session (0245); follow the new expiry without a reload.
+  const [openedHere, setOpenedHere] = useState(false);
+  const [openedExpiresAt, setOpenedExpiresAt] = useState<string | null>(null);
+  const opened = openedHere || Boolean(result.handoffOpenedAt);
+  const effectiveExpiresAt = openedExpiresAt ?? result.handoffExpiresAt;
+  const expiresAtMs = effectiveExpiresAt ? Date.parse(effectiveExpiresAt) : Number.NaN;
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
     if (expired || !Number.isFinite(expiresAtMs)) return;
@@ -94,7 +104,10 @@ export function OfficialHandoffResultCard({
     setBusy("open");
     setError(null);
     try {
-      const outcome = await openOfficialHandoffWindow(applicationId);
+      const outcome = await openOfficialHandoffWindow(applicationId, (expiresAt) => {
+        setOpenedHere(true);
+        if (expiresAt) setOpenedExpiresAt(expiresAt);
+      });
       if (outcome === "expired") setExpired(true);
       if (outcome === "unavailable") {
         setError(
@@ -189,13 +202,17 @@ export function OfficialHandoffResultCard({
             </ol>
             {minutesLeft !== null ? (
               <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-                {isTaiwan
+                {!opened
                   ? isZh
-                    ? `请在 ${minutesLeft} 分钟内在官网送出申请，之后这个官网会话会失效。`
-                    : `Submit on the official site within ${minutesLeft} minutes; the session closes after that.`
-                  : isZh
-                    ? `请在 ${minutesLeft} 分钟内完成官网提交和付款，之后这个官网会话会失效。`
-                    : `Finish submitting and paying on the official site within ${minutesLeft} minutes; the session closes after that.`}
+                    ? `请在 ${minutesLeft} 分钟内打开官网会话，否则会话会关闭，需要 VIZA 重新准备。`
+                    : `Open the official session within ${minutesLeft} minutes, or it will close and VIZA will need to prepare a new one.`
+                  : isTaiwan
+                    ? isZh
+                      ? `请在 ${minutesLeft} 分钟内在官网送出申请，之后这个官网会话会失效。`
+                      : `Submit on the official site within ${minutesLeft} minutes; the session closes after that.`
+                    : isZh
+                      ? `请在 ${minutesLeft} 分钟内完成官网提交和付款，之后这个官网会话会失效。`
+                      : `Finish submitting and paying on the official site within ${minutesLeft} minutes; the session closes after that.`}
               </p>
             ) : null}
             <p className="text-xs leading-relaxed text-muted-foreground">

@@ -3,6 +3,9 @@ import type { OfficialHandoffInspection, OfficialHandoffInspector } from "../off
 import { classifyIndonesiaPortalSnapshot, type IndonesiaPortalSnapshot } from "./portal-state";
 
 const INDONESIA_PORTAL_HOST = /(^|\.)imigrasi\.go\.id$/i;
+/** Official card payment gateway the portal hands the applicant to for the fee. */
+const INDONESIA_PAYMENT_GATEWAY_HOST = /^live\.finpay\.id$/i;
+const CARD_PAYMENT_SUCCESS_PATH = /^\/pg\/payment\/card\/result\/success(?:\/|$)/i;
 
 const WAITING_FOR_PAYMENT = /waiting for payment|menunggu pembayaran|belum bayar/i;
 
@@ -38,6 +41,14 @@ export function inspectIndonesiaHandoffSnapshot(
     host = new URL(snapshot.url).hostname;
   } catch {
     return { outcome: "pending", note: "invalid_url" };
+  }
+  if (INDONESIA_PAYMENT_GATEWAY_HOST.test(host)) {
+    // The gateway page carries no official reference, so it never records a
+    // submit; after one it only tells the watcher the fee is paid and the
+    // session can close.
+    return CARD_PAYMENT_SUCCESS_PATH.test(new URL(snapshot.url).pathname)
+      ? { outcome: "paid", note: "official_card_payment_success" }
+      : { outcome: "pending", note: "official_payment_gateway_page" };
   }
   if (!INDONESIA_PORTAL_HOST.test(host)) return { outcome: "pending", note: "not_official_portal" };
   const text = snapshot.text ?? "";

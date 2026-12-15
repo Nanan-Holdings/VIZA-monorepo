@@ -844,6 +844,12 @@ and must fail closed; callers must not perform a direct table settlement.
   without the paid proxy and retries with it; the pool sets this for MDAC, TDAC,
   SGAC and VN_PREARRIVAL. The worker passes the 1-based attempt on
   `RunnerExecutionContext.attempt`; calls outside the queue keep the proxy.
+  The pool also caps those four arrival cards at
+  `<PREFIX>_BROWSERBASE_TIMEOUT_SECONDS=600` (runs finish in about 3 minutes),
+  so a hung run bills 10 minutes instead of the 15-minute default. Applicant
+  handoff sessions pass their own `timeoutSeconds` and are not affected.
+  Unopened applicant handoffs expire 20 minutes after they open; opening one
+  extends it to the runner's full window (migration 0245).
 - Browserbase usage budget: the Developer plan includes 1 GB of proxy traffic a
   month and charges $12/GB beyond it, so proxy traffic is the cost to protect.
   Develop and debug runners against a local browser

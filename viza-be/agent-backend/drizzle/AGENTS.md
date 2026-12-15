@@ -910,3 +910,14 @@ byte-identical. Applied to production on 2026-11-21 as supabase version
 Review page with the declaration unticked and Browserbase CAPTCHA solving off;
 the applicant submits within 15 minutes. Keep
 `20261205120000_official_handoff_sgac_provider.sql` byte-identical.
+
+`0245_official_handoff_unopened_window.sql` adds
+`takeover_session.applicant_window_expires_at` and replaces the four open/claim
+official handoff RPCs (0209 queue and 0243 job variants) with their original
+bodies plus expiry handling only: an unopened handoff expires 20 minutes after
+it opens (or sooner when the runner asked for less), and the first claim
+extends `expires_at` and the result's `handoffExpiresAt` to the runner's full
+window and records `handoffOpenedAt`. Lease, settle and regeneration RPCs are
+unchanged; the watcher's expiry path abandons an unopened handoff and releases
+its Browserbase session. Keep
+`20261215120000_official_handoff_unopened_window.sql` byte-identical.

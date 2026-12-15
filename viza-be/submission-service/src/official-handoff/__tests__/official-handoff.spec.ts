@@ -175,6 +175,62 @@ test("a submitted handoff stays open for payment and closes on official completi
   assert.deepEqual(released, ["bb_123"]);
 });
 
+test("a submitted handoff closes once the official gateway shows the fee paid", async () => {
+  const run = fakeClient({
+    lease_official_applicant_handoff_watch: [[leased({ queue_status: "id_c1_applicant_submitted" })]],
+    settle_official_applicant_handoff: [[{ settled: true, handoff_status: "completed" }]],
+  });
+  const released: string[] = [];
+  await runOfficialHandoffWatchTick({
+    client: run.client,
+    workerId: "w",
+    inspectors: { indonesia_c1_live: { inspect: async () => ({ outcome: "paid", note: "official_card_payment_success" }) } },
+    submittedResult: () => assert.fail("a gateway page must not replace the recorded receipt"),
+    resolveConnectUrl: async () => "wss://connect",
+    connect: async () => fakeBrowser({ value: false }),
+    releaseSession: async (id) => {
+      released.push(id);
+    },
+  });
+  const settle = run.calls.find((c) => c.fn === "settle_official_applicant_handoff");
+  assert.equal(settle?.args.p_outcome, "closed");
+  assert.equal(settle?.args.p_submission_result, null);
+  assert.deepEqual(released, ["bb_123"]);
+});
+
+test("a paid gateway page never closes a handoff the watcher has not seen submitted", async () => {
+  const run = fakeClient({
+    lease_official_applicant_handoff_watch: [[leased()]],
+    settle_official_applicant_handoff: [[{ settled: true, handoff_status: "claimed" }]],
+  });
+  await runOfficialHandoffWatchTick({
+    client: run.client,
+    workerId: "w",
+    inspectors: { indonesia_c1_live: { inspect: async () => ({ outcome: "paid", note: "official_card_payment_success" }) } },
+    submittedResult: () => ({}),
+    resolveConnectUrl: async () => "wss://connect",
+    connect: async () => fakeBrowser({ value: false }),
+    releaseSession: async () => assert.fail("must not release before a submit is recorded"),
+  });
+  assert.equal(run.calls.find((c) => c.fn === "settle_official_applicant_handoff")?.args.p_outcome, "pending");
+});
+
+test("Indonesia inspector reads only the gateway card-success page as paid", () => {
+  const capturedAt = "2026-12-15T00:00:00Z";
+  assert.equal(
+    inspectIndonesiaHandoffSnapshot({ url: "https://live.finpay.id/pg/payment/card/result/success?orderId=abc", text: "Payment Successful", capturedAt }).outcome,
+    "paid",
+  );
+  assert.equal(
+    inspectIndonesiaHandoffSnapshot({ url: "https://live.finpay.id/pg/payment/card/result/failed?orderId=abc", text: "Payment Failed", capturedAt }).outcome,
+    "pending",
+  );
+  assert.equal(
+    inspectIndonesiaHandoffSnapshot({ url: "https://live.finpay.id.evil.example/pg/payment/card/result/success", text: "Payment Successful", capturedAt }).outcome,
+    "pending",
+  );
+});
+
 test("watcher releases the lease as pending when inspection throws", async () => {
   const { client, calls } = fakeClient({
     lease_official_applicant_handoff_watch: [[leased()]],

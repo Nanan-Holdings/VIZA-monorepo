@@ -597,6 +597,8 @@ export const takeoverSessions = pgTable("takeover_session", {
 	createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	handoffKind: text("handoff_kind"),
 	expiresAt: timestamp("expires_at", { withTimezone: true }),
+	/** Full applicant window for official handoffs; expires_at is the open-by time until claimed (0245). */
+	applicantWindowExpiresAt: timestamp("applicant_window_expires_at", { withTimezone: true }),
 }, (table) => ({
 	statusCreatedIdx: index("idx_takeover_session_status_created").on(
 		table.status,

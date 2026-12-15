@@ -75,6 +75,11 @@ export type OfficialHandoffInspection =
   | { outcome: "submitted"; receipt: OfficialReceiptEvidence; final: boolean }
   /** The official portal logged the session out (home / selection / login page). */
   | { outcome: "lost"; note: string }
+  /**
+   * The official payment gateway shows the fee as paid but carries no official
+   * reference. Closes an already-submitted handoff; never records a submit.
+   */
+  | { outcome: "paid"; note: string }
   | { outcome: "pending"; note: string };
 
 export interface OfficialHandoffInspector {
@@ -267,14 +272,17 @@ async function inspectSession(
   // every official page shows a logged-out state.
   let sawLost = false;
   let sawOther = false;
+  let paid: OfficialHandoffInspection | null = null;
   let lastNote = "no_official_page";
   for (const page of pages) {
     const inspection = await inspector.inspect(page);
     if (inspection.outcome === "submitted") return inspection;
+    if (inspection.outcome === "paid") paid = inspection;
     if (inspection.outcome === "lost") sawLost = true;
     else if (inspection.note !== "not_official_portal") sawOther = true;
     lastNote = inspection.note;
   }
+  if (paid) return paid;
   if (sawLost && !sawOther) return { outcome: "lost", note: lastNote };
   if (!sawLost && !sawOther) return { outcome: "pending", note: lastNote };
   for (const page of pages) {
@@ -393,6 +401,12 @@ export async function runOfficialHandoffWatchTick(deps: OfficialHandoffWatchDeps
           await settle("closed", deps.submittedResult(handoff, inspection.receipt));
           await release();
           log(`[official-handoff] takeover=${handoff.takeover_id} closed after official completion`);
+        } else if (inspection.outcome === "paid") {
+          // Fee paid on the official gateway: keep the receipt already
+          // recorded and close the session instead of waiting for expiry.
+          await settle("closed");
+          await release();
+          log(`[official-handoff] takeover=${handoff.takeover_id} closed after official payment`);
         } else if (expired) {
           await settle("closed");
           await release();

@@ -7,6 +7,7 @@ vi.mock("next-intl", () => ({
 }));
 
 const FUTURE = new Date(Date.now() + 30 * 60_000).toISOString();
+const EXTENDED = new Date(Date.now() + 60 * 60_000).toISOString();
 const LIVE_URL = "https://www.browserbase.com/devtools-fullscreen/inspector.html";
 
 afterEach(() => {
@@ -28,7 +29,7 @@ describe("OfficialHandoffResultCard", () => {
     const popup = { location: { replace: vi.fn() }, close: vi.fn() };
     vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ liveViewUrl: LIVE_URL, expiresAt: FUTURE }), { status: 200 }),
+      new Response(JSON.stringify({ liveViewUrl: LIVE_URL, expiresAt: EXTENDED }), { status: 200 }),
     );
 
     render(
@@ -38,12 +39,15 @@ describe("OfficialHandoffResultCard", () => {
       />,
     );
     expect(screen.getByText(/VIZA 不收取任何费用，也不会替你提交或付款/)).toBeInTheDocument();
-    expect(screen.getByText(/请在 30 分钟内完成官网提交和付款/)).toBeInTheDocument();
+    // Unopened: the countdown is the open-by time (0245).
+    expect(screen.getByText(/请在 30 分钟内打开官网会话/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "官网操作教程" })).toBeInTheDocument();
-    expect(screen.getAllByRole("img")).toHaveLength(4);
+    expect(screen.getAllByRole("img")).toHaveLength(6);
     fireEvent.click(screen.getByRole("button", { name: "前往印尼官网确认并提交" }));
 
     await waitFor(() => expect(popup.location.replace).toHaveBeenCalledWith(LIVE_URL));
+    // Opening extends the session; the countdown follows the new expiry.
+    expect(await screen.findByText(/请在 60 分钟内完成官网提交和付款/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/applications/app-id/official-handoff", expect.objectContaining({ method: "POST" }));
   });
 
@@ -55,6 +59,7 @@ describe("OfficialHandoffResultCard", () => {
           status: "awaiting_applicant_official_submit",
           handoffId: "t",
           handoffExpiresAt: FUTURE,
+          handoffOpenedAt: new Date().toISOString(),
           targetCountry: "TW",
           handoffOwner: "runner_job",
         }}
