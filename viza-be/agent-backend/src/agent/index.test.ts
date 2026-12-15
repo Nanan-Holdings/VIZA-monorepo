@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ageInYears,
+  buildSystemPrompt,
   createPlainTextStreamSanitizer,
   sanitizeAgentPlainText,
   streamChat,
@@ -20,7 +22,7 @@ describe("streamChat configuration fallback", () => {
     ["Simplified Chinese", "zh", FALLBACK_ZH],
     ["omitted locale", undefined, FALLBACK_EN],
   ] as const)("returns the %s fallback", async (_name, locale, expected) => {
-    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
     const callbacks = {
       onToken: vi.fn(),
       onComplete: vi.fn().mockResolvedValue(undefined),
@@ -72,5 +74,36 @@ describe("createPlainTextStreamSanitizer", () => {
   it("drops leading whitespace before the first visible text", () => {
     const { text } = streamThrough(["\n\n", "  Hello there.", " Next."]);
     expect(text).toBe("Hello there. Next.");
+  });
+});
+
+describe("buildSystemPrompt applicant profile", () => {
+  it("keeps identifiers out of the model prompt", () => {
+    const prompt = buildSystemPrompt({
+      profile: {
+        full_name: "Test Applicant",
+        nationality: "China",
+        date_of_birth: "1990-06-15",
+        passport_number: "E12345678",
+        passport_expiry_date: "2030-01-01",
+        email: "applicant@example.test",
+        phone: "+65 8000 0000",
+      },
+      application: null,
+    });
+    expect(prompt).not.toContain("E12345678");
+    expect(prompt).not.toContain("applicant@example.test");
+    expect(prompt).not.toContain("1990-06-15");
+    expect(prompt).not.toContain("+65 8000 0000");
+    expect(prompt).toContain("Passport on file: yes (expires 2030-01-01)");
+    expect(prompt).toMatch(/Age: \d+/);
+  });
+
+  it("computes whole years and ignores unusable dates", () => {
+    const now = new Date("2026-12-15T00:00:00Z");
+    expect(ageInYears("1990-12-16", now)).toBe(35);
+    expect(ageInYears("1990-12-15", now)).toBe(36);
+    expect(ageInYears("not a date", now)).toBeNull();
+    expect(ageInYears(null, now)).toBeNull();
   });
 });

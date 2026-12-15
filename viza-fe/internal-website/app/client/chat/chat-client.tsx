@@ -776,9 +776,12 @@ export function ChatClient({
     );
   }, []);
 
+  const [quickReplies, setQuickReplies] = useState<string[]>([]);
+
   const finishResponseComplete = useCallback(
     (event: ResponseCompleteEvent) => {
       discardPendingTokens();
+      setQuickReplies(event.quickReplies?.slice(0, 3) ?? []);
       if (currentMessageIdRef.current) {
         const messageId = currentMessageIdRef.current;
         setSocketMessages((prev) =>
@@ -1526,6 +1529,7 @@ export function ChatClient({
 
   const handleSendMessage = useCallback(
     async (message: string) => {
+      setQuickReplies([]);
       sessionStorage.setItem("viza_chat_active", "true");
 
       let effectiveSessionId = sessionId;
@@ -2146,6 +2150,21 @@ export function ChatClient({
                       <BlockMessage payload={block.payload} />
                     </motion.div>
                   ))}
+
+                  {!isAwaitingFirstToken && quickReplies.length > 0 && (
+                    <div className="flex flex-wrap gap-2 pl-1">
+                      {quickReplies.map((reply) => (
+                        <button
+                          className="min-h-9 rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-brand-200 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          key={reply}
+                          onClick={() => void handleSendMessage(reply)}
+                          type="button"
+                        >
+                          {reply}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   <div ref={messagesEndRef} />
                 </div>

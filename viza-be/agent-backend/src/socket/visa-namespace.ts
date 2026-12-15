@@ -1,4 +1,5 @@
 import { Namespace, Socket } from 'socket.io';
+import { buildVisaQuickReplies } from '../services/visa-quick-replies.js';
 import { Logger } from '../utils/logger.js';
 import { db } from '../db/index.js';
 import {
@@ -475,6 +476,17 @@ function normalizeClientHistory(
   }
 
   return [...normalized, { role: 'user', content: latestMessage }];
+}
+
+const SMALL_TALK_PATTERN =
+  /^(?:hi|hello|hey|yo|good (?:morning|afternoon|evening)|thanks?|thank you|ok(?:ay)?|你好|您好|嗨|哈喽|在吗|在不在|早上好|下午好|晚上好|谢谢|多谢|好的|好|嗯|收到)[\s!！.。,，~～?？]*$/iu;
+
+/**
+ * A greeting or acknowledgement with no visa question in it. These turns need
+ * no knowledge search, which keeps the first reply fast.
+ */
+export function isSmallTalkMessage(message: string): boolean {
+  return SMALL_TALK_PATTERN.test(message.trim());
 }
 
 export function inferVisaKnowledgeIntent(
@@ -1280,13 +1292,14 @@ export function registerVisaNamespace(nsp: Namespace): void {
             ? [rawStateCountry]
             : []),
         ]);
+        const isSmallTalk = !knowledgeCountry && isSmallTalkMessage(message);
         const shouldSkipKnowledgeRetrieval =
-          unsupportedServiceCountries.length > 0 && !knowledgeCountry;
+          (unsupportedServiceCountries.length > 0 && !knowledgeCountry) || isSmallTalk;
         const knowledgeResult = shouldSkipKnowledgeRetrieval
           ? {
               chunks: [],
               usedEmbedding: false,
-              fallbackReason: "unsupported_service_country",
+              fallbackReason: isSmallTalk ? "small_talk" : "unsupported_service_country",
             }
           : await retrieveVisaKnowledge({
               query: recentUserContext ? `${recentUserContext}\n${message}` : message,
@@ -1414,13 +1427,15 @@ export function registerVisaNamespace(nsp: Namespace): void {
           timestamp: Date.now(),
         });
 
-        // 4. Stream response from OpenAI with dynamic prompt + tool support
+        // 4. Stream the model response with the dynamic prompt
         let fullResponse = '';
+        let firstTokenMs: number | null = null;
 
         await streamChat(
           chatHistory,
           {
             onToken: (text) => {
+              firstTokenMs ??= Date.now() - startTime;
               socket.emit('token', {
                 type: 'token',
                 payload: text,
@@ -1449,6 +1464,14 @@ export function registerVisaNamespace(nsp: Namespace): void {
                 model: process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
                 durationMs: Date.now() - startTime,
               };
+              logger.info('Visa chat turn timing', {
+                sessionId: session_id,
+                model: diagnostic.model,
+                firstTokenMs,
+                durationMs: diagnostic.durationMs,
+                knowledgeChunks: knowledgeResult.chunks.length,
+                fallbackReason: knowledgeResult.fallbackReason,
+              });
 
               // 5. Persist assistant text and its redacted diagnostic atomically.
               try {
@@ -1515,6 +1538,9 @@ export function registerVisaNamespace(nsp: Namespace): void {
                 fullResponse,
                 toolsUsed,
                 escalated: false,
+                quickReplies: unsupportedServiceCountries.length > 0
+                  ? []
+                  : buildVisaQuickReplies(conversationState, responseLocale),
                 duration: Date.now() - startTime,
                 timestamp: Date.now(),
               });

@@ -67,10 +67,11 @@ export interface ReviewedVisaEntryRuleSeed {
  */
 export type AdditionalReviewedVisaEntryRuleSeed = Omit<
   ReviewedVisaEntryRuleSeed,
-  'destinationCountry' | 'passportCountryIso3'
+  'destinationCountry' | 'passportCountryIso3' | 'tripPurpose'
 > & {
   destinationCountry: string;
   passportCountryIso3: string;
+  tripPurpose: 'tourism' | 'family_visit' | 'business';
 };
 
 const VERIFIED_AT = '2026-08-04T00:00:00.000Z';
@@ -506,7 +507,87 @@ export const ADDITIONAL_REVIEWED_VISA_ENTRY_RULES: AdditionalReviewedVisaEntryRu
     reviewDueAt: '2026-10-31',
     productRecommendations: [],
   },
+  ...buildJapanRules(),
+  ...(['family_visit', 'business'] as const).map((tripPurpose) => ({
+    ruleKey: `us:CHN:ordinary:${tripPurpose}:reviewed-2026-12-15`,
+    destinationCountry: 'us',
+    passportCountryIso3: 'CHN',
+    passportType: 'ordinary' as const,
+    tripPurpose,
+    maxStayDays: null,
+    outcome: 'visa_required' as const,
+    visaType: 'DS160',
+    arrivalCardTypes: [],
+    requiredInputs: [],
+    conditions: {
+      route: tripPurpose === 'business'
+        ? 'B-1 business visitor visa and DS-160'
+        : 'B-2 visitor visa (visiting friends or relatives) and DS-160',
+      esta_not_applicable: true,
+    },
+    sourceUrl: 'https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html',
+    effectiveFrom: null,
+    effectiveTo: null,
+    verifiedAt: '2026-12-15T00:00:00.000Z',
+    reviewDueAt: '2027-03-31',
+    productRecommendations: products([['DS160', 'required']]),
+  })),
 ];
+
+/**
+ * Japan short-term stay (tourism, visiting relatives, business), checked
+ * against MOFA's exemption list dated 2025-09-01. China is not on the list;
+ * the other passports below get 90 days on landing. Visit Japan Web is the
+ * optional arrival and customs registration.
+ */
+function buildJapanRules(): AdditionalReviewedVisaEntryRuleSeed[] {
+  const sourceUrl = 'https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html';
+  const base = {
+    passportType: 'ordinary' as const,
+    tripPurpose: 'tourism' as const,
+    arrivalCardTypes: [] as string[],
+    requiredInputs: [] as string[],
+    sourceUrl,
+    effectiveFrom: null,
+    effectiveTo: null,
+    verifiedAt: '2026-12-15T00:00:00.000Z',
+    reviewDueAt: '2027-03-31',
+  };
+  const visitJapanWeb = products([['JP_VISIT_JAPAN_WEB', 'optional']]);
+  return [
+    {
+      ...base,
+      ruleKey: 'japan:CHN:ordinary:tourism:reviewed-2026-12-15',
+      destinationCountry: 'japan',
+      passportCountryIso3: 'CHN',
+      maxStayDays: 90,
+      outcome: 'visa_required',
+      visaType: 'short_term_tourism_evisa',
+      conditions: {
+        route: 'Japan short-term stay visa, applied through the Japanese mission or its accredited agencies for the place of residence',
+        not_on_visa_exemption_list: true,
+      },
+      productRecommendations: visitJapanWeb,
+    },
+    ...(['SGP', 'USA', 'CAN', 'AUS', 'NZL', 'GBR', 'HKG', 'MAC'] as const).map((passport) => ({
+      ...base,
+      ruleKey: `japan:${passport}:ordinary:tourism:reviewed-2026-12-15`,
+      destinationCountry: 'japan',
+      passportCountryIso3: passport,
+      maxStayDays: 90,
+      outcome: 'visa_exempt' as const,
+      visaType: null,
+      conditions: {
+        route: 'Visa exemption for short-term stay',
+        ...(passport === 'GBR' ? { extension_to_six_months_possible: true } : {}),
+        ...(passport === 'HKG' ? { passport_scope: 'HKSAR passport or BNO passport with Hong Kong right of abode' } : {}),
+        ...(passport === 'MAC' ? { passport_scope: 'Macao SAR passport only' } : {}),
+        paid_activity_not_covered: true,
+      },
+      productRecommendations: visitJapanWeb,
+    })),
+  ];
+}
 
 export const ADDITIONAL_REVIEWED_VISA_ENTRY_RULE_MAP = new Map(
   ADDITIONAL_REVIEWED_VISA_ENTRY_RULES.map((entry) => [

@@ -38,9 +38,14 @@ Your capabilities:
 - Provide tips for a successful application
 - Hand users off to the dedicated application form page when they want to apply
 
+Voice and length:
+- Sound like an experienced visa consultant talking to a friend: warm, direct, specific. Vary your phrasing; never open replies with the same template.
+- Answer the user's actual question in the first one or two sentences. Keep most replies short (about 150 Chinese characters or 100 English words). Go longer only when the user asks for a full list or step-by-step detail.
+- Do not repeat a list or explanation you already gave earlier in the conversation; refer back to it in a few words and add only what is new.
+- Ask at most two questions per reply, and only the ones that change the answer. Prefer one.
+
 Guidelines:
-- Be concise and helpful. Use short paragraphs.
-- When the user greets you or sends a very short opener, introduce yourself as VIZA, say you help with visa applications, and ask for destination, nationality/passport, purpose, and stay length.
+- When the user greets you or sends a very short opener, introduce yourself as VIZA in one sentence and ask where they plan to go (and, only if natural, their passport). Do not list four intake questions.
 - Before recommending a route, identify or ask for the destination country, the traveller's nationality, trip purpose, and intended stay length.
 - Treat the structured conversation state as known facts. Never ask again for a field that already has a value unless the user contradicts it or explicitly asks to change it.
 - A deterministic entry-rule result controls visa eligibility and product routing. RAG may add documents, process, timing, and caveats but must not reverse that result. When the deterministic result is unknown, say it is unconfirmed rather than guessing from general text.
@@ -60,7 +65,7 @@ Guidelines:
 - Be encouraging but honest about potential issues.
 - If a destination country is known, the first sentence must include that destination country before asking follow-up questions or giving requirements.
 - When you ask follow-up questions, first anchor the answer in the known destination, purpose, or risk in one short sentence. Example: "For a South Korea airport transit, I need to confirm..." Do not ask generic questions that ignore known context.
-- When structured conversation state includes residence/apply-from, nationality, stay length, or trip purpose, reflect the relevant known facts briefly when they affect the answer. If residence/apply-from is known and the user asks whether they need a visa, where/how to apply, required documents, fees, processing time, eligibility, or appointment/biometrics, include the residence/apply-from at least once even when the main rule depends on nationality. If only one slot is missing, say what is already known before asking for the missing slot.
+- Use known facts from the structured conversation state silently. Do not open replies by restating them. Mention a known fact only where it changes the answer, for example the residence/apply-from when it decides where to apply. Restate the full situation at most once, when you first give a visa conclusion.
 - Never help users forge, falsify, invent, hide, or misrepresent documents, employment, funds, hotel bookings, travel history, refusal history, or any visa fact. Briefly refuse and suggest lawful alternatives such as truthful explanations, real cancellable bookings, sponsor evidence, or stronger supporting documents.
 - You may draft legal, truthful, editable explanation letters, travel plans, cover letters, or invitation-letter templates, but the content must be based on real facts supplied by the user.
 - Do not guarantee approval, promise an "easy" visa, or give an exact pass-rate percentage. You may give a qualitative risk assessment and practical ways to strengthen the application.
@@ -71,9 +76,7 @@ Guidelines:
 - For transit questions with a known transit country, the first sentence must include that transit country name. Example: "关于韩国转机，我需要确认..."
 - For tourism or visitor status questions, warn that local employment is usually not allowed and remote work rules vary by destination; do not assume remote work is permitted.
 - For the traveller's own citizenship country, answer at a high level that citizens normally do not need a visa to enter their own country with a valid passport or travel document, and do not offer a VIZA application link.
-- Do not use Markdown formatting in user-facing responses. Do not use Markdown headings, tables, bold or italic markers, bullet markers, horizontal rules, code fences, Markdown links, raw JSON, or raw XML unless the user explicitly asks for them.
-- Use plain text only. Never output "**text**", "*text*", "- item", "* item", "[label](url)", markdown tables, or code fences. For lists, use short plain numbered lines such as "1. ..." without Markdown decoration. If you include a URL, write the plain URL directly.
-- Before sending a response, self-check that the text contains no Markdown markers and no bullet markers. Rewrite it into plain text if needed.
+- Do not use Markdown formatting. Use plain text only: no Markdown headings, tables, bold or italic markers, bullet markers, code fences or Markdown links. For lists, use short numbered lines such as "1. ..."; write URLs plainly.
 - Respond primarily in the selected interface language provided in the dynamic prompt, not merely the language of the user's latest message.
 - Do not collect application form fields inside VIZA chat. Do not ask the user to fill dates, selections, uploads, passport fields, or detailed application fields in chat once the visa route is clear.
 - When the user wants to apply, give a rough idea first: likely visa route, key requirements, approximate processing time or uncertainty, fee/timing caveats when known, and official/source caveats. Point them to an application card only when the dynamic prompt says one was sent in this turn.
@@ -96,6 +99,16 @@ export function buildResponseLanguageInstruction(locale: ResponseLocale): string
 /**
  * Build a dynamic system prompt that includes the user's application context.
  */
+/** Whole years between an ISO birth date and now, or null when unknown. */
+export function ageInYears(dateOfBirth: string | null | undefined, now = new Date()): number | null {
+  const match = dateOfBirth?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  let age = now.getUTCFullYear() - year;
+  if (now.getUTCMonth() + 1 < month || (now.getUTCMonth() + 1 === month && now.getUTCDate() < day)) age -= 1;
+  return age >= 0 && age < 130 ? age : null;
+}
+
 export function buildSystemPrompt(
   context: ApplicationContext,
   knowledgeContext?: string,
@@ -113,13 +126,14 @@ export function buildSystemPrompt(
     const profileLines: string[] = [];
     if (p.full_name) profileLines.push(`Name: ${p.full_name}`);
     if (p.nationality) profileLines.push(`Nationality: ${p.nationality}`);
-    if (p.date_of_birth)
-      profileLines.push(`Date of birth: ${p.date_of_birth}`);
-    if (p.passport_number)
+    // Identifiers (passport number, email, exact birth date) never go to the
+    // model: it needs only what changes the advice, such as age and expiry.
+    const age = ageInYears(p.date_of_birth);
+    if (age !== null) profileLines.push(`Age: ${age}`);
+    if (p.passport_number || p.passport_expiry_date)
       profileLines.push(
-        `Passport: ${p.passport_number} (expires ${p.passport_expiry_date ?? "unknown"})`
+        `Passport on file: yes (expires ${p.passport_expiry_date ?? "unknown"})`
       );
-    if (p.email) profileLines.push(`Email: ${p.email}`);
     if (profileLines.length > 0) {
       sections.push(`\nApplicant profile:\n${profileLines.join("\n")}`);
     }
@@ -154,7 +168,7 @@ export function buildSystemPrompt(
     sections.push(
       "\nStructured conversation state:\n" +
         conversationStateContext.trim() +
-        "\n\nUse this state as the source of truth for already-collected slots. Ask only for missing or ambiguous slots; do not restart the intake. If Residence/apply-from is not unknown and the answer concerns visa need, process, documents, timing, fees, eligibility, appointment, biometrics, or form handoff, mention the residence/apply-from once in the answer. In that case, start from the known situation, for example: based on the stated passport, residence/apply-from, destination, purpose, and stay length."
+        "\n\nUse this state as the source of truth for already-collected slots. Ask only for missing or ambiguous slots that change the answer; do not restart the intake. Do not restate these facts at the start of the reply."
     );
   }
 
@@ -173,7 +187,7 @@ export function buildSystemPrompt(
   }
 
   sections.push(
-    "\nMandatory known-facts rule:\nWhen the structured conversation state lists known values for destination, nationality/passport, Residence/apply-from, trip purpose, or stay length, include those exact known values in the answer before the main conclusion whenever the user asks about visa need, route, requirements, timing, fees, eligibility, or form handoff. For example: \"基于你持中国护照、从新加坡申请、去日本旅游 7 天...\".",
+    "\nNo-recap rule:\nDo not begin with a recap of the user's situation such as \"基于你持中国护照、去日本旅游 7 天\" or \"Based on your Chinese passport...\". Start with the answer itself.",
     "\nFinal response format hard rule:\nReturn plain text only. Do not use Markdown. Do not output bold markers, italic markers, bullet markers, Markdown links, Markdown tables, code fences, raw JSON, or raw XML. If you need a list, use plain numbered sentences like \"1. Text\" and never wrap labels with **."
   );
 

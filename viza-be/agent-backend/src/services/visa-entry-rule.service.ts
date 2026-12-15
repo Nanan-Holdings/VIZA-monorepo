@@ -415,7 +415,7 @@ export function buildVisaEntryRulePrompt(
     return [
       'Deterministic entry-rule result: unknown.',
       'Do not infer visa eligibility from general RAG text.',
-      'Say that eligibility has not been confirmed and ask only for missing passport type, purpose, or stay details.',
+      'Say once, in one plain sentence, that VIZA has not verified the visa rule for this exact case and that the official source decides. Do not repeat that caveat in later replies. Ask only for a missing detail that would change the answer.',
     ].join('\n');
   }
 

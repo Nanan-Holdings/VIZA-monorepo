@@ -31,7 +31,6 @@ const testState = vi.hoisted(() => ({
     key === "connectionUnavailable" ? "The connection is unavailable." : key,
 }));
 
-const connectionUnavailableCopy = "The connection is unavailable.";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -280,7 +279,7 @@ describe("ChatClient VIZA streaming contract", () => {
     expect(screen.queryByTestId("thinking-indicator")).not.toBeInTheDocument();
   });
 
-  it("replaces a failed response with localized connection copy without partial text", async () => {
+  it("replaces a failed response with localized retry copy without partial text", async () => {
     renderChat();
     const socket = connectSocket();
 
@@ -301,7 +300,8 @@ describe("ChatClient VIZA streaming contract", () => {
       });
     });
 
-    expect(screen.getByText(connectionUnavailableCopy)).toBeInTheDocument();
+    // AGENT_ERROR has its own retry copy; the test translator returns the key.
+    expect(screen.getByText("chatErrorAgent")).toBeInTheDocument();
     expect(screen.queryByText("private partial assistant text")).not.toBeInTheDocument();
     expect(screen.queryByText("upstream provider failure")).not.toBeInTheDocument();
     expect(screen.queryByTestId("thinking-indicator")).not.toBeInTheDocument();

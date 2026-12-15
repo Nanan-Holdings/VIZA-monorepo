@@ -112,6 +112,8 @@ export interface ResponseCompleteEvent {
   fullResponse: string;
   toolsUsed: string[];
   escalated: boolean;
+  /** Short answers the user can tap next; absent from older backends. */
+  quickReplies?: string[];
   duration: number;
   timestamp: number;
 }

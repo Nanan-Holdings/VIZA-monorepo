@@ -264,10 +264,12 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
     try {
       const knowledgeContext = await getKnowledgeContext(supabase, requestSignal);
 
+      // Identifiers stay out of the model request; the hard rules above
+      // already check their format.
       const appSummary = JSON.stringify({
-        full_name: applicant.full_name,
+        full_name_on_file: Boolean(applicant.full_name),
         nationality: applicant.nationality,
-        passport_number: applicant.passport_number,
+        passport_number_on_file: Boolean(applicant.passport_number),
         passport_expiry: applicant.passport_expiry_date,
         arrival_date: app.arrival_date,
         departure_date: app.departure_date,
