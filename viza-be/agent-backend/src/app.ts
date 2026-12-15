@@ -5,7 +5,6 @@ import * as Sentry from '@sentry/node';
 import { errorHandler } from './middleware/errorHandler.js';
 import adminRemindersRouter from './routes/admin-reminders.routes.js';
 import telegramWebhookRouter from './routes/telegram-webhook.js';
-import validateApplicationRouter from './routes/validate-application.js';
 import userPackagesRouter from './routes/user-packages.routes.js';
 import applicationAnswersRouter from './routes/application-answers.routes.js';
 import profilePrefillRouter from './routes/profile-prefill.routes.js';
@@ -172,9 +171,6 @@ app.use('/api/admin/reminders', adminRemindersRouter);
 
 // Telegram webhook (for news-monitor approval flow)
 app.use('/webhook/telegram', telegramWebhookRouter);
-
-// AI validation endpoint
-app.use('/api/validate-application', validateApplicationRouter);
 
 // Field-level form guidance endpoint
 app.use('/api/field-guidance', fieldGuidanceRouter);

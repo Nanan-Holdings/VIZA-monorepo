@@ -326,6 +326,12 @@ export function DynamicReviewStep({
     }
     return labels;
   }, [dbSteps, dynamicAnswers, visaType]);
+  const editFlaggedField = useCallback((fieldName: string) => {
+    const baseField = fieldName.replace(/__\d+$/, "");
+    const stepIndex = dbSteps.findIndex((step) =>
+      step.fields.some((field) => field.fieldName === fieldName || field.fieldName === baseField));
+    if (stepIndex >= 0) onEdit(stepIndex, baseField);
+  }, [dbSteps, onEdit]);
 
   /**
    * Format a field's stored value for display.
@@ -616,6 +622,7 @@ export function DynamicReviewStep({
           <ValidationPanel
             applicationId={applicationId}
             onProceed={() => setDisclaimerOpen(true)}
+            onEditField={editFlaggedField}
             fieldLabels={validationFieldLabels}
           />
           <SubmissionDisclaimerDialog
@@ -624,10 +631,20 @@ export function DynamicReviewStep({
             onConfirm={onComplete}
           />
         </>
-      ) : !readOnly && showAction ? (
-        <Button onClick={onComplete} size="lg" className="self-stretch">
-          {actionLabel}
-        </Button>
+      ) : !readOnly ? (
+        <>
+          {/* The optional AI check also runs where this page has no submit button. */}
+          <ValidationPanel
+            applicationId={applicationId}
+            onEditField={editFlaggedField}
+            fieldLabels={validationFieldLabels}
+          />
+          {showAction ? (
+            <Button onClick={onComplete} size="lg" className="self-stretch">
+              {actionLabel}
+            </Button>
+          ) : null}
+        </>
       ) : null}
     </div>
   );

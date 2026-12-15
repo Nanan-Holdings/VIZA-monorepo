@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BrandActionButton } from "@/components/client/brand-action-button";
-import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import { ReviewEditButton } from "@/components/ui/review-edit-button";
 import { CheckCircle as CheckCircle2, Warning as AlertTriangle } from "@phosphor-icons/react";
 import type { PersonalInfoData } from "./personal-info-step";
@@ -11,6 +10,7 @@ import type { PassportData } from "./passport-step";
 import type { TravelInfoData } from "./travel-info-step";
 import { SubmissionDisclaimerDialog } from "./submission-disclaimer-dialog";
 import { isChineseLocale } from "@/lib/i18n/locale";
+import type { AiCheckFinding, AiCheckResponse } from "@/lib/application-ai-check";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 interface ReviewStepProps {
@@ -136,127 +136,131 @@ function ReviewSummarySection({
 
 
 // ---------------------------------------------------------------------------
-// Validation Panel — calls AI validation endpoint before submission
+// Validation Panel — optional AI cross-check; advice only, never blocks submit
 // ---------------------------------------------------------------------------
 
-interface FieldError { field: string; message: string; }
-interface ValidationResult {
-  valid: boolean;
-  errors: FieldError[];
-  warnings: FieldError[];
-  blocked: boolean;
-}
+const AI_CHECK_COPY = {
+  zh: {
+    unavailable: "AI 检查暂时不可用，你仍然可以直接提交。",
+    jump: "去修改",
+    general: "整体",
+  },
+  en: {
+    unavailable: "The AI check isn't available right now. You can still submit.",
+    jump: "Edit",
+    general: "General",
+  },
+} as const;
 
 interface ValidationPanelProps {
   applicationId: string;
-  onProceed: () => void;
+  /** Opens the submit confirmation; omit to show the check without a submit button. */
+  onProceed?: () => void;
+  /** Opens the form at a field the check flagged. */
+  onEditField?: (fieldName: string) => void;
   fieldLabels?: Record<string, { zh: string; en: string }>;
 }
 
 function displayValidationField(
-  field: string,
+  finding: AiCheckFinding,
   fieldLabels: ValidationPanelProps["fieldLabels"],
   side: "zh" | "en",
 ): string {
-  const baseField = field.replace(/__\d+$/, "");
-  return fieldLabels?.[field]?.[side] ?? fieldLabels?.[baseField]?.[side] ?? field;
+  if (!finding.fieldName) return AI_CHECK_COPY[side].general;
+  const baseField = finding.fieldName.replace(/__\d+$/, "");
+  return fieldLabels?.[finding.fieldName]?.[side]
+    ?? fieldLabels?.[baseField]?.[side]
+    ?? finding.label
+    ?? finding.fieldName;
 }
 
-export function ValidationPanel({ applicationId, onProceed, fieldLabels }: ValidationPanelProps) {
+export function ValidationPanel({ applicationId, onProceed, onEditField, fieldLabels }: ValidationPanelProps) {
   const t = useTranslations("applicationSteps");
   const locale = useLocale();
   const side = isChineseLocale(locale) ? "zh" : "en";
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
-  const [result, setResult] = useState<ValidationResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<AiCheckResponse | null>(null);
 
-  async function runValidation() {
-    if (!applicationId) { onProceed(); return; }
+  async function runCheck() {
+    if (!applicationId) return;
     setState("loading");
-    setError(null);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_AGENT_BACKEND_URL ?? "http://localhost:8080"}/api/validate-application`, {
+      const res = await fetch(`/api/applications/${encodeURIComponent(applicationId)}/ai-check`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicationId }),
+        body: JSON.stringify({ locale }),
       });
-      if (!res.ok) throw new Error(`Validation service returned ${res.status}`);
-      const data: ValidationResult = await res.json();
-      setResult(data);
-      setState("done");
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : t("review.validation.failed");
-      setError(msg);
-      setState("idle");
+      setResult(res.ok ? await res.json() as AiCheckResponse : { findings: [], aiUsed: false });
+    } catch {
+      setResult({ findings: [], aiUsed: false });
     }
+    setState("done");
   }
 
-  const hasErrors = (result?.errors?.length ?? 0) > 0;
-  const hasWarnings = (result?.warnings?.length ?? 0) > 0;
+  const findings = result?.findings ?? [];
+  const hasFindings = findings.length > 0;
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Errors */}
-      {state === "done" && hasErrors && (
-        <ClientErrorAlert
-          title={`${t("review.validation.hasErrors")} / Application has errors`}
-          message={
-            <ul className="flex flex-col gap-1">
-              {result!.errors.map((e, i) => (
-                <li key={i}>• <span className="font-medium">{displayValidationField(e.field, fieldLabels, side)}:</span> {e.message}</li>
-              ))}
-            </ul>
-          }
-        />
-      )}
-
-      {/* Warnings */}
-      {state === "done" && hasWarnings && (
+      {state === "done" && hasFindings && (
         <div className="rounded-lg border border-[#e5e7eb] bg-white p-3">
-          <div className="flex items-center gap-2 mb-2 text-amber-700">
+          <div className="mb-2 flex items-center gap-2 text-amber-700">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <p className="text-sm font-semibold">{t("review.validation.hasWarnings")} / Warnings</p>
+            <p className="text-sm font-semibold">{t("review.validation.hasWarnings")}</p>
           </div>
-          <ul className="flex flex-col gap-1">
-            {result!.warnings.map((w, i) => (
-              <li key={i} className="text-xs text-amber-700">• <span className="font-medium">{displayValidationField(w.field, fieldLabels, side)}:</span> {w.message}</li>
+          <ul className="flex flex-col gap-2">
+            {findings.map((finding, index) => (
+              <li
+                key={`${finding.fieldName ?? "general"}-${index}`}
+                className={finding.severity === "warning" ? "text-xs text-amber-700" : "text-xs text-muted-foreground"}
+              >
+                <span className="font-medium">{displayValidationField(finding, fieldLabels, side)}:</span>{" "}
+                {finding.message}
+                {finding.fieldName && onEditField ? (
+                  <button
+                    type="button"
+                    className="ml-2 font-medium text-brand-700 underline underline-offset-2"
+                    onClick={() => onEditField(finding.fieldName as string)}
+                  >
+                    {AI_CHECK_COPY[side].jump}
+                  </button>
+                ) : null}
+              </li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* All good */}
-      {state === "done" && !hasErrors && (
+      {state === "done" && !hasFindings && result?.aiUsed && (
         <div className="flex items-center gap-2 rounded-lg border border-[#e5e7eb] bg-white p-3 text-[#166534]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <p className="text-sm">{t("review.validation.allGood")} / Ready to submit</p>
+          <p className="text-sm">{t("review.validation.allGood")}</p>
         </div>
       )}
 
-      {/* Validation error */}
-      {error ? <ClientErrorAlert message={t("review.validation.errorFallback", { error })} /> : null}
+      {state === "done" && !hasFindings && !result?.aiUsed && (
+        <p className="text-sm text-muted-foreground">{AI_CHECK_COPY[side].unavailable}</p>
+      )}
 
-      {/* Actions */}
       <div className="flex flex-col gap-2">
         {state !== "done" && (
           <BrandActionButton
             variant="secondary"
-            onClick={runValidation}
+            onClick={runCheck}
             loading={state === "loading"}
             loadingText={t("review.validation.validating")}
           >
-            {t("review.validation.validateButton")} / Validate Application
+            {t("review.validation.validateButton")}
           </BrandActionButton>
         )}
 
-        <BrandActionButton
-          disabled={state === "done" && hasErrors}
-          onClick={onProceed}
-        >
-          {state === "done" && hasWarnings && !hasErrors
-            ? `${t("review.validation.submitWithWarnings")} / Submit with warnings`
-            : `${t("review.confirmAndSubmit")} / Confirm & Submit`}
-        </BrandActionButton>
+        {onProceed ? (
+          <BrandActionButton onClick={onProceed}>
+            {state === "done" && hasFindings
+              ? t("review.validation.submitWithWarnings")
+              : t("review.confirmAndSubmit")}
+          </BrandActionButton>
+        ) : null}
       </div>
     </div>
   );

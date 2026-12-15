@@ -147,7 +147,6 @@ Mounted in `src/app.ts`:
 - `GET /health`
 - `/api/admin/reminders`
 - `/webhook/telegram`
-- `/api/validate-application`
 - `/api/field-guidance`
 - `/api/chat/save-block`
 - `/api/user/package`
@@ -225,10 +224,9 @@ The SQL release gate requires active release metadata, chunks, embeddings,
 official-source reachability and reviewed entry-rule coverage before promotion.
 `visa-entry-rule.service.ts`
 decides deterministic eligibility/routing before RAG; RAG must not override an
-unknown or conditional entry-rule result. `/api/validate-application` is a
-local Indonesia B211A/C1 validation path with hard checks plus optional
-structured OpenAI review and fixed Indonesia knowledge context, not a generic
-cross-country contextual validator. `/api/field-guidance` combines metadata
+unknown or conditional entry-rule result. The pre-submit AI application check
+lives in the portal (`POST /api/applications/[id]/ai-check`), not here.
+`/api/field-guidance` combines metadata
 checks, public RAG and optional structured OpenAI guidance; translation is a
 separate Google `zh` to `en` batch route.
 
