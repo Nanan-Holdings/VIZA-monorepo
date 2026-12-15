@@ -12,10 +12,10 @@ describe("provider capacity wiring", () => {
     const guidance = source("../routes/field-guidance.routes.ts");
     const knowledge = source("../services/visa-knowledge.service.ts");
 
-    expect(passport).toMatch(/runWithProviderCapacity\(\(signal\) => client\.responses\.create/u);
+    expect(passport).toMatch(/runWithProviderCapacity\(\s*\(signal\) => requestExtraction\(provider, [^)]*, signal\),\s*requestSignal,/u);
+    expect(passport.match(/\}, \{ signal \}\);/gu)).toHaveLength(2);
     expect(guidance.match(/runWithProviderCapacity\(/gu)).toHaveLength(2);
     expect(guidance.match(/\}, \{ signal \}\), requestSignal\)/gu)).toHaveLength(2);
-    expect(passport).toContain("}, { signal }), requestSignal)");
     expect(knowledge).toMatch(/runWithProviderCapacity\(async \(signal\)[\s\S]*?fetch\("https:\/\/api\.openai\.com\/v1\/embeddings"[\s\S]*?await response\.json\(\)/u);
     expect(knowledge).toContain("}, requestSignal)");
   });

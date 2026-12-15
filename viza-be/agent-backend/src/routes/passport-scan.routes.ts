@@ -5,16 +5,22 @@
  *
  * Accepts a base64-encoded passport data-page image and returns the
  * structured fields needed to prefill the simplified-form identity step.
- * The actual OCR is delegated to OpenAI vision with JSON schema structured
- * output, so the response always conforms to the `PassportExtraction` schema
- * below.
+ * The OCR runs on DeepSeek vision (chat completions, JSON mode, schema in the
+ * prompt) when DEEPSEEK_API_KEY is set, and otherwise on OpenAI vision with
+ * strict JSON-schema output. Either way the result is normalised to the
+ * `PassportExtraction` schema below.
  *
  * The caller (Next.js API proxy) is expected to have already verified that
  * the user owns the source image — this route does not enforce auth itself.
  */
 
 import { Router } from "express";
-import { createOpenAiClient } from "../utils/openai-client.js";
+import type OpenAI from "openai";
+import {
+  createOpenAiClient,
+  getTextModel,
+  jsonSchemaInstruction,
+} from "../utils/openai-client.js";
 import { Logger } from "../utils/logger.js";
 import { maskPII } from "../utils/phi-masker.js";
 import {
@@ -26,7 +32,7 @@ import { createRequestAbortSignal } from "./request-abort.js";
 const logger = new Logger({ serviceName: "PassportScanRoutes" });
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const MODEL =
+const OPENAI_MODEL =
   process.env.OPENAI_PASSPORT_SCAN_MODEL ||
   process.env.OPENAI_VISION_MODEL ||
   process.env.OPENAI_CHAT_MODEL ||
@@ -111,12 +117,107 @@ Read every visible field — including the MRZ (machine-readable zone) at the bo
 - Set confidence based on how readable the major fields (name, dob, passport number, dates) were.
 - Add a warning if the image does not appear to be a passport, is severely blurry, or the document is expired.`;
 
+type ScanProvider = { name: "deepseek_vision" | "openai_vision"; model: string; client: OpenAI };
+
+/** DeepSeek when its key is set, else OpenAI, else null (not configured). */
+export function choosePassportScanProvider(): ScanProvider | null {
+  const deepseek = getTextModel();
+  if (deepseek) {
+    return {
+      name: "deepseek_vision",
+      client: deepseek.client,
+      model: process.env.DEEPSEEK_VISION_MODEL?.trim() || deepseek.model,
+    };
+  }
+  if (OPENAI_API_KEY && OPENAI_API_KEY !== "your_openai_api_key_here") {
+    return { name: "openai_vision", client: createOpenAiClient(OPENAI_API_KEY), model: OPENAI_MODEL };
+  }
+  return null;
+}
+
+const STRING_FIELDS = [
+  "surname", "givenNames", "dob", "sex", "nationality", "cityOfBirth", "countryOfBirth",
+  "passportNumber", "passportType", "issuingCountry", "issuanceCity", "issuanceProvince",
+  "issueDate", "expiryDate", "confidence",
+] as const;
+
+/**
+ * JSON mode does not enforce the schema, so fill every field the frontend
+ * reads: strings default to "", enums to a safe value, warnings to [].
+ */
+export function normalizePassportExtraction(raw: unknown): Record<string, unknown> {
+  const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const out: Record<string, unknown> = {};
+  for (const key of STRING_FIELDS) {
+    const value = source[key];
+    out[key] = typeof value === "string" ? value.trim() : "";
+  }
+  if (!["Male", "Female", ""].includes(out.sex as string)) out.sex = "";
+  if (!["Regular", "Official", "Diplomatic", "Permit", "Other"].includes(out.passportType as string)) {
+    out.passportType = "Regular";
+  }
+  if (!["high", "medium", "low"].includes(out.confidence as string)) out.confidence = "low";
+  out.warnings = Array.isArray(source.warnings)
+    ? source.warnings.filter((w): w is string => typeof w === "string").slice(0, 10)
+    : [];
+  return out;
+}
+
+async function requestExtraction(
+  provider: ScanProvider,
+  imageDataUri: string,
+  signal: AbortSignal,
+): Promise<string> {
+  if (provider.name === "deepseek_vision") {
+    const completion = await provider.client.chat.completions.create({
+      model: provider.model,
+      max_tokens: 1024,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: `${PASSPORT_EXTRACT_PROMPT}\n\n${jsonSchemaInstruction(PASSPORT_EXTRACT_SCHEMA)}` },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Read this passport data page." },
+            { type: "image_url", image_url: { url: imageDataUri } },
+          ],
+        },
+      ],
+    }, { signal });
+    return completion.choices[0]?.message?.content?.trim() ?? "";
+  }
+  const response = await provider.client.responses.create({
+    model: provider.model,
+    max_output_tokens: 1024,
+    input: [
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: PASSPORT_EXTRACT_PROMPT },
+          { type: "input_image", image_url: imageDataUri, detail: "high" },
+        ],
+      },
+    ],
+    text: {
+      format: {
+        type: "json_schema",
+        name: "passport_extraction",
+        strict: true,
+        schema: PASSPORT_EXTRACT_SCHEMA,
+      },
+    },
+  }, { signal });
+  return response.output_text.trim();
+}
+
 export const passportScanRouter = Router();
 
 passportScanRouter.post("/extract", async (req, res) => {
   try {
-    if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key_here") {
-      logger.error("openai_key_missing", new Error("OPENAI_API_KEY not configured"));
+    const provider = choosePassportScanProvider();
+    if (!provider) {
+      logger.error("ocr_key_missing", new Error("Neither DEEPSEEK_API_KEY nor OPENAI_API_KEY is configured"));
       res.status(500).json({ error: true, message: "OCR service not configured" });
       return;
     }
@@ -142,42 +243,20 @@ passportScanRouter.post("/extract", async (req, res) => {
       return;
     }
 
-    const client = createOpenAiClient(OPENAI_API_KEY);
     const requestSignal = createRequestAbortSignal(req, res);
 
     const start = Date.now();
-    const response = await runWithProviderCapacity((signal) => client.responses.create({
-      model: MODEL,
-      max_output_tokens: 1024,
-      input: [
-        {
-          role: "user",
-          content: [
-            { type: "input_text", text: PASSPORT_EXTRACT_PROMPT },
-            {
-              type: "input_image",
-              image_url: `data:${declaredMedia};base64,${imageBase64}`,
-              detail: "high",
-            },
-          ],
-        },
-      ],
-      text: {
-        format: {
-          type: "json_schema",
-          name: "passport_extraction",
-          strict: true,
-          schema: PASSPORT_EXTRACT_SCHEMA,
-        },
-      },
-    }, { signal }), requestSignal);
+    const responseText = await runWithProviderCapacity(
+      (signal) => requestExtraction(provider, `data:${declaredMedia};base64,${imageBase64}`, signal),
+      requestSignal,
+    );
 
     const elapsedMs = Date.now() - start;
 
-    const responseText = response.output_text.trim();
     if (!responseText) {
-      logger.error("extract_no_structured_output", new Error("OpenAI did not return structured output"), {
+      logger.error("extract_no_structured_output", new Error("OCR provider did not return structured output"), {
         elapsedMs,
+        provider: provider.name,
       });
       res
         .status(502)
@@ -185,11 +264,12 @@ passportScanRouter.post("/extract", async (req, res) => {
       return;
     }
 
-    const extracted = JSON.parse(responseText) as Record<string, unknown>;
+    const extracted = normalizePassportExtraction(JSON.parse(responseText));
 
     // Mask passport number in logs — never write it in clear.
     logger.info("passport_extracted", {
       elapsedMs,
+      provider: provider.name,
       confidence: extracted.confidence,
       warnings: extracted.warnings,
       passportNumberHash: maskPII(String(extracted.passportNumber ?? "")),

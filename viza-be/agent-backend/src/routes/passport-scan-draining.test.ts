@@ -8,6 +8,8 @@ const provider = vi.hoisted(() => ({
 
 vi.mock("../utils/openai-client.js", () => ({
   createOpenAiClient: () => ({ responses: { create: provider.create } }),
+  getTextModel: () => null,
+  jsonSchemaInstruction: () => "",
 }));
 
 afterEach(() => {
@@ -58,8 +60,8 @@ describe("passport scan with draining provider work", () => {
 
       finishProvider({ output_text: "ignored late result" });
       const recovered = await scan().expect(200);
-      expect(recovered.body).toEqual({
-        error: false, extracted: { confidence: "high", warnings: [] },
+      expect(recovered.body).toMatchObject({
+        error: false, extracted: { confidence: "high", warnings: [], passportNumber: "" },
       });
       expect(provider.create).toHaveBeenCalledTimes(2);
       expect(getLatestProviderCapacityStats()).toMatchObject({

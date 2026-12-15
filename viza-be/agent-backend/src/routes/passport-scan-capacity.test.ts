@@ -24,6 +24,8 @@ vi.mock("../utils/provider-capacity.js", () => ({
 
 vi.mock("../utils/openai-client.js", () => ({
   createOpenAiClient: () => ({ responses: { create: vi.fn() } }),
+  getTextModel: () => null,
+  jsonSchemaInstruction: () => "",
 }));
 
 describe("passport scan provider backpressure", () => {
