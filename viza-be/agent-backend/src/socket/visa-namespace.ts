@@ -37,6 +37,7 @@ import {
   normalizePassportCountryIso3,
   normalizeVisaConversationState,
   persistVisaConversationStateIfChanged,
+  stripPassportCountryMentions,
   summarizeVisaConversationState,
   updateVisaConversationState,
   type VisaConversationState,
@@ -1241,10 +1242,11 @@ export function registerVisaNamespace(nsp: Namespace): void {
           : null;
         const knowledgeCountry =
           stateCountry ??
+          // "Singapore passport" names the passport, not where they are going.
           resolveKnowledgeCountry(
-            message,
+            stripPassportCountryMentions(message),
             appContext.application?.country,
-            recentUserContext
+            recentUserContext ? stripPassportCountryMentions(recentUserContext) : recentUserContext
           );
         const entryRule = await resolveVisaEntryRule({
           destinationCountry: knowledgeCountry,
@@ -1273,7 +1275,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
           message
         );
         const unsupportedServiceCountries = uniqueCountries([
-          ...detectUnsupportedServiceCountries(message),
+          ...detectUnsupportedServiceCountries(stripPassportCountryMentions(message)),
           ...(rawStateCountry && !isVisaServiceSupportedCountry(rawStateCountry)
             ? [rawStateCountry]
             : []),

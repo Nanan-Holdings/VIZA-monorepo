@@ -534,6 +534,14 @@ export function earliestCountryIndex(
     }
   }
 
+  // matchesKnowledgeCountry already accepts a standalone "uk"; ordering must too.
+  if (country === 'uk') {
+    const ukMatch = /\buk\b/.exec(normalized);
+    if (ukMatch?.index !== undefined) {
+      indices.push(ukMatch.index);
+    }
+  }
+
   return indices.length > 0 ? Math.min(...indices) : -1;
 }
 

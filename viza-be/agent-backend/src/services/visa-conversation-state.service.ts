@@ -34,7 +34,8 @@ export type VisaMemoryFieldSource =
   | 'chat_memory'
   | 'profile'
   | 'application'
-  | 'manual';
+  | 'manual'
+  | 'assumed';
 
 export interface VisaConversationState {
   destinationCountries: SupportedKnowledgeCountry[];
@@ -154,10 +155,82 @@ const PASSPORT_COUNTRY_ISO3: Record<string, string> = {
   中国香港特别行政区: 'HKG',
 };
 
+/**
+ * Country names, demonyms and short forms people use for their own passport,
+ * mapped to the display name stored as `nationality` and its ISO3 code.
+ */
+const PASSPORT_COUNTRY_TERMS: Array<[string, string, string[]]> = [
+  ['China', 'CHN', ['china', 'chinese', 'prc', '中国', '中国大陆', '大陆', '中国人']],
+  ['Hong Kong', 'HKG', ['hong kong', 'hong kong sar', 'hksar', 'hk', '香港', '香港特区', '香港特别行政区', '中国香港', '中国香港特别行政区']],
+  ['Macao', 'MAC', ['macao', 'macau', 'macao sar', '澳门', '澳门特区', '澳门特别行政区', '中国澳门']],
+  ['Singapore', 'SGP', ['singapore', 'singaporean', 'sg', '新加坡']],
+  ['United Kingdom', 'GBR', ['united kingdom', 'uk', 'british', 'britain', 'gb', '英国']],
+  ['United States', 'USA', ['united states', 'usa', 'us', 'american', '美国']],
+  ['Canada', 'CAN', ['canada', 'canadian', '加拿大']],
+  ['Australia', 'AUS', ['australia', 'australian', '澳大利亚', '澳洲']],
+  ['New Zealand', 'NZL', ['new zealand', 'newzealand', '新西兰']],
+  ['Malaysia', 'MYS', ['malaysia', 'malaysian', '马来西亚']],
+  ['Indonesia', 'IDN', ['indonesia', 'indonesian', '印尼', '印度尼西亚']],
+  ['India', 'IND', ['india', 'indian', '印度']],
+  ['Japan', 'JPN', ['japan', 'japanese', '日本']],
+  ['South Korea', 'KOR', ['south korea', 'korea', 'korean', '韩国']],
+  ['Philippines', 'PHL', ['philippines', 'filipino', 'philippine', '菲律宾']],
+  ['Vietnam', 'VNM', ['vietnam', 'viet nam', 'vietnamese', '越南']],
+  ['Thailand', 'THA', ['thailand', 'thai', '泰国']],
+  ['Germany', 'DEU', ['germany', 'german', '德国']],
+  ['France', 'FRA', ['france', 'french', '法国']],
+  ['Italy', 'ITA', ['italy', 'italian', '意大利']],
+  ['Spain', 'ESP', ['spain', 'spanish', '西班牙']],
+  ['Netherlands', 'NLD', ['netherlands', 'dutch', '荷兰']],
+  ['Switzerland', 'CHE', ['switzerland', 'swiss', '瑞士']],
+  ['Ireland', 'IRL', ['ireland', 'irish', '爱尔兰']],
+  ['Russia', 'RUS', ['russia', 'russian', '俄罗斯']],
+  ['Brazil', 'BRA', ['brazil', 'brazilian', '巴西']],
+];
+
+/** Words between the country and "passport" that describe its type. */
+const PASSPORT_MODIFIER = /(?:的|普通|因私|因公|公务普通|公务|外交|ordinary|regular|diplomatic|official|service)\s*$/iu;
+
+const PASSPORT_TERM_LOOKUP = new Map<string, { name: string; iso3: string }>(
+  PASSPORT_COUNTRY_TERMS.flatMap(([name, iso3, terms]) =>
+    [name, iso3, ...terms].map((term) => [term.toLowerCase(), { name, iso3 }] as const)
+  )
+);
+
+/**
+ * Finds the passport country at the end of a phrase such as "我中国",
+ * "my sg" or "yo can i just rock up in thailand w my sg": only the words
+ * right before "passport"/"护照" name the passport.
+ */
+function passportCountryAtEnd(phrase: string): { name: string; iso3: string; length: number } | null {
+  let text = phrase.trim().toLowerCase();
+  while (PASSPORT_MODIFIER.test(text)) text = text.replace(PASSPORT_MODIFIER, '').trim();
+  if (!text) return null;
+  if (/\p{Script=Han}$/u.test(text)) {
+    const han = text.match(/\p{Script=Han}+$/u)?.[0] ?? '';
+    for (let length = Math.min(han.length, 9); length >= 2; length -= 1) {
+      const match = PASSPORT_TERM_LOOKUP.get(han.slice(-length));
+      if (match) return { ...match, length };
+    }
+    return null;
+  }
+  const words = text.split(/\s+/);
+  for (let count = Math.min(words.length, 3); count >= 1; count -= 1) {
+    const candidate = words.slice(-count).join(' ');
+    const match = PASSPORT_TERM_LOOKUP.get(candidate);
+    if (match) return { ...match, length: candidate.length };
+  }
+  return null;
+}
+
 export function normalizePassportCountryIso3(value?: string | null): string | null {
   if (!value) return null;
   const normalized = value.trim().toLowerCase();
-  return PASSPORT_COUNTRY_ISO3[normalized] ?? (/^[a-z]{3}$/i.test(value) ? value.toUpperCase() : null);
+  return (
+    PASSPORT_COUNTRY_ISO3[normalized] ??
+    PASSPORT_TERM_LOOKUP.get(normalized)?.iso3 ??
+    (/^[a-z]{3}$/i.test(value) ? value.toUpperCase() : null)
+  );
 }
 
 function splitCompactAnswer(message: string): string[] {
@@ -198,10 +271,66 @@ function inferQuestionSlot(question: string): string | null {
   return null;
 }
 
+const CHINESE_DIGITS: Record<string, number> = {
+  一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9,
+};
+
+/** Parses 一 to 九十九 (e.g. 十, 十五, 二十, 二十一). */
+function parseChineseNumber(value: string): number | null {
+  if (!/^[一二两三四五六七八九十]{1,3}$/.test(value)) return null;
+  if (!value.includes('十')) return value.length === 1 ? CHINESE_DIGITS[value] : null;
+  const [tens, ones] = value.split('十');
+  const tensValue = tens ? CHINESE_DIGITS[tens] : 1;
+  const onesValue = ones ? CHINESE_DIGITS[ones] : 0;
+  if (tensValue === undefined || onesValue === undefined) return null;
+  return tensValue * 10 + onesValue;
+}
+
+const ENGLISH_COUNTS: Record<string, number> = {
+  a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+};
+
+function parseCount(value: string): number | null {
+  const trimmed = value.trim().toLowerCase();
+  if (/^\d+(?:[.．]\d+)?$/.test(trimmed)) return Number(trimmed.replace('．', '.'));
+  return ENGLISH_COUNTS[trimmed] ?? parseChineseNumber(trimmed);
+}
+
+/**
+ * Reads a stay length written in days, weeks or months, in Chinese or
+ * English ("10 days", "十天", "两周", "3 weeks", "a fortnight", "半个月").
+ * Relative dates such as 下周 or "next month" are not durations.
+ */
+export function parseStayDurationDays(message: string): number | null {
+  const dayMatch =
+    message.match(/(\d+(?:[.．]\d+)?)\s*(?:天|日|days?)/i) ??
+    message.match(/([一二两三四五六七八九十]{1,3})\s*天/);
+  if (dayMatch?.[1]) return parseCount(dayMatch[1]);
+
+  const weekMatch =
+    message.match(/(\d+|[一二两三四五六七八九十]{1,3})\s*(?:个)?\s*(?:周|星期|礼拜)(?![一二三四五六日天末])/) ??
+    message.match(/\b(\d+|an?|one|two|three|four|five|six)\s*(?:weeks?|wks?)\b/i);
+  if (weekMatch?.[1]) {
+    const weeks = parseCount(weekMatch[1]);
+    if (weeks !== null) return weeks * 7;
+  }
+  if (/\bfortnight\b/i.test(message)) return 14;
+
+  if (/半个?月/.test(message)) return 15;
+  const monthMatch =
+    message.match(/(\d+|[一二两三四五六七八九十]{1,3})\s*个\s*月/) ??
+    message.match(/\b(\d+|an?|one|two|three|four|five|six)\s*months?\b/i);
+  if (monthMatch?.[1]) {
+    const months = parseCount(monthMatch[1]);
+    if (months !== null) return months * 30;
+  }
+  return null;
+}
+
 function parseStayDays(value: string): number | null {
   const match = value.trim().match(/^(\d+(?:[.．]\d+)?)\s*(?:天|日|days?)?$/i);
-  if (!match) return null;
-  return Number(match[1].replace('．', '.'));
+  if (match) return Number(match[1].replace('．', '.'));
+  return value.trim().length <= 20 ? parseStayDurationDays(value) : null;
 }
 
 function inferTripPurpose(message: string): TripPurpose | null {
@@ -262,31 +391,69 @@ function extractNationality(message: string): string | null {
     return 'China';
   }
 
+  // Only the words right before "passport"/"护照" name the passport country.
+  for (const match of message.matchAll(/([\p{Script=Han}]{1,12})\s*护照/gu)) {
+    const country = passportCountryAtEnd(match[1]);
+    if (country) return country.name;
+  }
+  // A country outside the table ("德国护照") still counts when the words
+  // before 护照 are a short name rather than a clause.
+  const unlistedHanPassport = message
+    .match(/([\p{Script=Han}]{1,12}?)\s*(?:的)?\s*(?:普通|因私|因公|公务普通|公务|外交)?护照/u)?.[1]
+    ?.replace(/^(?:我是|我持有|我持|我用|我拿|持有|持|用|拿|我)/u, '');
+  if (unlistedHanPassport && unlistedHanPassport.length >= 2 && unlistedHanPassport.length <= 4) {
+    return normalizeFreeTextCountry(unlistedHanPassport);
+  }
+  for (const match of message.matchAll(/((?:[a-z']+\s+){0,3}[a-z']+)\s+passport/giu)) {
+    const country = passportCountryAtEnd(match[1]);
+    if (country) return country.name;
+  }
+
+  const demonymMatch =
+    message.match(/\b(?:i'?m|i am)\s+(?:an?\s+)?([a-z]+(?:\s[a-z]+)?)\s+(?:citizen|national)\b/iu) ??
+    message.match(/\b(?:i'?m|i am)\s+(?:an?\s+)?([a-z]+(?:\s[a-z]+)?)(?=\s*(?:[,.;!?]|and\b|but\b|$))/iu) ??
+    message.match(/我是\s*(\p{Script=Han}{2,6}?)(?:人|公民|籍)/u);
+  if (demonymMatch?.[1]) {
+    const country = PASSPORT_TERM_LOOKUP.get(demonymMatch[1].trim().toLowerCase());
+    if (country) return country.name;
+  }
+
   const passportIsMatch =
     message.match(/(?:持有|持)\s*([\p{Script=Han}A-Za-z\s]+?)(?:的)?(?:护照|passport)/iu) ??
-    message.match(/(?:护照是)\s*([\p{Script=Han}A-Za-z\s]+?)(?:的)?(?:[,，、;；。.!?\n]|$)/iu);
+    message.match(/(?:护照是)\s*([\p{Script=Han}A-Za-z\s]+?)(?:的)?(?:[,，、;；。.!?\n]|$)/iu) ??
+    message.match(/(?:国籍是|国籍|nationality is|nationality)\s*[:：]?\s*([\p{Script=Han}A-Za-z\s]+?)(?:[,，、;；。.!?\n]|$)/iu);
   if (passportIsMatch?.[1]) {
-    return normalizeFreeTextCountry(passportIsMatch[1]);
-  }
-
-  const passportMatch = message.match(/([\p{Script=Han}A-Za-z\s]+?)(?:护照|passport)/iu);
-  if (passportMatch?.[1]) {
-    return normalizeFreeTextCountry(passportMatch[1]);
-  }
-
-  const nationalityMatch = message.match(/(?:国籍是|国籍|nationality is|nationality)\s*[:：]?\s*([\p{Script=Han}A-Za-z\s]+)/iu);
-  if (nationalityMatch?.[1]) {
-    return normalizeFreeTextCountry(nationalityMatch[1]);
+    const value = passportIsMatch[1].trim();
+    const known = PASSPORT_TERM_LOOKUP.get(value.toLowerCase());
+    if (known) return known.name;
+    // An unlisted country is kept only when it looks like a name, never a
+    // whole sentence that happens to precede "passport".
+    if (value.length <= 12 && value.split(/\s+/).length <= 3) {
+      return normalizeFreeTextCountry(value);
+    }
   }
 
   return null;
 }
 
-function stripPassportCountryMentions(message: string): string {
-  return message.replace(
-    new RegExp(HKSAR_PASSPORT_PATTERN.source, 'giu'),
-    ' '
-  );
+export function stripPassportCountryMentions(message: string): string {
+  // "新加坡护照" or "Singapore passport" names the passport, not a destination.
+  const dropCountryBeforePassport = (whole: string, phrase: string): string => {
+    const country = passportCountryAtEnd(phrase);
+    if (!country) return whole;
+    let keep = phrase.trimEnd();
+    while (PASSPORT_MODIFIER.test(keep)) keep = keep.replace(PASSPORT_MODIFIER, '').trimEnd();
+    return `${keep.slice(0, keep.length - country.length)} `;
+  };
+  return message
+    .replace(new RegExp(HKSAR_PASSPORT_PATTERN.source, 'giu'), ' ')
+    .replace(/([\p{Script=Han}]{1,12})\s*护照/gu, dropCountryBeforePassport)
+    .replace(/((?:[a-z']+\s+){0,3}[a-z']+)\s+passport/giu, dropCountryBeforePassport)
+    // "I'm Malaysian" / "我是马来西亚人" is nationality, not a destination.
+    .replace(/\b(i'?m|i am)\s+(?:an?\s+)?([a-z]+)\b/giu, (whole: string, _subject: string, word: string) =>
+      PASSPORT_TERM_LOOKUP.has(word.toLowerCase()) ? ' ' : whole)
+    .replace(/我是\s*(\p{Script=Han}{2,6}?)(?:人|公民|籍)/gu, (whole: string, name: string) =>
+      PASSPORT_TERM_LOOKUP.has(name) ? ' ' : whole);
 }
 
 function isTravelActionResidenceSegment(value: string): boolean {
@@ -301,7 +468,7 @@ function extractResidenceCountry(message: string): string | null {
     /(?:我(?:住在|居住在|住)|目前(?:住在|居住在)|现在(?:住在|居住在)|常住(?:在)?)\s*([^,，、;；。.!?\n]+)/iu,
     /(?:从)\s*([^,，、;；。.!?\n]+?)\s*(?:出发|申请)/iu,
     /([^,，、;；。.!?\n]+?)\s*(?:PR|pr|永久居民)/iu,
-    /(?:live in|living in|resident in|reside in|apply from)\s+([A-Za-z\s]+)/iu,
+    /(?:live in|living in|lives in|based in|resident in|reside in|apply from)\s+([A-Za-z\s]+)/iu,
   ];
 
   for (const pattern of residencePatterns) {
@@ -314,6 +481,14 @@ function extractResidenceCountry(message: string): string | null {
     }
   }
 
+  // A bare "住新加坡" is residence only when a country follows; "住酒店" or
+  // "住三晚" is about accommodation.
+  const bareStayMatch = message.match(/(?:^|[,，、;；\s])(?:住在|居住在|住|常驻)\s*([^,，、;；。.!?\n]+)/u);
+  if (bareStayMatch?.[1]) {
+    const countries = detectKnowledgeCountriesInOrder(bareStayMatch[1]);
+    if (countries[0]) return COUNTRY_DISPLAY_NAMES[countries[0]];
+  }
+
   return null;
 }
 
@@ -321,9 +496,10 @@ function extractResidenceCountries(message: string): SupportedKnowledgeCountry[]
   const residenceTextMatches = [
     ...message.matchAll(/(?:人在|目前在|现在在|当前在|我在)([^,，、;；。.!?\n]*)/giu),
     ...message.matchAll(/(?:我(?:住在|居住在|住)|目前(?:住在|居住在)|现在(?:住在|居住在)|常住(?:在)?)([^,，、;；。.!?\n]*)/giu),
+    ...message.matchAll(/(?:^|[,，、;；\s])(?:住在|居住在|住|常驻)([^,，、;；。.!?\n]*)/giu),
     ...message.matchAll(/(?:从)\s*([^,，、;；。.!?\n]+?)\s*(?:出发|申请)/giu),
     ...message.matchAll(/([^,，、;；。.!?\n]+?)\s*(?:PR|pr|永久居民)/giu),
-    ...message.matchAll(/(?:live in|living in|resident in|reside in|apply from)\s+([^,，、;；。.!?\n]*)/giu),
+    ...message.matchAll(/(?:live in|living in|lives in|based in|resident in|reside in|apply from)\s+([^,，、;；。.!?\n]*)/giu),
   ];
   return uniqueCountries(
     residenceTextMatches.flatMap((match) => {
@@ -436,8 +612,16 @@ function buildCompactPatch(
           : parts[index];
       if (!slot || !value) return;
 
-      if (slot === 'nationality') patch.nationality = normalizeFreeTextCountry(value);
-      if (slot === 'residence') patch.residenceCountry = normalizeFreeTextCountry(value);
+      if (slot === 'nationality') {
+        // "中国护照" or "sg passport" in a compact answer still names a country.
+        patch.nationality =
+          extractNationality(value) ??
+          PASSPORT_TERM_LOOKUP.get(value.trim().toLowerCase())?.name ??
+          normalizeFreeTextCountry(value);
+      }
+      if (slot === 'residence') {
+        patch.residenceCountry = extractResidenceCountry(value) ?? normalizeFreeTextCountry(value);
+      }
       if (slot === 'stayLengthDays') {
         const questionCountries = detectKnowledgeCountriesInOrder(question);
         const valueParts = splitCompactAnswer(value);
@@ -584,9 +768,9 @@ function buildDirectPatch(message: string): VisaConversationStatePatch {
   const tripPurpose = inferTripPurpose(message);
   if (tripPurpose) patch.tripPurpose = tripPurpose;
 
-  const stayMatch = message.match(/(\d+(?:[.．]\d+)?)\s*(?:天|日|days?)/i);
-  if (stayMatch?.[1] && patch.stayLengthDays === undefined) {
-    patch.stayLengthDays = Number(stayMatch[1].replace('．', '.'));
+  const stayDays = parseStayDurationDays(message);
+  if (stayDays !== null && patch.stayLengthDays === undefined) {
+    patch.stayLengthDays = stayDays;
   }
 
   const firstEntryCountry = extractFirstEntryCountry(message);
@@ -797,6 +981,15 @@ export function updateVisaConversationState(
       ...merged.fieldSources,
       passportType: 'current_message',
     };
+  } else if (!merged.passportType && merged.passportCountryIso3) {
+    // Almost every traveller holds an ordinary passport. Assuming it lets the
+    // reviewed entry rule answer instead of asking "ordinary or official?";
+    // a later mention of a diplomatic/service passport overrides it.
+    merged.passportType = 'ordinary';
+    merged.fieldSources = {
+      ...merged.fieldSources,
+      passportType: 'assumed',
+    };
   }
 
   const currentMessageFields: Array<keyof VisaConversationStatePatch> = [
@@ -845,7 +1038,11 @@ export function buildVisaConversationStatePrompt(
     }`,
     `Nationality/passport: ${state.nationality ?? 'unknown'}`,
     `Passport country ISO3: ${state.passportCountryIso3 ?? 'unknown'}`,
-    `Passport type: ${state.passportType ?? 'unknown'}`,
+    `Passport type: ${state.passportType ?? 'unknown'}${
+      state.fieldSources.passportType === 'assumed'
+        ? ' (assumed, not stated by the user: do not ask about passport type; if it matters, say once that the answer assumes an ordinary passport)'
+        : ''
+    }`,
     `Residence/apply-from: ${state.residenceCountry ?? 'unknown'}`,
     `Trip purpose: ${state.tripPurpose ?? 'unknown'}`,
     `Stay length: ${state.stayLengthDays ?? 'unknown'} days`,

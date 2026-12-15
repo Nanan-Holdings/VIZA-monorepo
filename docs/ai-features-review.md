@@ -314,3 +314,19 @@
 | 2.4 DeepSeek 兜底补 schema | `lib/form-assistant/service.ts` 把 schema 抽成常量，JSON 模式下附上格式说明；`parseProposedTurn` 允许缺 patches（前提是有 reply）、数字值转成字符串、非法 confidence 降为 low | 新增 3 个单测，285/285 通过。DeepSeek 重跑 F1–F6：7/7 结构完全正确 |
 
 还没做：浏览器端到端验证。本地 agent-backend 会把聊天写进生产 Supabase，违反"生产库只读"，所以这次只验证了后端流式输出和前端的类型检查。
+
+## 8. 进展（2026-12-15）：理解能力修复（2.1 + 2.2）
+
+改动：`visa-conversation-state.service.ts`、`visa-destination-registry.ts`、`visa-namespace.ts`
+
+- **时长**：新增 `parseStayDurationDays`，能读"一周 / 两周 / 十五天 / 3 weeks / a fortnight / 半个月 / 两个月"；"下周五""next month""3月"不会被当成时长。
+- **国籍**：新增护照国家词表（国名、形容词如 Chinese / Malaysian、简称如 sg / uk / hk，共 26 个国家和地区）。只取"护照/passport"前面紧挨着的词，不再把整句话当成国籍；"中国外交护照"能拆成国籍=China、类型=diplomatic。
+- **目的地不被污染**：护照国家（"Singapore passport""德国护照"）和"I'm Malaysian"这类说法不再被算成目的地；"住新加坡"识别为居住地，"住酒店 / 住三晚"不会被误认。"UK"现在能识别为目的地。
+- **逗号分隔的简短回答**（回答编号问题的"中国护照，住新加坡，大概两周"）：国籍、居住地、天数都能正确解析，不再把"中国护照"原样写进国籍。
+- **护照类型默认普通护照**：已知护照国家、但用户没提护照类型时，按普通护照处理，并标记为 `assumed`。提示词会告诉模型不要再追问；用户之后说是公务、外交护照，会覆盖这个默认值。
+
+验证：
+- 新增 23 个单测，全部通过；agent-backend 全部 751 个测试通过（唯一失败的是已知需要环境配置的 online-capacity 压测）；`test:visa-agent-evals` 结果与改动前完全一致。
+- DeepSeek 15 轮对比：命中入境规则 0 → 5 轮，出现申请卡片 0 → 3 轮，追问护照类型 0 次；巴西用例不再把新加坡当成目的地。
+
+仍未命中规则的用例属于**规则数据覆盖不足**，不是理解错误：日本×中国护照、美国×中国护照×探亲、韩国转机（没给护照）。巴西不在国家注册表里，所以检测不到"VIZA 暂不支持该国"。
