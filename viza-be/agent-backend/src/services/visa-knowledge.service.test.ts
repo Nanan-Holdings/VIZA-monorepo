@@ -75,6 +75,7 @@ describe("visa knowledge request cancellation", () => {
   beforeEach(() => {
     vi.resetModules();
     vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
+    vi.stubEnv("OPENAI_EMBEDDINGS_ENABLED", "true");
     vi.stubGlobal("fetch", vi.fn(async () => embeddingResponse()));
     for (const mock of Object.values(mocks)) mock.mockReset();
     mocks.getSupabaseClient.mockReturnValue({

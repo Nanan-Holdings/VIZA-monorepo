@@ -17,6 +17,20 @@ export type { VisaKnowledgeIntent } from "./visa-knowledge-query.js";
 const logger = new Logger({ serviceName: "VisaKnowledgeService" });
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+
+/**
+ * Vector search needs OpenAI embeddings, which DeepSeek does not offer. It is
+ * off unless OPENAI_EMBEDDINGS_ENABLED=true; retrieval then uses the existing
+ * keyword search, so no request waits on an OpenAI call that cannot succeed.
+ */
+export function openAiEmbeddingsEnabled(): boolean {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  return (
+    process.env.OPENAI_EMBEDDINGS_ENABLED?.trim().toLowerCase() === "true" &&
+    Boolean(key) &&
+    key !== "your_openai_api_key_here"
+  );
+}
 const EMBEDDING_MODEL = "text-embedding-3-small";
 
 function requestAbortError(signal?: AbortSignal): Error {
@@ -106,7 +120,7 @@ async function getEmbedding(
   requestSignal?: AbortSignal,
 ): Promise<number[] | null> {
   throwIfRequestAborted(requestSignal);
-  if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key_here") {
+  if (!openAiEmbeddingsEnabled()) {
     return null;
   }
 

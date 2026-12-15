@@ -330,3 +330,29 @@
 - DeepSeek 15 轮对比：命中入境规则 0 → 5 轮，出现申请卡片 0 → 3 轮，追问护照类型 0 次；巴西用例不再把新加坡当成目的地。
 
 仍未命中规则的用例属于**规则数据覆盖不足**，不是理解错误：日本×中国护照、美国×中国护照×探亲、韩国转机（没给护照）。巴西不在国家注册表里，所以检测不到"VIZA 暂不支持该国"。
+
+## 9. 进展（2026-12-15）：全部文本 AI 功能改用 DeepSeek
+
+背景：OpenAI 额度用完（`credit_balance_exhausted`），所有 AI 功能都报错。你决定不再用 OpenAI，全部改成 DeepSeek。
+
+| 功能 | 改动 | 端到端结果（DeepSeek，不设 OpenAI key） |
+|---|---|---|
+| 签证顾问聊天 | `src/agent/index.ts` 改用 `getTextModel()`（DeepSeek） | 15/15 轮都有回复；首字 p50 1.2s、p90 1.8s |
+| 字段指引（后端） | `field-guidance.routes.ts` 从 Responses API 改成 chat.completions + JSON 模式 | 中文 4.6s、英文 2.9s，`aiUsed=true`，能直接回答该选哪个选项 |
+| 字段指引（门户直连） | `app/api/field-guidance/route.ts` 改用 `lib/ai/deepseek-json.ts` | 中英文各约 1s |
+| 表单助手 | 删除 OpenAI 分支，只走 DeepSeek | 原有 285 个单测全部通过 |
+| Travel AI | 改用 DeepSeek；DeepSeek 不在服务端保存对话，所以每轮都带上最近 12 条历史；去掉写死的 `gpt-5.6-luna` | 1.3s，JSON 字段齐全 |
+| 行程生成兜底、行程修改 | 改用 DeepSeek，加 45s 超时；修改失败时不再把原始错误返回给用户 | 生成 1.6s；修改 0.9s，真的把景点加到了最后一天 |
+| 面签模拟官、面签报告 | 没配 `LLM_BASE_URL` 时用 DeepSeek（原来默认连本地 Ollama，线上一直不可用）；加超时 | 0.6s 流式回复；报告 1.6s |
+| 申请校验（后端） | 改成 chat.completions + JSON 模式 | 类型检查和单测通过 |
+| 知识库检索 | 向量检索要用 OpenAI 的向量化接口，默认关闭（`OPENAI_EMBEDDINGS_ENABLED=true` 才会打开），改用现有的关键词检索 | 不再每轮白等一次失败的 OpenAI 请求 |
+
+DeepSeek 做不了的（没有识图、语音、向量化接口）：护照 OCR、证件提取、语音输入、人脸比对。
+- 护照 OCR：识别失败时提示"文件已保存，可以手动填写"。
+- 语音输入：转写失败时提示"请重试或直接打字"。
+- 证件提取、OCR 一致性检查：门户里没有入口调用它们。
+- 人脸比对：默认用 mock。
+所以用户不会看到原始错误。要恢复这几项，需要一个有额度的 OpenAI key（或别的识图服务）。
+
+上线前要做的：
+- agent-backend 的部署环境要加 `DEEPSEEK_API_KEY`，否则线上聊天会显示"AI 服务尚未配置"。Vercel 门户已经有 `DEEPSEEK_API_KEY`。

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { normalizeInterfaceLocale, type InterfaceLocale } from "@/lib/i18n/locale";
+import { resolveChatCompletionsProvider } from "@/lib/ai/deepseek-json";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -26,15 +27,9 @@ export interface InterviewReport {
   }>;
 }
 
-// OpenAI-compatible endpoint. Defaults to local Ollama; point LLM_BASE_URL at
-// api.openai.com/v1 (with a real LLM_API_KEY) to use a hosted provider instead.
-const LLM_BASE_URL = process.env.LLM_BASE_URL ?? "http://localhost:11434/v1";
-// Report = a pure scoring task, so default to a smaller/faster model than the
-// interviewer. Override with LLM_REPORT_MODEL (falls back to the shared model).
-const LLM_MODEL =
-  process.env.LLM_REPORT_MODEL ?? process.env.LLM_MODEL ?? "qwen2.5:3b";
-const LLM_API_KEY =
-  process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY ?? "ollama";
+// DeepSeek by default; LLM_BASE_URL (for example a local Ollama) overrides it,
+// with LLM_REPORT_MODEL picking a smaller scoring model there.
+const REPORT_MODEL_TIMEOUT_MS = 40_000;
 
 const FLAG_LABELS: Record<"strong" | "neutral" | "weak", string> = {
   strong: "表现最优",
@@ -227,19 +222,23 @@ ${numbered}
 
 ${locale === "en" ? "The user selected English. Write every strengths, improvements, note and topic value in English, regardless of the transcript language. Use short sentences instead of the Chinese character limits above. Keep a neutral coaching tone: describe what was clear and give practice tips; do not label answers as strengths or weaknesses. Preserve the specified JSON keys and enums, including passLikelihood values, exactly; the interface localizes those values." : "用户选择中文。所有 strengths、improvements、note 和 topic 内容必须使用中文，即使对话记录是其他语言。保留指定的 JSON 字段和枚举。"}`;
 
+  const provider = resolveChatCompletionsProvider(
+    process.env.LLM_BASE_URL?.trim() ? process.env.LLM_REPORT_MODEL?.trim() || "qwen2.5:3b" : undefined,
+  );
+  if (!provider) return Response.json(buildLocalReport(messages, locale));
+
   try {
-    const res = await fetch(`${LLM_BASE_URL}/chat/completions`, {
+    const res = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LLM_API_KEY}`,
+        Authorization: `Bearer ${provider.apiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(REPORT_MODEL_TIMEOUT_MS),
       body: JSON.stringify({
-        model: LLM_MODEL,
-        ...(!LLM_BASE_URL.includes("api.openai.com") ? { temperature: 0.3 } : {}),
-        ...(LLM_BASE_URL.includes("api.openai.com")
-          ? { max_completion_tokens: 1200 }
-          : { max_tokens: 1200 }),
+        model: provider.model,
+        temperature: 0.3,
+        max_tokens: 1200,
         response_format: { type: "json_object" },
         messages: [{ role: "user", content: prompt }],
       }),

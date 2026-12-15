@@ -1,7 +1,6 @@
 import "server-only";
 
-import fs from "node:fs";
-import path from "node:path";
+import { generateDeepSeekJson } from "@/lib/ai/deepseek-json";
 
 import { forwardJsonToTravelBackend } from "./backend";
 import {
@@ -400,35 +399,6 @@ async function generateWithPrimaryBackend(
   );
 }
 
-function readEnvValue(filePath: string, key: string): string | null {
-  if (!fs.existsSync(filePath)) return null;
-  const content = fs.readFileSync(filePath, "utf8");
-  const pattern = new RegExp(`^${key}\\s*=\\s*(.*)$`, "m");
-  const match = content.match(pattern);
-  if (!match?.[1]) return null;
-  return match[1].trim().replace(/^["']|["']$/g, "") || null;
-}
-
-function getOpenAiApiKey(): string | null {
-  const directKey = process.env.OPENAI_API_KEY?.trim();
-  if (directKey) return directKey;
-
-  const candidateEnvFiles = [
-    path.resolve(process.cwd(), ".env.local"),
-    path.resolve(process.cwd(), ".env"),
-    path.resolve(process.cwd(), "viza-be/travel-service/.env"),
-    path.resolve(process.cwd(), "..", "viza-be/travel-service/.env"),
-    path.resolve(process.cwd(), "../..", "viza-be/travel-service/.env"),
-  ];
-
-  for (const envFile of candidateEnvFiles) {
-    const value = readEnvValue(envFile, "OPENAI_API_KEY");
-    if (value) return value;
-  }
-
-  return null;
-}
-
 function buildLlmFallbackPrompt(
   payload: Record<string, unknown>,
   enrichment: TravelGoogleEnrichedDestination | null
@@ -478,43 +448,19 @@ Google/local factual context:
 ${JSON.stringify({ description, attractions: attractionFacts }, null, 2)}`;
 }
 
-async function generateWithOpenAiFallback(
+async function generateWithModelFallback(
   payload: Record<string, unknown>,
   enrichment: TravelGoogleEnrichedDestination | null
 ): Promise<ItineraryDay[] | null> {
-  const apiKey = getOpenAiApiKey();
-  if (!apiKey) return null;
-
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_TRAVEL_ITINERARY_MODEL ?? "gpt-4o-mini",
-      temperature: 0.25,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a strict JSON generator for safe travel itineraries. Never output Markdown.",
-        },
-        { role: "user", content: buildLlmFallbackPrompt(payload, enrichment) },
-      ],
-    }),
+  const content = await generateDeepSeekJson({
+    feature: "travel-itinerary",
+    system:
+      "You are a strict JSON generator for safe travel itineraries. Never output Markdown.",
+    messages: [{ role: "user", content: buildLlmFallbackPrompt(payload, enrichment) }],
+    maxTokens: 4_000,
+    temperature: 0.25,
+    timeoutMs: 45_000,
   });
-
-  const text = await response.text();
-  if (!response.ok) {
-    throw new Error(text || "OpenAI text itinerary fallback failed.");
-  }
-
-  const raw = JSON.parse(text) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = raw.choices?.[0]?.message?.content;
   if (!content) return null;
   return normalizeItineraryFromResponse(JSON.parse(content));
 }
@@ -654,7 +600,7 @@ export async function generateItineraryWithFallback(
 
   try {
     diagnostics.llmFallbackAttempted = true;
-    const itinerary = await (dependencies.llmGenerator ?? generateWithOpenAiFallback)(
+    const itinerary = await (dependencies.llmGenerator ?? generateWithModelFallback)(
       payload,
       enrichment
     );

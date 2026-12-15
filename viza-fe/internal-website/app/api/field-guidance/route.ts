@@ -24,22 +24,13 @@ import {
   getDateFieldValueState,
   type DateFieldValidationRules,
 } from "@/lib/date-field-validation";
+import { generateDeepSeekJson, isDeepSeekConfigured } from "@/lib/ai/deepseek-json";
 
 const AGENT_BACKEND_URL =
   process.env.AGENT_BACKEND_URL ?? process.env.NEXT_PUBLIC_AGENT_BACKEND_URL ?? "http://localhost:3002";
 const FIELD_GUIDANCE_TIMEOUT_MS = 12000;
-const DIRECT_OPENAI_TIMEOUT_MS = 16000;
+const DIRECT_MODEL_TIMEOUT_MS = 16000;
 const MAX_OPTION_EXPLANATIONS = 2;
-// Any OpenAI-compatible provider (DeepSeek, a gateway, a local proxy) can serve
-// this path; leave OPENAI_BASE_URL unset for api.openai.com.
-const DIRECT_OPENAI_BASE_URL = (
-  process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1"
-).replace(/\/+$/, "");
-const DIRECT_OPENAI_MODEL =
-  process.env.OPENAI_FIELD_GUIDANCE_MODEL ??
-  process.env.OPENAI_CHAT_MODEL ??
-  process.env.OPENAI_MODEL ??
-  "gpt-5.5";
 const MAX_GUIDANCE_OPTION_CONTEXT = 120;
 const DEFAULT_GUIDANCE_OPTION_CONTEXT = 30;
 const MAX_GUIDANCE_OPTION_CONTEXT_BYTES = 320_000;
@@ -66,15 +57,6 @@ type FieldOption = {
   label_en?: string;
   official_label?: string;
 } | string;
-type OpenAiResponsePayload = {
-  output_text?: unknown;
-  output?: Array<{
-    content?: Array<{
-      text?: unknown;
-      type?: unknown;
-    }>;
-  }>;
-};
 
 function getLocale(request: FieldGuidanceRequest): "zh" | "en" {
   return request.locale?.toLowerCase().startsWith("zh") ? "zh" : "en";
@@ -579,12 +561,6 @@ function localSource(reason: string): FieldGuidanceSource {
   };
 }
 
-function getDirectOpenAiKey(): string | null {
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key || key === "your_openai_api_key_here") return null;
-  return key;
-}
-
 function makeFallbackGuidance(request: FieldGuidanceRequest, reason: string): FieldGuidanceResponse {
   const locale = getLocale(request);
   const field = request.field;
@@ -700,17 +676,6 @@ function parseJsonObject(text: string): Record<string, unknown> | null {
   }
 }
 
-function extractOpenAiOutputText(payload: OpenAiResponsePayload): string {
-  if (typeof payload.output_text === "string") return payload.output_text;
-
-  return payload.output
-    ?.flatMap((item) => item.content ?? [])
-    .map((content) => content.text)
-    .filter((text): text is string => typeof text === "string")
-    .join("\n")
-    ?? "";
-}
-
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? stripMarkdown(value).trim() : null;
 }
@@ -757,7 +722,7 @@ function isUnavailableText(value: string | null): boolean {
   return normalized.includes("ai 暂时不可用") || normalized.includes("ai unavailable");
 }
 
-function buildDirectOpenAiPrompt(request: FieldGuidanceRequest, base: FieldGuidanceResponse): string {
+function buildDirectModelPrompt(request: FieldGuidanceRequest, base: FieldGuidanceResponse): string {
   const locale = getLocale(request);
   const options = normalizeOptions(request.field.options, locale)
     .slice(0, 20)
@@ -801,90 +766,61 @@ function buildDirectOpenAiPrompt(request: FieldGuidanceRequest, base: FieldGuida
   ].join("\n\n");
 }
 
-async function generateDirectOpenAiGuidance(request: FieldGuidanceRequest): Promise<FieldGuidanceResponse | null> {
-  const apiKey = getDirectOpenAiKey();
-  if (!apiKey) return null;
+async function generateDirectModelGuidance(request: FieldGuidanceRequest): Promise<FieldGuidanceResponse | null> {
+  if (!isDeepSeekConfigured()) return null;
 
   const locale = getLocale(request);
-  const base = makeFallbackGuidance(request, "direct OpenAI baseline");
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), DIRECT_OPENAI_TIMEOUT_MS);
+  const base = makeFallbackGuidance(request, "direct model baseline");
 
   try {
-    const response = await fetch(`${DIRECT_OPENAI_BASE_URL}/responses`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: DIRECT_OPENAI_MODEL,
-        max_output_tokens: 500,
-        instructions:
-          locale === "zh"
-            ? `你是 VIZA 表单字段 Copilot。只根据当前字段元数据、当前选项、用户当前答案、相关已填答案和 Standard identity-field RAG 提供填写帮助。必须使用简体中文；官方选项、代码、姓名、日期可以保留英文原文。不要编造官方要求；不确定时说明请以官方表单和证件为准。标准证件字段必须以护照资料页、机读区或官方证件原文为准。签发国家、签发地点和签发机关是不同字段；绝不能把签发机关名称作为签发地点示例。${fieldClarificationInstruction(locale)}输出是紧凑卡片：summary 只写一句可执行的话（不超过 60 个汉字）；examples 最多 2 个简短值；formatHints、hints、officialWarnings 各最多 1 条且每条不超过 30 个汉字；optionExplanations 最多 2 条、每条说明不超过 30 个汉字。没有必要内容时返回空数组。不要重复字段名称、来源、置信度或免责声明。不要说 AI 不可用，因为你正在生成 AI 帮助。返回严格 JSON，不要 Markdown。`
+    const outputText = await generateDeepSeekJson({
+      feature: "field-guidance",
+      system:
+        locale === "zh"
+          ? `你是 VIZA 表单字段 Copilot。只根据当前字段元数据、当前选项、用户当前答案、相关已填答案和 Standard identity-field RAG 提供填写帮助。必须使用简体中文；官方选项、代码、姓名、日期可以保留英文原文。不要编造官方要求；不确定时说明请以官方表单和证件为准。标准证件字段必须以护照资料页、机读区或官方证件原文为准。签发国家、签发地点和签发机关是不同字段；绝不能把签发机关名称作为签发地点示例。${fieldClarificationInstruction(locale)}输出是紧凑卡片：summary 只写一句可执行的话（不超过 60 个汉字）；examples 最多 2 个简短值；formatHints、hints、officialWarnings 各最多 1 条且每条不超过 30 个汉字；optionExplanations 最多 2 条、每条说明不超过 30 个汉字。没有必要内容时返回空数组。不要重复字段名称、来源、置信度或免责声明。不要说 AI 不可用，因为你正在生成 AI 帮助。返回严格 JSON，不要 Markdown。`
             : `You are the VIZA form field copilot. Use only the current field metadata, official options, current answer, related filled answers, and Standard identity-field RAG. Do not invent official requirements; when unsure, say to follow the official form and documents. Standard identity fields must come from the passport biodata page, MRZ, or official document. Treat issuing country, place of issue, and issuing authority as distinct fields; never suggest authority names as place-of-issue answers. ${fieldClarificationInstruction(locale)} Produce a compact card: summary is one actionable sentence (max 140 characters); examples has at most 2 short values; formatHints, hints, and officialWarnings have at most 1 item each, no more than 80 characters each; optionExplanations has at most 2 directly relevant items, with descriptions no more than 80 characters. Use empty arrays when a section adds no value. Do not repeat the field name, sources, confidence, or generic disclaimers. Do not say AI is unavailable because you are generating AI guidance now. Return strict JSON, no Markdown.`,
-        input: buildDirectOpenAiPrompt(request, base),
-        text: {
-          format: {
-            type: "json_schema",
-            name: "field_guidance",
-            strict: true,
-            schema: {
+      messages: [{ role: "user", content: buildDirectModelPrompt(request, base) }],
+      schema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          summary: { type: "string" },
+          examples: { type: "array", items: { type: "string" } },
+          optionExplanations: {
+            type: "array",
+            maxItems: MAX_OPTION_EXPLANATIONS,
+            items: {
               type: "object",
               additionalProperties: false,
               properties: {
-                summary: { type: "string" },
-                examples: { type: "array", items: { type: "string" } },
-                optionExplanations: {
-                  type: "array",
-                  maxItems: MAX_OPTION_EXPLANATIONS,
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    properties: {
-                      value: { type: "string" },
-                      label: { type: "string" },
-                      description: { type: "string" },
-                    },
-                    required: ["value", "label", "description"],
-                  },
-                },
-                hints: { type: "array", items: { type: "string" } },
-                officialWarnings: { type: "array", items: { type: "string" } },
-                formatHints: { type: "array", items: { type: "string" } },
-                reply: { type: "string" },
-                confidence: { type: "string", enum: ["high", "medium", "low"] },
+                value: { type: "string" },
+                label: { type: "string" },
+                description: { type: "string" },
               },
-              required: [
-                "summary",
-                "examples",
-                "optionExplanations",
-                "hints",
-                "officialWarnings",
-                "formatHints",
-                "reply",
-                "confidence",
-              ],
+              required: ["value", "label", "description"],
             },
           },
+          hints: { type: "array", items: { type: "string" } },
+          officialWarnings: { type: "array", items: { type: "string" } },
+          formatHints: { type: "array", items: { type: "string" } },
+          reply: { type: "string" },
+          confidence: { type: "string", enum: ["high", "medium", "low"] },
         },
-      }),
-      signal: controller.signal,
-      cache: "no-store",
+        required: [
+          "summary",
+          "examples",
+          "optionExplanations",
+          "hints",
+          "officialWarnings",
+          "formatHints",
+          "reply",
+          "confidence",
+        ],
+      },
+      maxTokens: 600,
+      timeoutMs: DIRECT_MODEL_TIMEOUT_MS,
     });
-
-    if (!response.ok) {
-      // Silent failures here surface to the user as "AI guidance is temporarily
-      // unavailable", which is indistinguishable from a bad key or a bad model id.
-      const detail = (await response.text().catch(() => "")).slice(0, 200);
-      console.warn(
-        `[field-guidance] direct OpenAI call failed: ${response.status} (model ${DIRECT_OPENAI_MODEL}) ${detail}`,
-      );
-      return null;
-    }
-    const payload = (await response.json()) as OpenAiResponsePayload;
-    const outputText = extractOpenAiOutputText(payload);
+    if (!outputText) return null;
     const parsed = parseJsonObject(outputText);
     if (!parsed) return null;
     const summary = asString(parsed.summary);
@@ -920,11 +856,9 @@ async function generateDirectOpenAiGuidance(request: FieldGuidanceRequest): Prom
     return sanitizeChineseResponse(request, finalizeGuidance(request, guidance));
   } catch (error) {
     console.warn(
-      `[field-guidance] direct OpenAI call errored: ${error instanceof Error ? error.message : String(error)}`,
+      `[field-guidance] direct model call errored: ${error instanceof Error ? error.message : String(error)}`,
     );
     return null;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 
@@ -1039,7 +973,7 @@ export async function POST(request: Request) {
       return Response.json(finalizeGuidance(requestBody, guidance));
     }
 
-    const directGuidance = await generateDirectOpenAiGuidance(requestBody);
+    const directGuidance = await generateDirectModelGuidance(requestBody);
     if (directGuidance) {
       return Response.json(enforceSharedClarificationPolicy(requestBody, directGuidance));
     }
@@ -1049,7 +983,7 @@ export async function POST(request: Request) {
       finalizeGuidance(requestBody, guidance),
     ));
   } catch (error) {
-    const directGuidance = await generateDirectOpenAiGuidance(requestBody);
+    const directGuidance = await generateDirectModelGuidance(requestBody);
     if (directGuidance) {
       return Response.json(enforceSharedClarificationPolicy(requestBody, directGuidance));
     }

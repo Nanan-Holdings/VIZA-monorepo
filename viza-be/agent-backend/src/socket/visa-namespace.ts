@@ -1446,10 +1446,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
                   .map((chunk) => chunk.sourceKey)
                   .filter((sourceKey): sourceKey is string => Boolean(sourceKey)),
                 fallbackReason: knowledgeResult.fallbackReason,
-                model:
-                  process.env.OPENAI_MODEL ??
-                  process.env.OPENAI_CHAT_MODEL ??
-                  'unknown',
+                model: process.env.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
                 durationMs: Date.now() - startTime,
               };
 

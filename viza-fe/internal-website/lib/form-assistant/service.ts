@@ -43,11 +43,6 @@ import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
 export { isFieldClarificationRequest } from "./constants";
 
-const FORM_ASSISTANT_MODEL =
-  process.env.OPENAI_FORM_ASSISTANT_MODEL ??
-  process.env.OPENAI_CHAT_MODEL ??
-  process.env.OPENAI_MODEL ??
-  "gpt-5.5";
 const DEEPSEEK_FORM_ASSISTANT_MODEL =
   process.env.DEEPSEEK_FORM_ASSISTANT_MODEL ??
   "deepseek-chat";
@@ -2088,16 +2083,6 @@ export function buildAssistantState(params: {
   };
 }
 
-function parseOpenAiText(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "";
-  const response = payload as { output_text?: unknown; output?: Array<{ content?: Array<{ text?: unknown }> }> };
-  if (typeof response.output_text === "string") return response.output_text;
-  return response.output?.flatMap((item) => item.content ?? [])
-    .map((item) => item.text)
-    .filter((value): value is string => typeof value === "string")
-    .join("\n") ?? "";
-}
-
 function parseDeepSeekText(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "";
   const response = payload as {
@@ -2452,39 +2437,6 @@ async function proposeTurn(params: {
     productKnowledge: params.knowledgeContext,
   });
   const providerFailures: string[] = [];
-  const openAiKey = process.env.OPENAI_API_KEY?.trim();
-  if (openAiKey && openAiKey !== "your_openai_api_key_here") {
-    try {
-      const response = await fetchWithProviderTimeout(providerEndpoint(
-        process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1",
-        "responses",
-      ), {
-        method: "POST",
-        headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: FORM_ASSISTANT_MODEL,
-          max_output_tokens: 1_000,
-          instructions,
-          input,
-          text: {
-            format: {
-              type: "json_schema",
-              name: "form_assistant_turn",
-              strict: true,
-              schema: FORM_ASSISTANT_TURN_SCHEMA,
-            },
-          },
-        }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return parseProposedTurn(parseOpenAiText(await response.json()), `openai:${FORM_ASSISTANT_MODEL}`);
-    } catch (error) {
-      providerFailures.push(`openai:${error instanceof Error ? error.message : "unknown error"}`);
-    }
-  } else {
-    providerFailures.push("openai:not configured");
-  }
-
   const deepSeekKey = process.env.DEEPSEEK_API_KEY?.trim();
   if (deepSeekKey && deepSeekKey !== "your_deepseek_api_key_here") {
     try {
@@ -2942,7 +2894,7 @@ export async function runAssistantTurn(params: {
       assistantMessageId,
       sourceKind: "user_chat",
       confidence: "high",
-      model: patch.modelSource ?? FORM_ASSISTANT_MODEL,
+      model: patch.modelSource ?? `deepseek:${DEEPSEEK_FORM_ASSISTANT_MODEL}`,
       previousValue: current?.source === "form_assistant" || invalidReusablePrefill ? current.value : null,
     };
     if (current?.source === "form_assistant" || invalidReusablePrefill || hasExistingEmptyAnswerRow) {

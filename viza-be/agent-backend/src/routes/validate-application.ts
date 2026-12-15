@@ -10,7 +10,8 @@
  */
 
 import { Router, Request, Response } from "express";
-import { createOpenAiClient } from "../utils/openai-client.js";
+import { getTextModel, jsonSchemaInstruction } from "../utils/openai-client.js";
+import { openAiEmbeddingsEnabled } from "../services/visa-knowledge.service.js";
 import {
   getSupabaseClient,
   testActiveKnowledgeRelease,
@@ -36,12 +37,39 @@ interface ValidationResult {
 }
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const OPENAI_VALIDATION_MODEL =
-  process.env.OPENAI_VALIDATION_MODEL ||
-  process.env.OPENAI_CHAT_MODEL ||
-  process.env.OPENAI_MODEL ||
-  "gpt-4o-mini";
 const EMBEDDING_MODEL = "text-embedding-3-small";
+const APPLICATION_VALIDATION_SCHEMA: Record<string, unknown> = {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          valid: { type: "boolean" },
+          errors: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                field: { type: "string" },
+                message: { type: "string" },
+              },
+              required: ["field", "message"],
+            },
+          },
+          warnings: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                field: { type: "string" },
+                message: { type: "string" },
+              },
+              required: ["field", "message"],
+            },
+          },
+        },
+        required: ["valid", "errors", "warnings"],
+      };
 const VALIDATION_KNOWLEDGE_QUERY =
   "Indonesia B211A tourist visa requirements passport expiry travel dates documents";
 const VALIDATION_KNOWLEDGE_MATCH_COUNT = 5;
@@ -116,7 +144,7 @@ function runHardRules(app: Record<string, unknown>, docs: string[]): {
 
 // Get embedding from OpenAI
 async function getEmbedding(text: string, requestSignal?: AbortSignal): Promise<number[] | null> {
-  if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key_here") return null;
+  if (!openAiEmbeddingsEnabled() || !OPENAI_API_KEY) return null;
 
   try {
     const data = await runWithProviderCapacity(async (signal) => {
@@ -227,14 +255,14 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
   // Run hard rules first
   const { errors: hardErrors, warnings: hardWarnings } = runHardRules(fullProfile, docs);
 
-  // Run OpenAI validation if API key is available
+  // Run model validation if a text model is configured
   const allErrors: FieldError[] = [...hardErrors];
   const allWarnings: FieldError[] = [...hardWarnings];
 
-  if (OPENAI_API_KEY && OPENAI_API_KEY !== "your_openai_api_key_here") {
+  const textModel = getTextModel();
+  if (textModel) {
     try {
       const knowledgeContext = await getKnowledgeContext(supabase, requestSignal);
-      const client = createOpenAiClient(OPENAI_API_KEY);
 
       const appSummary = JSON.stringify({
         full_name: applicant.full_name,
@@ -249,54 +277,20 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
         uploaded_documents: docs,
       }, null, 2);
 
-      const message = await runWithProviderCapacity((signal) => client.responses.create({
-        model: OPENAI_VALIDATION_MODEL,
-        max_output_tokens: 1024,
-        instructions:
-          "You are a visa application validator for Indonesia B211A tourist visa. Review the application data against the requirements context provided. Return only structured JSON. Do not add prose outside the JSON.",
-        input: `Requirements context:\n${knowledgeContext}\n\nApplication data:\n${appSummary}\n\nValidate this application. Check for: passport validity, stay duration, document completeness, and any other issues.`,
-        text: {
-          format: {
-            type: "json_schema",
-            name: "application_validation",
-            strict: true,
-            schema: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                valid: { type: "boolean" },
-                errors: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    properties: {
-                      field: { type: "string" },
-                      message: { type: "string" },
-                    },
-                    required: ["field", "message"],
-                  },
-                },
-                warnings: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    additionalProperties: false,
-                    properties: {
-                      field: { type: "string" },
-                      message: { type: "string" },
-                    },
-                    required: ["field", "message"],
-                  },
-                },
-              },
-              required: ["valid", "errors", "warnings"],
-            },
+      const message = await runWithProviderCapacity((signal) => textModel.client.chat.completions.create({
+        model: textModel.model,
+        max_tokens: 1024,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content: `${"You are a visa application validator for Indonesia B211A tourist visa. Review the application data against the requirements context provided. Return only structured JSON. Do not add prose outside the JSON."}\n\n${jsonSchemaInstruction(APPLICATION_VALIDATION_SCHEMA)}`,
           },
-        },
+          { role: "user", content: `Requirements context:\n${knowledgeContext}\n\nApplication data:\n${appSummary}\n\nValidate this application. Check for: passport validity, stay duration, document completeness, and any other issues.` },
+        ],
       }, { signal }), requestSignal);
 
-      const responseText = message.output_text.trim();
+      const responseText = message.choices[0]?.message?.content?.trim() ?? "";
 
       // Extract JSON even if there's surrounding text
       const jsonMatch = responseText.match(/\{[\s\S]*\}/);
@@ -307,8 +301,8 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
       }
     } catch (err: unknown) {
       logger.error(
-        "OpenAI validation failed",
-        new Error("OpenAI validation failed"),
+        "Model validation failed",
+        new Error("Model validation failed"),
         { errorName: err instanceof Error ? err.name : "UnknownError" },
       );
       // Don't block submission on OpenAI failure — hard rules already ran

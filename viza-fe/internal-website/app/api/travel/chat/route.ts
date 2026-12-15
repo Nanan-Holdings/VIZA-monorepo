@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { countries } from "country-data-list";
 import { getTravelUserSession } from "@/lib/travel/auth";
@@ -38,13 +39,10 @@ import {
   type TravelLocale,
 } from "@/lib/travel/travel-locale";
 import type { Json } from "@/types/database";
+import { generateDeepSeekJson, isDeepSeekConfigured } from "@/lib/ai/deepseek-json";
 
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
-const TRAVEL_AGENT_MODEL = "gpt-5.6-luna";
-const TRAVEL_AGENT_FALLBACK_MODEL = "gpt-5.5";
-const TRAVEL_AGENT_OPENAI_TIMEOUT_MS = 60_000;
+const TRAVEL_AGENT_TIMEOUT_MS = 45_000;
 const MAX_USER_TEXT_LENGTH = 8_000;
-let activeTravelAgentModel = TRAVEL_AGENT_MODEL;
 
 type InterfaceLocale = TravelLocale;
 type TravelAgentIntent =
@@ -99,12 +97,6 @@ type TravelChatRequest = {
   locale: InterfaceLocale;
   expectedStateVersion: number;
   applicationId: string | null;
-};
-
-type OpenAIResponseEnvelope = {
-  id?: unknown;
-  output_text?: unknown;
-  output?: unknown;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -580,21 +572,6 @@ function parseRequest(
   };
 }
 
-function extractOpenAIText(payload: OpenAIResponseEnvelope): string {
-  if (typeof payload.output_text === "string") return payload.output_text;
-  if (!Array.isArray(payload.output)) return "";
-  return payload.output
-    .flatMap((item) => {
-      if (!isRecord(item) || !Array.isArray(item.content)) return [];
-      return item.content.flatMap((content) => {
-        if (!isRecord(content)) return [];
-        return typeof content.text === "string" ? [content.text] : [];
-      });
-    })
-    .join("")
-    .trim();
-}
-
 function parseOperation(value: unknown): TravelStateOperation | null {
   if (!isRecord(value)) return null;
   const validOps = new Set(["set", "add", "remove", "unset", "reset"]);
@@ -845,98 +822,43 @@ function systemPrompt(locale: InterfaceLocale): string {
   ].join("\n");
 }
 
-async function callOpenAI(args: {
+async function callTravelModel(args: {
   text: string;
   locale: InterfaceLocale;
   state: unknown;
   memorySummary: string;
   preferences: unknown;
   pendingActions: TravelStateOperation[];
-  previousResponseId: string | null;
   history: Array<{ role: "user" | "assistant"; content: string }>;
 }): Promise<{ id: string; result: TravelAgentModelResult }> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) throw new Error("OpenAI is not configured.");
-
   const context = JSON.stringify({
     current_travel_state: args.state,
     conversation_summary: args.memorySummary,
     saved_preferences: args.preferences,
     pending_confirmation_actions: args.pendingActions,
   });
-  const input: Array<{
-    role: "developer" | "user" | "assistant";
-    content: string;
-  }> = [
-    { role: "developer", content: systemPrompt(args.locale) },
-    { role: "developer", content: `Current server context:\n${context}` },
-  ];
-  if (!args.previousResponseId) {
-    input.push(...args.history.slice(-12));
-  }
-  input.push({ role: "user", content: args.text });
-
-  const requestModel = (model: string) =>
-    fetch(OPENAI_RESPONSES_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        previous_response_id: args.previousResponseId ?? undefined,
-        reasoning: { effort: "medium" },
-        input,
-        text: {
-          format: {
-            type: "json_schema",
-            name: "travel_agent_turn",
-            strict: true,
-            schema: outputSchema(),
-          },
-        },
-      }),
-      signal: AbortSignal.timeout(
-        Number.parseInt(process.env.TRAVEL_AGENT_OPENAI_TIMEOUT_MS ?? "", 10) ||
-          TRAVEL_AGENT_OPENAI_TIMEOUT_MS
-      ),
-    });
-
-  let response = await requestModel(activeTravelAgentModel);
-  if (!response.ok && activeTravelAgentModel === TRAVEL_AGENT_MODEL) {
-    const primaryDetail = await response.text();
-    if (
-      (response.status === 403 || response.status === 404) &&
-      primaryDetail.includes("model_not_found")
-    ) {
-      activeTravelAgentModel =
-        process.env.TRAVEL_AGENT_OPENAI_FALLBACK_MODEL?.trim() ||
-        TRAVEL_AGENT_FALLBACK_MODEL;
-      response = await requestModel(activeTravelAgentModel);
-    } else {
-      throw new Error(
-        `OpenAI ${response.status}: ${primaryDetail.slice(0, 1_000)}`
-      );
-    }
-  }
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 1_000);
-    throw new Error(`OpenAI ${response.status}: ${detail}`);
-  }
-  const envelope = (await response.json()) as OpenAIResponseEnvelope;
-  const id = typeof envelope.id === "string" ? envelope.id : "";
-  const outputText = extractOpenAIText(envelope);
-  if (!id || !outputText) {
-    throw new Error("OpenAI returned no structured output.");
-  }
+  const outputText = await generateDeepSeekJson({
+    feature: "travel-chat",
+    system: `${systemPrompt(args.locale)}\n\nCurrent server context:\n${context}`,
+    messages: [...args.history.slice(-12), { role: "user", content: args.text }],
+    schema: outputSchema(),
+    maxTokens: 3_000,
+    timeoutMs:
+      Number.parseInt(process.env.TRAVEL_AGENT_TIMEOUT_MS ?? "", 10) ||
+      TRAVEL_AGENT_TIMEOUT_MS,
+  });
+  if (!outputText) throw new Error("The travel model returned no reply.");
+  let parsed: unknown;
   try {
-    const result = parseModelResult(JSON.parse(outputText) as unknown);
-    if (!result) throw new Error("OpenAI output did not match the protocol.");
-    return { id, result };
+    parsed = JSON.parse(outputText);
   } catch {
-    throw new Error("OpenAI returned invalid structured output.");
+    throw new Error("The travel model returned invalid JSON.");
   }
+  const result = parseModelResult(parsed);
+  if (!result) throw new Error("The travel model output did not match the protocol.");
+  // Stored in the session's response-id column; DeepSeek keeps no server-side
+  // conversation, so every turn resends recent history instead.
+  return { id: `deepseek:${randomUUID()}`, result };
 }
 
 function explicitDestinationCommand(
@@ -2401,14 +2323,14 @@ export async function POST(request: Request) {
       { status: 401 }
     );
   }
-  if (!process.env.OPENAI_API_KEY?.trim()) {
+  if (!isDeepSeekConfigured()) {
     return Response.json(
       {
         error:
           input.locale === "zh"
             ? "旅行顾问暂时无法回复。你的旅行计划没有发生变化。"
             : "The Travel Advisor cannot reply right now. Your trip was not changed.",
-        code: "openai_not_configured",
+        code: "model_not_configured",
       },
       { status: 503 }
     );
@@ -2445,27 +2367,26 @@ export async function POST(request: Request) {
       loadRecentHistory(auth.userId, input.sessionId),
       loadPreferences(auth.userId),
     ]);
-    let openAI: Awaited<ReturnType<typeof callOpenAI>>;
+    let openAI: Awaited<ReturnType<typeof callTravelModel>>;
     try {
-      openAI = await callOpenAI({
+      openAI = await callTravelModel({
         text: input.text,
         locale: input.locale,
         state: currentState,
         memorySummary: session.memory_summary,
         preferences,
         pendingActions,
-        previousResponseId: session.openai_previous_response_id,
         history,
       });
     } catch (error) {
-      console.error("[travel-chat] OpenAI failure", error);
+      console.error("[travel-chat] model failure", error);
       return Response.json(
         {
           error:
             input.locale === "zh"
               ? "旅行顾问这次没有成功回复。你的旅行计划没有发生变化。"
               : "The Travel Advisor could not complete that reply. Your trip was not changed.",
-          code: "openai_request_failed",
+          code: "model_request_failed",
           ...(process.env.NODE_ENV !== "production" && error instanceof Error
             ? { debug: error.message }
             : {}),

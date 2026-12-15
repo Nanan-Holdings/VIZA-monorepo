@@ -5,7 +5,7 @@
  */
 
 import { Router, Request, Response } from "express";
-import { createOpenAiClient } from "../utils/openai-client.js";
+import { getTextModel, jsonSchemaInstruction } from "../utils/openai-client.js";
 import {
   retrieveVisaKnowledge,
   type VisaKnowledgeChunk,
@@ -21,17 +21,47 @@ import {
 const router = Router();
 const logger = new Logger({ serviceName: "FieldGuidance" });
 
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const OPENAI_FIELD_GUIDANCE_MODEL =
-  process.env.OPENAI_FIELD_GUIDANCE_MODEL ||
-  process.env.OPENAI_CHAT_MODEL ||
-  process.env.OPENAI_MODEL ||
-  "gpt-5.5";
 const DISABLE_RETRIEVAL = process.env.FIELD_GUIDANCE_EVAL_DISABLE_RETRIEVAL === "1";
 const GUIDANCE_CACHE = new BoundedSingleFlightCache<CachedGuidance>(256, 15 * 60 * 1_000);
 const MAX_HISTORY_MESSAGES = 8;
 const OPTION_CONTEXT_VALUE_LIMIT = 12;
 const MAX_OPTION_EXPLANATIONS = 2;
+const FIELD_GUIDANCE_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    summary: { type: "string" },
+    examples: { type: "array", items: { type: "string" } },
+    optionExplanations: {
+      type: "array",
+      maxItems: MAX_OPTION_EXPLANATIONS,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          value: { type: "string" },
+          label: { type: "string" },
+          description: { type: "string" },
+        },
+        required: ["value", "label", "description"],
+      },
+    },
+    hints: { type: "array", items: { type: "string" } },
+    officialWarnings: { type: "array", items: { type: "string" } },
+    formatHints: { type: "array", items: { type: "string" } },
+    confidence: { type: "string", enum: ["high", "medium", "low"] },
+  },
+  required: [
+    "summary",
+    "examples",
+    "optionExplanations",
+    "hints",
+    "officialWarnings",
+    "formatHints",
+    "confidence",
+  ],
+};
+
 // This route augments queries with field metadata and truncates each source for
 // cards/replies. Preserve its baseline until that separate context path is evaluated.
 const FIELD_GUIDANCE_KNOWLEDGE_POLICY = { matchCount: 5, minSimilarity: 0.03 };
@@ -1450,11 +1480,9 @@ async function generateAiGuidance(
   chunks: VisaKnowledgeChunk[],
   requestSignal?: AbortSignal,
 ): Promise<AiGuidanceJson | null> {
-  if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key_here") {
-    return null;
-  }
+  const textModel = getTextModel();
+  if (!textModel) return null;
 
-  const client = createOpenAiClient(OPENAI_API_KEY);
   const standardContext = standardIdentityContextFor(field);
   const context = chunks
     .slice(0, 5)
@@ -1465,56 +1493,23 @@ async function generateAiGuidance(
     .join("\n\n");
 
   try {
-    const message = await runWithProviderCapacity((signal) => client.responses.create({
-      model: OPENAI_FIELD_GUIDANCE_MODEL,
-      max_output_tokens: 500,
-      instructions: `You are a visa form field copilot. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the source context is thin, say the field should follow the current destination's official form and documents instead of borrowing rules from another country. For standard identity/passport fields, treat the Standard field source as binding: copy what is printed on the passport or official document. Treat issuing country, place of issue, and issuing authority as distinct fields; authority names must never be suggested as place-of-issue answers. Use ${locale === "zh" ? "Simplified Chinese for every descriptive value. Examples may remain as official values, names, codes, dates, or options, but summary, hints, officialWarnings, option descriptions, and explanatory formatHints must be Chinese even when the source context is English, Indonesian, or another language" : "English"}. Produce a compact guidance card: summary must be one actionable sentence (at most ${locale === "zh" ? "60 Chinese characters" : "140 characters"}); return at most 2 short examples; formatHints, hints, and officialWarnings may contain at most one short item each; return at most ${MAX_OPTION_EXPLANATIONS} directly relevant option explanations. Use empty arrays for anything that adds no value. Do not repeat the field name, sources, confidence, or generic disclaimers. Plain text only inside JSON values: do not use Markdown headings, bold, bullets, code formatting, or tables. Do not invent legal requirements not supported by the field metadata or context.`,
-      input: `Active application scope: ${activeScopeLabel(reqBody)}\n\nField metadata:\n${JSON.stringify(field, null, 2)}\n\nRelevant source context:\n${relevantContext || "No source context found."}`,
-      text: {
-        format: {
-          type: "json_schema",
-          name: "field_guidance",
-          strict: true,
-          schema: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              summary: { type: "string" },
-              examples: { type: "array", items: { type: "string" } },
-              optionExplanations: {
-                type: "array",
-                maxItems: MAX_OPTION_EXPLANATIONS,
-                items: {
-                  type: "object",
-                  additionalProperties: false,
-                  properties: {
-                    value: { type: "string" },
-                    label: { type: "string" },
-                    description: { type: "string" },
-                  },
-                  required: ["value", "label", "description"],
-                },
-              },
-              hints: { type: "array", items: { type: "string" } },
-              officialWarnings: { type: "array", items: { type: "string" } },
-              formatHints: { type: "array", items: { type: "string" } },
-              confidence: { type: "string", enum: ["high", "medium", "low"] },
-            },
-            required: [
-              "summary",
-              "examples",
-              "optionExplanations",
-              "hints",
-              "officialWarnings",
-              "formatHints",
-              "confidence",
-            ],
-          },
+    const message = await runWithProviderCapacity((signal) => textModel.client.chat.completions.create({
+      model: textModel.model,
+      max_tokens: 500,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content: `${`You are a visa form field copilot. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the source context is thin, say the field should follow the current destination's official form and documents instead of borrowing rules from another country. For standard identity/passport fields, treat the Standard field source as binding: copy what is printed on the passport or official document. Treat issuing country, place of issue, and issuing authority as distinct fields; authority names must never be suggested as place-of-issue answers. Use ${locale === "zh" ? "Simplified Chinese for every descriptive value. Examples may remain as official values, names, codes, dates, or options, but summary, hints, officialWarnings, option descriptions, and explanatory formatHints must be Chinese even when the source context is English, Indonesian, or another language" : "English"}. Produce a compact guidance card: summary must be one actionable sentence (at most ${locale === "zh" ? "60 Chinese characters" : "140 characters"}); return at most 2 short examples; formatHints, hints, and officialWarnings may contain at most one short item each; return at most ${MAX_OPTION_EXPLANATIONS} directly relevant option explanations. Use empty arrays for anything that adds no value. Do not repeat the field name, sources, confidence, or generic disclaimers. Plain text only inside JSON values: do not use Markdown headings, bold, bullets, code formatting, or tables. Do not invent legal requirements not supported by the field metadata or context.`}\n\n${jsonSchemaInstruction(FIELD_GUIDANCE_SCHEMA)}`,
         },
-      },
+        {
+          role: "user",
+          content: `Active application scope: ${activeScopeLabel(reqBody)}\n\nField metadata:\n${JSON.stringify(field, null, 2)}\n\nRelevant source context:\n${relevantContext || "No source context found."}`,
+        },
+      ],
     }, { signal }), requestSignal);
 
-    const parsed = parseJsonObject(message.output_text);
+    const parsed = parseJsonObject(message.choices[0]?.message?.content ?? "");
     return parsed;
   } catch (error) {
     logger.warn("AI field guidance generation failed", undefined, {
@@ -1544,11 +1539,9 @@ async function generateQuestionReply(
       : `For "${field.label}": ${guidance.summary} Examples: ${guidance.examples.slice(0, 2).join("; ")}. ${validation.messages[0] ?? ""}`);
   const scopedFallback = stripOutOfScopeFormReferences(fallback, reqBody);
 
-  if (!OPENAI_API_KEY || OPENAI_API_KEY === "your_openai_api_key_here") {
-    return { reply: scopedFallback, aiUsed: false };
-  }
+  const textModel = getTextModel();
+  if (!textModel) return { reply: scopedFallback, aiUsed: false };
 
-  const client = createOpenAiClient(OPENAI_API_KEY);
   const standardContext = standardIdentityContextFor(field);
   const context = chunks
     .slice(0, 3)
@@ -1565,13 +1558,11 @@ async function generateQuestionReply(
   }));
 
   try {
-    const message = await runWithProviderCapacity((signal) => client.responses.create({
-      model: OPENAI_FIELD_GUIDANCE_MODEL,
-      max_output_tokens: 700,
-      reasoning: { effort: "low" },
-      text: { verbosity: "low" },
-      instructions: `You answer user questions about one visa form field. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the user asks which option to choose and the field has official options, compare the user's question, current answer, and other filled answers against those exact options first. If one option clearly matches, state that option directly before explaining uncertainty. Do not answer only with generic field meaning when the user asked for an option. If the source context is thin, explain the field meaning and tell the user to follow the current destination's official form and documents. For standard identity/passport fields, the passport or official document text is the answer; never infer a passport issuing authority from the pickup city, residence city, or application country. Use ${locale === "zh" ? "Simplified Chinese only, even when the source context is English, Indonesian, or another language" : "English"}. Be concise, practical, and cite uncertainty when the source context is thin. Use plain chat text only: no Markdown headings, bold, bullets, numbered lists, code formatting, or tables.`,
-      input: [
+    const message = await runWithProviderCapacity((signal) => textModel.client.chat.completions.create({
+      model: textModel.model,
+      max_tokens: 700,
+      messages: [
+        { role: "system", content: `You answer user questions about one visa form field. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the user asks which option to choose and the field has official options, compare the user's question, current answer, and other filled answers against those exact options first. If one option clearly matches, state that option directly before explaining uncertainty. Do not answer only with generic field meaning when the user asked for an option. If the source context is thin, explain the field meaning and tell the user to follow the current destination's official form and documents. For standard identity/passport fields, the passport or official document text is the answer; never infer a passport issuing authority from the pickup city, residence city, or application country. Use ${locale === "zh" ? "Simplified Chinese only, even when the source context is English, Indonesian, or another language" : "English"}. Be concise, practical, and cite uncertainty when the source context is thin. Use plain chat text only: no Markdown headings, bold, bullets, numbered lists, code formatting, or tables.` },
         ...conversation,
         {
           role: "user",
@@ -1581,7 +1572,7 @@ async function generateQuestionReply(
     }, { signal }), requestSignal);
 
     const reply = stripOutOfScopeFormReferences(
-      stripMarkdown(message.output_text?.trim() ?? ""),
+      stripMarkdown(message.choices[0]?.message?.content?.trim() ?? ""),
       reqBody
     );
     if (locale === "zh" && isLikelyNonChineseSentence(reply)) {

@@ -11,7 +11,10 @@ function request(path: string, body: unknown, locale: string) {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("interview language alignment", () => {
   it.each(["en", "zh"])("uses the %s interface cookie for offline replies and validation", async (locale) => {
@@ -25,6 +28,7 @@ describe("interview language alignment", () => {
   });
 
   it("sends the selected language to the interviewer despite earlier Chinese answers", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", fetchMock);
     await interview(request("", {

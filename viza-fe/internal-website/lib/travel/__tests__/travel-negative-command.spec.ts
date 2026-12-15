@@ -625,19 +625,18 @@ describe("Travel Agent server coordinator", () => {
     testState.session.pending_actions_json = [];
     testState.messages.length = 0;
     testState.openAIRequests.length = 0;
-    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
         const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
         testState.openAIRequests.push(body);
-        const input = body.input as Array<{ role: string; content: string }>;
-        const text = [...input]
+        const messages = body.messages as Array<{ role: string; content: string }>;
+        const text = [...messages]
           .reverse()
           .find((item) => item.role === "user")?.content;
         return Response.json({
-          id: `resp-${testState.openAIRequests.length}`,
-          output_text: JSON.stringify(modelTurn(text ?? "")),
+          choices: [{ message: { content: JSON.stringify(modelTurn(text ?? "")) } }],
         });
       })
     );
@@ -667,7 +666,7 @@ describe("Travel Agent server coordinator", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(testState.openAIRequests[0].model).toBe("gpt-5.6-luna");
+    expect(testState.openAIRequests[0].model).toBe("deepseek-chat");
     expect(body.cards).toHaveLength(2);
     expect(body.state.cities).toEqual([]);
     expect(body.state.countries).toEqual([]);
@@ -1212,8 +1211,9 @@ describe("Travel Agent server coordinator", () => {
       expect(body.state.budget).toBeNull();
     }
 
-    expect(testState.openAIRequests[1].previous_response_id).toBe("resp-1");
-    expect(testState.openAIRequests[2].previous_response_id).toBe("resp-2");
+    // DeepSeek keeps no server-side conversation, so each turn resends history.
+    const secondTurn = testState.openAIRequests[1].messages as Array<{ role: string; content: string }>;
+    expect(secondTurn.some((message) => message.role === "user" && message.content === "多少预算合适")).toBe(true);
   });
 
   it("extracts multiple explicit facts in one turn and keeps Tokyo canonical", async () => {
@@ -1442,7 +1442,7 @@ describe("Travel Agent server coordinator", () => {
     expect(testState.openAIRequests).toHaveLength(1);
   });
 
-  it("does not mutate state when OpenAI fails", async () => {
+  it("does not mutate state when the model fails", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("unavailable", { status: 503 }))

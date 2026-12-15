@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { normalizeInterfaceLocale, type InterfaceLocale } from "@/lib/i18n/locale";
+import { resolveChatCompletionsProvider } from "@/lib/ai/deepseek-json";
 
 type Message = { role: "user" | "assistant"; content: string };
 type ApplicantProfile = {
@@ -137,10 +138,7 @@ function sseText(text: string) {
   });
 }
 
-const LLM_BASE_URL = process.env.LLM_BASE_URL ?? "http://localhost:11434/v1";
-const LLM_MODEL = process.env.LLM_MODEL ?? "qwen2.5:7b";
-const LLM_API_KEY =
-  process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY ?? "ollama";
+const INTERVIEW_MODEL_TIMEOUT_MS = 20_000;
 
 export async function POST(request: NextRequest) {
   let locale = normalizeInterfaceLocale(request.cookies.get("NEXT_LOCALE")?.value ?? "zh");
@@ -163,20 +161,22 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: locale === "en" ? "Invalid interview request." : "面试请求无效。" }, { status: 400 });
   }
 
+  const provider = resolveChatCompletionsProvider();
+  if (!provider) return sseText(localOfficerReply(locale, messages, directive));
+
   try {
-    const upstream = await fetch(`${LLM_BASE_URL}/chat/completions`, {
+    const upstream = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LLM_API_KEY}`,
+        Authorization: `Bearer ${provider.apiKey}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(INTERVIEW_MODEL_TIMEOUT_MS),
       body: JSON.stringify({
-        model: LLM_MODEL,
+        model: provider.model,
         stream: true,
-        ...(!LLM_BASE_URL.includes("api.openai.com") ? { temperature: 0.2 } : {}),
-        ...(LLM_BASE_URL.includes("api.openai.com")
-          ? { max_completion_tokens: 80 }
-          : { max_tokens: 80 }),
+        temperature: 0.2,
+        max_tokens: 80,
         messages: [
           { role: "system", content: buildSystemPrompt(locale, profile, directive, officer) },
           ...messages,

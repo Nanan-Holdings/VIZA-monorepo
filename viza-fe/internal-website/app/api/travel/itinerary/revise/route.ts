@@ -1,8 +1,7 @@
 import { forwardJsonToTravelBackend } from "@/lib/travel/backend";
 import { getCuratedCityLabel } from "@/lib/travel/locations";
 import { resolveRequestLocale } from "@/lib/travel/travel-locale";
-import fs from "node:fs";
-import path from "node:path";
+import { generateDeepSeekJson } from "@/lib/ai/deepseek-json";
 
 type ItineraryDay = {
   day: number | string;
@@ -309,83 +308,23 @@ ${languageInstruction}
 ${JSON.stringify(payload)}`;
 }
 
-function readEnvValue(filePath: string, key: string): string | null {
-  if (!fs.existsSync(filePath)) return null;
-
-  const content = fs.readFileSync(filePath, "utf8");
-  const pattern = new RegExp(`^${key}\\s*=\\s*(.*)$`, "m");
-  const match = content.match(pattern);
-  if (!match?.[1]) return null;
-
-  return match[1].trim().replace(/^["']|["']$/g, "") || null;
-}
-
-function getOpenAiApiKey(): string | null {
-  const directKey = process.env.OPENAI_API_KEY?.trim();
-  if (directKey) return directKey;
-
-  const candidateEnvFiles = [
-    path.resolve(process.cwd(), ".env.local"),
-    path.resolve(process.cwd(), ".env"),
-    path.resolve(process.cwd(), "viza-be/travel-service/.env.local"),
-    path.resolve(process.cwd(), "viza-be/travel-service/.env"),
-    path.resolve(process.cwd(), "..", "viza-be/travel-service/.env.local"),
-    path.resolve(process.cwd(), "..", "viza-be/travel-service/.env"),
-    path.resolve(process.cwd(), "../..", "viza-be/travel-service/.env.local"),
-    path.resolve(process.cwd(), "../..", "viza-be/travel-service/.env"),
-  ];
-
-  for (const envFile of candidateEnvFiles) {
-    const value = readEnvValue(envFile, "OPENAI_API_KEY");
-    if (value) return value;
-  }
-
-  return null;
-}
-
-async function reviseWithOpenAI(
+async function reviseWithModel(
   payload: Record<string, unknown>,
   currentItinerary: ItineraryDay[],
   locale: ResponseLocale
 ): Promise<RevisionResponse | null> {
-  const apiKey = getOpenAiApiKey();
-  if (!apiKey) return null;
-
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_TRAVEL_REVISION_MODEL ?? "gpt-4o-mini",
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            locale === "zh"
-              ? "你是严格的 JSON 输出器。所有 itinerary revision 都必须真实改变 itinerary 或 patch；不能返回 Markdown。用户可见文本必须使用简体中文。"
-              : "You are a strict JSON generator. Every itinerary revision must actually change the itinerary or patch; never return Markdown. User-facing text must be in English.",
-        },
-        { role: "user", content: buildRevisionPrompt(payload, locale) },
-      ],
-    }),
+  const content = await generateDeepSeekJson({
+    feature: "travel-revision",
+    system:
+      locale === "zh"
+        ? "你是严格的 JSON 输出器。所有 itinerary revision 都必须真实改变 itinerary 或 patch；不能返回 Markdown。用户可见文本必须使用简体中文。"
+        : "You are a strict JSON generator. Every itinerary revision must actually change the itinerary or patch; never return Markdown. User-facing text must be in English.",
+    messages: [{ role: "user", content: buildRevisionPrompt(payload, locale) }],
+    maxTokens: 4_000,
+    temperature: 0.2,
+    timeoutMs: 45_000,
   });
-
-  const text = await response.text();
-  if (!response.ok) {
-    throw new Error(text || "OpenAI itinerary revision failed.");
-  }
-
-  const raw = JSON.parse(text) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = raw.choices?.[0]?.message?.content;
-  if (!content) {
-    throw new Error("OpenAI itinerary revision returned empty content.");
-  }
+  if (!content) return null;
 
   return normalizeRevisionResponse(JSON.parse(content), currentItinerary, locale);
 }
@@ -469,10 +408,10 @@ export async function POST(request: Request) {
       return Response.json(clarification, { status: 200 });
     }
 
-    const openAiRevision = await reviseWithOpenAI(payload, currentItinerary, locale);
+    const modelRevision = await reviseWithModel(payload, currentItinerary, locale);
 
-    if (openAiRevision) {
-      return Response.json(openAiRevision, { status: 200 });
+    if (modelRevision) {
+      return Response.json(modelRevision, { status: 200 });
     }
 
     const backendRevision = await reviseWithTravelBackend(
@@ -482,12 +421,11 @@ export async function POST(request: Request) {
     );
     return Response.json(backendRevision, { status: 200 });
   } catch (error) {
+    console.error("[travel-revision] revision failed", error);
     const message =
-      error instanceof Error
-        ? error.message
-        : locale === "zh"
-          ? "行程修改失败。"
-          : "Failed to revise itinerary.";
+      locale === "zh"
+        ? "这次没能修改行程，原行程没有变化。请稍后再试，或换一种说法。"
+        : "We couldn't change the itinerary this time. Your current plan is unchanged. Try again or rephrase the request.";
     return Response.json({ error: message }, { status: 500 });
   }
 }

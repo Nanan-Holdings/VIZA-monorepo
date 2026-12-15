@@ -34,6 +34,22 @@ import {
 } from "./service";
 import { FORM_ASSISTANT_PROVIDERS_UNAVAILABLE_CODE } from "@/types/form-assistant";
 
+/** DeepSeek chat-completions response carrying one JSON reply. */
+function modelReply(payload: unknown) {
+  return { choices: [{ message: { content: JSON.stringify(payload) } }] };
+}
+
+/** The system instructions and user input of a DeepSeek request. */
+function modelRequest(call: unknown[] | undefined): { instructions: string; input: string } {
+  const body = JSON.parse(String((call?.[1] as RequestInit | undefined)?.body)) as {
+    messages: Array<{ role: string; content: string }>;
+  };
+  return {
+    instructions: body.messages.find((message) => message.role === "system")?.content ?? "",
+    input: body.messages.find((message) => message.role === "user")?.content ?? "",
+  };
+}
+
 describe("buildFormAssistantModelInstructions", () => {
   it("binds a visa prompt to its exact product without SGAC leakage", () => {
     const instructions = buildFormAssistantModelInstructions({
@@ -387,13 +403,13 @@ function createAssistantAdminStub(
 
 describe("generic natural-language model extraction", () => {
   it("translates a natural answer into a high-confidence field patch for a non-SG form", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     process.env.OPENAI_FORM_ASSISTANT_PROXY_URL = "http://127.0.0.1:7890";
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({
+        ...modelReply({
           reply: "",
           patches: [{
             fieldName: "current_occupation",
@@ -438,31 +454,28 @@ describe("generic natural-language model extraction", () => {
         confidence: "high",
       })]);
       expect(stub.answerUpdates).toHaveLength(1);
-      const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
-        instructions: string;
-        input: string;
-      };
+      const requestBody = modelRequest(fetchMock.mock.calls[0]);
       expect(requestBody.instructions).toContain("EU_SCHENGEN_C_SHORT_STAY");
       expect(requestBody.instructions).not.toContain("SG Arrival Card");
       expect(requestBody.input).toContain("current_occupation");
       expect(fetchMock.mock.calls[0]?.[1]).toHaveProperty("dispatcher");
     } finally {
       delete process.env.OPENAI_FORM_ASSISTANT_PROXY_URL;
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
 
   it("uses labelled address context instead of rejecting the word or as ambiguous", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     const singaporeAddress = "02-17 227 Pasir Panjang Rd S117341";
     const userMessage = `outside of ph or inside? inside is CanopyProperties in Makati. outside is ${singaporeAddress}`;
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({
+        ...modelReply({
           reply: "",
           patches: [{
             fieldName: "residence_address_line1",
@@ -527,7 +540,7 @@ describe("generic natural-language model extraction", () => {
       })]);
       expect(result.assistantMessage).not.toContain("two possible answers");
       expect(fetchMock).toHaveBeenCalledOnce();
-      const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { input: string };
+      const requestBody = modelRequest(fetchMock.mock.calls[0]);
       const modelInput = JSON.parse(requestBody.input) as {
         recentConversation: Array<{ role: string; content: string }>;
         relevantExistingAnswers: Array<{ fieldName: string; value: string }>;
@@ -541,20 +554,20 @@ describe("generic natural-language model extraction", () => {
         value: "SG",
       }));
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
 
   it("uses cross-step semantic context and preserves a targeted related-answer follow-up", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     const followUp = "Got it—you have two carry-on bags. That answers the baggage-count field, but this question is about their contents or currency: are you carrying anything that Philippine customs requires you to declare?";
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({
+        ...modelReply({
           intent: "related_answer",
           reply: followUp,
           patches: [],
@@ -620,11 +633,7 @@ describe("generic natural-language model extraction", () => {
       expect(result.assistantMessage).not.toContain("official value");
       expect(result.assistantMessage).not.toContain("Format example: Yes, No");
 
-      const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
-        instructions: string;
-        input: string;
-        text: { format: { schema: { required: string[] } } };
-      };
+      const requestBody = modelRequest(fetchMock.mock.calls[0]);
       const modelInput = JSON.parse(requestBody.input) as {
         currentQuestion: {
           semantics: {
@@ -640,7 +649,7 @@ describe("generic natural-language model extraction", () => {
         }>;
       };
       expect(requestBody.instructions).toContain("a baggage count does not prove");
-      expect(requestBody.text.format.schema.required).toContain("intent");
+      expect(requestBody.instructions).toContain("\"intent\" is one of answer");
       expect(modelInput.currentQuestion.semantics.meaning).toContain("not how many bags you have");
       expect(modelInput.currentQuestion.semantics.answerPolicy).toContain("A related fact is not enough");
       expect(modelInput.currentQuestion.semantics.officialContract).toEqual(expect.objectContaining({
@@ -652,19 +661,19 @@ describe("generic natural-language model extraction", () => {
         relationship: expect.arrayContaining(["shared_baggage_context"]),
       }));
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
 
   it("rejects a repeated option question and falls back to semantic guidance", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({
+        ...modelReply({
           intent: "unclear",
           reply: "Do you have baggage or currency to declare?",
           patches: [],
@@ -711,20 +720,20 @@ describe("generic natural-language model extraction", () => {
       expect(result.assistantMessage).not.toBe("Do you have baggage or currency to declare?");
       expect(result.assistantMessage).not.toContain("official value");
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
 
   it("returns the model's field explanation instead of repeating the same question", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     const explanation = "这里填写你在申根区住宿地点的主要街道地址，通常可从酒店预订单中找到，例如：10 Example Street。城市和邮编如果有单独栏目，不用写在这一行。";
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({ reply: explanation, patches: [] }),
+        ...modelReply({ reply: explanation, patches: [] }),
       }),
     }));
     vi.stubGlobal("fetch", fetchMock);
@@ -767,14 +776,12 @@ describe("generic natural-language model extraction", () => {
       expect(result.assistantMessage).toBe(explanation);
       expect(result.assistantMessage).not.toBe("请告诉我住宿地址——第1行。");
       expect(stub.answerUpdates).toHaveLength(0);
-      const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
-        input: string;
-      };
+      const requestBody = modelRequest(fetchMock.mock.calls[0]);
       expect(requestBody.input).toContain('"fieldName":"accommodation_address_line_1"');
       expect(requestBody.input).toContain('"placeholder":"Street and number"');
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
@@ -838,12 +845,12 @@ describe("generic natural-language model extraction", () => {
   });
 
   it("asks for the meaningful distinction when an answer matches several options", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({ reply: "", patches: [] }),
+        ...modelReply({ reply: "", patches: [] }),
       }),
     })));
     const stub = createAssistantAdminStub();
@@ -887,8 +894,8 @@ describe("generic natural-language model extraction", () => {
       expect(result.assistantMessage).not.toBe("What is your traveller type?");
       expect(result.assistantMessage).not.toMatch(/\b(?:choose|select|click)\b/i);
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });
@@ -938,7 +945,7 @@ describe("generic natural-language model extraction", () => {
     expect(result.assistantMessage).not.toContain("couldn't match");
   });
 
-  it("falls back to DeepSeek when OpenAI rejects the request", async () => {
+  it("asks DeepSeek in JSON mode", async () => {
     const originalEnv = {
       openAiKey: process.env.OPENAI_API_KEY,
       openAiBaseUrl: process.env.OPENAI_BASE_URL,
@@ -950,9 +957,6 @@ describe("generic natural-language model extraction", () => {
     process.env.DEEPSEEK_API_KEY = "test-deepseek-key";
     process.env.DEEPSEEK_BASE_URL = "https://api.deepseek.com";
     const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
-      if (String(input).includes("api.openai.com")) {
-        return { ok: false, status: 401, json: async () => ({}) };
-      }
       return {
         ok: true,
         status: 200,
@@ -1005,9 +1009,9 @@ describe("generic natural-language model extraction", () => {
         fieldName: "surname_at_birth",
         value: "张",
       })]);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      expect(String(fetchMock.mock.calls[1]?.[0])).toBe("https://api.deepseek.com/chat/completions");
-      const deepSeekBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(String(fetchMock.mock.calls[0]?.[0])).toBe("https://api.deepseek.com/chat/completions");
+      const deepSeekBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
         model: string;
         response_format: { type: string };
       };
@@ -1028,9 +1032,9 @@ describe("generic natural-language model extraction", () => {
   });
 
   it("fails visibly and removes the unfinished turn when both providers fail", async () => {
-    const originalOpenAiKey = process.env.OPENAI_API_KEY;
+    const originalOpenAiKey = process.env.DEEPSEEK_API_KEY;
     const originalDeepSeekKey = process.env.DEEPSEEK_API_KEY;
-    process.env.OPENAI_API_KEY = "test-openai-key";
+    process.env.DEEPSEEK_API_KEY = "test-openai-key";
     process.env.DEEPSEEK_API_KEY = "test-deepseek-key";
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.stubGlobal("fetch", vi.fn(async () => ({
@@ -1068,8 +1072,8 @@ describe("generic natural-language model extraction", () => {
       expect(stub.deletedMessageIds).toEqual(["message-1"]);
       expect(stub.answerUpdates).toHaveLength(0);
     } finally {
-      if (originalOpenAiKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalOpenAiKey;
+      if (originalOpenAiKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalOpenAiKey;
       if (originalDeepSeekKey === undefined) delete process.env.DEEPSEEK_API_KEY;
       else process.env.DEEPSEEK_API_KEY = originalDeepSeekKey;
       vi.unstubAllGlobals();
@@ -3038,12 +3042,12 @@ describe("schema-gated non-date sentinel answers", () => {
   });
 
   it("keeps a model answer for a repeated second row scoped to that row", async () => {
-    const originalKey = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = "test-key";
+    const originalKey = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = "test-key";
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
       ok: true,
       json: async () => ({
-        output_text: JSON.stringify({
+        ...modelReply({
           intent: "answer",
           reply: "",
           // Providers may return the base schema name even though the
@@ -3099,7 +3103,7 @@ describe("schema-gated non-date sentinel answers", () => {
       });
 
       expect(fetchMock).toHaveBeenCalledOnce();
-      const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as { input: string };
+      const requestBody = modelRequest(fetchMock.mock.calls[0]);
       const modelInput = JSON.parse(requestBody.input) as {
         currentQuestion: { fieldName: string };
         missingFieldManifest: Array<{ fieldName: string }>;
@@ -3117,8 +3121,8 @@ describe("schema-gated non-date sentinel answers", () => {
         value_text: "LP-SECOND",
       })]);
     } finally {
-      if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
-      else process.env.OPENAI_API_KEY = originalKey;
+      if (originalKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+      else process.env.DEEPSEEK_API_KEY = originalKey;
       vi.unstubAllGlobals();
     }
   });

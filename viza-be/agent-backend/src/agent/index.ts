@@ -1,4 +1,4 @@
-import { createOpenAiClient } from "../utils/openai-client.js";
+import { getTextModel, type TextModel } from "../utils/openai-client.js";
 import { Logger } from "../utils/logger.js";
 import {
   buildApplicationContext,
@@ -14,20 +14,18 @@ function positiveIntegerEnv(name: string, fallback: number, max: number): number
   return Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, max) : fallback;
 }
 
-let cachedOpenAIClient: ReturnType<typeof createOpenAiClient> | null = null;
-let cachedOpenAIKey: string | null = null;
+let cachedTextModel: TextModel | null = null;
+let cachedTextModelKey: string | null = null;
 
-function getOpenAIClient(): ReturnType<typeof createOpenAiClient> | null {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey || apiKey === 'your_openai_api_key_here') return null;
-  if (cachedOpenAIClient && cachedOpenAIKey === apiKey) return cachedOpenAIClient;
-
-  cachedOpenAIKey = apiKey;
-  cachedOpenAIClient = createOpenAiClient(apiKey, {
+function getChatModel(): TextModel | null {
+  const apiKey = process.env.DEEPSEEK_API_KEY?.trim() ?? null;
+  if (cachedTextModel && cachedTextModelKey === apiKey) return cachedTextModel;
+  cachedTextModelKey = apiKey;
+  cachedTextModel = getTextModel({
     maxRetries: 0,
     timeout: positiveIntegerEnv('OPENAI_REQUEST_TIMEOUT_MS', 60_000, 120_000),
   });
-  return cachedOpenAIClient;
+  return cachedTextModel;
 }
 
 export const BASE_SYSTEM_PROMPT = `You are VIZA, a friendly and knowledgeable AI assistant that helps people understand and prepare visa applications for supported destinations. You are not limited to Indonesia.
@@ -373,8 +371,8 @@ export async function streamChat(
   signal?: AbortSignal,
   locale: ResponseLocale = "en"
 ): Promise<void> {
-  const client = getOpenAIClient();
-  if (!client) {
+  const chatModel = getChatModel();
+  if (!chatModel) {
     const fallback =
       locale === "zh"
         ? "抱歉，AI 服务尚未配置。请联系支持团队。"
@@ -388,13 +386,13 @@ export async function streamChat(
   const abortFromCaller = () => controller.abort(signal?.reason);
   signal?.addEventListener('abort', abortFromCaller, { once: true });
   const streamDeadline = setTimeout(
-    () => controller.abort(new Error('OpenAI stream deadline exceeded')),
+    () => controller.abort(new Error('Chat model stream deadline exceeded')),
     positiveIntegerEnv('OPENAI_STREAM_DEADLINE_MS', 75_000, 180_000)
   );
 
   try {
-    const stream = await client.chat.completions.create({
-      model: process.env.OPENAI_CHAT_MODEL || process.env.OPENAI_MODEL || "gpt-4o-mini",
+    const stream = await chatModel.client.chat.completions.create({
+      model: chatModel.model,
       max_tokens: 1024,
       stream: true,
       messages: [
