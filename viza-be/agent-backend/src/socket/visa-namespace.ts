@@ -965,6 +965,16 @@ export function buildApplicationRedirectPromptNote(
     .join('\n');
 }
 
+/**
+ * Prompt note for a turn that sent no application card. Without it the model
+ * tends to point at "the card below" whenever a destination is supported.
+ */
+export function buildNoApplicationCardPromptNote(locale: ResponseLocale): string {
+  return locale === 'zh'
+    ? '本轮没有向用户发送任何申请卡片或按钮。不要说“下方/页面上的申请卡片”“点击按钮”或“继续在申请表页面填写”。如果用户想开始申请，只需用一句话说明还差哪项信息，补齐后就会出现申请入口。'
+    : 'No application card or button was sent in this turn. Do not mention a card, button, or application form page shown below or here. If the user wants to apply, say in one sentence which detail is still needed before the application entry can appear.';
+}
+
 function emitApplicationBlock(
   socket: Socket,
   toolInput: ApplicationBlockPayload
@@ -1332,11 +1342,14 @@ export function registerVisaNamespace(nsp: Namespace): void {
             );
           }
         }
-        const applicationRedirectNote = buildApplicationRedirectPromptNote(
-          applicationRedirects,
-          conversationState,
-          responseLocale
-        );
+        const applicationRedirectNote =
+          applicationRedirects.length > 0
+            ? buildApplicationRedirectPromptNote(
+                applicationRedirects,
+                conversationState,
+                responseLocale
+              )
+            : buildNoApplicationCardPromptNote(responseLocale);
         const unsupportedServiceNote = buildUnsupportedServicePromptNote(
           unsupportedServiceCountries
         );

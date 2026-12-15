@@ -78,7 +78,8 @@ Guidelines:
 - Before sending a response, self-check that the text contains no Markdown markers and no bullet markers. Rewrite it into plain text if needed.
 - Respond primarily in the selected interface language provided in the dynamic prompt, not merely the language of the user's latest message.
 - Do not collect application form fields inside VIZA chat. Do not ask the user to fill dates, selections, uploads, passport fields, or detailed application fields in chat once the visa route is clear.
-- When the user wants to apply, give a rough idea first: likely visa route, key requirements, approximate processing time or uncertainty, fee/timing caveats when known, and official/source caveats. Then tell them to continue on the dedicated application form page.
+- When the user wants to apply, give a rough idea first: likely visa route, key requirements, approximate processing time or uncertainty, fee/timing caveats when known, and official/source caveats. Point them to an application card only when the dynamic prompt says one was sent in this turn.
+- Never mention an application card, button, or form page unless the dynamic prompt says one was sent in this turn.
 - When the system has already provided an application card, never repeat its VIZA URL, route, internal product code, or a generic link label in the assistant text. Tell the user to use the card shown below. This does not prevent citing a genuinely necessary official government source URL.
 - Ask follow-up questions only when needed to choose the visa route or explain requirements; the dedicated form page owns detailed data collection.`;
 
@@ -202,6 +203,118 @@ export function sanitizeAgentPlainText(text: string): string {
     .trim();
 }
 
+const INLINE_MARKDOWN_RULES: Array<[RegExp, string]> = [
+  [/```[a-zA-Z0-9_-]*/g, ""],
+  [/\[([^\]]+)\]\(([^)]+)\)/g, "$1 $2"],
+  [/\*\*([^*]+)\*\*/g, "$1"],
+  [/__([^_]+)__/g, "$1"],
+  [/\*([^*\n]+)\*/g, "$1"],
+  [/_([^_\n]+)_/g, "$1"],
+];
+
+function sanitizeStreamSegment(
+  segment: string,
+  atLineStart: boolean,
+  wholeLine: boolean
+): string {
+  let text = segment;
+  if (wholeLine && /^\s*\|(.+)\|\s*$/.test(text)) {
+    text = text
+      .trim()
+      .slice(1, -1)
+      .split("|")
+      .map((cell) => cell.trim())
+      .filter(Boolean)
+      .join("  ");
+  }
+  if (atLineStart) {
+    text = text.replace(/^\s{0,3}#{1,6}\s+/, "").replace(/^\s*[-*]\s+/, "");
+  }
+  for (const [pattern, replacement] of INLINE_MARKDOWN_RULES) {
+    text = text.replace(pattern, replacement);
+  }
+  return text;
+}
+
+/** True when a partial line could still open or close a Markdown construct. */
+function hasOpenMarkdown(segment: string): boolean {
+  const withoutBold = segment.split("**");
+  if (withoutBold.length % 2 === 0) return true;
+  if (withoutBold.join("").split("*").length % 2 === 0) return true;
+  if (segment.split("`").length % 2 === 0) return true;
+  const opens = (segment.match(/\[/g) ?? []).length;
+  const links = (segment.match(/\]\([^)]*\)/g) ?? []).length;
+  return opens > links;
+}
+
+const STREAM_SEGMENT_BOUNDARY = /[。！？；，、]|[.!?;,](?=\s)/g;
+
+/**
+ * Turns raw model fragments into display-ready plain-text segments.
+ *
+ * Fragments are released at line ends and at sentence or clause punctuation,
+ * and held back while a Markdown marker such as `**` is still open, so the
+ * client never shows half-removed formatting. The final message is still
+ * sanitized as a whole by `sanitizeAgentPlainText`.
+ */
+export function createPlainTextStreamSanitizer(): {
+  push: (fragment: string) => string;
+  flush: () => string;
+} {
+  let pending = "";
+  let atLineStart = true;
+  let emittedText = false;
+
+  const emit = (text: string): string => {
+    if (emittedText) return text;
+    const trimmed = text.replace(/^\s+/, "");
+    if (trimmed) emittedText = true;
+    return trimmed;
+  };
+
+  const push = (fragment: string): string => {
+    pending += fragment;
+    let out = "";
+
+    let newline = pending.indexOf("\n");
+    while (newline >= 0) {
+      const line = pending.slice(0, newline);
+      out += emit(sanitizeStreamSegment(line, atLineStart, atLineStart));
+      if (emittedText) out += "\n";
+      pending = pending.slice(newline + 1);
+      atLineStart = true;
+      newline = pending.indexOf("\n");
+    }
+
+    // A table row or heading is only safe to rewrite once the line is whole.
+    if (atLineStart && /^\s*(\||#|```)/.test(pending)) return out;
+
+    let cut = -1;
+    for (const match of pending.matchAll(STREAM_SEGMENT_BOUNDARY)) {
+      cut = (match.index ?? 0) + match[0].length;
+    }
+    if (cut > 0) {
+      const segment = pending.slice(0, cut);
+      if (!hasOpenMarkdown(segment)) {
+        out += emit(sanitizeStreamSegment(segment, atLineStart, false));
+        pending = pending.slice(cut);
+        atLineStart = false;
+      }
+    }
+    return out;
+  };
+
+  const flush = (): string => {
+    const rest = pending;
+    pending = "";
+    const text = emit(sanitizeStreamSegment(rest, atLineStart, atLineStart));
+    atLineStart = true;
+    return text.replace(/\s+$/, "");
+  };
+
+  return { push, flush };
+}
+
 // =============================================================================
 // Application Block Tool (US-037)
 // =============================================================================
@@ -292,13 +405,17 @@ export async function streamChat(
 
     let fullResponse = "";
     const toolsUsed: string[] = [];
+    const streamSanitizer = createPlainTextStreamSanitizer();
 
     for await (const chunk of stream) {
       const text = chunk.choices[0]?.delta?.content ?? "";
       if (!text) continue;
       fullResponse += text;
-      callbacks.onToken(sanitizeAgentPlainText(text));
+      const segment = streamSanitizer.push(text);
+      if (segment) callbacks.onToken(segment);
     }
+    const tail = streamSanitizer.flush();
+    if (tail) callbacks.onToken(tail);
 
     await callbacks.onComplete(sanitizeAgentPlainText(fullResponse), toolsUsed);
   } catch (err) {

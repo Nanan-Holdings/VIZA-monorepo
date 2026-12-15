@@ -54,6 +54,7 @@ import type {
   ResponseCompleteEvent,
   ErrorEvent,
   LogEntry,
+  TokenEvent,
   ApplicationBlockEvent,
 } from "@/types/agent-test";
 
@@ -706,6 +707,10 @@ export function ChatClient({
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const socketRef = useRef<Socket | null>(null);
   const currentMessageIdRef = useRef<string | null>(null);
+  // Streamed text is batched per animation frame so a fast stream does not
+  // re-render the whole conversation for every fragment.
+  const tokenBufferRef = useRef("");
+  const tokenFrameRef = useRef<number | null>(null);
   const chatContextRef = useRef<SocketChatMessage[]>([]);
 
   const generateId = useCallback(
@@ -748,8 +753,32 @@ export function ChatClient({
     [userId]
   );
 
+  const discardPendingTokens = useCallback(() => {
+    if (tokenFrameRef.current !== null) {
+      cancelAnimationFrame(tokenFrameRef.current);
+      tokenFrameRef.current = null;
+    }
+    tokenBufferRef.current = "";
+  }, []);
+
+  const flushPendingTokens = useCallback(() => {
+    tokenFrameRef.current = null;
+    const text = tokenBufferRef.current;
+    const messageId = currentMessageIdRef.current;
+    tokenBufferRef.current = "";
+    if (!text || !messageId) return;
+    setSocketMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId && msg.isStreaming
+          ? { ...msg, content: msg.content + text }
+          : msg
+      )
+    );
+  }, []);
+
   const finishResponseComplete = useCallback(
     (event: ResponseCompleteEvent) => {
+      discardPendingTokens();
       if (currentMessageIdRef.current) {
         const messageId = currentMessageIdRef.current;
         setSocketMessages((prev) =>
@@ -766,7 +795,7 @@ export function ChatClient({
         ensureMessagePersisted(event.sessionId, "assistant", event.fullResponse);
       }
     },
-    [ensureMessagePersisted]
+    [discardPendingTokens, ensureMessagePersisted]
   );
 
   const connect = useCallback(() => {
@@ -819,8 +848,15 @@ export function ChatClient({
       setStatus("error");
     });
 
-    // Token fragments are not display-ready. Keep the loading placeholder until
-    // response_complete supplies the full, sanitized response.
+    // The backend only emits sanitized, display-ready segments. They are shown
+    // as they arrive; response_complete then replaces them with the full text.
+    socket.on("token", (event: TokenEvent) => {
+      if (!event.payload || !currentMessageIdRef.current) return;
+      tokenBufferRef.current += event.payload;
+      if (tokenFrameRef.current === null) {
+        tokenFrameRef.current = requestAnimationFrame(flushPendingTokens);
+      }
+    });
 
     socket.on("tool_call", (event: ToolCallEvent) => {
       addLog("tool_call", { toolName: event.toolName, args: event.args });
@@ -851,16 +887,29 @@ export function ChatClient({
 
     socket.on("error", (event: ErrorEvent) => {
       addLog("error", { message: event.message, code: event.code });
+      discardPendingTokens();
 
       if (currentMessageIdRef.current) {
         const messageId = currentMessageIdRef.current;
+        const notice =
+          event.code === "CHAT_IN_PROGRESS"
+            ? t("chatErrorInProgress")
+            : event.code === "CHAT_BUSY"
+              ? t("chatErrorBusy")
+              : event.code === "AGENT_ERROR"
+                ? t("chatErrorAgent")
+                : t("connectionUnavailable");
         setSocketMessages((prev) =>
           prev.map((msg) =>
             msg.id === messageId
               ? {
                   ...msg,
                   isStreaming: false,
-                  content: t("connectionUnavailable"),
+                  // Keep any answer that already streamed in and add the
+                  // notice below it instead of throwing the text away.
+                  content: msg.content.trim()
+                    ? `${msg.content.trimEnd()}\n\n${notice}`
+                    : notice,
                 }
               : msg
           )
@@ -922,7 +971,9 @@ export function ChatClient({
   }, [
     userId,
     addLog,
+    discardPendingTokens,
     finishResponseComplete,
+    flushPendingTokens,
     t,
   ]);
 
@@ -970,6 +1021,7 @@ export function ChatClient({
           isStreaming: true,
         },
       ]);
+      discardPendingTokens();
       currentMessageIdRef.current = agentMessageId;
 
       const request: VisaChatRequest = {
@@ -991,7 +1043,7 @@ export function ChatClient({
       ensureMessagePersisted(effectiveSessionId, "user", message);
       socketRef.current.emit("visa_chat_message", request);
     },
-    [userId, sessionId, addLog, ensureMessagePersisted, generateId, locale]
+    [userId, sessionId, addLog, discardPendingTokens, ensureMessagePersisted, generateId, locale]
   );
 
   const clearLogs = useCallback(() => setLogs([]), []);
@@ -1095,6 +1147,11 @@ export function ChatClient({
 
   const isStreaming = useMemo(
     () => chatMessages.some((msg) => msg.isStreaming),
+    [chatMessages]
+  );
+  // The thinking indicator covers only the wait before the first streamed text.
+  const isAwaitingFirstToken = useMemo(
+    () => chatMessages.some((msg) => msg.isStreaming && !msg.content.trim()),
     [chatMessages]
   );
 
@@ -1607,7 +1664,7 @@ export function ChatClient({
         );
       }
 
-      if (msg.isStreaming) {
+      if (msg.isStreaming && !msg.content.trim()) {
         lastTimestamp = msg.timestamp;
         return;
       }
@@ -2061,7 +2118,7 @@ export function ChatClient({
 
                   {!isLoadingMessages && renderMessagesWithDividers()}
 
-                  {isStreaming && <ThinkingIndicator locale={locale} />}
+                  {isAwaitingFirstToken && <ThinkingIndicator locale={locale} />}
 
                   {pendingComponents.map((comp) => (
                     <motion.div

@@ -2107,13 +2107,64 @@ function parseDeepSeekText(payload: unknown): string {
   return typeof content === "string" ? content : "";
 }
 
-function parseProposedTurn(raw: string, modelSource: string): ProposedTurn {
+const FORM_ASSISTANT_TURN_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    intent: {
+      type: "string",
+      enum: ["answer", "clarification", "related_answer", "correction", "unclear"],
+    },
+    reply: { type: "string" },
+    patches: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          fieldName: { type: "string" },
+          value: { type: "string" },
+          confidence: { type: "string", enum: ["high", "medium", "low"] },
+        },
+        required: ["fieldName", "value", "confidence"],
+      },
+    },
+  },
+  required: ["intent", "reply", "patches"],
+} as const;
+
+/** JSON-mode providers get no schema enforcement, so the shape is spelled out. */
+const JSON_MODE_FORMAT_INSTRUCTION = `Return exactly one JSON object with keys "intent", "reply" and "patches" and no other keys. "intent" is one of answer, clarification, related_answer, correction, unclear. "reply" is the user-facing text. "patches" is an array (use [] when nothing is filled) of objects {"fieldName": string, "value": string, "confidence": "high" | "medium" | "low"}; every value is a string, including numbers and dates. JSON schema: ${JSON.stringify(FORM_ASSISTANT_TURN_SCHEMA)}`;
+
+const PATCH_CONFIDENCES = new Set<ProposedPatch["confidence"]>(["high", "medium", "low"]);
+
+function normalizeProposedPatch(patch: unknown, modelSource: string): ProposedPatch | null {
+  if (!patch || typeof patch !== "object") return null;
+  const candidate = patch as { fieldName?: unknown; value?: unknown; confidence?: unknown };
+  if (typeof candidate.fieldName !== "string" || !candidate.fieldName.trim()) return null;
+  const value = typeof candidate.value === "string"
+    ? candidate.value
+    : typeof candidate.value === "number" || typeof candidate.value === "boolean"
+      ? String(candidate.value)
+      : null;
+  if (value === null) return null;
+  const confidence = PATCH_CONFIDENCES.has(candidate.confidence as ProposedPatch["confidence"])
+    ? candidate.confidence as ProposedPatch["confidence"]
+    : "low";
+  return { fieldName: candidate.fieldName, value, confidence, modelSource };
+}
+
+export function parseProposedTurn(raw: string, modelSource: string): ProposedTurn {
   const parsed = JSON.parse(raw) as { intent?: unknown; reply?: unknown; patches?: unknown };
-  if (!Array.isArray(parsed.patches)) throw new Error("Model response did not include patches");
-  const patches = parsed.patches.map((patch) => ({
-    ...(patch as ProposedPatch),
-    modelSource,
-  }));
+  const hasReply = typeof parsed.reply === "string" && parsed.reply.trim().length > 0;
+  // A clarification-only answer may omit patches; only a turn with neither a
+  // reply nor patches is unusable.
+  if (!Array.isArray(parsed.patches) && !hasReply) {
+    throw new Error("Model response did not include patches");
+  }
+  const patches = (Array.isArray(parsed.patches) ? parsed.patches : [])
+    .map((patch) => normalizeProposedPatch(patch, modelSource))
+    .filter((patch): patch is ProposedPatch => patch !== null);
   const knownIntents = new Set<ProposedTurnIntent>([
     "answer",
     "clarification",
@@ -2420,31 +2471,7 @@ async function proposeTurn(params: {
               type: "json_schema",
               name: "form_assistant_turn",
               strict: true,
-              schema: {
-                type: "object",
-                additionalProperties: false,
-                properties: {
-                  intent: {
-                    type: "string",
-                    enum: ["answer", "clarification", "related_answer", "correction", "unclear"],
-                  },
-                  reply: { type: "string" },
-                  patches: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      additionalProperties: false,
-                      properties: {
-                        fieldName: { type: "string" },
-                        value: { type: "string" },
-                        confidence: { type: "string", enum: ["high", "medium", "low"] },
-                      },
-                      required: ["fieldName", "value", "confidence"],
-                    },
-                  },
-                },
-                required: ["intent", "reply", "patches"],
-              },
+              schema: FORM_ASSISTANT_TURN_SCHEMA,
             },
           },
         }),
@@ -2471,7 +2498,7 @@ async function proposeTurn(params: {
           model: DEEPSEEK_FORM_ASSISTANT_MODEL,
           max_tokens: 1_000,
           messages: [
-            { role: "system", content: instructions },
+            { role: "system", content: `${instructions}\n\n${JSON_MODE_FORMAT_INSTRUCTION}` },
             { role: "user", content: input },
           ],
           response_format: { type: "json_object" },

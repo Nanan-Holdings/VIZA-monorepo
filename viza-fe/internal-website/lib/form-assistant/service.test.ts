@@ -7,6 +7,7 @@ import { sgacOptionLabelZh } from "../../../../viza-be/agent-backend/scripts/sga
 vi.mock("server-only", () => ({}));
 
 import {
+  parseProposedTurn,
   buildAccommodationClarification,
   buildAssistantState,
   buildFormAssistantFieldQuestion,
@@ -3154,5 +3155,38 @@ describe("validateProposal date sentinels", () => {
       { fieldName: dateField.fieldName, value: "DO_NOT_KNOW", confidence: "high" },
       {},
     )).toBe(false);
+  });
+});
+
+describe("parseProposedTurn with JSON-mode providers", () => {
+  it("accepts a clarification that omits patches", () => {
+    const turn = parseProposedTurn(
+      JSON.stringify({ type: "json_object", intent: "clarification", reply: "Two fields are still open." }),
+      "deepseek:deepseek-chat",
+    );
+    expect(turn).toEqual({ intent: "clarification", reply: "Two fields are still open.", patches: [] });
+  });
+
+  it("coerces numeric values to strings and drops malformed patches", () => {
+    const turn = parseProposedTurn(
+      JSON.stringify({
+        reply: "Got it.",
+        patches: [
+          { fieldName: "length_of_stay_days", value: 5, confidence: "high" },
+          { fieldName: "occupation", value: "EMPLOYEE", confidence: "certain" },
+          { value: "orphan" },
+        ],
+      }),
+      "deepseek:deepseek-chat",
+    );
+    expect(turn.intent).toBe("answer");
+    expect(turn.patches).toEqual([
+      { fieldName: "length_of_stay_days", value: "5", confidence: "high", modelSource: "deepseek:deepseek-chat" },
+      { fieldName: "occupation", value: "EMPLOYEE", confidence: "low", modelSource: "deepseek:deepseek-chat" },
+    ]);
+  });
+
+  it("still rejects a turn with neither reply nor patches", () => {
+    expect(() => parseProposedTurn("{}", "deepseek:deepseek-chat")).toThrow();
   });
 });

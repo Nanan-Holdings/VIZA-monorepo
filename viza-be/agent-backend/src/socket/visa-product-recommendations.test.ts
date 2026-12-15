@@ -3,6 +3,7 @@ import { resolveReviewedVisaEntryRule } from '../services/visa-entry-rule.servic
 import { createEmptyVisaConversationState } from '../services/visa-conversation-state.service.js';
 import {
   buildApplicationRedirectPromptNote,
+  buildNoApplicationCardPromptNote,
   buildRuleProductRecommendationBlocks,
   buildVizaServiceCapabilityPrompt,
 } from './visa-namespace.js';
@@ -107,5 +108,12 @@ describe('reviewed visa product recommendation blocks', () => {
       ctaLabel: '打开官方页面',
     });
     expect(blocks[0].redirectUrl).toMatch(/^https:\/\/www\.gov\.uk\//);
+  });
+});
+
+describe('buildNoApplicationCardPromptNote', () => {
+  it('tells the model no card was sent, in both locales', () => {
+    expect(buildNoApplicationCardPromptNote('zh')).toContain('本轮没有向用户发送任何申请卡片');
+    expect(buildNoApplicationCardPromptNote('en')).toContain('No application card or button was sent');
   });
 });
