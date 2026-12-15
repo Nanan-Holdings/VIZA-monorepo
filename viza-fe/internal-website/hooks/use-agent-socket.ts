@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { resolveSocketTransports } from "@/lib/socket-transports";
+import { getVisaChatTicket } from "@/app/actions/visa-chat-ticket";
 import type {
   ChatMessage,
   LogEntry,
@@ -132,6 +133,11 @@ export function useAgentSocket({
       reconnectionDelay: 1000,
       reconnectionDelayMax: 30000,
       timeout: 20000,
+      auth: (callback) => {
+        void getVisaChatTicket()
+          .then((ticket) => callback({ ticket }))
+          .catch(() => callback({}));
+      },
     });
 
     socketRef.current = visaSocket;

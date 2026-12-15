@@ -1,11 +1,14 @@
 import { Namespace, Socket } from 'socket.io';
 import { buildVisaQuickReplies } from '../services/visa-quick-replies.js';
 import { Logger } from '../utils/logger.js';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import {
   visaAgentRunDiagnostics,
   visaChatMessages,
+  visaChatSessions,
 } from '../db/schema.js';
+import { verifyVisaChatTicket } from './visa-chat-ticket.js';
 import {
   streamChat,
   buildApplicationContext,
@@ -999,12 +1002,54 @@ function emitApplicationBlock(
   });
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when the chat session exists and belongs to this user. */
+async function userOwnsChatSession(userId: string, sessionId: string): Promise<boolean> {
+  if (!UUID_PATTERN.test(sessionId)) return false;
+  const rows = await db
+    .select({ applicantId: visaChatSessions.applicantId })
+    .from(visaChatSessions)
+    .where(eq(visaChatSessions.id, sessionId))
+    .limit(1);
+  return rows[0]?.applicantId === userId;
+}
+
+function forbiddenChatError(locale: ResponseLocale) {
+  return {
+    type: 'error',
+    message:
+      locale === 'zh'
+        ? '无法打开这段对话，请刷新页面后重试。'
+        : 'This conversation could not be opened. Please refresh the page and try again.',
+    code: 'FORBIDDEN',
+    timestamp: Date.now(),
+  };
+}
+
 /**
  * Register all event handlers for the /visa Socket.IO namespace.
  */
 export function registerVisaNamespace(nsp: Namespace): void {
+  // Every socket must present a portal-signed ticket; the user id it carries is
+  // the only identity this namespace trusts (never the payload's user_id).
+  nsp.use((socket, next) => {
+    const auth: unknown = socket.handshake.auth;
+    const ticket = auth && typeof auth === 'object' && 'ticket' in auth ? auth.ticket : undefined;
+    const userId = verifyVisaChatTicket(ticket, process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+    if (!userId) {
+      logger.warn('Rejected /visa connection without a valid chat ticket', undefined, { socketId: socket.id });
+      next(new Error('UNAUTHORIZED'));
+      return;
+    }
+    socket.data.userId = userId;
+    next();
+  });
+
   nsp.on('connection', (socket: Socket) => {
     let chatRequestInFlight = false;
+    const socketUserId: string = socket.data.userId;
+    const ownedSessionIds = new Set<string>();
 
     logger.info('Client connected to /visa', {
       socketId: socket.id,
@@ -1012,15 +1057,26 @@ export function registerVisaNamespace(nsp: Namespace): void {
     });
 
     // ---- join_room (for proactive messages) --------------------------------
+    // Only the socket's own user room: other rooms carry other users' messages.
     socket.on('join_room', (room: string) => {
+      if (room !== `user:${socketUserId}`) {
+        logger.warn('Refused join_room for another room', undefined, { socketId: socket.id });
+        return;
+      }
       socket.join(room);
-      logger.debug(`Socket ${socket.id} joined room ${room}`);
+      logger.debug(`Socket ${socket.id} joined its user room`);
     });
 
     // ---- visa_chat_message --------------------------------------------------
     socket.on('visa_chat_message', async (request: VisaChatRequest) => {
-      const { user_id, session_id, message } = request;
+      const { session_id, message } = request;
       const responseLocale = normalizeResponseLocale(request.locale);
+      const user_id = socketUserId;
+
+      if (request.user_id !== socketUserId || typeof session_id !== 'string') {
+        socket.emit('error', forbiddenChatError(responseLocale));
+        return;
+      }
 
       if (chatRequestInFlight) {
         socket.emit('error', {
@@ -1051,6 +1107,15 @@ export function registerVisaNamespace(nsp: Namespace): void {
       const startTime = Date.now();
 
       try {
+        if (!ownedSessionIds.has(session_id)) {
+          if (!(await userOwnsChatSession(socketUserId, session_id))) {
+            logger.warn('Refused chat for a session the user does not own', undefined, { sessionId: session_id });
+            socket.emit('error', forbiddenChatError(responseLocale));
+            return;
+          }
+          ownedSessionIds.add(session_id);
+        }
+
         releaseCapacity = await getChatConcurrencyGate().acquire(requestController.signal);
 
         // 1. Application context is independent from message persistence and

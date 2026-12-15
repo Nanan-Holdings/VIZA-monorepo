@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { io, Socket } from "socket.io-client";
+import { getVisaChatTicket } from "@/app/actions/visa-chat-ticket";
 import { resolveSocketTransports } from "@/lib/socket-transports";
 
 import { useContinuousChat } from "@/hooks/use-continuous-chat";
@@ -819,6 +820,13 @@ export function ChatClient({
       reconnectionDelay: 1000,
       reconnectionDelayMax: 30000,
       timeout: 20000,
+      // A fresh signed ticket on every (re)connect: the backend binds the
+      // socket to this user and rejects chat for anyone else's sessions.
+      auth: (callback) => {
+        void getVisaChatTicket()
+          .then((ticket) => callback({ ticket }))
+          .catch(() => callback({}));
+      },
     });
 
     socketRef.current = socket;
@@ -839,7 +847,14 @@ export function ChatClient({
       // `active` means Socket.IO will automatically retry. A failed polling
       // attempt during a backend cold start is therefore still "connecting",
       // not a terminal connection error.
-      setStatus(socket.active ? "connecting" : "error");
+      if (error.message === "UNAUTHORIZED") {
+        // Signed out or session expired: retrying cannot help.
+        socket.disconnect();
+        setStatus("error");
+        toast.error(t("connectionUnavailable"), { id: CONNECTION_TOAST_ID });
+      } else {
+        setStatus(socket.active ? "connecting" : "error");
+      }
       addLog("error", { message: error.message, type: "connect_error" });
     });
 
