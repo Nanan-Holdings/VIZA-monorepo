@@ -7,6 +7,7 @@ import { sgacOptionLabelZh } from "../../../../viza-be/agent-backend/scripts/sga
 vi.mock("server-only", () => ({}));
 
 import {
+  dateAnswerCarriesOtherAnswers,
   parseProposedTurn,
   buildAccommodationClarification,
   buildAssistantState,
@@ -3192,5 +3193,21 @@ describe("parseProposedTurn with JSON-mode providers", () => {
 
   it("still rejects a turn with neither reply nor patches", () => {
     expect(() => parseProposedTurn("{}", "deepseek:deepseek-chat")).toThrow();
+  });
+});
+
+describe("dateAnswerCarriesOtherAnswers", () => {
+  const arrival: VisaFormFieldRow = { ...field("arrival_date", "Arrival date", "到达日期"), fieldType: "date" };
+  const stay = field("length_of_stay", "Length of stay", "停留天数");
+
+  it("hands a date answer with extra parts to the model", () => {
+    expect(dateAnswerCarriesOtherAnswers("2027-01-20, 5 nights, holiday", arrival, [arrival, stay])).toBe(true);
+    expect(dateAnswerCarriesOtherAnswers("明天到，住5晚", arrival, [arrival, stay])).toBe(true);
+  });
+
+  it("keeps plain date answers and non-date questions on the fast path", () => {
+    expect(dateAnswerCarriesOtherAnswers("明天到", arrival, [arrival, stay])).toBe(false);
+    expect(dateAnswerCarriesOtherAnswers("2027-01-20, 5 nights", arrival, [arrival])).toBe(false);
+    expect(dateAnswerCarriesOtherAnswers("是的，一个人", stay, [arrival, stay])).toBe(false);
   });
 });

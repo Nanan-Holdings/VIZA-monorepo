@@ -742,6 +742,23 @@ export function messageLikelyContainsMultipleAnswers(
   return mentionedFields.size >= 2;
 }
 
+/**
+ * "2027-01-20, 5 nights, holiday" answers the date question and two more.
+ * A date needs only one part, so extra comma-separated parts mean the model
+ * should read the whole message instead of the date parser taking it alone.
+ * Text and select questions are left alone: addresses and answers such as
+ * "是的，一个人" contain commas without answering other fields.
+ */
+export function dateAnswerCarriesOtherAnswers(
+  text: string,
+  currentField: VisaFormFieldRow | null | undefined,
+  candidates: VisaFormFieldRow[],
+): boolean {
+  if (currentField?.fieldType !== "date") return false;
+  if (!candidates.some((field) => field.fieldName !== currentField.fieldName)) return false;
+  return text.split(/[,，、;；]/).filter((part) => part.trim().length > 0).length >= 2;
+}
+
 function messageExplicitlyMentionsField(text: string, field: VisaFormFieldRow): boolean {
   const normalized = normalizedNaturalLanguageValue(text);
   return fieldCorrectionAliases(field).some((alias) => {
@@ -1636,7 +1653,7 @@ export function fingerprintSchema(steps: WizardStep[]): string {
   return createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
 }
 
-async function activeKnowledgeRelease(admin: SupabaseClient, country: string, visaType: string) {
+export async function activeKnowledgeRelease(admin: SupabaseClient, country: string, visaType: string) {
   const { data } = await admin
     .from("visa_knowledge_releases")
     .select("id, release_key")
@@ -2788,7 +2805,8 @@ export async function runAssistantTurn(params: {
   );
   const promptInjectionAttempt = isPromptInjectionAttempt(message);
   const ambiguousAlternativeAnswer = isAmbiguousAlternativeAnswer(message);
-  const multiAnswerMessage = messageLikelyContainsMultipleAnswers(message, visibleCandidates);
+  const multiAnswerMessage = messageLikelyContainsMultipleAnswers(message, visibleCandidates) ||
+    dateAnswerCarriesOtherAnswers(message, currentField, visibleCandidates);
   const explicitMultiPatches = multiAnswerMessage
     ? parseExplicitMultiFieldAnswers(message, visibleCandidates, { timeZone })
     : [];
