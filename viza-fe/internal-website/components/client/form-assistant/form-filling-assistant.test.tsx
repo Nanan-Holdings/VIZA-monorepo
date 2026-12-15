@@ -780,4 +780,85 @@ describe("FormFillingAssistant", () => {
     expect(view.props.onTranscribe).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox", { name: "Message for the form filling assistant" })).toBeDisabled();
   });
+
+  describe("with the browser's built-in speech recognition", () => {
+    type SpeechHandler = ((event: unknown) => void) | null;
+
+    class FakeSpeechRecognition {
+      static instances: FakeSpeechRecognition[] = [];
+      lang = "";
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: SpeechHandler = null;
+      onerror: SpeechHandler = null;
+      onend: (() => void) | null = null;
+      start = vi.fn();
+      stop = vi.fn(() => this.onend?.());
+      abort = vi.fn(() => this.onend?.());
+
+      constructor() {
+        FakeSpeechRecognition.instances.push(this);
+      }
+
+      hear(text: string, isFinal: boolean) {
+        this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal })] });
+      }
+    }
+
+    function installSpeech() {
+      FakeSpeechRecognition.instances = [];
+      Object.defineProperty(window, "webkitSpeechRecognition", {
+        configurable: true,
+        value: FakeSpeechRecognition,
+        writable: true,
+      });
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(window, "webkitSpeechRecognition");
+    });
+
+    it("writes recognised words into the composer without uploading or sending them", async () => {
+      installSpeech();
+      const getUserMedia = vi.fn();
+      Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia }, writable: true });
+      const { props } = renderAssistant();
+
+      fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+      const recognition = FakeSpeechRecognition.instances[0];
+      expect(recognition.lang).toBe("en-US");
+      expect(recognition.start).toHaveBeenCalled();
+
+      recognition.hear("A12", false);
+      const textarea = screen.getByRole("textbox", { name: "Message for the form filling assistant" });
+      await waitFor(() => expect(textarea).toHaveValue("A12"));
+      recognition.hear("A1234567", true);
+      fireEvent.click(screen.getByRole("button", { name: "Stop voice input" }));
+
+      await waitFor(() => expect(textarea).toHaveValue("A1234567"));
+      expect(props.onTranscribe).not.toHaveBeenCalled();
+      expect(props.onSend).not.toHaveBeenCalled();
+      expect(getUserMedia).not.toHaveBeenCalled();
+    });
+
+    it("recognises Chinese for a Chinese interface", () => {
+      installSpeech();
+      renderAssistant({ locale: "zh-CN", isZh: true });
+      fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+      expect(FakeSpeechRecognition.instances[0].lang).toBe("zh-CN");
+    });
+
+    it("explains a blocked speech service and keeps the composer usable", async () => {
+      installSpeech();
+      renderAssistant();
+      fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
+      const recognition = FakeSpeechRecognition.instances[0];
+      recognition.onerror?.({ error: "network" });
+      recognition.onend?.();
+
+      expect(await screen.findByText(/could not be transcribed/)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Start voice input" })).toBeTruthy();
+    });
+  });
 });

@@ -20,6 +20,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import {
+  getBrowserSpeechRecognition,
+  joinSpeechResults,
+  type BrowserSpeechRecognition,
+} from "@/lib/browser-speech";
 import { FORM_ASSISTANT_PROVIDERS_UNAVAILABLE_CODE } from "@/types/form-assistant";
 
 export interface FormAssistantMessage {
@@ -153,6 +158,7 @@ export function FormFillingAssistant({
   const [reviewActionError, setReviewActionError] = useState<string | null>(null);
   const [pendingConfirmationFieldName, setPendingConfirmationFieldName] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timeoutRef = useRef<number | null>(null);
@@ -238,6 +244,13 @@ export function FormFillingAssistant({
     (cancelled = false) => {
       cancelRequestedRef.current = cancelled;
       clearRecordingTimers();
+      const recognition = recognitionRef.current;
+      if (recognition) {
+        // onend restores the draft on cancel and resets the UI.
+        if (cancelled) recognition.abort();
+        else recognition.stop();
+        return;
+      }
       const recorder = recorderRef.current;
       if (recorder && recorder.state !== "inactive") {
         recorder.stop();
@@ -249,10 +262,85 @@ export function FormFillingAssistant({
     [clearRecordingTimers, resetRecordingUi, stopTracks],
   );
 
+  const startTimers = useCallback(() => {
+    setRecordingState("recording");
+    setRecordingSeconds(0);
+    intervalRef.current = window.setInterval(() => {
+      setRecordingSeconds((current) => Math.min(current + 1, MAX_RECORDING_MS / 1000));
+    }, 1000);
+    timeoutRef.current = window.setTimeout(() => stopRecording(), MAX_RECORDING_MS);
+  }, [stopRecording]);
+
+  /**
+   * Browser speech recognition: no upload and no paid speech API. The words
+   * appear in the composer as they are recognised; nothing is sent until the
+   * applicant presses send.
+   */
+  const startBrowserSpeech = useCallback((Recognition: NonNullable<ReturnType<typeof getBrowserSpeechRecognition>>) => {
+    let recognition: BrowserSpeechRecognition;
+    try {
+      recognition = new Recognition();
+    } catch {
+      return false;
+    }
+    const draftBefore = composerRef.current?.value.trim() ?? "";
+    const withDraft = (text: string) => (draftBefore ? `${draftBefore}\n${text}` : text);
+    let heard = false;
+    let failed = false;
+    recognition.lang = resolvedIsZh ? "zh-CN" : "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const { text } = joinSpeechResults(event.results);
+      if (!text || !mountedRef.current || cancelRequestedRef.current) return;
+      heard = true;
+      setDraft(withDraft(text));
+    };
+    recognition.onerror = (event) => {
+      if (!mountedRef.current || event.error === "aborted") return;
+      failed = true;
+      setRecordingError(t(
+        event.error === "not-allowed" || event.error === "service-not-allowed"
+          ? "errors.permissionDenied"
+          : event.error === "audio-capture"
+            ? "errors.noDevice"
+            : event.error === "no-speech"
+              ? "errors.emptyTranscript"
+              // "network": the browser's speech service is unreachable.
+              : "errors.transcriptionFailed",
+      ));
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      if (!mountedRef.current) return;
+      if (cancelRequestedRef.current) {
+        setDraft(draftBefore);
+      } else if (!heard && !failed) {
+        setRecordingError(t("errors.emptyTranscript"));
+      } else if (heard && !failed) {
+        setRecordingError(null);
+      }
+      resetRecordingUi();
+      composerRef.current?.focus();
+    };
+    try {
+      recognition.start();
+    } catch {
+      return false;
+    }
+    recognitionRef.current = recognition;
+    startTimers();
+    return true;
+  }, [resetRecordingUi, resolvedIsZh, startTimers, t]);
+
   const startRecording = useCallback(async () => {
     if (readOnly || loading || recordingState !== "idle") return;
     setRecordingError(null);
     cancelRequestedRef.current = false;
+
+    const BrowserSpeech = getBrowserSpeechRecognition();
+    if (BrowserSpeech && startBrowserSpeech(BrowserSpeech)) return;
 
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setRecordingError(t("errors.unsupported"));
@@ -316,13 +404,8 @@ export function FormFillingAssistant({
       return;
     }
 
-    setRecordingState("recording");
-    setRecordingSeconds(0);
-    intervalRef.current = window.setInterval(() => {
-      setRecordingSeconds((current) => Math.min(current + 1, MAX_RECORDING_MS / 1000));
-    }, 1000);
-    timeoutRef.current = window.setTimeout(() => stopRecording(), MAX_RECORDING_MS);
-  }, [loading, readOnly, recordingState, resetRecordingUi, stopRecording, stopTracks, t, transcribeRecordedAudio]);
+    startTimers();
+  }, [loading, readOnly, recordingState, resetRecordingUi, startBrowserSpeech, startTimers, stopTracks, t, transcribeRecordedAudio]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -330,6 +413,8 @@ export function FormFillingAssistant({
       mountedRef.current = false;
       cancelRequestedRef.current = true;
       clearRecordingTimers();
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
       const recorder = recorderRef.current;
       if (recorder && recorder.state !== "inactive") recorder.stop();
       stopTracks();
