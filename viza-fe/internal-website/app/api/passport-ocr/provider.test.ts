@@ -748,3 +748,110 @@ describe("passport OCR provider", () => {
     expect(result.fields.passportNumber.value).toBeNull();
   });
 });
+
+describe("passport OCR provider on DeepSeek vision", () => {
+  const imageFile: PassportOcrFile = {
+    bytes: Buffer.from("fake-image"),
+    filename: "passport.png",
+    mimeType: "image/png",
+  };
+
+  function chatResponse(payload: unknown, status = 200) {
+    return Response.json({ choices: [{ message: { content: JSON.stringify(payload) } }] }, { status });
+  }
+
+  function readablePayload() {
+    const fields = {
+      full_name: "ANNA MARIA ERIKSSON",
+      native_full_name: null,
+      given_names: "ANNA MARIA",
+      surname: "ERIKSSON",
+      passport_number: "L898902C3",
+      identity_document_number: null,
+      date_of_birth: "1974-08-12",
+      place_of_birth: "UTOPIA",
+      nationality: "UTO",
+      issuing_country: "UTO",
+      issue_date: "2007-04-15",
+      expiry_date: "2012-04-15",
+      gender: "F",
+    };
+    return {
+      is_readable: true,
+      confidence: 0.97,
+      fields,
+      field_confidence: Object.fromEntries(FIELD_NAMES.map((field) => [field, 0.97])),
+      mrz: { line1: null, line2: null },
+    };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("is the default when a DeepSeek key is configured and sends the image as a data URI", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubEnv("PASSPORT_OCR_PROVIDER", "");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(chatResponse(readablePayload()));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await extractPassportOcr(imageFile);
+
+    expect(result.provider).toBe("deepseek_vision");
+    expect(result.fields.passportNumber.value).toBe("L898902C3");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.deepseek.com/chat/completions");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)) as {
+      model: string;
+      response_format: { type: string };
+      messages: Array<{ role: string; content: unknown }>;
+    };
+    expect(body.model).toBe("deepseek-chat");
+    expect(body.response_format).toEqual({ type: "json_object" });
+    expect(String(body.messages[0].content)).toContain("JSON Schema");
+    expect(JSON.stringify(body.messages[1].content)).toContain(`data:image/png;base64,${imageFile.bytes.toString("base64")}`);
+  });
+
+  it("keeps OpenAI selectable by configuration", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubEnv("PASSPORT_OCR_PROVIDER", "openai_vision");
+    vi.stubEnv("OPENAI_API_KEY", "openai-test-key");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(successResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result.provider).toBe("openai_vision");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.openai.com/v1/responses");
+  });
+
+  it("sends a PDF to manual entry without calling the model", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(extractPassportOcr({ ...imageFile, mimeType: "application/pdf", filename: "passport.pdf" }))
+      .rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("retries once with rotation guidance, then reports an unreadable page", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () =>
+      chatResponse({ ...readablePayload(), is_readable: false, confidence: 0.1 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result).toMatchObject({ provider: "deepseek_vision", isReadable: false, warnings: ["document_unreadable"] });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][1]?.body)).toContain("sideways");
+  });
+
+  it("treats a billing or key failure as unavailable, not retryable", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(Response.json({ error: {} }, { status: 402 })));
+
+    await expect(extractPassportOcr(imageFile))
+      .rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
+  });
+});

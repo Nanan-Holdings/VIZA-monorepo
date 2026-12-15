@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ProxyAgent, type Dispatcher } from "undici";
+import { jsonSchemaInstruction } from "@/lib/ai/deepseek-json";
 import type {
   PassportOcrFieldProposal,
   PassportOcrFile,
@@ -677,10 +678,12 @@ function getOpenAIProxyDispatcher(): Dispatcher | undefined {
   return proxyAgent;
 }
 
-async function fetchOpenAIResponse(
+async function fetchProviderResponse(
+  url: string,
   apiKey: string,
   body: unknown,
-  upstreamSignal?: AbortSignal,
+  upstreamSignal: AbortSignal | undefined,
+  dispatcher: Dispatcher | undefined,
 ): Promise<OpenAIResponseResult> {
   const timeoutMs = positiveIntegerSetting(
     process.env.PASSPORT_OCR_REQUEST_TIMEOUT_MS,
@@ -710,7 +713,7 @@ async function fetchOpenAIResponse(
 
     try {
       throwIfAborted(upstreamSignal);
-      const response = await fetch("https://api.openai.com/v1/responses", {
+      const response = await fetch(url, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -718,7 +721,7 @@ async function fetchOpenAIResponse(
         },
         body: JSON.stringify(body),
         signal: controller.signal,
-        dispatcher: getOpenAIProxyDispatcher(),
+        dispatcher,
       } as RequestInit & { dispatcher?: Dispatcher });
       if ((response.status === 429 || response.status >= 500) && attempt < attempts) {
         await response.body?.cancel().catch(() => undefined);
@@ -827,7 +830,7 @@ async function extractWithOpenAI(
     const model = modelCandidates[index];
     for (const unreadableRetry of [false, true]) {
       throwIfAborted(signal);
-      const result = await fetchOpenAIResponse(apiKey, {
+      const result = await fetchProviderResponse("https://api.openai.com/v1/responses", apiKey, {
         model,
         input: buildOpenAIInput(file, { unreadableRetry, documentKind }),
         max_output_tokens: 900,
@@ -839,7 +842,7 @@ async function extractWithOpenAI(
             schema: PASSPORT_SCHEMA,
           },
         },
-      }, signal);
+      }, signal, getOpenAIProxyDispatcher());
       const { response, body: responseBody } = result;
       throwIfAborted(signal);
       if ("bodyError" in result) throw result.bodyError;
@@ -918,8 +921,143 @@ async function extractWithOpenAI(
   );
 }
 
+const DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com";
+const DEFAULT_DEEPSEEK_VISION_MODEL = "deepseek-chat";
+
+type DeepSeekContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
+function deepSeekApiKey(): string | null {
+  const key = process.env.DEEPSEEK_API_KEY?.trim();
+  return key && key !== "your_deepseek_api_key_here" ? key : null;
+}
+
+/** The OpenAI-shaped prompt, re-expressed as DeepSeek chat messages. */
+function buildDeepSeekMessages(file: PassportOcrFile, options: OpenAIExtractionOptions) {
+  return buildOpenAIInput(file, options).map((message) => {
+    const content: DeepSeekContentPart[] = message.content.map((part) => {
+      if (part.type === "input_text") return { type: "text", text: part.text };
+      if (part.type === "input_image") return { type: "image_url", image_url: { url: part.image_url } };
+      throw new PassportOcrProviderError("unreadable", "The passport could not be read.", false);
+    });
+    if (message.role === "system") {
+      const text = content.map((part) => (part.type === "text" ? part.text : "")).join("\n");
+      return { role: "system" as const, content: `${text}\n\n${jsonSchemaInstruction(PASSPORT_SCHEMA)}` };
+    }
+    return { role: "user" as const, content };
+  });
+}
+
+function extractChatOutputText(value: unknown): string | null {
+  if (!isRecord(value) || !Array.isArray(value.choices)) return null;
+  const first: unknown = value.choices[0];
+  if (!isRecord(first) || !isRecord(first.message)) return null;
+  return typeof first.message.content === "string" && first.message.content.trim()
+    ? first.message.content
+    : null;
+}
+
+async function extractWithDeepSeek(
+  file: PassportOcrFile,
+  documentKind: "passport" | "national_identity_card" = "passport",
+  signal?: AbortSignal,
+): Promise<PassportOcrProviderResult> {
+  const apiKey = deepSeekApiKey();
+  if (!apiKey) {
+    throw new PassportOcrProviderError("provider_unavailable", "Passport OCR is not configured yet.", false);
+  }
+  // DeepSeek reads images only. A PDF goes to the existing manual-entry path.
+  if (file.mimeType === "application/pdf") {
+    throw new PassportOcrProviderError(
+      "provider_unavailable",
+      "Passport PDFs cannot be read automatically yet. Upload a photo of the page instead.",
+      false,
+    );
+  }
+
+  const baseUrl = (process.env.DEEPSEEK_BASE_URL?.trim() || DEFAULT_DEEPSEEK_BASE_URL).replace(/\/+$/, "");
+  const model = process.env.DEEPSEEK_VISION_MODEL?.trim() || DEFAULT_DEEPSEEK_VISION_MODEL;
+  let unreadableResult: PassportOcrProviderResult | null = null;
+  for (const unreadableRetry of [false, true]) {
+    throwIfAborted(signal);
+    const result = await fetchProviderResponse(`${baseUrl}/chat/completions`, apiKey, {
+      model,
+      max_tokens: 900,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: buildDeepSeekMessages(file, { unreadableRetry, documentKind }),
+    }, signal, undefined);
+    const { response, body: responseBody } = result;
+    throwIfAborted(signal);
+    if ("bodyError" in result) throw result.bodyError;
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 402) {
+        throw new PassportOcrProviderError(
+          "provider_unavailable",
+          "Passport OCR provider credentials or billing are not available.",
+          false,
+        );
+      }
+      const retryable = response.status === 429 || response.status >= 500;
+      throw new PassportOcrProviderError(
+        retryable ? "provider_unavailable" : "provider_failed",
+        retryable
+          ? "Passport OCR provider is temporarily unavailable."
+          : "Passport OCR provider rejected the request.",
+        retryable,
+      );
+    }
+
+    const outputText = extractChatOutputText(responseBody);
+    if (!outputText) {
+      throw new PassportOcrProviderError("unreadable", "The passport could not be read.", false);
+    }
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(outputText);
+    } catch {
+      throw new PassportOcrProviderError("unreadable", "The passport could not be read.", false);
+    }
+
+    const raw = parseRawProviderOutput(parsedJson);
+    if (!raw || !raw.is_readable) {
+      unreadableResult = {
+        provider: "deepseek_vision",
+        confidence: raw?.confidence ?? 0,
+        isReadable: false,
+        fields: EMPTY_FIELDS,
+        warnings: ["document_unreadable"],
+      };
+      continue;
+    }
+
+    const normalized = normalizeFields(raw);
+    return {
+      provider: "deepseek_vision",
+      confidence: raw.confidence,
+      isReadable: true,
+      fields: normalized.fields,
+      warnings: normalized.warnings,
+    };
+  }
+
+  return unreadableResult ?? {
+    provider: "deepseek_vision",
+    confidence: 0,
+    isReadable: false,
+    fields: EMPTY_FIELDS,
+    warnings: ["document_unreadable"],
+  };
+}
+
 export function getPassportOcrProviderName(): string {
-  return process.env.PASSPORT_OCR_PROVIDER ?? "openai_vision";
+  const configured = process.env.PASSPORT_OCR_PROVIDER?.trim();
+  if (configured) return configured;
+  // DeepSeek is the default text and vision provider; OpenAI stays available
+  // by setting PASSPORT_OCR_PROVIDER=openai_vision.
+  return deepSeekApiKey() ? "deepseek_vision" : "openai_vision";
 }
 
 export async function extractPassportOcr(
@@ -931,6 +1069,10 @@ export async function extractPassportOcr(
 ): Promise<PassportOcrProviderResult> {
   throwIfAborted(options.signal);
   const provider = getPassportOcrProviderName();
+
+  if (provider === "deepseek_vision") {
+    return extractWithDeepSeek(file, options.documentKind, options.signal);
+  }
 
   if (provider === "openai_vision") {
     return extractWithOpenAI(file, options.documentKind, options.signal);
