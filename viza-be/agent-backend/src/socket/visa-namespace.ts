@@ -1028,6 +1028,15 @@ function forbiddenChatError(locale: ResponseLocale) {
 }
 
 /**
+ * While the portal that sends chat tickets is not deployed everywhere, sockets
+ * without a ticket are still let in and keep the old behaviour (the payload's
+ * user_id). Set VISA_CHAT_REQUIRE_TICKET=true once every portal sends tickets.
+ */
+export function visaChatTicketRequired(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.VISA_CHAT_REQUIRE_TICKET?.trim().toLowerCase() === 'true';
+}
+
+/**
  * Register all event handlers for the /visa Socket.IO namespace.
  */
 export function registerVisaNamespace(nsp: Namespace): void {
@@ -1036,6 +1045,12 @@ export function registerVisaNamespace(nsp: Namespace): void {
   nsp.use((socket, next) => {
     const auth: unknown = socket.handshake.auth;
     const ticket = auth && typeof auth === 'object' && 'ticket' in auth ? auth.ticket : undefined;
+    if (ticket === undefined && !visaChatTicketRequired()) {
+      logger.warn('Accepted /visa connection without a chat ticket (legacy portal)', undefined, { socketId: socket.id });
+      socket.data.userId = null;
+      next();
+      return;
+    }
     const userId = verifyVisaChatTicket(ticket, process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
     if (!userId) {
       logger.warn('Rejected /visa connection without a valid chat ticket', undefined, { socketId: socket.id });
@@ -1048,7 +1063,8 @@ export function registerVisaNamespace(nsp: Namespace): void {
 
   nsp.on('connection', (socket: Socket) => {
     let chatRequestInFlight = false;
-    const socketUserId: string = socket.data.userId;
+    // null: a legacy portal without a ticket (see visaChatTicketRequired).
+    const ticketUserId: string | null = socket.data.userId;
     const ownedSessionIds = new Set<string>();
 
     logger.info('Client connected to /visa', {
@@ -1059,7 +1075,8 @@ export function registerVisaNamespace(nsp: Namespace): void {
     // ---- join_room (for proactive messages) --------------------------------
     // Only the socket's own user room: other rooms carry other users' messages.
     socket.on('join_room', (room: string) => {
-      if (room !== `user:${socketUserId}`) {
+      const allowed = ticketUserId ? room === `user:${ticketUserId}` : room.startsWith('user:');
+      if (!allowed) {
         logger.warn('Refused join_room for another room', undefined, { socketId: socket.id });
         return;
       }
@@ -1071,9 +1088,13 @@ export function registerVisaNamespace(nsp: Namespace): void {
     socket.on('visa_chat_message', async (request: VisaChatRequest) => {
       const { session_id, message } = request;
       const responseLocale = normalizeResponseLocale(request.locale);
-      const user_id = socketUserId;
+      const user_id = ticketUserId ?? request.user_id;
 
-      if (request.user_id !== socketUserId || typeof session_id !== 'string') {
+      if (
+        typeof user_id !== 'string' ||
+        request.user_id !== user_id ||
+        typeof session_id !== 'string'
+      ) {
         socket.emit('error', forbiddenChatError(responseLocale));
         return;
       }
@@ -1108,7 +1129,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
 
       try {
         if (!ownedSessionIds.has(session_id)) {
-          if (!(await userOwnsChatSession(socketUserId, session_id))) {
+          if (!(await userOwnsChatSession(user_id, session_id))) {
             logger.warn('Refused chat for a session the user does not own', undefined, { sessionId: session_id });
             socket.emit('error', forbiddenChatError(responseLocale));
             return;
