@@ -782,6 +782,7 @@
         "cancelRecording": "取消",
         "recording": "正在录音 {seconds} 秒 / 60 秒",
         "transcribing": "正在转写录音...",
+        "queued": "回复完成后发送",
         "send": "发送消息"
       },
       "errors": {

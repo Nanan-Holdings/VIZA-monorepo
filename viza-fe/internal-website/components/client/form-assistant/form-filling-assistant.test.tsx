@@ -540,19 +540,29 @@ describe("FormFillingAssistant", () => {
     expect(textarea).toHaveValue("");
   });
 
-  it("allows drafting the next answer while the assistant is thinking", () => {
-    const { props } = renderAssistant({ loading: true });
+  it("queues a message sent while the assistant is thinking and sends it after the reply", () => {
+    const { props, rerender } = renderAssistant({ loading: true });
     const textarea = screen.getByRole("textbox", { name: "Message for the form filling assistant" });
     const sendButton = screen.getByRole("button", { name: "Send message" });
 
     expect(textarea).toBeEnabled();
     fireEvent.change(textarea, { target: { value: "My next answer" } });
-
     expect(textarea).toHaveValue("My next answer");
-    expect(sendButton).toBeDisabled();
     fireEvent.keyDown(textarea, { key: "Enter", code: "Enter" });
+
     expect(props.onSend).not.toHaveBeenCalled();
     expect(textarea).toHaveValue("My next answer");
+    expect(screen.getByText("Sends after this reply")).toBeInTheDocument();
+    expect(sendButton).toBeDisabled();
+
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <FormFillingAssistant {...props} loading={false} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(props.onSend).toHaveBeenCalledWith("My next answer");
+    expect(textarea).toHaveValue("");
   });
 
   it("keeps the answer and shows a provider outage instead of repeating the question", async () => {

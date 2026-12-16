@@ -154,6 +154,8 @@ export function FormFillingAssistant({
   const [recordingState, setRecordingState] = useState<RecordingState>("idle");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordingError, setRecordingError] = useState<string | null>(null);
+  // A message sent while the assistant is still replying waits and goes out after.
+  const [sendQueued, setSendQueued] = useState(false);
   const [reviewActionPending, setReviewActionPending] = useState(false);
   const [reviewActionError, setReviewActionError] = useState<string | null>(null);
   const [pendingConfirmationFieldName, setPendingConfirmationFieldName] = useState<string | null>(null);
@@ -465,7 +467,12 @@ export function FormFillingAssistant({
 
   const handleSend = useCallback(() => {
     const trimmed = draft.trim();
-    if (readOnly || !trimmed || loading || recordingState !== "idle") return;
+    if (readOnly || !trimmed || recordingState !== "idle") return;
+    if (loading) {
+      setSendQueued(true);
+      return;
+    }
+    setSendQueued(false);
     setRecordingError(null);
     setDraft("");
     const result = onSend(trimmed);
@@ -482,6 +489,15 @@ export function FormFillingAssistant({
       ));
     });
   }, [draft, loading, onSend, readOnly, recordingState, t]);
+
+  useEffect(() => {
+    if (sendQueued && !loading) handleSend();
+  }, [handleSend, loading, sendQueued]);
+
+  useEffect(() => {
+    // Clearing the box also cancels a waiting message.
+    if (!draft.trim()) setSendQueued(false);
+  }, [draft]);
 
   const handleComposerKeyDown = useCallback(
     (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -840,6 +856,7 @@ export function FormFillingAssistant({
                 </Button>
                 {recordingState === "recording" ? <span aria-live="polite">{t("composer.recording", { seconds: recordingSeconds })}</span> : null}
                 {recordingState === "transcribing" ? <span aria-live="polite">{t("composer.transcribing")}</span> : null}
+                {sendQueued && loading ? <span aria-live="polite">{t("composer.queued")}</span> : null}
                 {!readOnly && recordingState === "recording" ? (
                   <Button
                     type="button"
@@ -858,7 +875,7 @@ export function FormFillingAssistant({
                 className="h-11 w-11 rounded-full bg-brand-500 text-white hover:bg-brand-600"
                 aria-label={t("composer.send")}
                 onClick={handleSend}
-                disabled={readOnly || !draft.trim() || loading || recordingState !== "idle"}
+                disabled={readOnly || !draft.trim() || sendQueued || recordingState !== "idle"}
               >
                 <ArrowUp className="size-5" weight="bold" />
               </Button>

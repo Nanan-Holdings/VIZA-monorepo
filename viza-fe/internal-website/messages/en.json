@@ -782,6 +782,7 @@
         "cancelRecording": "Cancel",
         "recording": "Recording {seconds}s / 60s",
         "transcribing": "Transcribing your recording...",
+        "queued": "Sends after this reply",
         "send": "Send message"
       },
       "errors": {
