@@ -39,6 +39,11 @@ export function createPassportScanServiceKeyCheck(env: Env = process.env): Reque
         next();
         return;
       }
+      logger.warn("Refused passport scan with a wrong service key", undefined, {
+        keyConfigured: configured.length > 0,
+        providedLength: provided.length,
+        configuredLength: configured.length,
+      });
       res.set("Connection", "close").status(401).json({ error: true, message: "Unauthorized" });
       return;
     }
