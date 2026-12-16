@@ -21,22 +21,27 @@ function query(result: { data: unknown; error: { message: string } | null }) {
   return builder;
 }
 
-function setupAuth() {
+/** An operator whose current session passed 2FA (aal2) unless told otherwise. */
+function setupAuth(currentLevel: "aal1" | "aal2" = "aal2") {
   createClient.mockResolvedValue({
     auth: {
       getUser: vi.fn().mockResolvedValue({
-        data: {
-          user: {
-            id: "operator-id",
-            factors: [{ status: "verified", factor_type: "totp" }],
-          },
-        },
+        data: { user: { id: "operator-id" } },
       }),
+      mfa: {
+        getAuthenticatorAssuranceLevel: vi.fn().mockResolvedValue({
+          data: { currentLevel, nextLevel: "aal2" },
+          error: null,
+        }),
+      },
     },
   });
 }
 
-function setupAdmin(rpcResult: { data: unknown; error: { message: string } | null }) {
+function setupAdmin(
+  rpcResult: { data: unknown; error: { message: string } | null },
+  claimedBy = "operator-id",
+) {
   const takeoverQuery = query({
     data: {
       id: "takeover-id",
@@ -45,23 +50,26 @@ function setupAdmin(rpcResult: { data: unknown; error: { message: string } | nul
       remote_debug_url: "wss://debug.example/session",
       vnc_url: "https://live.example/session",
       status: "claimed",
+      claimed_by: claimedBy,
     },
     error: null,
   });
   const answersQuery = query({ data: null, error: null });
+  const actionLogInsert = vi.fn(async () => ({ error: null }));
   const rpc = vi.fn(async () => rpcResult);
   const tables: string[] = [];
   const from = vi.fn((table: string) => {
     tables.push(table);
     if (table === "takeover_session") return takeoverQuery;
     if (table === "visa_application_answers") return answersQuery;
+    if (table === "takeover_action_log") return { insert: actionLogInsert };
     throw new Error(`unexpected table ${table}`);
   });
   const admin = { from, rpc };
   withAdmin.mockImplementation(async (_role: string, _action: string, fn: (client: unknown) => unknown) =>
     fn(admin),
   );
-  return { answersQuery, rpc, takeoverQuery, tables };
+  return { actionLogInsert, answersQuery, rpc, takeoverQuery, tables };
 }
 
 describe("takeover settlement actions", () => {
@@ -87,19 +95,43 @@ describe("takeover settlement actions", () => {
     expect(takeoverQuery.update).not.toHaveBeenCalled();
   });
 
-  it("reveals a URL without writing a duplicate direct claim audit row", async () => {
-    const { takeoverQuery, tables } = setupAdmin({
-      data: [{ claimed: true }],
+  it("refuses a session that has not passed 2FA, even with a factor enrolled", async () => {
+    setupAuth("aal1");
+    const { rpc } = setupAdmin({
+      data: [{ claimed: true, job_id: "job-id", application_id: "application-id", handoff_kind: null }],
       error: null,
     });
+
+    await expect(claimTakeover("takeover-id")).rejects.toThrow(
+      "A current 2FA-verified session is required for operator takeover.",
+    );
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("reveals the URL only to the claiming operator and audits each reveal", async () => {
+    const { actionLogInsert, takeoverQuery } = setupAdmin({ data: [{ claimed: true }], error: null });
 
     await expect(getTakeoverRemoteDebugUrl("takeover-id")).resolves.toEqual({
       url: "wss://debug.example/session",
       vncUrl: "https://live.example/session",
     });
     expect(takeoverQuery.update).not.toHaveBeenCalled();
-    expect(tables).toEqual(["takeover_session"]);
-    expect(tables).not.toContain("takeover_action_log");
+    expect(actionLogInsert).toHaveBeenCalledOnce();
+    expect(actionLogInsert).toHaveBeenCalledWith({
+      takeover_id: "takeover-id",
+      action: "claim",
+      actor_user_id: "operator-id",
+      detail: { revealed: true },
+    });
+  });
+
+  it("does not reveal a session another operator claimed", async () => {
+    const { actionLogInsert } = setupAdmin({ data: [{ claimed: true }], error: null }, "other-operator");
+
+    await expect(getTakeoverRemoteDebugUrl("takeover-id")).rejects.toThrow(
+      "Claim this takeover before revealing the operator session.",
+    );
+    expect(actionLogInsert).not.toHaveBeenCalled();
   });
 
   it("fails closed when the claim RPC returns no row", async () => {
