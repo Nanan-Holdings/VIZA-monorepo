@@ -119,6 +119,7 @@
           "title": "完善申请表",
           "descriptions": {
             "pending": "请继续填写并核对申请信息；目前已保存 {count} 项回答。",
+            "pendingProgress": "请继续填写并核对申请信息；已完成 {completed} / {total} 个必填项。",
             "completed": "申请所需信息已填写、核对并保存。"
           }
         },

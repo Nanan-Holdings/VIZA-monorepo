@@ -119,6 +119,7 @@
           "title": "Complete the application form",
           "descriptions": {
             "pending": "Continue entering and reviewing your application information. {count} answers saved so far.",
+            "pendingProgress": "Continue entering and reviewing your application information. {completed} of {total} required fields done.",
             "completed": "Your required application information was entered, reviewed, and saved."
           }
         },

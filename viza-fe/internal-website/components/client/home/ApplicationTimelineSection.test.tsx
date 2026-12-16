@@ -22,6 +22,7 @@ vi.mock("next-intl", () => ({
       "steps.consent.descriptions.completed": "Consent completed.",
       "steps.form.title": "Complete the application form",
       "steps.form.descriptions.pending": "Continue the form. {count} answers saved.",
+      "steps.form.descriptions.pendingProgress": "Continue the form. {completed} of {total} required fields done.",
       "steps.form.descriptions.completed": "Application information saved.",
       "steps.documents.title": "Upload required documents",
       "steps.documents.descriptions.pending": "Upload documents. {ready}/{total} ready.",
@@ -129,6 +130,24 @@ describe("ApplicationTimelineSection", () => {
 
     expect(screen.getByText("Continue the form. 3 answers saved.")).toBeInTheDocument();
     expect(screen.getByText("No additional documents required.")).toBeInTheDocument();
+  });
+
+  it("shows required fields filled instead of the raw saved-answer count when known", () => {
+    const applicationWithRequiredProgress = {
+      ...application,
+      // Profile prefill saves one fact under many names, so this count overstates progress.
+      formAnswerCount: 188,
+      formRequiredProgress: { completed: 22, total: 119 },
+      actions: [],
+      steps: [
+        { key: "form", state: "current", updatedAt: null, statusValue: null, metricValue: null },
+      ],
+    } as StatusApplication;
+
+    render(<ApplicationTimelineSection application={applicationWithRequiredProgress} />);
+
+    expect(screen.getByText("Continue the form. 22 of 119 required fields done.")).toBeInTheDocument();
+    expect(screen.queryByText(/188/)).not.toBeInTheDocument();
   });
 
   it("hides an empty completed group and grays out not-started tasks", () => {

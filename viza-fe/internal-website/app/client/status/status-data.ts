@@ -47,6 +47,12 @@ import {
   type PortalReadBudget,
 } from "@/lib/client/portal-read-budget.server";
 import { loadHomeProfileApplications } from "@/lib/client/home-profile-applications.server";
+import {
+  loadFormStepsOrNull,
+  loadRequiredFormProgress,
+  requiredFormProgress,
+  type RequiredFormProgress,
+} from "@/lib/form-assistant/required-progress.server";
 
 export type StatusStepKey =
   | "payment"
@@ -191,6 +197,8 @@ export interface StatusApplication {
     updatedAt: string | null;
   };
   formAnswerCount: number;
+  /** Required form fields filled, as the form page counts them; absent or null when unknown. */
+  formRequiredProgress?: RequiredFormProgress | null;
   documents: {
     total: number;
     uploaded: number;
@@ -221,7 +229,7 @@ export interface StatusApplication {
  */
 export type ClientHomeTimelineApplication = Pick<
   StatusApplication,
-  "id" | "country" | "officialReference" | "formAnswerCount" | "documents" | "steps" | "actions"
+  "id" | "country" | "officialReference" | "formAnswerCount" | "formRequiredProgress" | "documents" | "steps" | "actions"
 >;
 
 export interface ClientHomeTimelineResult {
@@ -1090,7 +1098,10 @@ function buildActions(
 
 function getStepMetric(key: StatusStepKey, application: StatusApplication): string | null {
   if (key === "consent") return application.consent.signaturePresent ? "signed" : application.consent.accepted ? "accepted" : null;
-  if (key === "form") return String(application.formAnswerCount);
+  if (key === "form") {
+    const progress = application.formRequiredProgress;
+    return progress ? `${progress.completed}/${progress.total}` : String(application.formAnswerCount);
+  }
   if (key === "documents") return `${application.documents.uploaded + application.documents.validated}/${application.documents.total}`;
   if (key === "packet") return application.packet.storagePath ? "file" : null;
   if (key === "handoff") return application.officialReference;
@@ -1345,6 +1356,7 @@ function buildPackageOnlyApplication(userPackage: {
       updatedAt: null,
     },
     formAnswerCount: 0,
+    formRequiredProgress: null,
     documents: { total: 0, uploaded: 0, validated: 0, missing: 0, rejected: 0 },
     packet: { status: null, readyAt: null, storagePath: null },
     notifications: { total: 0, lastSentAt: null },
@@ -1378,6 +1390,7 @@ function buildApplicationStatus({
   filePlans,
   storageUrls,
   includeDetails,
+  formRequiredProgress = null,
 }: {
   application: ApplicationRow;
   visaPackage: VisaPackageRow | null;
@@ -1393,6 +1406,7 @@ function buildApplicationStatus({
   filePlans: StatusFilePlan[];
   storageUrls: Map<string, Map<string, string>>;
   includeDetails: boolean;
+  formRequiredProgress?: RequiredFormProgress | null;
 }): StatusApplication {
   const base = buildPackageBase(application.country, application.visa_type);
   const latestPacket = getLatestPacket(packets);
@@ -1562,6 +1576,7 @@ function buildApplicationStatus({
       updatedAt: getLatestDate([latestConsent?.created_at, latestSignature?.signed_at, latestSignature?.created_at]),
     },
     formAnswerCount: answerCount,
+    formRequiredProgress,
     documents: documentCounts,
     packet: {
       status: latestPacket?.status ?? application.packet_status,
@@ -1628,6 +1643,7 @@ export interface ClientHomeTimelinePreload {
   /** Present only after a full Home document relation passed validation. */
   prefetchedDocuments?: ClientHomeTimelineDocumentRow[];
   liveSubmission: LiveSubmissionSummary | null;
+  formRequiredProgress?: RequiredFormProgress | null;
   partialData: boolean;
 }
 
@@ -1639,6 +1655,7 @@ function projectClientHomeTimeline(
     country: application.country,
     officialReference: application.officialReference,
     formAnswerCount: application.formAnswerCount,
+    formRequiredProgress: application.formRequiredProgress,
     documents: application.documents,
     steps: application.steps,
     actions: application.actions,
@@ -1673,6 +1690,10 @@ export function loadClientHomeTimelinePreload(
   };
   const preload = tracePortalReadStage("timeline", async () => {
     const applicationId = application.id;
+    // Started now so the (cached) form lookup overlaps the related-row reads.
+    const formStepsRead = application.submitted_at
+      ? Promise.resolve(null)
+      : loadFormStepsOrNull(adminClient, application.country, application.visa_type);
     const relatedRowsRead = (async (): Promise<{
       relatedRows: ClientHomeTimelineRelatedRows;
       partialData: boolean;
@@ -1744,14 +1765,16 @@ export function loadClientHomeTimelinePreload(
         return { liveSubmission: null, partialData: true };
       }
     })();
-    const [relatedRowsResult, liveResult] = await Promise.all([
+    const [relatedRowsResult, liveResult, formSteps] = await Promise.all([
       relatedRowsRead,
       liveSubmissionRead,
+      formStepsRead,
     ]);
     return {
       relatedRows: relatedRowsResult.relatedRows,
       prefetchedDocuments: relatedRowsResult.prefetchedDocuments,
       liveSubmission: liveResult.liveSubmission,
+      formRequiredProgress: requiredFormProgress(formSteps, relatedRowsResult.relatedRows.answers),
       partialData: relatedRowsResult.partialData || liveResult.partialData,
     };
   });
@@ -1802,6 +1825,7 @@ export async function assembleClientHomeTimeline(
     }),
     storageUrls: new Map(),
     includeDetails: false,
+    formRequiredProgress: preload.formRequiredProgress ?? null,
   });
 
   return {
@@ -2361,6 +2385,13 @@ async function loadClientStatusData(
       )
     : new Map<string, Map<string, string>>();
 
+  // Only forms still being filled need it; a submitted form shows as complete.
+  const formRequiredProgressByApplication = await loadRequiredFormProgress(
+    adminClient,
+    applications.filter((application) => !application.submitted_at),
+    answersByApplication,
+  );
+
   const statusApplications = applications.map((application) =>
     buildApplicationStatus({
       application,
@@ -2377,6 +2408,7 @@ async function loadClientStatusData(
       filePlans: filePlansByApplication.get(application.id) ?? [],
       storageUrls,
       includeDetails,
+      formRequiredProgress: formRequiredProgressByApplication.get(application.id) ?? null,
     }),
   );
 

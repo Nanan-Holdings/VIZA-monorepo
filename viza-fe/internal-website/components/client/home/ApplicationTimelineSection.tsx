@@ -68,6 +68,13 @@ function getDescription(
   const descriptionState = step.state === "complete" ? "completed" : "pending";
 
   if (step.key === "form") {
+    const progress = application.formRequiredProgress;
+    if (descriptionState === "pending" && progress) {
+      return t("steps.form.descriptions.pendingProgress", {
+        completed: progress.completed,
+        total: progress.total,
+      });
+    }
     return t(`steps.form.descriptions.${descriptionState}`, {
       count: application.formAnswerCount,
     });
