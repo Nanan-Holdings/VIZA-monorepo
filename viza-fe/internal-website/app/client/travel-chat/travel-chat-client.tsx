@@ -2712,18 +2712,31 @@ function createItineraryAssistantMessage(options: {
     (options.locale === "zh"
       ? "行程已经生成，我已经把每天安排整理到行程卡片里。"
       : "Your itinerary is ready. I organized each day into itinerary cards.");
-  const content =
-    `${intro}\n\n` +
-    `${options.locale === "zh" ? "路线节点" : "Route nodes"}：\n${formatSelectedFlights(
-      options.selectedFlights,
-      options.modulePatch,
-      options.locale
-    )}\n\n` +
-    `${options.locale === "zh" ? "已选酒店" : "Selected hotels"}：\n${formatSelectedHotels(
-      options.selectedHotels,
-      options.modulePatch,
-      options.locale
-    )}`;
+  const isZh = options.locale === "zh";
+  const hasTransportNote =
+    options.selectedFlights.length > 0 ||
+    options.selectedHotels.length > 0 ||
+    revisionRemovesFlights(options.modulePatch) ||
+    revisionPrefersFourStarHotels(options.modulePatch);
+  // With nothing chosen yet, one pointer to where flights and hotels are
+  // changed reads better than two headings over boilerplate.
+  const content = hasTransportNote
+    ? `${intro}\n\n` +
+      `${isZh ? "航班" : "Flights"}：\n${formatSelectedFlights(
+        options.selectedFlights,
+        options.modulePatch,
+        options.locale
+      )}\n\n` +
+      `${isZh ? "酒店" : "Hotels"}：\n${formatSelectedHotels(
+        options.selectedHotels,
+        options.modulePatch,
+        options.locale
+      )}`
+    : `${intro}\n\n${
+        isZh
+          ? "默认航班和酒店已放进每天的行程卡片，点「查看可选航班」「查看可选酒店」即可更换。"
+          : "Default flights and hotels are already in each day's card; use \"View flight options\" or \"View hotel options\" to change them."
+      }`;
 
   return {
     id: createMessageId(),
@@ -2865,7 +2878,9 @@ function formatPendingActionValue(
     const formatted = action.valueNumber.toLocaleString(
       locale === "zh" ? "zh-CN" : "en-US"
     );
-    if (action.path === "budget") return `${formatted} RMB`;
+    if (action.path === "budget") {
+      return locale === "zh" ? `${formatted} 元` : `RMB ${formatted}`;
+    }
     if (action.path === "travel_days") {
       return locale === "zh" ? `${formatted} 天` : `${formatted} days`;
     }
@@ -4176,9 +4191,20 @@ export function TravelChatClient({
       activeTravelVersion.id !== latestTravelVersion.id
   );
   const displayItinerary = activeTravelVersion?.itinerary ?? latestItinerary;
-  const displayTravelState = isViewingHistoricalVersion
-    ? (activeTravelVersion?.travelState ?? travelState)
-    : travelState;
+  const displayTravelState = useMemo(() => {
+    const versionState = activeTravelVersion?.travelState;
+    if (!versionState) return travelState;
+    if (isViewingHistoricalVersion) return versionState;
+    // Revisions update the version, not the chat's state: take the route
+    // (cities, days per city, trip length) from the itinerary being shown.
+    return {
+      ...travelState,
+      cities: versionState.cities,
+      travel_order: versionState.travel_order,
+      city_days: versionState.city_days,
+      travel_days: versionState.travel_days,
+    };
+  }, [activeTravelVersion?.travelState, isViewingHistoricalVersion, travelState]);
   const missingField = useMemo(
     () => nextMissingField(travelState),
     [travelState]
@@ -5546,6 +5572,41 @@ export function TravelChatClient({
       }
     };
   }, [messages, scrollConversationToBottom, updateConversationScrollThumb]);
+
+  // Opening a conversation should land on its latest message. Cards and
+  // images keep loading after the first scroll and push the end further down,
+  // so stay pinned to the bottom until the user starts interacting with it.
+  useEffect(() => {
+    const scrollElement = messageScrollRef.current;
+    if (!scrollElement || typeof ResizeObserver === "undefined") return;
+
+    let pinned = true;
+    const pinToBottom = () => {
+      if (pinned) scrollElement.scrollTop = scrollElement.scrollHeight;
+    };
+    const release = () => {
+      pinned = false;
+    };
+    const resizeObserver = new ResizeObserver(pinToBottom);
+    for (const child of Array.from(scrollElement.children)) {
+      resizeObserver.observe(child);
+    }
+    const frameId = window.requestAnimationFrame(pinToBottom);
+    const timeoutId = window.setTimeout(release, 15_000);
+    const interactions = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const type of interactions) {
+      scrollElement.addEventListener(type, release, { passive: true });
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(timeoutId);
+      resizeObserver.disconnect();
+      for (const type of interactions) {
+        scrollElement.removeEventListener(type, release);
+      }
+    };
+  }, [activeSessionId, archiveLoadedKey]);
 
   useEffect(() => {
     const scrollElement = messageScrollRef.current;
@@ -7247,10 +7308,13 @@ export function TravelChatClient({
                         const plannerFormPart = message.parts.find(
                           (part) => part.type === "planner_form"
                         );
+                        // A pending "confirm these changes" card is the one
+                        // thing to answer; the wizard returns once it is settled.
                         const showPlannerForm =
                           message.id === activePlannerFormMessageId &&
                           Boolean(plannerFormPart) &&
-                          Boolean(plannerFormPart?.field ?? missingField);
+                          Boolean(plannerFormPart?.field ?? missingField) &&
+                          (activeSession?.pendingActions?.length ?? 0) === 0;
                         if (
                           !visibleText &&
                           destinationCards.length === 0 &&
@@ -7348,7 +7412,8 @@ export function TravelChatClient({
                                             `${card.country}-${displayCity}-${card.title}`
                                           }
                                         >
-                                          <div className="relative">
+                                          {/* Neutral tone while the photo loads, not a blank white block. */}
+                                          <div className="relative bg-slate-200">
                                             <Image
                                               alt={displayCity}
                                               className="h-28 w-full object-cover sm:h-36"
@@ -7581,6 +7646,7 @@ export function TravelChatClient({
                     isConnecting={
                       status === "submitted" || status === "streaming"
                     }
+                    locale={isZh ? "zh" : "en"}
                     onSend={sendFreeTextMessage}
                     placeholder={
                       isZh ? "问问旅行计划..." : "Ask about your travel plan..."

@@ -5970,14 +5970,14 @@ export function TravelItineraryExperience({
   return (
     <>
       <div
-        className="h-full min-h-0 overflow-y-auto bg-[#f7f6f2] px-5 py-6 [scrollbar-width:none] md:px-8 md:py-8 [&::-webkit-scrollbar]:hidden"
+        className="h-full min-h-0 overflow-y-auto bg-[#f7f6f2] px-5 py-6 [container-type:inline-size] [scrollbar-width:none] md:px-8 md:py-8 [&::-webkit-scrollbar]:hidden"
         data-testid="travel-itinerary-experience"
         ref={scrollContainerRef}
       >
         <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-6">
-          <section className="rounded-[28px] bg-white px-5 py-6 shadow-[0_22px_70px_rgba(32,20,43,0.12)] md:px-8 md:py-8">
+          <section className="rounded-[28px] bg-white px-5 py-6 shadow-[0_22px_70px_rgba(32,20,43,0.12)] [@container(min-width:40rem)]:px-8 [@container(min-width:40rem)]:py-8">
             <button
-              className="grid w-full gap-6 text-left outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#c5a8ff] lg:grid-cols-[270px_1fr]"
+              className="grid w-full gap-6 text-left outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#c5a8ff] [@container(min-width:44rem)]:grid-cols-[270px_1fr]"
               data-testid="travel-itinerary-cover-card"
               onClick={() => openDetailAtDay(0)}
               type="button"
@@ -6006,10 +6006,10 @@ export function TravelItineraryExperience({
                   <Sparkles className="h-3.5 w-3.5" />
                   {copy.latest}
                 </p>
-                <h2 className="mt-4 text-2xl font-bold text-[#2d1635] md:text-4xl">
+                <h2 className="mt-4 text-2xl font-bold text-[#2d1635] [@container(min-width:44rem)]:text-4xl">
                   {title}
                 </h2>
-                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-[#2d1635] md:text-lg">
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-[#2d1635] [@container(min-width:44rem)]:text-lg">
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays className="h-5 w-5" />
                     {editableItinerary.length} {copy.days}
@@ -6169,7 +6169,7 @@ export function TravelItineraryExperience({
           </section>
 
           <section
-            className="rounded-[28px] bg-white p-5 shadow-[0_16px_46px_rgba(32,20,43,0.08)] md:p-6"
+            className="rounded-[28px] bg-white p-5 shadow-[0_16px_46px_rgba(32,20,43,0.08)] [@container(min-width:40rem)]:p-6"
             data-testid="travel-itinerary-itinery-table"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -6309,7 +6309,7 @@ export function TravelItineraryExperience({
                 return (
                   <section
                     className={cn(
-                      "grid scroll-mt-28 gap-5 rounded-[30px] transition-shadow duration-500 md:grid-cols-[164px_minmax(0,1fr)]",
+                      "grid scroll-mt-28 gap-5 rounded-[30px] transition-shadow duration-500 [@container(min-width:40rem)]:grid-cols-[164px_minmax(0,1fr)]",
                       highlightCityKey === cityKey &&
                         "ring-4 ring-[#d9c2ff] ring-offset-4 ring-offset-[#f7f6f2]"
                     )}
@@ -6321,7 +6321,7 @@ export function TravelItineraryExperience({
                       citySectionRefs.current[cityKey] = node;
                     }}
                   >
-                    <aside className="relative hidden md:block">
+                    <aside className="relative hidden [@container(min-width:40rem)]:block">
                       {segmentIndex < segments.length - 1 ? (
                         <span className="absolute left-[31px] top-16 h-[calc(100%+48px)] w-px bg-[#d7d1dc]" />
                       ) : null}
@@ -6343,7 +6343,7 @@ export function TravelItineraryExperience({
                     </aside>
 
                     <div className="space-y-5">
-                      <div className="rounded-[28px] bg-white p-5 shadow-[0_16px_46px_rgba(32,20,43,0.08)] md:p-7">
+                      <div className="rounded-[28px] bg-white p-5 shadow-[0_16px_46px_rgba(32,20,43,0.08)] [@container(min-width:40rem)]:p-7">
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-[#8d5df7]">
@@ -6378,7 +6378,7 @@ export function TravelItineraryExperience({
                           {getCityIntro(segment, days, interfaceLocale)}
                         </p>
 
-                        <div className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(160px,0.6fr)]">
+                        <div className="mt-6 grid gap-4 [@container(min-width:40rem)]:grid-cols-[minmax(0,1.4fr)_minmax(160px,0.6fr)]">
                           <div className="relative aspect-[16/9] overflow-hidden rounded-[22px] bg-slate-200">
                             <Image
                               alt={`${segment.label} itinerary hero`}
@@ -6391,7 +6391,7 @@ export function TravelItineraryExperience({
                               width={760}
                             />
                           </div>
-                          <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
+                          <div className="grid grid-cols-2 gap-4 [@container(min-width:40rem)]:grid-cols-1">
                             {(galleryImages.length > 1
                               ? galleryImages.slice(1, 3)
                               : [segment.imageSrc, segment.imageSrc]
@@ -6452,11 +6452,11 @@ export function TravelItineraryExperience({
 
                           return (
                             <article
-                              className="grid w-full gap-4 rounded-[24px] bg-white p-3 text-left shadow-[0_12px_36px_rgba(32,20,43,0.08)] transition-transform hover:-translate-y-0.5 md:grid-cols-[150px_1fr_auto]"
+                              className="grid w-full gap-4 rounded-[24px] bg-white p-3 text-left shadow-[0_12px_36px_rgba(32,20,43,0.08)] transition-transform hover:-translate-y-0.5 [@container(min-width:40rem)]:grid-cols-[150px_1fr_auto]"
                               data-testid={`travel-itinerary-day-card-${cityKey}-${day.day}`}
                               key={`${cityKey}-day-${day.day}`}
                             >
-                              <div className="relative h-24 overflow-hidden rounded-[18px] md:h-full">
+                              <div className="relative h-24 overflow-hidden rounded-[18px] [@container(min-width:40rem)]:h-full">
                                 <Image
                                   alt={`${getCityLabel(day.city, interfaceLocale)} itinerary`}
                                   className="h-full w-full object-cover"
