@@ -70,6 +70,17 @@ describe("buildAiCheckAnswers", () => {
     expect(JSON.stringify(answers)).not.toMatch(/E12345678|TESTER|example\.com|Test Road/);
   });
 
+  it("sends 'does not apply' and 'do not know' as words, not internal codes", () => {
+    const sentinels = { accommodation_name: "DOES_NOT_APPLY", purpose_of_visit: "do_not_know" };
+    const answers = buildAiCheckAnswers(STEPS, sentinels, "zh");
+    expect(answers.map((answer) => answer.value)).toEqual(["不适用", "不知道"]);
+    expect(buildAiCheckAnswers(STEPS, sentinels).map((answer) => answer.value)).toEqual([
+      "Does not apply",
+      "Do not know",
+    ]);
+    expect(JSON.stringify(answers)).not.toMatch(/DOES_NOT_APPLY|do_not_know/i);
+  });
+
   it("recognises identifier fields, including repeated instances", () => {
     expect(isIdentifierField("passport_number")).toBe(true);
     expect(isIdentifierField("given_names__2")).toBe(true);

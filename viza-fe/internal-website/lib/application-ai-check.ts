@@ -1,3 +1,4 @@
+import { getFormFieldSentinel } from "@/lib/form-field-sentinels";
 import type { VisaFormFieldOption, VisaFormFieldRow, WizardStep } from "@/types/visa-form-fields";
 
 /**
@@ -54,7 +55,19 @@ export function isIdentifierField(fieldName: string): boolean {
   return IDENTIFIER_FIELD_PATTERN.test(fieldName.replace(/__\d+$/, ""));
 }
 
-function optionText(options: VisaFormFieldOption[] | null, value: string): string {
+// The model would otherwise quote "DOES_NOT_APPLY" back to the traveller.
+const SENTINEL_TEXT = {
+  zh: { DOES_NOT_APPLY: "不适用", DO_NOT_KNOW: "不知道" },
+  en: { DOES_NOT_APPLY: "Does not apply", DO_NOT_KNOW: "Do not know" },
+} as const;
+
+function optionText(
+  options: VisaFormFieldOption[] | null,
+  value: string,
+  locale: "zh" | "en",
+): string {
+  const sentinel = getFormFieldSentinel(value);
+  if (sentinel) return SENTINEL_TEXT[locale][sentinel];
   for (const option of options ?? []) {
     if (typeof option === "string") {
       if (option === value) return option;
@@ -74,6 +87,7 @@ function fieldLabel(field: VisaFormFieldRow): string {
 export function buildAiCheckAnswers(
   steps: WizardStep[],
   answers: Record<string, string>,
+  locale: "zh" | "en" = "en",
 ): AiCheckAnswer[] {
   const fieldsByName = new Map<string, VisaFormFieldRow>();
   for (const step of steps) for (const field of step.fields) fieldsByName.set(field.fieldName, field);
@@ -88,7 +102,7 @@ export function buildAiCheckAnswers(
       fieldName,
       label: fieldLabel(field),
       type: field.fieldType,
-      value: optionText(field.options, value).slice(0, MAX_VALUE_LENGTH),
+      value: optionText(field.options, value, locale).slice(0, MAX_VALUE_LENGTH),
     });
     if (result.length >= MAX_ANSWERS) break;
   }
@@ -124,10 +138,12 @@ export function buildAiCheckSystemPrompt(locale: "zh" | "en"): string {
     "- dates in the wrong order (departure before arrival, arrival in the past relative to today);",
     "- a planned stay longer than the limit stated in the official knowledge for this country and visa;",
     "- a passport that expires before the trip ends, or with less remaining validity than the knowledge requires;",
-    "- answers that contradict each other.",
+    "- answers that contradict each other;",
+    "- an answer that does not fit its question, such as a country given where a city is asked for, or text that is not a real answer.",
     "Do NOT report missing or blank fields, formatting style, or anything you are unsure of. Do not invent rules: use only the knowledge given and plain date arithmetic.",
     `At most ${MAX_FINDINGS} findings, the most important first. An empty list is the right answer when nothing conflicts.`,
     "severity: \"warning\" when it could get the application refused or the traveller turned away; \"info\" for a smaller point worth a second look.",
+    "Never quote internal codes. Say what to check; do not suggest a replacement value.",
     locale === "zh"
       ? "Write every message in Simplified Chinese: one or two short, friendly sentences that say what looks wrong and what to check. No Markdown."
       : "Write every message in English: one or two short, friendly sentences that say what looks wrong and what to check. No Markdown.",

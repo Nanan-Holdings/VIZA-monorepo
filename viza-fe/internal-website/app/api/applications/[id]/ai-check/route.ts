@@ -51,6 +51,7 @@ export async function POST(
     const answers = buildAiCheckAnswers(
       steps,
       Object.fromEntries(Object.entries(answerRows).map(([key, row]) => [key, row.value])),
+      locale,
     );
     if (answers.length === 0) {
       return Response.json({ findings: [], aiUsed: false } satisfies AiCheckResponse);
