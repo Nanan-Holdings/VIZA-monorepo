@@ -1343,6 +1343,13 @@ export default function InterviewPracticePage() {
     } finally { setIsGeneratingReport(false); }
   }, [copy.plan.endingMessage, copy.report.fallback, copy.report.flagLabels.neutral, locale, messages]);
 
+  // Quitting early still scores the questions already answered, so a long
+  // practice is not thrown away; with nothing answered it just leaves.
+  const handleQuit = useCallback(() => {
+    if (messages.some((message) => message.role === "user")) void handleEndInterview();
+    else handleAbandon();
+  }, [handleAbandon, handleEndInterview, messages]);
+
   const handleRetry = useCallback(() => {
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
     setMessages([]); setReport(null); setInput(""); setIsStreaming(false); setIsSpeaking(false); setIsGeneratingReport(false); setQuestionIndex(0); setFollowUpCounts({}); setInterviewCompleted(false); setPageState("start");
@@ -1370,7 +1377,7 @@ export default function InterviewPracticePage() {
     <InterviewPage copy={copy} locale={locale} messages={messages} isStreaming={isStreaming} isSpeaking={isSpeaking || avatarSpeaking} isMuted={isMuted}
       officer={officer}
       input={input} interviewDone={interviewDone} avatarStream={avatarStream} avatarStatus={avatarStatus}
-      onInputChange={setInput} onSend={handleSend} onEnd={handleEndInterview} onAbandon={handleAbandon}
+      onInputChange={setInput} onSend={handleSend} onEnd={handleEndInterview} onAbandon={handleQuit}
       onToggleMute={handleToggleMute} onStartListening={() => { void interruptAvatar(); }} />
   );
   if (isGeneratingReport || !report) return <LoadingReport copy={copy} />;
