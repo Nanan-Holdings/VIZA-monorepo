@@ -1156,6 +1156,14 @@ function containsLatinLetters(value: string): boolean {
   return /[A-Za-z]/.test(value);
 }
 
+/**
+ * Chinese text that mentions a Latin name ("乘JR特急至京都站") is still Chinese
+ * and is shown as is; only text with no Chinese at all needs a replacement.
+ */
+function isChineseDisplayText(value: string): boolean {
+  return containsCjk(value) || !containsLatinLetters(value);
+}
+
 function getMappedTravelText(
   labels: Record<string, string>,
   value: string | null | undefined
@@ -1257,7 +1265,7 @@ function getAttractionNameForLanguage(
   const knownAttraction = value ? findTravelAttraction(city, value) : null;
   const preferredName = knownAttraction?.name ?? value;
   const localized = localizeKnownTravelText(preferredName);
-  if (localized && !containsLatinLetters(localized)) return localized;
+  if (localized && isChineseDisplayText(localized)) return localized;
 
   const localizedFallback = localizeKnownTravelText(fallback);
   if (localizedFallback && !containsLatinLetters(localizedFallback)) {
@@ -1280,7 +1288,7 @@ function getDiningNameForLanguage(
   }
 
   const localized = localizeKnownTravelText(value);
-  if (localized && !containsLatinLetters(localized)) return localized;
+  if (localized && isChineseDisplayText(localized)) return localized;
 
   const localizedFallback = localizeKnownTravelText(fallback);
   if (localizedFallback && !containsLatinLetters(localizedFallback)) {
@@ -2686,9 +2694,9 @@ function getHotelContactLabel(
   language: TravelInterfaceLocale = "zh"
 ): string {
   return (
-    option.contact_phone ??
-    option.contact_email ??
-    option.website ??
+    option.contact_phone?.trim() ||
+    option.contact_email?.trim() ||
+    option.website?.trim() ||
     getCopy(language).bookingContactFallback
   );
 }
@@ -5638,6 +5646,11 @@ export function TravelItineraryExperience({
                   interfaceLocale
                 )}
               </span>
+              {selectedHotel.option.provider === "api-default" ? (
+                <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
+                  {isZh ? "实时供应商暂未返回 · 备用估算" : "Live provider unavailable · estimate"}
+                </span>
+              ) : null}
             </span>
             <span className="shrink-0 rounded-full bg-[#f6efff] px-3 py-1 text-sm font-bold text-[#6f40cc]">
               {getHotelDisplayPrice(selectedHotel, interfaceLocale)}

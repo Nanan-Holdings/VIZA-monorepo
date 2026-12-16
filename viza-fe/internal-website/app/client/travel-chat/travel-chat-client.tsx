@@ -1793,10 +1793,15 @@ function stripTravelMarkdown(value: string): string {
     .trim();
 }
 
-function getVisibleMessageText(message: TravelChatMessage): string {
-  const visibleText = getMessageText(message)
+/** Removes the hidden form and itinerary payloads that ride along in messages. */
+function stripHiddenTravelPayloads(text: string): string {
+  return text
     .replace(/<!--__TRAVEL_FORM__:[\s\S]*?-->/g, "")
-    .replace(/<!--__TRAVEL_ITINERY_ROWS__:[\s\S]*?-->/g, "")
+    .replace(/<!--__TRAVEL_ITINERY_ROWS__:[\s\S]*?-->/g, "");
+}
+
+function getVisibleMessageText(message: TravelChatMessage): string {
+  const visibleText = stripHiddenTravelPayloads(getMessageText(message))
     .replace(TRAVEL_JSON_CODE_BLOCK_PATTERN, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -3466,7 +3471,7 @@ function getSyntheticTravelUserText(
   if (structuredPayload) {
     return createTravelFormMessage(structuredPayload, locale);
   }
-  return localizeSyntheticTravelUserText(value, locale);
+  return localizeSyntheticTravelUserText(stripHiddenTravelPayloads(value), locale);
 }
 
 /**
