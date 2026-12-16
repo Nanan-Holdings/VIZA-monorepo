@@ -18,8 +18,6 @@ application lifecycle state.
   returned in plaintext only once; existing client accounts must authenticate
   with the claimed verified email before acceptance.
 - `client-auth.ts`: client auth/session helpers and signout.
-- `application-lifecycle.ts`: lifecycle/status summaries derived from existing
-  application, answer, document, and queue tables.
 - `client-home-dashboard.ts`: server-side home dashboard reads using the same
   client session/profile identity resolution as authenticated customer routes.
   `getClientHomeDashboardWithTimeline()` retains its aggregate action contract

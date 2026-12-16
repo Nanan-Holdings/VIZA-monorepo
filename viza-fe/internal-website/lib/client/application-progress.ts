@@ -1,4 +1,3 @@
-import type { ApplicationPaymentRecord } from "@/app/actions/application-lifecycle";
 import {
   getFormVisaType,
   getVisaDestinationKey,
@@ -10,6 +9,15 @@ import type { VisaFormFieldRow } from "@/types/visa-form-fields";
 // ---------------------------------------------------------------------------
 // Row shapes shared by the home dashboard and the destinations switch page
 // ---------------------------------------------------------------------------
+
+export interface ApplicationPaymentRecord {
+  id: string;
+  application_id: string | null;
+  visa_package_id: string | null;
+  status: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
 
 export interface ApplicationRow {
   id: string;

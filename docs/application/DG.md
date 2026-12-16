@@ -104,7 +104,6 @@ Frontend application route:
 
 - `viza-fe/internal-website/app/client/application/page.tsx`
 - `viza-fe/internal-website/app/actions/visa-form-fields.ts`
-- `viza-fe/internal-website/app/actions/application-lifecycle.ts`
 - `viza-fe/internal-website/app/client/status/page.tsx`
 - `viza-fe/internal-website/app/client/documents/page.tsx`
 - `viza-fe/internal-website/app/client/checkout/page.tsx`

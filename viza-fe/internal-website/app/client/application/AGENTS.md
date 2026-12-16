@@ -85,7 +85,6 @@ Before changing this route, read:
 - `lib/application-schema-ui-contract.ts`: compiles the complete visa schema to
   canonical `/ui-components` controls and assigns one shared conditional panel
   owner before the steps reach the renderer.
-- `app/actions/application-lifecycle.ts`: creates and reads per-user application progress summaries.
 - `app/client/application/_components/result-cards/TaiwanOfficialSubmitGuide.tsx`:
   text-only bilingual guide shown on `OfficialHandoffResultCard` for Taiwan
   (`targetCountry: "TW"`): the applicant reviews, types the final CAPTCHA, and
