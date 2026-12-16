@@ -44,6 +44,7 @@ import {
   type PersistableVisaMessageRole,
   type Session,
 } from "@/app/actions/companion-sessions";
+import { latestBlockPerProduct } from "./latest-block-per-product";
 import { buildLegacyApplicationBlocks } from "./legacy-application-blocks";
 import type {
   ChatMessage as SocketChatMessage,
@@ -1187,9 +1188,7 @@ export function ChatClient({
       blockMessages.map((block) => block.payload)
     );
 
-    return [...blockMessages, ...legacyBlocks].sort(
-      (left, right) => left.timestamp - right.timestamp
-    );
+    return latestBlockPerProduct([...blockMessages, ...legacyBlocks]);
   }, [blockMessages, chatMessages, sessionId]);
 
   const shouldShowNewChatGreeting =
