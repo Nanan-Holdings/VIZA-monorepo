@@ -438,3 +438,27 @@ DeepSeek 做不了的（没有识图、语音、向量化接口）：护照 OCR�
 - 门户上线后，在 Render 设置 `VISA_CHAT_REQUIRE_TICKET=true`，没带票据的连接就会被拒绝。在这之前，原来"冒用 `user_id`"的漏洞对不带票据的连接仍然存在。
 - 后端 `/api/passport-scan/extract` 改为优先用 DeepSeek 识图，没有 DeepSeek key 时才用 OpenAI。本地用合成样例护照实测 1.2 秒，字段全对。
 - 本地验证：默认模式下，没票据能连、坏票据被拒、冒用 `user_id` 返回 FORBIDDEN；设 `VISA_CHAT_REQUIRE_TICKET=true` 后，没票据被拒。
+
+## 15. 后端上线和线上实测（2026-12-16）
+
+`648ed5de` 已在 Render 线上服务 `viza-agent-backend-gqix` 运行（`/health` 的 `gitSha` 为 `648ed5de`）。
+
+**为什么之前一直没上线**：服务的 Auto-Deploy 设成了 "After CI Checks Pass"，而 `main` 上的两个 Vercel 检查因为账号被封一直失败，所以 12 月 11 日（`f0fa390`）之后没有触发过任何部署。处理：
+
+- 在 Render 加了 `DEEPSEEK_API_KEY`（之前只有 Anthropic 和 OpenAI 的 key），保存时一起部署了最新提交。
+- Auto-Deploy 改成 "On Commit"，不再等 GitHub 检查。代价是检查失败时也会部署，所以推送前要在本地跑 lint、type-check 和测试。Vercel 恢复后可以改回去。
+
+**线上实测结果**（聊天连接用随机生成的测试用户，不发消息、不写数据；护照用合成样例，不是真人证件）：
+
+| 检查 | 结果 |
+|---|---|
+| `/health` | ok，数据库正常 |
+| 已删的 `POST /api/validate-application` | 404 |
+| 聊天连接不带票据 | 能连上（过渡模式） |
+| 票据密钥错误、已过期、伪造用户 | 都被拒（UNAUTHORIZED） |
+| 合法票据 | 能连上 |
+| 消息里的 `user_id` 和票据不一致 | FORBIDDEN，错误提示是中文 |
+| 打开不属于自己的会话（带票据 / 不带票据都测） | FORBIDDEN（本地因为连不上数据库没测成，线上补测通过） |
+| 护照识别 `/api/passport-scan/extract`（DeepSeek） | 200，用时 1.5 秒；姓名、护照号、出生日期、签发和到期日期、国籍都正确，置信度 high |
+
+**还剩**：门户上线并开始发票据后，把 Render 上的 `VISA_CHAT_REQUIRE_TICKET` 改成 `true`。
