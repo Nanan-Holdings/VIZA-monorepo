@@ -17,6 +17,7 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 from dotenv import load_dotenv
+from openai import AsyncOpenAI
 
 
 load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
@@ -48,6 +49,41 @@ _openai_semaphore: asyncio.Semaphore | None = None
 _openai_semaphore_loop: asyncio.AbstractEventLoop | None = None
 _openai_waiters = 0
 _openai_waiters_loop: asyncio.AbstractEventLoop | None = None
+
+
+DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEFAULT_DEEPSEEK_MODEL = "deepseek-chat"
+DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+
+
+def _deepseek_key() -> str:
+    key = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
+    return "" if key == "your_deepseek_api_key_here" else key
+
+
+def build_llm_client(timeout_seconds: float) -> AsyncOpenAI | None:
+    """Chat-completions client for the travel service, or None when no key is set.
+
+    DeepSeek (OpenAI-compatible) is used when DEEPSEEK_API_KEY is set, like
+    every other VIZA AI feature; OPENAI_API_KEY remains the fallback.
+    """
+
+    deepseek_key = _deepseek_key()
+    if deepseek_key:
+        base_url = (os.getenv("DEEPSEEK_BASE_URL") or DEFAULT_DEEPSEEK_BASE_URL).strip().rstrip("/")
+        return AsyncOpenAI(api_key=deepseek_key, base_url=base_url, timeout=timeout_seconds, max_retries=0)
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+    if openai_key:
+        return AsyncOpenAI(api_key=openai_key, timeout=timeout_seconds, max_retries=0)
+    return None
+
+
+def llm_model(openai_override: str | None = None) -> str:
+    """Model name for the provider build_llm_client picks."""
+
+    if _deepseek_key():
+        return (os.getenv("DEEPSEEK_MODEL") or DEFAULT_DEEPSEEK_MODEL).strip()
+    return (openai_override or DEFAULT_OPENAI_MODEL).strip()
 
 
 class OpenAIAdmissionTimeout(TimeoutError):

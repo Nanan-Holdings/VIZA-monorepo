@@ -6,32 +6,22 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 
 from dotenv import load_dotenv
-from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 from rag import TravelKnowledgeMatch, retrieve_travel_knowledge
 from travel_locale import is_english_locale, normalize_travel_locale
-from tools.openai_client import openai_request_slot
+from tools.openai_client import build_llm_client, llm_model, openai_request_slot
 
 load_dotenv(dotenv_path=Path(__file__).with_name(".env"))
 
-api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 try:
     OPENAI_TIMEOUT_SECONDS = float(os.getenv("OPENAI_TIMEOUT_SECONDS", "45"))
 except (TypeError, ValueError):
     OPENAI_TIMEOUT_SECONDS = 45.0
 if OPENAI_TIMEOUT_SECONDS <= 0:
     OPENAI_TIMEOUT_SECONDS = 45.0
-client = (
-    AsyncOpenAI(
-        api_key=api_key,
-        timeout=OPENAI_TIMEOUT_SECONDS,
-        max_retries=0,
-    )
-    if api_key
-    else None
-)
-OPENAI_TRAVEL_CHAT_MODEL = os.getenv("OPENAI_TRAVEL_CHAT_MODEL", "gpt-4o-mini")
+client = build_llm_client(OPENAI_TIMEOUT_SECONDS)
+OPENAI_TRAVEL_CHAT_MODEL = llm_model(os.getenv("OPENAI_TRAVEL_CHAT_MODEL"))
 
 
 ChatMode = Literal[

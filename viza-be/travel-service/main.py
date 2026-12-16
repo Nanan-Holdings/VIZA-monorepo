@@ -102,6 +102,7 @@ class TravelRequest(BaseModel):
     selected_flights: list[dict] = Field(default_factory=list)
     selected_hotels: list[dict] = Field(default_factory=list)
     final_note: Optional[str] = None
+    traveler_notes: Optional[str] = None
     attached_files: list[str] = Field(default_factory=list)
     itinerary: list[dict] = Field(default_factory=list)
     itinery_rows: list[dict] = Field(default_factory=list)

@@ -133,6 +133,34 @@ export function normalizeItineraryFromResponse(raw: unknown): ItineraryDay[] {
     .filter((item): item is ItineraryDay => Boolean(item));
 }
 
+const TRAVELER_NOTES_MAX_MESSAGES = 10;
+const TRAVELER_NOTES_MAX_CHARS = 1_500;
+
+/**
+ * What the traveller said in the chat (ages, mobility, pace, food, things to
+ * avoid) shapes the plan as much as the form does. The planner state keeps
+ * only form fields, so the user's own recent messages travel with the
+ * request. Planner-card messages and hidden form markers are left out.
+ */
+export function travelerNotesFromConversation(history: unknown): string {
+  if (!Array.isArray(history)) return "";
+  const messages = history
+    .filter(
+      (item): item is { role: string; content: string } =>
+        isRecord(item) && item.role === "user" && typeof item.content === "string"
+    )
+    .map((item) => item.content.replace(/<!--[\s\S]*?-->/gu, "").trim())
+    .filter(
+      (text) =>
+        text.length > 0 &&
+        !/^(?:确认这些更改|确认|取消|我没有额外备注|目的地就这些|confirm these changes|cancel)/iu.test(text)
+    )
+    .slice(-TRAVELER_NOTES_MAX_MESSAGES)
+    .map((text) => text.slice(0, 300));
+  const notes = messages.join("\n");
+  return notes.length > TRAVELER_NOTES_MAX_CHARS ? notes.slice(-TRAVELER_NOTES_MAX_CHARS) : notes;
+}
+
 function primaryPayloadWithLocalContext(payload: Record<string, unknown>) {
   const cities = stringArray(payload.cities);
   if (cities.length === 0) return payload;
@@ -426,7 +454,10 @@ Rules:
 - Use only the cities supplied by the user.
 - Use real, specific places only when present in the factual context.
 - Do not invent opening hours, ticket prices, or reservations.
-- Use RMB costs.
+- cost: one short estimate of the day's total for all travellers in RMB ("约1200元" / "about 1,200 RMB"); convert local prices first; all days together must stay within the budget.
+- Follow the traveller's notes (ages, mobility, pace, food, things to avoid) for every day.
+- Day 1 starts after arriving from the origin and the last day ends with the trip home: keep both light.
+- food lists exactly two items in order: lunch, then a proper dinner (not a café or dessert shop).
 
 User payload:
 ${JSON.stringify(
@@ -439,10 +470,14 @@ ${JSON.stringify(
     budget: payload.budget,
     departure_date: payload.departure_date,
     final_note: payload.final_note,
+    origin_city: payload.origin_city,
   },
   null,
   2
 )}
+
+Traveller's own words from the chat (most recent last):
+${typeof payload.traveler_notes === "string" && payload.traveler_notes ? payload.traveler_notes : "none"}
 
 Google/local factual context:
 ${JSON.stringify({ description, attractions: attractionFacts }, null, 2)}`;
@@ -471,8 +506,14 @@ export async function generateItineraryWithFallback(
 ): Promise<TravelItineraryFallbackResponse | TravelItineraryFailureResponse> {
   const debugId = createTravelDebugId();
   const payload: Record<string, unknown> = isRecord(rawPayload)
-    ? { ...rawPayload, locale: normalizeLocale(rawPayload.locale) }
+    ? {
+        ...rawPayload,
+        locale: normalizeLocale(rawPayload.locale),
+        traveler_notes: travelerNotesFromConversation(rawPayload.conversation_history),
+      }
     : { locale: "zh" as const };
+  // The chat history itself is not forwarded; only the notes drawn from it.
+  delete payload.conversation_history;
   const payloadWithContext = primaryPayloadWithLocalContext(payload);
   const fallbackUsed: string[] = [];
   const warnings: string[] = [];

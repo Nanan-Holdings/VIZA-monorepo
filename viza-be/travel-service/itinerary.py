@@ -3,29 +3,19 @@ import json
 import os
 import re
 from pathlib import Path
-from openai import AsyncOpenAI
 from dotenv import load_dotenv
 from travel_locale import is_english_locale, normalize_travel_locale
-from tools.openai_client import openai_request_slot
+from tools.openai_client import build_llm_client, llm_model, openai_request_slot
 
 load_dotenv(dotenv_path=Path(__file__).with_name(".env"))
 
-api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 try:
     OPENAI_TIMEOUT_SECONDS = float(os.getenv("OPENAI_TIMEOUT_SECONDS", "45"))
 except (TypeError, ValueError):
     OPENAI_TIMEOUT_SECONDS = 45.0
 if OPENAI_TIMEOUT_SECONDS <= 0:
     OPENAI_TIMEOUT_SECONDS = 45.0
-client = (
-    AsyncOpenAI(
-        api_key=api_key,
-        timeout=OPENAI_TIMEOUT_SECONDS,
-        max_retries=0,
-    )
-    if api_key
-    else None
-)
+client = build_llm_client(OPENAI_TIMEOUT_SECONDS)
 
 
 CITY_ALIASES = {
@@ -1538,7 +1528,7 @@ reply 字段必须是自然中文纯文本，不能包含 Markdown 标题、列�
         async with openai_request_slot():
             response = await asyncio.wait_for(
                 client.chat.completions.create(
-                    model="gpt-4o-mini",
+                    model=llm_model(),
                     temperature=0.2,
                     response_format={"type": "json_object"},
                     messages=[
@@ -1652,7 +1642,7 @@ def _format_selected_hotels(state, language="zh"):
         name = option.get("name", "未知酒店")
         price = option.get("price_per_night", "-")
         currency = option.get("currency", "CNY")
-        rating = option.get("rating", "暂无")
+        rating = option.get("rating") or ("n/a" if is_english else "暂无")
 
         lines.append(
             (
@@ -1712,7 +1702,7 @@ async def generate_itinerary(state):
     "city": "Tokyo",
     "activities": ["Senso-ji Temple and Nakamise Street", "Akihabara Electric Town"],
     "food": ["Tsukiji Outer Market sushi", "Shinjuku Omoide Yokocho ramen"],
-    "cost": "¥800"
+    "cost": "about 800 RMB"
   }
 ]
 """
@@ -1724,7 +1714,7 @@ async def generate_itinerary(state):
     "city": "东京",
     "activities": ["参观浅草寺", "游览秋叶原"],
     "food": ["寿司", "拉面"],
-    "cost": "¥800"
+    "cost": "约800元"
   }
 ]
 """
@@ -1733,6 +1723,7 @@ async def generate_itinerary(state):
     selected_hotels = _format_selected_hotels(state, language)
     attached_files = _format_attached_files(state, language)
     final_note = (state.get("final_note") or "").strip() or ("none" if is_english else "无")
+    traveler_notes = (state.get("traveler_notes") or "").strip()[:1500] or ("none" if is_english else "无")
     departure_date = (state.get("departure_date") or "").strip() or ("not specified" if is_english else "未指定")
     date_flexibility = state.get("date_flexibility") or "flexible"
     travel_days = _safe_positive_int(state.get("travel_days"), default=0)
@@ -1743,7 +1734,7 @@ You are a professional travel planner. Generate a detailed itinerary from the us
 
 Requirements:
 {language_requirement}
-- Use Chinese yuan (¥) for costs.
+- cost: one short estimate of that day's total for all travellers in Chinese yuan, written like "about 1,200 RMB". Convert local prices (yen, euros, ...) to RMB first. All days together, flights and hotels included, must stay within the budget.
 - Use only the supplied cities; never add another country or city.
 - Stay within the budget and make the route practical.
 - Prefer the user's selected flights and hotels.
@@ -1753,6 +1744,9 @@ Requirements:
 - Do not use vague descriptions such as “city landmarks”, “local culture”, “local experience”, “city walk”, or “free time”.
 - Food must name a real food area, market, restaurant type, or dish location.
 - Do not mix Chinese into an English response. Preserve official/API names for hotels, airlines, and providers.
+- Follow the traveller's own words from the chat (ages, mobility, pace, food, things to avoid) on every day; for older or less mobile travellers keep 2 nearby stops a day and avoid long climbs and theme parks.
+- Day 1 starts after arriving from the origin city and the last day ends with the trip home: keep both days light.
+- food lists exactly two items in order: lunch, then a proper dinner (not a café or dessert shop).
 
 User information:
 Country: {state.get("country")}
@@ -1768,8 +1762,11 @@ Selected flights:
 {selected_flights}
 Selected hotels:
 {selected_hotels}
+Origin city: {state.get("origin_city") or "not specified"}
 User notes:
 {final_note}
+Traveller's own words from the chat (most recent last):
+{traveler_notes}
 Attached file names or descriptions:
 {attached_files}
 
@@ -1783,7 +1780,7 @@ Return JSON only (no Markdown, code fence, or explanation):
 
 要求：
 {language_requirement}
-- 使用人民币（¥）
+- cost 只写当天全体同行的人民币合计估算，写成“约1200元”；当地价格（日元、欧元等）要先换算成人民币；所有天数加起来（含机票和酒店）不能超过预算
 - 严格只使用给定城市，不要生成其他国家或城市
 - 控制在预算范围内并确保路线合理
 - 必须优先参考用户已选择的航班和酒店
@@ -1792,6 +1789,9 @@ Return JSON only (no Markdown, code fence, or explanation):
 - 每天 activities 必须给出 2-4 个真实、具体、可定位的景点、街区、博物馆、市场、寺社或餐饮区域名称
 - 禁止输出“城市地标打卡”“本地文化体验”“当地特色体验”“城市漫步”“自由活动”等泛泛描述
 - food 也要具体到餐饮区域、市场、餐厅类型或菜品地点
+- 遵循用户在聊天中说过的情况（年龄、行动能力、节奏、饮食、忌讳），每天都要照顾到；同行有老人或行动不便时每天只排 2 个相近的点，避开长距离爬坡、大量台阶和主题乐园
+- 第一天要先从出发城市抵达，最后一天要返程：这两天安排要轻松
+- food 固定两项，依次是午餐和晚餐；晚餐要是正餐，不要用咖啡馆或甜品店
 
 用户信息：
 国家：{state.get("country")}
@@ -1807,8 +1807,11 @@ Return JSON only (no Markdown, code fence, or explanation):
 {selected_flights}
 已选酒店：
 {selected_hotels}
+出发城市：{state.get("origin_city") or "未指定"}
 用户备注：
 {final_note}
+用户在聊天中说过的话（按时间顺序）：
+{traveler_notes}
 附件信息（仅文件名/说明）：
 {attached_files}
 
@@ -1822,7 +1825,7 @@ Return JSON only (no Markdown, code fence, or explanation):
         async with openai_request_slot():
             response = await asyncio.wait_for(
                 client.chat.completions.create(
-                    model="gpt-4o-mini",
+                    model=llm_model(),
                     temperature=0.4,
                     messages=[
                         {
