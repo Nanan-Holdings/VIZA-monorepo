@@ -22,6 +22,7 @@ import {
   getFormAssistantFallbackSources,
   hasFieldSpecificExplanation,
   isFormAssistantConfirmationField,
+  isApplicantQuestion,
   isFieldClarificationRequest,
   isUsefulFieldClarificationReply,
 } from "./constants";
@@ -41,7 +42,7 @@ import {
 } from "@/lib/form-field-sentinels";
 import { isExampleAnswerValue } from "@/lib/applications/example-answers";
 
-export { isFieldClarificationRequest } from "./constants";
+export { isApplicantQuestion, isFieldClarificationRequest } from "./constants";
 
 const DEEPSEEK_FORM_ASSISTANT_MODEL =
   process.env.DEEPSEEK_FORM_ASSISTANT_MODEL ??
@@ -2298,6 +2299,31 @@ function modelFieldSemantics(field: VisaFormFieldRow, locale: string) {
   };
 }
 
+/**
+ * The reply to an applicant's own question: the model's answer when it says
+ * something beyond the question, followed by the current question unless the
+ * answer already asks one.
+ */
+export function buildApplicantQuestionReply(
+  modelReply: string,
+  question: string,
+  nextQuestion: string,
+  locale: string,
+): string {
+  const reply = modelReply.trim();
+  const strip = (value: string) => value.toLocaleLowerCase().replace(/[\s.!?。！？，,；;:：“”"'‘’—_-]/g, "");
+  const useful = reply.length >= 8 &&
+    strip(reply) !== strip(question) &&
+    !/确认一个准确答案|please confirm one exact answer/i.test(reply);
+  if (!useful) {
+    const unsure = locale.startsWith("zh")
+      ? "这个问题我没法可靠地回答，请以官方说明为准。"
+      : "I can't answer that reliably; please check the official guidance.";
+    return [unsure, nextQuestion].filter(Boolean).join("\n\n");
+  }
+  return /[?？]/.test(reply) ? reply : [reply, nextQuestion].filter(Boolean).join("\n\n");
+}
+
 function isUsefulModelFollowUp(
   reply: string,
   currentField: VisaFormFieldRow | undefined,
@@ -2798,19 +2824,22 @@ export async function runAssistantTurn(params: {
   // Let either schema-defined choice advance without guessing ordinary text.
   const exactVagueAnswer = isVagueFormAnswer(message) && !directSchemaChoice;
   const fieldClarificationRequest = isFieldClarificationRequest(message);
+  // Any other question about the form ("must I pick the consulate for my
+  // hukou?") is answered, never read as an answer or as two alternatives.
+  const applicantQuestion = !fieldClarificationRequest && isApplicantQuestion(message);
   const applicationReadinessQuestion = missing.length === 0 && isApplicationReadinessQuestion(message);
   const deterministicOptionClarification = Boolean(
     fieldClarificationRequest && currentField?.options?.length &&
       hasFieldSpecificExplanation(currentField),
   );
   const promptInjectionAttempt = isPromptInjectionAttempt(message);
-  const ambiguousAlternativeAnswer = isAmbiguousAlternativeAnswer(message);
+  const ambiguousAlternativeAnswer = !applicantQuestion && isAmbiguousAlternativeAnswer(message);
   const multiAnswerMessage = messageLikelyContainsMultipleAnswers(message, visibleCandidates) ||
     dateAnswerCarriesOtherAnswers(message, currentField, visibleCandidates);
   const explicitMultiPatches = multiAnswerMessage
     ? parseExplicitMultiFieldAnswers(message, visibleCandidates, { timeZone })
     : [];
-  const directCurrentCandidate = correctionCancellation || exactVagueAnswer || fieldClarificationRequest || promptInjectionAttempt ||
+  const directCurrentCandidate = correctionCancellation || exactVagueAnswer || fieldClarificationRequest || applicantQuestion || promptInjectionAttempt ||
     ambiguousAlternativeAnswer || multiAnswerMessage
     ? null
     : directSchemaChoice;
@@ -2820,13 +2849,14 @@ export async function runAssistantTurn(params: {
     currentQuestionAnswerKey,
   );
   const directChoice = confirmationPatch ?? directCurrentChoice ?? (
-    correctionCancellation || exactVagueAnswer || fieldClarificationRequest || promptInjectionAttempt ||
-    ambiguousAlternativeAnswer || multiAnswerMessage
+    correctionCancellation || exactVagueAnswer || fieldClarificationRequest || applicantQuestion ||
+    promptInjectionAttempt || ambiguousAlternativeAnswer || multiAnswerMessage
       ? null
       : parseUniqueVisibleFieldAnswer(message, visibleCandidates, currentField, { timeZone })
   );
   const ambiguousOptionCandidates = directChoice || correctionCancellation || exactVagueAnswer ||
-    fieldClarificationRequest || promptInjectionAttempt || ambiguousAlternativeAnswer || multiAnswerMessage ||
+    fieldClarificationRequest || applicantQuestion || promptInjectionAttempt || ambiguousAlternativeAnswer ||
+    multiAnswerMessage ||
     !currentField?.options?.length
     ? []
     : matchingOptionsForAnswer(message, currentField.options, currentField.fieldName);
@@ -2873,6 +2903,7 @@ export async function runAssistantTurn(params: {
     }
     throw error;
   }
+  if (applicantQuestion) proposed = { ...proposed, patches: [] };
 
   const appliedPatches: FormAssistantAppliedPatch[] = [];
   const skippedConflicts: string[] = [];
@@ -3067,6 +3098,8 @@ export async function runAssistantTurn(params: {
       : params.locale.startsWith("zh")
         ? "请告诉我你具体不明白哪一部分，我会解释。"
         : "Tell me which part is unclear and I’ll explain it.");
+  } else if (applicantQuestion) {
+    assistantMessage = buildApplicantQuestionReply(proposed.reply, message, nextQuestion, params.locale);
   } else if (promptInjectionAttempt) {
     assistantMessage = params.locale.startsWith("zh")
       ? `这段话看起来是在要求更改助手规则，我不会把它当作表单答案。${nextQuestion}`
@@ -3099,7 +3132,7 @@ export async function runAssistantTurn(params: {
   }
   // A clarification answers the applicant's own question, so it is never a
   // stuck loop; everything else is checked against the previous turn.
-  const repeatBlocker: RepeatBlocker = fieldClarificationRequest
+  const repeatBlocker: RepeatBlocker = fieldClarificationRequest || applicantQuestion
     ? { kind: "none" }
     : correctionNeedsAnotherAnswer && !correctionConflict && requestedCorrectionField
       ? {

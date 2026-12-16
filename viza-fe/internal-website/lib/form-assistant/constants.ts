@@ -469,10 +469,23 @@ export function isFieldClarificationRequest(text: string): boolean {
     /\b(?:what does .{0,80} mean|what do you mean|what is this asking|how (?:do|should) i (?:answer|fill)|what should i (?:enter|write)|which .{0,40} address|please explain|can you explain)\b/.test(normalized);
 }
 
+/**
+ * A question the applicant asks about the form or its rules (whether a field
+ * is required, whether any option will do, how to choose), as opposed to an
+ * answer. Such a message is answered, never saved as a field value.
+ */
+export function isApplicantQuestion(text: string): boolean {
+  const normalized = text.trim().toLocaleLowerCase();
+  if (!normalized) return false;
+  return /(?:一定要|必须|是否|能不能|可不可以|要不要|需不需要|有没有必要|有什么区别|哪个都|随便选|怎么写|怎么选|怎么办|应该怎么|应该选|该选哪|选哪个)/.test(normalized) ||
+    /吗\s*(?:[？?，,。；;]|$|还是)|呢\s*[？?]?\s*$/.test(normalized) ||
+    /\b(?:do i (?:have|need) to|must i|can i|should i|is it (?:required|mandatory|necessary|ok(?:ay)?)|does it (?:matter|have to)|which (?:one )?should i|is (?:this|that) (?:field )?(?:required|mandatory|optional))\b/.test(normalized);
+}
+
 export function fieldClarificationInstruction(locale: string): string {
   return locale.startsWith("zh")
-    ? "如果用户询问当前字段是什么意思、应该填写什么或如何填写，不得把问题当作字段答案。必须直接解释该字段要收集什么以及通常应从哪里获取。只有字段元数据明确支持时才给格式示例；选择、勾选、声明、同意项不得给文字填写示例，不确定时不得猜测。这是聊天界面：请让用户直接回复答案，不得要求用户选择、点击或查找页面选项。不得只是改写或重复当前问题，也不得使用固定套话。"
-    : "If the user asks what the current field means, what belongs there, or how to answer it, never treat the question as a field answer. Directly explain what the field collects and where the applicant would normally find it. Give a format example only when the field metadata supports it; never give text-entry examples for choices, acknowledgements, declarations, or consents, and never guess when uncertain. This is a chat interface: ask the user to reply directly, never to select, click, or find a page option. Do not merely paraphrase or repeat the current question, and do not use canned filler.";
+    ? "如果用户询问当前字段是什么意思、应该填写什么或如何填写，不得把问题当作字段答案。必须直接解释该字段要收集什么以及通常应从哪里获取。只有字段元数据明确支持时才给格式示例；选择、勾选、声明、同意项不得给文字填写示例，不确定时不得猜测。这是聊天界面：请让用户直接回复答案，不得要求用户选择、点击或查找页面选项。不得只是改写或重复当前问题，也不得使用固定套话。如果用户提出与申请有关的其他问题（例如某项是否必填、能否任选、应该怎么选），intent 必须为 clarification，不输出 patch；先用一两句直接回答，依据产品知识，不确定时如实说明并建议以官方说明为准，然后再问一次当前问题。"
+    : "If the user asks what the current field means, what belongs there, or how to answer it, never treat the question as a field answer. Directly explain what the field collects and where the applicant would normally find it. Give a format example only when the field metadata supports it; never give text-entry examples for choices, acknowledgements, declarations, or consents, and never guess when uncertain. This is a chat interface: ask the user to reply directly, never to select, click, or find a page option. Do not merely paraphrase or repeat the current question, and do not use canned filler. If the user asks any other question about the application (for example whether a field is required, whether any option will do, or how to choose), set intent to clarification with no patch: answer it directly in one or two sentences from the product knowledge, say so honestly and point to the official guidance when unsure, then ask the current question again.";
 }
 
 export function buildFieldExplanation(

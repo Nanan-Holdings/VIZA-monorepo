@@ -18,7 +18,9 @@ import {
   formAssistantTimeZone,
   inferRequestedCorrectionFieldName,
   inferRequestedCorrectionFieldNameFromFields,
+  buildApplicantQuestionReply,
   isAmbiguousAlternativeAnswer,
+  isApplicantQuestion,
   isApplicationReadinessQuestion,
   isFieldClarificationRequest,
   isPromptInjectionAttempt,
@@ -171,6 +173,39 @@ describe("human-style assistant edge cases", () => {
     "does not choose between contradictory alternatives: %s",
     (answer) => expect(isAmbiguousAlternativeAnswer(answer)).toBe(true),
   );
+
+  it.each([
+    "领馆一定要选户口所在地的吗？还是选哪个都可以？",
+    "宗教信仰这一项一定要填吗？没有宗教信仰应该怎么写？",
+    "北京和上海哪个都可以吗",
+    "Do I have to choose the consulate in my home city?",
+    "Is this field required?",
+  ])("treats a question about the form as a question, not an answer: %s", (message) => {
+    expect(isApplicantQuestion(message)).toBe(true);
+  });
+
+  it.each(["北京", "明天或者后天", "Beijing or Shanghai", "我在新加坡工作", "没有宗教信仰", "是的"])(
+    "does not mistake an answer for a question: %s",
+    (message) => expect(isApplicantQuestion(message)).toBe(false),
+  );
+
+  it("answers the applicant's question and then repeats the current question", () => {
+    expect(buildApplicantQuestionReply(
+      "不一定，美国在华使领馆都可以受理，选你方便去面签的城市即可。",
+      "领馆一定要选户口所在地的吗？",
+      "您计划在哪个美国使领馆申请签证？",
+      "zh",
+    )).toBe("不一定，美国在华使领馆都可以受理，选你方便去面签的城市即可。\n\n您计划在哪个美国使领馆申请签证？");
+  });
+
+  it("never sends the two-answers notice as the answer to a question", () => {
+    expect(buildApplicantQuestionReply(
+      "我看到你给了两个可能的答案，所以先不替你选择。请确认一个准确答案。",
+      "领馆一定要选户口所在地的吗？还是选哪个都可以？",
+      "您计划在哪个美国使领馆申请签证？",
+      "zh",
+    )).toBe("这个问题我没法可靠地回答，请以官方说明为准。\n\n您计划在哪个美国使领馆申请签证？");
+  });
 
   it("allows explicitly labelled alternatives that resolve the current field", () => {
     expect(isAmbiguousAlternativeAnswer(
