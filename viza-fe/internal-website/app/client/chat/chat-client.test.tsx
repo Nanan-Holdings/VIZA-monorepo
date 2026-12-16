@@ -325,4 +325,21 @@ describe("ChatClient VIZA streaming contract", () => {
     await waitFor(() => expect(visaRequests(socket)).toHaveLength(2));
     expect((visaRequests(socket)[1] as { message: string }).message).toBe("second question");
   });
+
+  it("does not offer a suggestion the user already asked", async () => {
+    renderChat();
+    const socket = connectSocket();
+
+    sendMessage("需要准备哪些材料？");
+    await waitFor(() => expect(visaRequests(socket)).toHaveLength(1));
+    act(() => {
+      socket.fire("response_complete", {
+        ...responseComplete("材料清单如下。"),
+        quickReplies: ["需要准备哪些材料", "签证费多少？"],
+      });
+    });
+
+    expect(await screen.findByRole("button", { name: "签证费多少？" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "需要准备哪些材料" })).not.toBeInTheDocument();
+  });
 });

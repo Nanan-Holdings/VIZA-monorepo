@@ -624,6 +624,11 @@ function InlineComponent({
 // Main Chat Component
 // =============================================================================
 
+/** Compare suggestions and sent messages ignoring case, spaces and end punctuation. */
+function normalizeQuickReply(text: string): string {
+  return text.toLowerCase().replace(/[\s?？!！。.,，]+/g, "");
+}
+
 export function ChatClient({
   userId,
   initialSessions,
@@ -1168,6 +1173,15 @@ export function ChatClient({
     () => chatMessages.some((msg) => msg.isStreaming),
     [chatMessages]
   );
+  // A suggestion the user already asked in this chat is not offered again.
+  const unaskedQuickReplies = useMemo(() => {
+    const asked = new Set(
+      chatMessages
+        .filter((message) => message.role === "user")
+        .map((message) => normalizeQuickReply(message.content)),
+    );
+    return quickReplies.filter((reply) => !asked.has(normalizeQuickReply(reply)));
+  }, [chatMessages, quickReplies]);
   // The thinking indicator covers only the wait before the first streamed text.
   const isAwaitingFirstToken = useMemo(
     () => chatMessages.some((msg) => msg.isStreaming && !msg.content.trim()),
@@ -2165,9 +2179,9 @@ export function ChatClient({
                     </motion.div>
                   ))}
 
-                  {!isAwaitingFirstToken && quickReplies.length > 0 && (
+                  {!isAwaitingFirstToken && unaskedQuickReplies.length > 0 && (
                     <div className="flex flex-wrap gap-2 pl-1">
-                      {quickReplies.map((reply) => (
+                      {unaskedQuickReplies.map((reply) => (
                         <button
                           className="min-h-9 rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-brand-200 hover:text-brand-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                           key={reply}
