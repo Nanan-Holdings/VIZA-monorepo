@@ -61,7 +61,8 @@ describe("runner cutover guarded boundary source contract", () => {
     expect(persistIndex).toBeGreaterThanOrEqual(0);
     expect(enqueueIndex).toBeGreaterThanOrEqual(0);
     expect(persistIndex).toBeLessThan(enqueueIndex);
-    expect(handler).toContain("getCurrentSubmitMissingFields(submissionAnswerSnapshot)");
+    // The missing-field check runs on the persisted snapshot that is enqueued.
+    expect(handler).toMatch(/getCurrentSubmitMissingFields\(\s*submissionAnswerSnapshot,/);
     expect(handler).toContain("answerSnapshot: isJapanVjwApplication");
   });
 
@@ -151,8 +152,14 @@ describe("runner cutover guarded boundary source contract", () => {
     [
       "app/api/applications/[id]/ds160-proof/route.ts",
       "isRunnerCutoverPaused()",
-      "enqueueProofJob(loaded.admin, applicationId)",
+      "rpc(\"enqueue_ds160_proof_email\"",
       "export async function POST",
+    ],
+    [
+      "app/api/applications/[id]/ds160-proof/route.ts",
+      "isRunnerCutoverPaused()",
+      "rpc(\"enqueue_ds160_proof_download\"",
+      "if (proofAction.status === \"queued\")",
     ],
     [
       "app/actions/submit-signature.ts",
