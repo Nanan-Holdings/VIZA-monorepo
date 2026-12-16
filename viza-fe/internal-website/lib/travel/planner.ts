@@ -1438,3 +1438,21 @@ export function parseItineraryText(text: string): ItineraryDay[] {
     return [];
   }
 }
+
+/**
+ * True for a placeholder flight or hotel: the travel service's own estimate
+ * when the live provider (RapidAPI) returned nothing. It can be selected so
+ * the planning flow keeps working, but must always be shown as an estimate,
+ * never as a live, bookable offer.
+ */
+export function isEstimatedTravelOption(
+  option: { provider?: string; estimated?: boolean; provider_status?: string } | null | undefined,
+): boolean {
+  if (!option) return false;
+  return (
+    option.provider === "api-default" ||
+    option.provider === "unavailable-estimate" ||
+    option.estimated === true ||
+    option.provider_status === "unavailable"
+  );
+}

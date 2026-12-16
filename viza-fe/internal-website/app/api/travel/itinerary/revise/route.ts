@@ -308,6 +308,47 @@ ${languageInstruction}
 ${JSON.stringify(payload)}`;
 }
 
+function stringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
+    : [];
+}
+
+/**
+ * The revised itinerary is the source of truth for how long each city lasts.
+ * The model's own city_days/travel_days patch is sometimes wrong (for example
+ * 1 day per city after a same-length edit), which would make the planner show
+ * the wrong day ranges and stays, so recompute them from the itinerary.
+ */
+function withDayCountsFromItinerary(
+  revision: RevisionResponse,
+  payload: Record<string, unknown>
+): RevisionResponse {
+  if (revision.action !== "revise" || revision.itinerary.length === 0) return revision;
+
+  const state = isRecord(payload.state) ? payload.state : {};
+  const knownCities = new Set([
+    ...stringList(state.cities),
+    ...stringList(revision.state_patch.cities),
+  ]);
+  const cityDays: Record<string, number> = {};
+  for (const day of revision.itinerary) {
+    const city = day.city.trim();
+    // A day named in another form than the plan's cities cannot be matched safely.
+    if (!knownCities.has(city)) return revision;
+    cityDays[city] = (cityDays[city] ?? 0) + 1;
+  }
+
+  return {
+    ...revision,
+    state_patch: {
+      ...revision.state_patch,
+      city_days: cityDays,
+      travel_days: revision.itinerary.length,
+    },
+  };
+}
+
 async function reviseWithModel(
   payload: Record<string, unknown>,
   currentItinerary: ItineraryDay[],
@@ -333,7 +374,7 @@ async function reviseWithTravelBackend(
   payload: Record<string, unknown>,
   currentItinerary: ItineraryDay[],
   locale: ResponseLocale
-) {
+): Promise<RevisionResponse> {
   const candidatePaths = ["/revise-itinerary", "/api/revise-itinerary"];
   const tried: Array<{ path: string; status: number; detail: string }> = [];
 
@@ -411,7 +452,9 @@ export async function POST(request: Request) {
     const modelRevision = await reviseWithModel(payload, currentItinerary, locale);
 
     if (modelRevision) {
-      return Response.json(modelRevision, { status: 200 });
+      return Response.json(withDayCountsFromItinerary(modelRevision, payload), {
+        status: 200,
+      });
     }
 
     const backendRevision = await reviseWithTravelBackend(
@@ -419,7 +462,10 @@ export async function POST(request: Request) {
       currentItinerary,
       locale
     );
-    return Response.json(backendRevision, { status: 200 });
+    return Response.json(
+      withDayCountsFromItinerary(backendRevision, payload),
+      { status: 200 }
+    );
   } catch (error) {
     console.error("[travel-revision] revision failed", error);
     const message =

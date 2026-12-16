@@ -59,6 +59,7 @@ import type {
   SelectedHotelOption,
   TravelState,
 } from "@/lib/travel/planner";
+import { isEstimatedTravelOption } from "@/lib/travel/planner";
 import {
   TripRouteMap,
   type TripMapPoint,
@@ -3529,7 +3530,7 @@ function buildSelectedFlightRows(
             : "-";
 
       const flightNumber =
-        option?.provider === "api-default"
+        isEstimatedTravelOption(option)
           ? copy.flightNumberPending
           : option?.flight_number ?? getFlightNumberFallback(route);
       const detailItems = [
@@ -3825,10 +3826,9 @@ function coerceApiFlightLegs(payload: unknown): FlightLegResult[] {
       const rawOptions = Array.isArray(leg.options)
         ? leg.options.map(coerceFlightOption)
         : [];
-      const options = rawOptions.filter(
-        (option) =>
-          option.estimated !== true && option.provider_status !== "unavailable"
-      );
+      // Estimates stay selectable (labelled as such) so the flow can continue
+      // while the live flight provider is unavailable.
+      const options = rawOptions;
       return {
         from,
         to,
@@ -3884,13 +3884,7 @@ function selectApiDefaultFlights(
   return legs
     .map((leg, index): SelectedFlightOption | null => {
       const option = leg.options[0];
-      if (
-        !option ||
-        option.estimated === true ||
-        option.provider_status === "unavailable"
-      ) {
-        return null;
-      }
+      if (!option) return null;
       return {
         leg_index: index + 1,
         from: leg.from,
@@ -5531,7 +5525,7 @@ export function TravelItineraryExperience({
                   interfaceLocale
                 ) || copy.apiAirline}
               </span>
-              {selectedFlight.option.provider === "api-default" ? (
+              {isEstimatedTravelOption(selectedFlight.option) ? (
                 <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
                   {isZh ? "实时供应商暂未返回 · 备用估算" : "Live provider unavailable · estimate"}
                 </span>
@@ -5646,7 +5640,7 @@ export function TravelItineraryExperience({
                   interfaceLocale
                 )}
               </span>
-              {selectedHotel.option.provider === "api-default" ? (
+              {isEstimatedTravelOption(selectedHotel.option) ? (
                 <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
                   {isZh ? "实时供应商暂未返回 · 备用估算" : "Live provider unavailable · estimate"}
                 </span>
@@ -5816,7 +5810,7 @@ export function TravelItineraryExperience({
                               : `${option.stops} ${copy.transfer}`
                             : copy.stopsPending}
                       </span>
-                      {option.provider === "api-default" ? (
+                      {isEstimatedTravelOption(option) ? (
                         <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
                           {isZh ? "备用估算，非实时票价" : "Estimate, not live fare"}
                         </span>
@@ -5948,6 +5942,11 @@ export function TravelItineraryExperience({
                       )}{" "}
                       · {getHotelContactLabel(option, interfaceLocale)}
                     </span>
+                    {isEstimatedTravelOption(option) ? (
+                      <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
+                        {isZh ? "备用估算，非实时价格" : "Estimate, not live price"}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="rounded-full bg-[#efe5ff] px-3 py-1 text-sm font-bold text-[#6f40cc]">

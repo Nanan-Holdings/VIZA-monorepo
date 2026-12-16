@@ -23,6 +23,7 @@ import {
  getDefaultFlexibleDepartureDate,
  nextMissingField,
  toTravelPlanningPayload,
+ isEstimatedTravelOption,
  type FlightLegResult,
  type HotelStayResult,
  type SelectedFlightOption,
@@ -837,10 +838,9 @@ function coerceFlightLegs(raw: unknown): FlightLegResult[] {
             Boolean(option && typeof option === "object")
         )
       : [];
-    const options = rawOptions.filter(
-      (option) =>
-        option.estimated !== true && option.provider_status !== "unavailable"
-    );
+    // Estimates stay selectable (labelled as such) so the flow can continue
+    // while the live flight provider is unavailable.
+    const options = rawOptions;
 
     legs.push({
       from,
@@ -989,7 +989,8 @@ function formatFlightLabel(
   const airline = option.airline || copy.flightFallback(fallbackOrder);
   const price = option.price ? `${option.price} ${option.currency ?? ""}`.trim() : copy.unknownPrice;
   const departure = option.departure ? `${copy.departureTime} ${option.departure}` : copy.departureUnknown;
-  return `${airline} | ${price} | ${departure}`;
+  const label = `${airline} | ${price} | ${departure}`;
+  return isEstimatedTravelOption(option) ? `${copy.estimateTag} · ${label}` : label;
 }
 
 function formatHotelLabel(
@@ -998,6 +999,7 @@ function formatHotelLabel(
   copy: TravelPlannerCopy,
 ): string {
   const name = option.name || copy.hotelFallback(fallbackOrder);
+  const estimatePrefix = isEstimatedTravelOption(option) ? `${copy.estimateTag} · ` : "";
   const price = option.price_per_night
     ? `${option.price_per_night} ${option.currency ?? ""}${copy.averageNight === "均价/晚" ? "/晚" : "/night"}`.trim()
     : copy.unknownPrice;
@@ -1005,7 +1007,7 @@ function formatHotelLabel(
     option.rating !== undefined && option.rating !== null
       ? `${copy.rating} ${option.rating}`
       : copy.unknownRating;
-  return `${name} | ${price} | ${rating}`;
+  return `${estimatePrefix}${name} | ${price} | ${rating}`;
 }
 
 function formatFlightStops(stops: number | undefined, copy: TravelPlannerCopy): string {

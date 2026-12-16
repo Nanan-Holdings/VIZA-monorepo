@@ -82,6 +82,8 @@ export type TravelPlannerCopy = {
   flightsUnavailable: (error: string) => string;
   noFlightLegs: string;
   skipFlight: string;
+  /** Prefix for a placeholder flight or hotel shown while live data is unavailable. */
+  estimateTag: string;
   leg: (index: number, from: string, to: string) => string;
   chooseFlight: string;
   flightSkipped: string;
@@ -241,6 +243,7 @@ const EN: TravelPlannerCopy = {
   flightsUnavailable: (error) => `The flight service is temporarily unavailable. Please try again later. (${error})`,
   noFlightLegs: "No flight legs are available.",
   skipFlight: "Skip this leg (other transport)",
+  estimateTag: "Estimate",
   leg: (index, from, to) => `Leg ${index}: ${from} → ${to}`,
   chooseFlight: "Choose a flight or skip",
   flightSkipped: "This leg will be skipped.",
@@ -401,6 +404,7 @@ const ZH: TravelPlannerCopy = {
   flightsUnavailable: (error) => `航班服务暂时不可用，请稍后重试。（${error}）`,
   noFlightLegs: "当前没有可选航段。",
   skipFlight: "跳过此航段（其他交通）",
+  estimateTag: "估算",
   leg: (index, from, to) => `航段 ${index}：${from} → ${to}`,
   chooseFlight: "选择航班或跳过",
   flightSkipped: "该航段已选择跳过。",

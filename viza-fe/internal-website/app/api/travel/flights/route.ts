@@ -1,14 +1,29 @@
 import { forwardJsonToTravelBackend } from "@/lib/travel/backend";
+import { buildPlaceholderFlightLegs } from "@/lib/travel/placeholder-options";
 import { resolveRequestLocale } from "@/lib/travel/travel-locale";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
+/**
+ * Placeholder options when the travel service is unreachable or failing, so
+ * the planner can still be completed. They are marked as estimates.
+ */
+function placeholderResponse(payload: unknown, locale: "zh" | "en") {
+  return Response.json(buildPlaceholderFlightLegs(payload, locale), {
+    status: 200,
+    headers: { "X-Travel-Placeholder": "1" },
+  });
+}
+
 export async function POST(request: Request) {
   let locale = resolveRequestLocale(request, undefined);
+  let payload: unknown;
+  let payloadRead = false;
   try {
-    const payload = await request.json();
+    payload = await request.json();
+    payloadRead = true;
     locale = resolveRequestLocale(
       request,
       isRecord(payload) ? payload.locale : undefined
@@ -19,7 +34,6 @@ export async function POST(request: Request) {
       "/api/flight-options",
       "/api/flights",
     ];
-    const tried: Array<{ path: string; status: number; detail: string }> = [];
 
     for (const path of candidatePaths) {
       const response = await forwardJsonToTravelBackend(path, payload);
@@ -33,12 +47,8 @@ export async function POST(request: Request) {
         }
       }
 
-      tried.push({
-        path,
-        status: response.status,
-        detail: text || "",
-      });
-
+      // The travel service is down or failing: keep the planner usable.
+      if (response.status >= 500) return placeholderResponse(payload, locale);
       if (response.status !== 404) {
         return Response.json(
           {
@@ -53,17 +63,10 @@ export async function POST(request: Request) {
       }
     }
 
-    return Response.json(
-      {
-        error:
-          locale === "en"
-            ? "The flight service is temporarily unavailable. Please try again shortly."
-            : "航班服务暂时不可用，请稍后再试。",
-        debug: tried,
-      },
-      { status: 502 }
-    );
+    return placeholderResponse(payload, locale);
   } catch (error) {
+    // Unreachable or timed out: placeholders, unless the request itself was unreadable.
+    if (payloadRead) return placeholderResponse(payload, locale);
     return Response.json(
       {
         error:
