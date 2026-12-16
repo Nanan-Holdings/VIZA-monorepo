@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ageInYears,
   buildSystemPrompt,
+  buildTodayInstruction,
   createPlainTextStreamSanitizer,
   sanitizeAgentPlainText,
   streamChat,
@@ -105,5 +106,19 @@ describe("buildSystemPrompt applicant profile", () => {
     expect(ageInYears("1990-12-15", now)).toBe(36);
     expect(ageInYears("not a date", now)).toBeNull();
     expect(ageInYears(null, now)).toBeNull();
+  });
+});
+
+describe('buildTodayInstruction', () => {
+  it("gives the model today's date in Singapore time", () => {
+    // 2026-12-16 20:30 UTC is already 12-17 in Singapore.
+    const text = buildTodayInstruction(new Date('2026-12-16T20:30:00Z'));
+    expect(text).toContain('Today is 2026-12-17 (Thursday)');
+    expect(text).toMatch(/never say there is enough time when there is not/);
+  });
+
+  it('is part of every system prompt', () => {
+    const prompt = buildSystemPrompt({ profile: null, application: null }, '', '', '', 'zh', new Date('2026-12-16T04:00:00Z'));
+    expect(prompt).toContain('Today is 2026-12-16 (Wednesday)');
   });
 });

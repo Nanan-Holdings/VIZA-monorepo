@@ -48,6 +48,25 @@ describe('updateVisaConversationState extraction', () => {
     expect(state.stayLengthDays).toBe(14);
   });
 
+  it('reads where the user works or studies as the residence, not a destination', () => {
+    const state = stateAfter([
+      '你好，我下个月想去法国玩两周，我是中国护照，在新加坡工作，要怎么办签证？',
+    ]);
+    expect(state.mainDestination).toBe('france');
+    expect(state.destinationCountries).toEqual(['france']);
+    expect(state.residenceCountry).toBe('Singapore');
+
+    const english = stateAfter(['I work in Singapore and want to visit Japan for a week']);
+    expect(english.mainDestination).toBe('japan');
+    expect(english.residenceCountry).toBe('Singapore');
+  });
+
+  it('keeps a plan to work abroad as the destination', () => {
+    const state = stateAfter(['我想在法国工作两年，需要什么签证']);
+    expect(state.mainDestination).toBe('france');
+    expect(state.residenceCountry).toBeNull();
+  });
+
   it('recognises UK, a demonym nationality and the residence in English', () => {
     const state = stateAfter([
       "Do I need a visa for the UK? I'm Chinese, living in Singapore, 10 days of tourism",

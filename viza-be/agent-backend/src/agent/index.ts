@@ -109,16 +109,35 @@ export function ageInYears(dateOfBirth: string | null | undefined, now = new Dat
   return age >= 0 && age < 130 ? age : null;
 }
 
+/**
+ * Today's date in Singapore, where VIZA operates, so the model can tell how
+ * close a stated departure is ("12月20号走" is four days away on 12-16).
+ */
+export function buildTodayInstruction(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Singapore",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "long",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `Today is ${part("year")}-${part("month")}-${part("day")} (${part("weekday")}). Read dates without a year as the next time that date comes. When the user gives a travel date, count the days left and compare them with the processing time plus the time needed to get an appointment. If they are not enough, say so plainly in the first sentence and suggest a later date or any official priority service; never say there is enough time when there is not.`;
+}
+
 export function buildSystemPrompt(
   context: ApplicationContext,
   knowledgeContext?: string,
   conversationInterpretation?: string,
   conversationStateContext?: string,
-  responseLocale: ResponseLocale = "en"
+  responseLocale: ResponseLocale = "en",
+  now = new Date()
 ): string {
   const sections: string[] = [
     BASE_SYSTEM_PROMPT,
     "\nResponse language:\n" + buildResponseLanguageInstruction(responseLocale),
+    "\nToday:\n" + buildTodayInstruction(now),
   ];
 
   if (context.profile) {

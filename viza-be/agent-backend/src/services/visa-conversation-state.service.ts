@@ -462,6 +462,13 @@ function isTravelActionResidenceSegment(value: string): boolean {
   );
 }
 
+// "在新加坡工作/读书/生活" and "work in Singapore" say where the user lives now.
+// A plan ("想在法国工作", "plan to study in France") is a trip purpose instead.
+const LIVES_AND_WORKS_IN_PATTERN =
+  /(?<!想|要|去|打算|计划|准备|希望|申请)在\s*([^,，、;；。.!?\n在]{2,12}?)\s*(?:工作|上班|读书|上学|念书|留学|生活|定居)/giu;
+const WORKS_IN_PATTERN =
+  /(?<!(?:want|plan|going|hope|like) to |to )(?:i\s+)?(?:work|working|study|studying)\s+in\s+([A-Za-z\s]+?)(?=[,.;!?]|\s+(?:and|but|so)\b|$)/giu;
+
 function extractResidenceCountry(message: string): string | null {
   const residencePatterns = [
     /(?:人在|目前在|现在在|当前在|我在)\s*([^,，、;；。.!?\n]+)/iu,
@@ -469,6 +476,8 @@ function extractResidenceCountry(message: string): string | null {
     /(?:从)\s*([^,，、;；。.!?\n]+?)\s*(?:出发|申请)/iu,
     /([^,，、;；。.!?\n]+?)\s*(?:PR|pr|永久居民)/iu,
     /(?:live in|living in|lives in|based in|resident in|reside in|apply from)\s+([A-Za-z\s]+)/iu,
+    new RegExp(LIVES_AND_WORKS_IN_PATTERN.source, 'iu'),
+    new RegExp(WORKS_IN_PATTERN.source, 'iu'),
   ];
 
   for (const pattern of residencePatterns) {
@@ -500,6 +509,8 @@ function extractResidenceCountries(message: string): SupportedKnowledgeCountry[]
     ...message.matchAll(/(?:从)\s*([^,，、;；。.!?\n]+?)\s*(?:出发|申请)/giu),
     ...message.matchAll(/([^,，、;；。.!?\n]+?)\s*(?:PR|pr|永久居民)/giu),
     ...message.matchAll(/(?:live in|living in|lives in|based in|resident in|reside in|apply from)\s+([^,，、;；。.!?\n]*)/giu),
+    ...message.matchAll(LIVES_AND_WORKS_IN_PATTERN),
+    ...message.matchAll(WORKS_IN_PATTERN),
   ];
   return uniqueCountries(
     residenceTextMatches.flatMap((match) => {
