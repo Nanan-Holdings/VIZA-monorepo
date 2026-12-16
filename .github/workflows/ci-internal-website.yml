@@ -1,0 +1,35 @@
+# CI-001: typecheck + lint + unit tests + build for the client portal.
+# Playwright suites (tests/e2e, a11y, mobile) need a running app and are not run here.
+name: ci-internal-website
+on:
+  pull_request:
+    paths: ["viza-fe/internal-website/**", ".github/workflows/ci-internal-website.yml"]
+  push:
+    branches: [main]
+    paths: ["viza-fe/internal-website/**", ".github/workflows/ci-internal-website.yml"]
+permissions: { contents: read }
+concurrency:
+  group: ci-internal-website-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: viza-fe/internal-website } }
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: "npm", cache-dependency-path: viza-fe/internal-website/package-lock.json }
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run lint
+      # A few UI tests are timing-sensitive under heavy parallel load. Cap workers at
+      # the runner's 4 cores and retry once, so a slow run does not fail the build
+      # while a real regression still fails twice.
+      - run: npx vitest run --maxWorkers=4 --retry=1
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
