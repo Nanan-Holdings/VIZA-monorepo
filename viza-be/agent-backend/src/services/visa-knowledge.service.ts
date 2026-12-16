@@ -6,9 +6,11 @@ import {
   type VisaKnowledgeRequestTrace,
 } from "./visa-knowledge-capacity.js";
 import { resolveVisaKnowledgeRetrievalPolicy } from "./visa-knowledge-retrieval-policy.js";
+import { rankChunksByKeywords } from "./visa-knowledge-keyword-rank.js";
 import {
   documentTypesForIntent,
   normalizeKnowledgeFilters,
+  visaTypeFilterValues,
   type VisaKnowledgeIntent,
 } from "./visa-knowledge-query.js";
 export { documentTypesForIntent } from "./visa-knowledge-query.js";
@@ -20,8 +22,8 @@ const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 /**
  * Vector search needs OpenAI embeddings, which DeepSeek does not offer. It is
- * off unless OPENAI_EMBEDDINGS_ENABLED=true; retrieval then uses the existing
- * keyword search, so no request waits on an OpenAI call that cannot succeed.
+ * off unless OPENAI_EMBEDDINGS_ENABLED=true; retrieval then ranks the filtered
+ * chunks by keywords, so no request waits on an OpenAI call that cannot succeed.
  */
 export function openAiEmbeddingsEnabled(): boolean {
   const key = process.env.OPENAI_API_KEY?.trim();
@@ -210,11 +212,15 @@ async function retrieveWithVectorSearch(
   trace: VisaKnowledgeRequestTrace,
 ): Promise<VisaKnowledgeChunk[]> {
   const supabase = getSupabaseClient();
+  // match_visa_chunks filters on one visa_type; when the visa is stored under
+  // several codes, filter by country there and by visa type here.
+  const visaTypes = visaTypeFilterValues(query.visaType);
+  const filterInMemory = visaTypes.length > 1;
   const request = supabase.rpc("match_visa_chunks", {
     query_embedding: embedding,
-    match_count: matchCount,
+    match_count: filterInMemory ? matchCount * 4 : matchCount,
     filter_country: query.country ?? null,
-    filter_visa_type: query.visaType ?? null,
+    filter_visa_type: filterInMemory ? null : visaTypes[0] ?? null,
     filter_document_types:
       query.documentTypes && query.documentTypes.length > 0
         ? query.documentTypes
@@ -244,10 +250,17 @@ async function retrieveWithVectorSearch(
   }
 
   const rows: unknown[] = Array.isArray(data) ? data : [];
-  return rows
+  const chunks = rows
     .map((row) => mapRpcChunkRow(row as MatchVisaChunkRow))
     .filter((chunk): chunk is VisaKnowledgeChunk => chunk !== null);
+  return filterInMemory
+    ? chunks.filter((chunk) => chunk.visaType && visaTypes.includes(chunk.visaType)).slice(0, matchCount)
+    : chunks;
 }
+
+// The largest country holds about 64 active chunks; read them all and rank
+// them in memory rather than returning whichever rows the database lists first.
+const FALLBACK_CANDIDATE_LIMIT = 120;
 
 async function retrieveWithFilteredFallback(
   query: VisaKnowledgeQuery,
@@ -262,13 +275,14 @@ async function retrieveWithFilteredFallback(
     )
     .eq("visa_documents.status", "active")
     .eq("visa_documents.visa_knowledge_releases.status", "active")
-    .limit(matchCount);
+    .limit(FALLBACK_CANDIDATE_LIMIT);
 
   if (query.country) {
     request = request.eq("country", query.country);
   }
-  if (query.visaType) {
-    request = request.eq("visa_type", query.visaType);
+  const visaTypes = visaTypeFilterValues(query.visaType);
+  if (visaTypes.length > 0) {
+    request = request.in("visa_type", visaTypes);
   }
   if (query.documentTypes && query.documentTypes.length > 0) {
     request = request.in("document_type", query.documentTypes);
@@ -298,9 +312,10 @@ async function retrieveWithFilteredFallback(
   }
 
   const rows: unknown[] = Array.isArray(data) ? data : [];
-  return rows
+  const candidates = rows
     .map(mapChunkRow)
     .filter((chunk): chunk is VisaKnowledgeChunk => chunk !== null);
+  return rankChunksByKeywords(query.query, candidates, matchCount);
 }
 
 async function retrieveVisaKnowledgeInternal(

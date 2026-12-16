@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   documentTypesForIntent,
   normalizeKnowledgeFilters,
+  visaTypeFilterValues,
 } from "./visa-knowledge-query.js";
 
 describe("visa knowledge query normalization", () => {
@@ -57,5 +58,21 @@ describe("visa knowledge query normalization", () => {
       "photo_requirements",
     ]);
     expect(documentTypesForIntent(undefined)).toBeUndefined();
+  });
+});
+
+describe("visaTypeFilterValues", () => {
+  it.each([
+    ["DS160", ["b1_b2", "DS160", "B1_B2"]],
+    ["UK_STANDARD_VISITOR", ["standard_visitor", "UK_STANDARD_VISITOR"]],
+    ["EU_SCHENGEN_C_SHORT_STAY", ["schengen_short_stay_tourism", "EU_SCHENGEN_C_SHORT_STAY"]],
+    ["ID_C1_TOURIST", ["tourist_b211a", "B211A", "ID_C1_TOURIST"]],
+    ["visa_free_or_tourist_visa", ["visa_free_or_tourist_visa"]],
+  ])("matches every stored code for %s", (visaType, expected) => {
+    expect(visaTypeFilterValues(visaType)).toEqual(expected);
+  });
+
+  it("returns nothing without a visa type", () => {
+    expect(visaTypeFilterValues(null)).toEqual([]);
   });
 });
