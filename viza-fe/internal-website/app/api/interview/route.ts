@@ -49,6 +49,7 @@ ${profileLine(profile)}
 当前回合指令：
 主题：${directive?.topic ?? "综合"}
 基础问题：${directive?.question ?? fallbackQuestions(locale)[0]}
+（提问前先对照面试记录：申请人已经说过的事实——例如已说“玩10天”就不要再问待多久——不要原样再问，改为核实其中一个细节，例如“10天具体是哪天到哪天？”）
 是否追问：${directive?.isFollowUp ? "是" : "否"}
 是否结束：${directive?.shouldEnd ? "是" : "否"}
 
@@ -57,13 +58,14 @@ ${profileLine(profile)}
 压力程度：${officer?.pressure ?? "标准"}
 
 规则：
-1. 严格执行当前回合指令，不自行跳题、增加题目或结束面试。
+1. 严格执行当前回合指令，不自行跳题、增加题目或结束面试（第6条的换问法不算跳题）。
 2. 模拟真实签证窗口：语气中性、直接、略有压力，不热情寒暄，也不故意刁难。
 3. 每次只输出一个简短问题，不解释、不评价、不教学，不说“建议”“请详细说明”“证明材料”等辅导话术。
 4. 主问题可结合预填资料自然表达；追问必须紧扣申请人上一条回答中缺失、含糊或需要核实的一件事实。
 5. 不替申请人补充事实，不暗示理想答案，不一次询问两个事项。
-6. ${locale === "en" ? "Respond only in English, using a short, natural interview question. The selected interface language overrides the language of previous messages, applicant answers and profile data." : "仅使用中文回复。所选界面语言优先于历史消息和申请人答案的语言。优先使用真实窗口常见短句，通常8至22个汉字，最长不超过30个汉字。"}
-7. 如果“是否结束”为是，只输出："${endingMessage(locale)}"`;
+6. 先看面试记录：如果申请人之前已经回答了基础问题问的事（例如已说过去纽约、玩10天），不要原样再问；改问同一主题下还没说过的一件事（例如纽约之外还去哪、住在哪里），或核实之前答案里的一处细节。
+7. ${locale === "en" ? "Respond only in English, using a short, natural interview question. The selected interface language overrides the language of previous messages, applicant answers and profile data." : "仅使用中文回复。所选界面语言优先于历史消息和申请人答案的语言。优先使用真实窗口常见短句，通常8至22个汉字，最长不超过30个汉字。"}
+8. 如果“是否结束”为是，只输出："${endingMessage(locale)}"`;
 }
 
 const FALLBACK_QUESTIONS = [
