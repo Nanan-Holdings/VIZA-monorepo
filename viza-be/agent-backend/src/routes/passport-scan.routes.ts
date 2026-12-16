@@ -22,7 +22,6 @@ import {
   jsonSchemaInstruction,
 } from "../utils/openai-client.js";
 import { Logger } from "../utils/logger.js";
-import { maskPII } from "../utils/phi-masker.js";
 import {
   ProviderCapacityError,
   runWithProviderCapacity,
@@ -266,13 +265,14 @@ passportScanRouter.post("/extract", async (req, res) => {
 
     const extracted = normalizePassportExtraction(JSON.parse(responseText));
 
-    // Mask passport number in logs — never write it in clear.
+    // Never log the passport number or any value derived from it: the number
+    // space is small enough that even a plain hash could be reversed.
     logger.info("passport_extracted", {
       elapsedMs,
       provider: provider.name,
       confidence: extracted.confidence,
       warnings: extracted.warnings,
-      passportNumberHash: maskPII(String(extracted.passportNumber ?? "")),
+      hasPassportNumber: !!extracted.passportNumber,
       hasName: !!extracted.surname && !!extracted.givenNames,
       hasDates: !!extracted.dob && !!extracted.expiryDate,
     });
