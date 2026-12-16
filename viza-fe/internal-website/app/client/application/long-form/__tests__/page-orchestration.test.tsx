@@ -6,6 +6,7 @@ const testState = vi.hoisted(() => ({
   saveBarrier: null as Promise<void> | null,
   saveError: null as string | null,
   documentCenterResponse: null as Promise<unknown> | null,
+  formBundleFails: false,
   locale: "en",
   submissionPosts: [] as string[],
   submissionResponse: null as Record<string, unknown> | null,
@@ -256,6 +257,18 @@ vi.mock("@/app/actions/visa-form-fields", () => ({
   ]),
 }));
 
+// The real bundle runs the mocked loaders below in parallel; a test can make it
+// fail to exercise the page's fallback to separate loads.
+vi.mock("@/app/actions/application-form-bundle", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/actions/application-form-bundle")>();
+  return {
+    loadApplicationFormBundle: vi.fn((...args: Parameters<typeof actual.loadApplicationFormBundle>) =>
+      testState.formBundleFails
+        ? Promise.reject(new Error("bundle unavailable"))
+        : actual.loadApplicationFormBundle(...args)),
+  };
+});
+
 vi.mock("@/app/client/documents/actions", () => ({
   loadDocumentCenterData: vi.fn(async () => testState.documentCenterResponse ?? {
     ok: true,
@@ -453,6 +466,7 @@ beforeEach(() => {
   testState.saveBarrier = null;
   testState.saveError = null;
   testState.documentCenterResponse = null;
+  testState.formBundleFails = false;
   testState.locale = "en";
   testState.submissionPosts.length = 0;
   testState.submissionResponse = null;
@@ -564,6 +578,9 @@ describe("long form page orchestration", () => {
   });
 
   it("disables submit while supporting documents are still loading", async () => {
+    // The combined load shows the form only once documents are in, so the
+    // form can be on screen with documents pending only after it falls back.
+    testState.formBundleFails = true;
     const pending = Promise.withResolvers<unknown>();
     testState.documentCenterResponse = pending.promise;
     const { default: ApplicationPage } = await import("../page");
