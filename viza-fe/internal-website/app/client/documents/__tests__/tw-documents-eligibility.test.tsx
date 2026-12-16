@@ -200,7 +200,9 @@ describe("Taiwan documents eligibility requirements", () => {
     const card = document.querySelector('[data-requirement-key="mainland_id_card_scan"]');
     expect(card).toBeTruthy();
     expect(card).toHaveTextContent("大陆身份证");
-    expect(card?.className).toContain("ring-amber-300");
+    // The wrapper carries the key; the card inside it carries the highlight.
+    expect(card?.querySelector(".ring-amber-300")).toBeTruthy();
+    expect(document.querySelectorAll(".ring-amber-300")).toHaveLength(1);
   });
 
   it("uses the compact Taiwan inline presentation without standalone document-center headers", () => {
@@ -220,7 +222,7 @@ describe("Taiwan documents eligibility requirements", () => {
     expect(screen.queryByText("证件照")).not.toBeInTheDocument();
   });
 
-  it("keeps the default embedded document center header outside the Taiwan inline presentation", () => {
+  it("keeps the Taiwan upload requirements out of the default embedded document center", () => {
     render(
       <DocumentCenterClient
         initialData={dataForEligibility("1")}
@@ -233,10 +235,10 @@ describe("Taiwan documents eligibility requirements", () => {
       />,
     );
 
-    expect(screen.getByText("当前表单材料")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /中国台湾\s*材料/u })).toBeInTheDocument();
-    expect(screen.getByText(/申请状态：/u)).toBeInTheDocument();
-    expect(screen.getByText(/清单来源：/u)).toBeInTheDocument();
+    // The embedded center no longer has its own header (status, checklist source).
+    expect(screen.queryByText("当前表单材料")).not.toBeInTheDocument();
+    expect(screen.queryByText(/申请状态：/u)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "必需材料" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "上传文件要求" })).not.toBeInTheDocument();
     for (const item of uploadRequirementTexts) {
       expect(screen.queryByText(item)).not.toBeInTheDocument();
@@ -275,7 +277,8 @@ describe("Taiwan documents eligibility requirements", () => {
     expect(conditionalSection).toHaveTextContent("香港或澳门居民身份证");
     expect(conditionalSection).toHaveTextContent("具有他国国籍护（证）照文件");
     expect(conditionalSection).toHaveTextContent("其他相关证明文件");
-    const optionalSection = screen.getByRole("heading", { name: "可选补充材料" }).closest("section");
-    expect(optionalSection).not.toHaveTextContent("具有他国国籍护（证）照文件");
+    // Every extra is a same-table condition document, so none is shown as generic optional.
+    expect(screen.queryByRole("heading", { name: "可选补充材料" })).not.toBeInTheDocument();
+    expect(screen.getAllByText("具有他国国籍护（证）照文件")).toHaveLength(1);
   });
 });
