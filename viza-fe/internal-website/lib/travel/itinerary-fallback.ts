@@ -427,6 +427,47 @@ async function generateWithPrimaryBackend(
   );
 }
 
+/**
+ * The city for each day, in order, from travel_order/cities and city_days.
+ * Empty when the days per city are not all known.
+ */
+export function plannedDayCities(payload: Record<string, unknown>): string[] {
+  const cities = stringArray(payload.travel_order).length
+    ? stringArray(payload.travel_order)
+    : stringArray(payload.cities);
+  const cityDays = isRecord(payload.city_days) ? payload.city_days : {};
+  const schedule: string[] = [];
+  for (const city of cities) {
+    const days = Number(cityDays[city]);
+    if (!Number.isInteger(days) || days < 1) return [];
+    for (let day = 0; day < days; day += 1) schedule.push(city);
+  }
+  return schedule;
+}
+
+const MIN_ACTIVITIES_PER_DAY = 2;
+
+/** What is wrong with a generated itinerary against the planned days, if anything. */
+export function itineraryScheduleProblems(
+  itinerary: ItineraryDay[],
+  schedule: string[]
+): string[] {
+  const problems: string[] = [];
+  if (schedule.length && itinerary.length !== schedule.length) {
+    problems.push(`return exactly ${schedule.length} days, not ${itinerary.length}`);
+  }
+  itinerary.forEach((day, index) => {
+    const planned = schedule[index];
+    if (planned && !day.city.includes(planned) && !planned.includes(day.city)) {
+      problems.push(`day ${index + 1} must be in ${planned}, not ${day.city}`);
+    }
+    if (day.activities.filter(Boolean).length < MIN_ACTIVITIES_PER_DAY) {
+      problems.push(`day ${index + 1} needs at least 3 activities`);
+    }
+  });
+  return problems;
+}
+
 function buildLlmFallbackPrompt(
   payload: Record<string, unknown>,
   enrichment: TravelGoogleEnrichedDestination | null
@@ -445,11 +486,18 @@ function buildLlmFallbackPrompt(
     })) ?? [];
   const description =
     locale === "zh" ? enrichment?.descriptionZh : enrichment?.descriptionEn;
+  const schedule = plannedDayCities(payload);
+  const dayPlan = schedule.length
+    ? `- Return exactly ${schedule.length} days. The "city" of each day, in order: ${schedule
+        .map((city, index) => `day ${index + 1} ${city}`)
+        .join(", ")}.\n`
+    : "";
 
   return `You are VIZA Travel AI. Generate a text-only itinerary as JSON.
 
 Rules:
 - Return only JSON object: {"itinerary":[{"day":1,"city":"","activities":[],"food":[],"cost":""}]}
+${dayPlan}- Give every day at least 3 activities, the arrival and departure days included.
 - Use ${locale === "zh" ? "Simplified Chinese" : "English"} for every user-facing field.
 - Use only the cities supplied by the user.
 - Use real, specific places only when present in the factual context.
@@ -487,17 +535,34 @@ async function generateWithModelFallback(
   payload: Record<string, unknown>,
   enrichment: TravelGoogleEnrichedDestination | null
 ): Promise<ItineraryDay[] | null> {
-  const content = await generateDeepSeekJson({
-    feature: "travel-itinerary",
-    system:
-      "You are a strict JSON generator for safe travel itineraries. Never output Markdown.",
-    messages: [{ role: "user", content: buildLlmFallbackPrompt(payload, enrichment) }],
-    maxTokens: 4_000,
-    temperature: 0.25,
-    timeoutMs: 45_000,
-  });
-  if (!content) return null;
-  return normalizeItineraryFromResponse(JSON.parse(content));
+  const prompt = buildLlmFallbackPrompt(payload, enrichment);
+  const schedule = plannedDayCities(payload);
+  const generate = async (messages: Array<{ role: "user" | "assistant"; content: string }>) =>
+    generateDeepSeekJson({
+      feature: "travel-itinerary",
+      system:
+        "You are a strict JSON generator for safe travel itineraries. Never output Markdown.",
+      messages,
+      maxTokens: 4_000,
+      temperature: 0.25,
+      timeoutMs: 45_000,
+    });
+
+  const first = await generate([{ role: "user", content: prompt }]);
+  if (!first) return null;
+  const itinerary = normalizeItineraryFromResponse(JSON.parse(first));
+  const problems = itineraryScheduleProblems(itinerary, schedule);
+  if (!problems.length) return itinerary;
+
+  // One corrective pass; keep the first answer if the retry is no better.
+  const retry = await generate([
+    { role: "user", content: prompt },
+    { role: "assistant", content: first },
+    { role: "user", content: `Fix these problems and return the whole JSON again: ${problems.join("; ")}.` },
+  ]);
+  if (!retry) return itinerary;
+  const retried = normalizeItineraryFromResponse(JSON.parse(retry));
+  return itineraryScheduleProblems(retried, schedule).length < problems.length ? retried : itinerary;
 }
 
 export async function generateItineraryWithFallback(
