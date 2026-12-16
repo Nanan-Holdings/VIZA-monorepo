@@ -2,6 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { passportScanHeaders } from "@/lib/passport/scan-service-key";
 import { extractPassport, type OcrPayload, type ExtractedPassport, type ExtractedField } from "@/lib/passport/extract";
 
 type PassportFieldKey = "surname" | "givenNames" | "dateOfBirth" | "passportNumber" | "expiryDate";
@@ -85,7 +86,7 @@ export async function runOcrConsistencyCheck(
 
   const upstream = await fetch(`${AGENT_BACKEND_URL}/api/passport-scan/extract`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: passportScanHeaders(),
     body: JSON.stringify({ url: signed.signedUrl }),
   });
   if (!upstream.ok) {

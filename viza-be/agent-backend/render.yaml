@@ -35,6 +35,13 @@ services:
       # set "true" so sockets without a ticket are refused.
       - key: VISA_CHAT_REQUIRE_TICKET
         value: "false"
+      # Shared with the portal and marketing site (same value in Vercel). Calls
+      # with a wrong key are refused; set PASSPORT_SCAN_REQUIRE_KEY "true" once
+      # both sites send it, so calls without a key are refused too.
+      - key: PASSPORT_SCAN_SERVICE_KEY
+        sync: false
+      - key: PASSPORT_SCAN_REQUIRE_KEY
+        value: "false"
       # Optional: OCR fallback when DEEPSEEK_API_KEY is unset, and embeddings.
       - key: OPENAI_API_KEY
         sync: false

@@ -14,6 +14,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromSupabaseSession } from "@/lib/client-session";
+import { passportScanHeaders } from "@/lib/passport/scan-service-key";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const AGENT_BACKEND_URL = process.env.NEXT_PUBLIC_AGENT_BACKEND_URL ?? "http://localhost:3002";
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
 
     const upstream = await fetch(`${AGENT_BACKEND_URL}/api/passport-scan/extract`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: passportScanHeaders(),
       body: JSON.stringify({ imageBase64: base64, mediaType: detectedMedia }),
     });
 

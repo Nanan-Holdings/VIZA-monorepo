@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isBlockedAgent } from "@/lib/bots/policy";
 import { SITE_URL } from "@/lib/seo/site";
+import { passportScanHeaders } from "@/lib/passport-scan-service-key";
 
 export const runtime = "nodejs";
 
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
   try {
     upstream = await fetch(`${AGENT_BACKEND_URL}/api/passport-scan/extract`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: passportScanHeaders(),
       body: JSON.stringify({ imageBase64: base64, mediaType }),
     });
   } catch (err) {

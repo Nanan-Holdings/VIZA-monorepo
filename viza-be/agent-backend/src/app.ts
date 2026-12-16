@@ -15,6 +15,7 @@ import internalAutomationRouter from './routes/internal-automation/index.js';
 import submissionResultRouter from './routes/submission-result.routes.js';
 import passportScanRouter from './routes/passport-scan.routes.js';
 import { createPassportScanAdmission } from './routes/passport-scan-admission.js';
+import { createPassportScanServiceKeyCheck } from './routes/passport-scan-service-key.js';
 import ukAccountRouter from './routes/uk-account.routes.js';
 import franceVisasAccountRouter from './routes/france-visas-account.routes.js';
 import {
@@ -72,6 +73,7 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 // before either parser so rejected uploads do not enter the large-body parser.
 app.use(
   '/api/passport-scan',
+  createPassportScanServiceKeyCheck(),
   createPassportScanAdmission(),
   express.json({ limit: '15mb' }),
   express.urlencoded({ extended: true, limit: '15mb' }),
