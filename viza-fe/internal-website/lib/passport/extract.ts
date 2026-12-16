@@ -176,3 +176,43 @@ export function toFormAnswers(p: ExtractedPassport): Record<string, string> {
   if (p.sex) out.sex = p.sex.value;
   return out;
 }
+
+/** The `extracted` object the agent-backend `/api/passport-scan/extract` returns. */
+export interface BackendPassportExtraction {
+  surname?: string;
+  givenNames?: string;
+  dob?: string;
+  sex?: string;
+  nationality?: string;
+  passportNumber?: string;
+  issuingCountry?: string;
+  expiryDate?: string;
+  confidence?: string;
+}
+
+const BACKEND_CONFIDENCE: Record<string, number> = { high: 0.95, medium: 0.8, low: 0.5 };
+
+/**
+ * Map the backend's flat extraction (one overall confidence, no MRZ) onto
+ * the per-field OcrPayload. Empty fields are left out so they read as missing;
+ * "medium" and "low" fall below LOW_CONFIDENCE_THRESHOLD and need a confirm.
+ */
+export function ocrPayloadFromBackend(extracted: BackendPassportExtraction): OcrPayload {
+  const confidence = BACKEND_CONFIDENCE[extracted.confidence ?? ""] ?? BACKEND_CONFIDENCE.low;
+  const sources: Array<[keyof NonNullable<OcrPayload["fields"]>, string | undefined]> = [
+    ["passportNumber", extracted.passportNumber],
+    ["surname", extracted.surname],
+    ["givenNames", extracted.givenNames],
+    ["nationality", extracted.nationality],
+    ["issuingCountry", extracted.issuingCountry],
+    ["dateOfBirth", extracted.dob],
+    ["expiryDate", extracted.expiryDate],
+    ["sex", extracted.sex],
+  ];
+  const fields: NonNullable<OcrPayload["fields"]> = {};
+  for (const [key, raw] of sources) {
+    const value = typeof raw === "string" ? raw.trim() : "";
+    if (value) fields[key] = { value, confidence };
+  }
+  return { mrz: null, fields };
+}

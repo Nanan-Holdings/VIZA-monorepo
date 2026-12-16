@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { extractPassport, toFormAnswers } from "../extract";
+import { extractPassport, ocrPayloadFromBackend, toFormAnswers } from "../extract";
 
 test("extractPassport keeps MRZ surname and given names when visual OCR swaps them", () => {
   const result = extractPassport({
@@ -30,4 +30,21 @@ test("extractPassport keeps MRZ surname and given names when visual OCR swaps th
   assert.equal(answers.surname, "ERIKSSON");
   assert.equal(answers.given_names, "ANNA MARIA");
   assert.equal(answers.passport_number, "L898902C3");
+});
+
+test("ocrPayloadFromBackend maps the backend extraction and drops empty fields", () => {
+  const payload = ocrPayloadFromBackend({
+    surname: "ERIKSSON",
+    givenNames: "ANNA MARIA",
+    dob: "1974-08-12",
+    passportNumber: "L898902C3",
+    nationality: "",
+    confidence: "medium",
+  });
+  assert.equal(payload.mrz, null);
+  assert.deepEqual(payload.fields?.dateOfBirth, { value: "1974-08-12", confidence: 0.8 });
+  assert.equal(payload.fields?.nationality, undefined);
+  const result = extractPassport(payload);
+  assert.equal(result.passportNumber?.value, "L898902C3");
+  assert.equal(result.manualConfirmRequired, true);
 });

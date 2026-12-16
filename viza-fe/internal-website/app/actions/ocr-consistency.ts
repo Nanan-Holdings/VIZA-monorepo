@@ -3,11 +3,29 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { passportScanHeaders } from "@/lib/passport/scan-service-key";
-import { extractPassport, type OcrPayload, type ExtractedPassport, type ExtractedField } from "@/lib/passport/extract";
+import {
+  extractPassport,
+  ocrPayloadFromBackend,
+  type BackendPassportExtraction,
+  type ExtractedField,
+} from "@/lib/passport/extract";
 
 type PassportFieldKey = "surname" | "givenNames" | "dateOfBirth" | "passportNumber" | "expiryDate";
 
 const AGENT_BACKEND_URL = process.env.AGENT_BACKEND_URL || process.env.NEXT_PUBLIC_AGENT_BACKEND_URL || "";
+const STORAGE_BUCKET = "application-documents";
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+// The backend refuses base64 bodies over 8 MB, i.e. images over about 6 MB.
+const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+
+function imageMediaType(blobType: string, storagePath: string): string | null {
+  if (IMAGE_TYPES.has(blobType)) return blobType;
+  const ext = storagePath.split(".").pop()?.toLowerCase();
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  return null;
+}
 
 export interface ConsistencyEntry {
   typed: string | null;
@@ -77,23 +95,25 @@ export async function runOcrConsistencyCheck(
   if (!AGENT_BACKEND_URL) {
     return { error: "AGENT_BACKEND_URL not configured" };
   }
-  const { data: signed } = await adminClient.storage
-    .from("application-documents")
-    .createSignedUrl(doc.storage_path, 60);
-  if (!signed?.signedUrl) {
-    return { error: "Failed to sign passport scan URL" };
-  }
+  // The backend OCR reads an inline image, not a URL.
+  const { data: blob } = await adminClient.storage.from(STORAGE_BUCKET).download(doc.storage_path);
+  if (!blob) return { error: "Failed to read passport scan" };
+  const mediaType = imageMediaType(blob.type, doc.storage_path);
+  if (!mediaType) return { error: "Passport scan must be a JPEG, PNG or WebP image" };
+  if (blob.size > MAX_IMAGE_BYTES) return { error: "Passport scan is too large to check" };
+  const imageBase64 = Buffer.from(await blob.arrayBuffer()).toString("base64");
 
   const upstream = await fetch(`${AGENT_BACKEND_URL}/api/passport-scan/extract`, {
     method: "POST",
     headers: passportScanHeaders(),
-    body: JSON.stringify({ url: signed.signedUrl }),
+    body: JSON.stringify({ imageBase64, mediaType }),
   });
   if (!upstream.ok) {
     return { error: `Upstream OCR failed: ${upstream.status}` };
   }
-  const payload = (await upstream.json()) as OcrPayload;
-  const extracted = extractPassport(payload);
+  const body = (await upstream.json()) as { extracted?: BackendPassportExtraction };
+  if (!body.extracted) return { error: "Upstream OCR returned no result" };
+  const extracted = extractPassport(ocrPayloadFromBackend(body.extracted));
 
   const { data: answerRows } = await adminClient
     .from("visa_application_answers")
