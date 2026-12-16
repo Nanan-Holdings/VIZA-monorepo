@@ -1854,6 +1854,12 @@ export default function ApplicationPage() {
     : explicitCountry;
   const preferExplicitPackage = Boolean(explicitCountry || explicitVisaType);
   const isExplicitStatusView = Boolean(explicitApplicationId && jumpToConfirmation);
+  // A link that names the application but not its visa would otherwise open
+  // the applicant's current package (another country's form) around this
+  // application's answers. Look the visa up and reopen the full link instead.
+  const needsApplicationVisaRoute = Boolean(
+    explicitApplicationId && !explicitVisaType && !isExplicitStatusView,
+  );
 
   // DB-driven steps (loaded from visa_form_fields table)
   // Falls back to hardcoded STEPS if DB returns empty
@@ -1941,6 +1947,34 @@ export default function ApplicationPage() {
   }, []);
 
   useEffect(() => {
+    if (!needsApplicationVisaRoute || !explicitApplicationId) return;
+    let cancelled = false;
+    void getTeamApplicationContext(explicitApplicationId)
+      .then((context) => {
+        if (cancelled) return;
+        const country = context.ok ? context.application?.country : null;
+        const visaType = context.ok ? context.application?.visa_type : null;
+        if (country && visaType) {
+          const query = new URLSearchParams(searchParams.toString());
+          query.set("country", country);
+          query.set("visaType", visaType);
+          router.replace(`/client/application/long-form?${query.toString()}`);
+        } else {
+          setError(context.ok ? t("errors.noApplicationFound") : context.reason ?? t("errors.noApplicationFound"));
+          setPackageLoaded(true);
+          setLoading(false);
+        }
+      })
+      .catch((error) => {
+        attemptStaleServerActionReload(error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [explicitApplicationId, needsApplicationVisaRoute, router, searchParams, t]);
+
+  useEffect(() => {
+    if (needsApplicationVisaRoute) return;
     let cancelled = false;
     let packageLookupFailed = false;
     setPackageLoaded(false);
@@ -2042,7 +2076,15 @@ export default function ApplicationPage() {
     return () => {
       cancelled = true;
     };
-  }, [explicitApplicationId, explicitProductCountry, explicitVisaType, isExplicitStatusView, router, waitForInitialFormData]);
+  }, [
+    explicitApplicationId,
+    explicitProductCountry,
+    explicitVisaType,
+    isExplicitStatusView,
+    needsApplicationVisaRoute,
+    router,
+    waitForInitialFormData,
+  ]);
 
   const [loading, setLoading] = useState(true);
   useEffect(() => {

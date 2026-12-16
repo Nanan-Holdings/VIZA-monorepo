@@ -307,6 +307,7 @@ vi.mock("@/lib/visa-destinations", () => ({
   getCanonicalApplicationProductCountry: (country: string) => country,
   getFormVisaType: (visaType: string) => visaType,
   getVisaPackageTitle: () => "DS-160",
+  DEFAULT_INDONESIA_VISA_TYPE: "ID_B1_EVOA",
 }));
 vi.mock("@/lib/applications/ongoing-application", () => ({ applicationIdentityMatches: () => true }));
 vi.mock("@/lib/universal-profile-prefill", () => ({
@@ -540,6 +541,26 @@ describe("long form page orchestration", () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
     });
     expect(ensureDraftApplication).not.toHaveBeenCalled();
+  });
+
+  it("opens a link without a visa type on that application's own visa form", async () => {
+    const { getUserVisaPackage } = await import("@/app/actions/user-package");
+    vi.mocked(getUserVisaPackage).mockClear();
+    router.replace.mockClear();
+    routeParams.delete("country");
+    routeParams.delete("visaType");
+    try {
+      const { default: ApplicationPage } = await import("../page");
+      render(<ApplicationPage />);
+
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith(
+        "/client/application/long-form?applicationId=application-1&country=united_states&visaType=DS160",
+      ));
+      expect(getUserVisaPackage).not.toHaveBeenCalled();
+    } finally {
+      routeParams.set("country", "united_states");
+      routeParams.set("visaType", "DS160");
+    }
   });
 
   it("disables submit while supporting documents are still loading", async () => {
