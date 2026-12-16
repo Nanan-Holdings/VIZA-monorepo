@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  monthOnlyDepartureDate,
+  perPersonBudget,
+  statedDayCounts,
+  statedTravelerCount,
+  statedTripDays,
+  tripDayCountStated,
+} from "@/lib/travel/trip-facts";
 import { countries } from "country-data-list";
 import { getTravelUserSession } from "@/lib/travel/auth";
 import {
@@ -586,9 +594,16 @@ function parseOperation(value: unknown): TravelStateOperation | null {
   ) {
     return null;
   }
+  const path = value.path as TravelStateOperation["path"];
+  // The prompt asks for add/remove on the destination lists, but the model
+  // sometimes writes "set countries 日本"; that means adding it.
+  const op =
+    value.op === "set" && (path === "countries" || path === "cities")
+      ? "add"
+      : (value.op as TravelStateOperation["op"]);
   return {
-    op: value.op as TravelStateOperation["op"],
-    path: value.path as TravelStateOperation["path"],
+    op,
+    path,
     valueText:
       typeof value.value_text === "string" ? value.value_text.trim() : null,
     valueNumber:
@@ -617,26 +632,26 @@ function parseModelResult(value: unknown): TravelAgentModelResult | null {
     "modify_itinerary",
     "clarify",
   ]);
-  if (
-    typeof value.intent !== "string" ||
-    !intents.has(value.intent as TravelAgentIntent) ||
-    typeof value.reply !== "string" ||
-    !value.reply.trim() ||
-    typeof value.memory_summary !== "string" ||
-    !Array.isArray(value.operations) ||
-    !Array.isArray(value.recommendations) ||
-    !Array.isArray(value.quick_replies) ||
-    !Array.isArray(value.preference_updates)
-  ) {
-    return null;
-  }
+  if (typeof value.reply !== "string" || !value.reply.trim()) return null;
+  // DeepSeek has no strict schema mode and now and then leaves out a key.
+  // A usable reply is kept: missing lists count as empty and a missing
+  // intent is inferred from what the answer contains.
+  const listOf = (item: unknown): unknown[] => (Array.isArray(item) ? item : []);
 
-  const operations = value.operations.map(parseOperation);
+  const operations = listOf(value.operations).map(parseOperation);
   if (operations.some((operation) => operation === null)) return null;
-  const recommendations = value.recommendations.filter(
+  const recommendations = listOf(value.recommendations).filter(
     (item): item is string => typeof item === "string" && Boolean(item.trim())
   );
-  const quickReplies = value.quick_replies.flatMap((item) => {
+  const intent: TravelAgentIntent =
+    typeof value.intent === "string" && intents.has(value.intent as TravelAgentIntent)
+      ? (value.intent as TravelAgentIntent)
+      : recommendations.length > 0
+        ? "recommend_destinations"
+        : operations.length > 0
+          ? "record_facts"
+          : "answer_question";
+  const quickReplies = listOf(value.quick_replies).flatMap((item) => {
     if (
       !isRecord(item) ||
       typeof item.label !== "string" ||
@@ -650,13 +665,16 @@ function parseModelResult(value: unknown): TravelAgentModelResult | null {
   });
 
   return {
-    intent: value.intent as TravelAgentIntent,
+    intent,
     reply: value.reply.trim(),
     operations: operations as TravelStateOperation[],
     recommendations: recommendations.slice(0, 2),
     quickReplies: quickReplies.slice(0, 4),
-    memorySummary: value.memory_summary.trim().slice(0, 4_000),
-    preferenceUpdates: value.preference_updates.flatMap((item) => {
+    memorySummary:
+      typeof value.memory_summary === "string"
+        ? value.memory_summary.trim().slice(0, 4_000)
+        : "",
+    preferenceUpdates: listOf(value.preference_updates).flatMap((item) => {
       const keys = [
         "interests",
         "pace",
@@ -811,10 +829,14 @@ function systemPrompt(locale: InterfaceLocale): string {
     "Only emit an explicit=true operation when the user directly stated that fact or command in this turn.",
     "A direct command such as '我想去东京' selects Tokyo. A direct command such as '我不要去东京' removes Tokyo.",
     "Questions such as '多少预算合适' and requests such as '推荐一下预算' are advice requests: answer them and emit NO budget operation.",
+    "budget is the total for the whole group in RMB; for a per-person budget, multiply by the number of travellers, or ask how many people are going when that is unknown.",
     "When the user explicitly asks you to create, arrange, generate, or show an itinerary, use intent generate_itinerary. Do not recommend a new destination when the current state already has one.",
+    "When the user asks to change part of an itinerary that was already generated (a day, an activity, the pace, meals, hotels), use intent modify_itinerary; never say a change was made yourself, because the itinerary is revised after your answer.",
     "The UI will collect the next required field after your answer. Do not append a second unrelated follow-up question when you are recording facts or requesting an itinerary.",
     "If you infer a potentially useful change, emit it with explicit=false so it can wait for confirmation. Never claim it was applied.",
     "Use add/remove for cities and countries; set for scalar facts; unset to clear one fact; reset only when the user explicitly asks to restart everything.",
+    "Scalar facts: travel_days is the whole trip's length (never one city's days); departure_date is YYYY-MM-DD, with date_flexibility flexible or fixed; origin_city/origin_country are where the trip starts and return_city/return_country where it ends, as city and country names.",
+    "Say a fact is recorded only when this answer contains an operation for it.",
     "For travel_order, use set with value_text containing every selected city in order, separated by Chinese commas. Set final_note to an empty string when the user explicitly says there are no extra notes.",
     "Do not create a destination from a full sentence, a question, or a broad region. Put display suggestions in recommendations.",
     "Keep memory_summary to a compact factual summary of the conversation. Do not store secrets or speculative facts.",
@@ -840,7 +862,16 @@ async function callTravelModel(args: {
   const outputText = await generateDeepSeekJson({
     feature: "travel-chat",
     system: `${systemPrompt(args.locale)}\n\nCurrent server context:\n${context}`,
-    messages: [...args.history.slice(-12), { role: "user", content: args.text }],
+    messages: [
+      // In JSON mode DeepSeek answers with only whitespace when earlier
+      // assistant turns are prose, so they are replayed as the JSON it wrote.
+      ...args.history.slice(-12).map((message) =>
+        message.role === "assistant"
+          ? { role: message.role, content: JSON.stringify({ reply: message.content }) }
+          : message
+      ),
+      { role: "user" as const, content: args.text },
+    ],
     schema: outputSchema(),
     maxTokens: 3_000,
     timeoutMs:
@@ -911,7 +942,11 @@ function explicitDestinationCommand(
     if (isBareDestinationAnswer(text, value, operation.path === "countries")) {
       return true;
     }
-    return /(?:我想去|我要去|想去|加入|添加|选择|选|就去|改去|换成|回到|还是|决定去|目的地|\d+\s*(?:个)?人[^。！？]*去|i\s+want\s+to|go\s+to|travel\s+to|visit|select|choose|add|include|switch\s+to|destination)/iu.test(
+    // "带爸妈去日本", "飞到大阪": going to the named place is a choice.
+    if (text.includes(`去${value}`) || text.includes(`到${value}`)) {
+      return true;
+    }
+    return /(?:我想去|我要去|想去|要去|加入|添加|选择|选|就去|那就|就定|定了|改去|换成|回到|还是|决定去|目的地|\d+\s*(?:个)?人[^。！？]*去|i\s+want\s+to|go\s+to|travel\s+to|visit|select|choose|add|include|switch\s+to|destination)/iu.test(
       text
     );
   }
@@ -1267,13 +1302,24 @@ function reconcileExplicitDepartureDate(
   ];
 }
 
+/** One city's day count proposed as the whole trip's length. */
+function isPerCityDayCount(text: string, operation: TravelStateOperation): boolean {
+  if (operation.path !== "travel_days" || operation.valueNumber === null) return false;
+  const counts = statedDayCounts(text);
+  return (
+    counts.length > 1 &&
+    counts.includes(operation.valueNumber) &&
+    !tripDayCountStated(text, operation.valueNumber)
+  );
+}
+
 function validateExplicitOperations(
   text: string,
   intent: TravelAgentIntent,
   operations: TravelStateOperation[],
   pendingActions: TravelStateOperation[]
 ): TravelStateOperation[] {
-  return operations.map((operation) => {
+  return operations.filter((operation) => !isPerCityDayCount(text, operation)).map((operation) => {
     if (!operation.explicit) return operation;
     if (operation.path === "cities" || operation.path === "countries") {
       return {
@@ -1297,13 +1343,13 @@ function validateExplicitOperations(
     if (operation.path === "travel_days") {
       return {
         ...operation,
-        explicit: /\d+\s*(天|日|day)/iu.test(text),
+        explicit: tripDayCountStated(text, operation.valueNumber),
       };
     }
     if (operation.path === "travelers") {
       return {
         ...operation,
-        explicit: /\d+\s*(?:个\s*)?(人|位|traveler|people|person)/iu.test(text),
+        explicit: statedTravelerCount(text) === operation.valueNumber,
       };
     }
     if (operation.path === "travel_order") {
@@ -1427,6 +1473,83 @@ function stabilizeExplicitDateOperations(
   return next;
 }
 
+function stabilizeMonthOnlyDepartureOperations(
+  text: string,
+  operations: TravelStateOperation[],
+  now = new Date()
+): TravelStateOperation[] {
+  // A real date from the user wins; the model's "明年四月" is not one.
+  if (
+    operations.some(
+      (operation) =>
+        operation.path === "departure_date" &&
+        operation.op === "set" &&
+        operation.explicit &&
+        /^\d{4}-\d{2}-\d{2}$/u.test(operation.valueText ?? "")
+    )
+  ) {
+    return operations;
+  }
+  const departureDate = monthOnlyDepartureDate(text, now);
+  if (!departureDate) return operations;
+  return [
+    ...operations.filter(
+      (operation) => operation.path !== "departure_date" && operation.path !== "date_flexibility"
+    ),
+    {
+      op: "set",
+      path: "departure_date",
+      valueText: departureDate,
+      valueNumber: null,
+      valueBoolean: null,
+      explicit: true,
+      evidence: text,
+    },
+    {
+      op: "set",
+      path: "date_flexibility",
+      valueText: "flexible",
+      valueNumber: null,
+      valueBoolean: null,
+      explicit: true,
+      evidence: text,
+    },
+  ];
+}
+
+/**
+ * The budget is the whole group's. "人均8000" becomes 8000 times the
+ * travellers once their number is known; until then no budget is recorded,
+ * so the planner asks instead of keeping a per-person figure as the total.
+ */
+function applyPerPersonBudget(
+  text: string,
+  operations: TravelStateOperation[],
+  currentTravelers: number | null
+): TravelStateOperation[] {
+  const perPerson = perPersonBudget(text);
+  if (!perPerson) return operations;
+  const travelers =
+    [...operations]
+      .reverse()
+      .find((operation) => operation.path === "travelers" && operation.op === "set")
+      ?.valueNumber ?? currentTravelers;
+  const withoutBudget = operations.filter((operation) => operation.path !== "budget");
+  if (!travelers) return withoutBudget;
+  return [
+    ...withoutBudget,
+    {
+      op: "set",
+      path: "budget",
+      valueText: null,
+      valueNumber: perPerson * travelers,
+      valueBoolean: null,
+      explicit: true,
+      evidence: text,
+    },
+  ];
+}
+
 function stabilizeExplicitEndpointOperations(
   text: string,
   operations: TravelStateOperation[]
@@ -1458,7 +1581,7 @@ function stabilizeExplicitEndpointOperations(
           returnCity: legacySameEndpoint[2].trim(),
         }
       : null;
-  if (!values) return operations;
+  if (!values) return naturalEndpointOperations(text, operations);
 
   const endpointPaths = new Set([
     "origin_country",
@@ -1483,6 +1606,55 @@ function stabilizeExplicitEndpointOperations(
       valueBoolean: null,
       explicit: true,
       evidence: valueText,
+    });
+  }
+  return next;
+}
+
+/**
+ * "从上海出发，回来也是上海" or "上海往返" states the trip's endpoints in plain
+ * words. Only known cities count; the country is filled in later from the
+ * city, like a form answer.
+ */
+function naturalEndpointOperations(
+  text: string,
+  operations: TravelStateOperation[]
+): TravelStateOperation[] {
+  const city = (value: string | undefined) => {
+    const trimmed = value?.trim();
+    return trimmed && isKnownCityValue(trimmed) ? trimmed : null;
+  };
+  const roundTrip =
+    city(text.match(/([\u4e00-\u9fa5]{2,8}?)\s*(?:往返|来回|进出)/u)?.[1]) ??
+    city(text.match(/(?:往返|来回)\s*([\u4e00-\u9fa5]{2,8}?)(?=[，。,.!！？?\s]|$)/u)?.[1]);
+  const origin =
+    roundTrip ??
+    city(text.match(/从\s*([\u4e00-\u9fa5]{2,8}?)\s*(?:出发|起飞|飞|走|启程|动身)/u)?.[1]) ??
+    city(text.match(/\b(?:from|leaving|departing\s+from|flying\s+out\s+of)\s+([A-Z][A-Za-z .'-]{1,30}?)(?=[,.;!?]|\s+(?:and|to|on|in|with)\b|$)/u)?.[1]);
+  const sameReturn =
+    /回来也是|也回|也从[^，。]*回|原路返回|往返|来回|进出|and\s+back|round[-\s]?trip/iu.test(text);
+  const named =
+    city(text.match(/(?:回来|返回|返程|回程|飞回|回到)\s*(?:也是|是|到|去)?\s*([\u4e00-\u9fa5]{2,8}?)(?=[，。,.!！？?\s]|$)/u)?.[1]) ??
+    city(text.match(/\b(?:return(?:ing)?\s+(?:to|from)|back\s+to)\s+([A-Z][A-Za-z .'-]{1,30}?)(?=[,.;!?]|\s+(?:and|on|in)\b|$)/u)?.[1]);
+  const returning = named ?? (sameReturn ? origin : null);
+  if (!origin && !returning) return operations;
+
+  const explicitlySet = (path: TravelStateOperation["path"]) =>
+    operations.some((operation) => operation.path === path && operation.op === "set" && operation.explicit);
+  let next = operations;
+  for (const [path, value] of [
+    ["origin_city", origin],
+    ["return_city", returning],
+  ] as const) {
+    if (!value || explicitlySet(path)) continue;
+    next = replaceExplicitOperation(next, {
+      op: "set",
+      path,
+      valueText: value,
+      valueNumber: null,
+      valueBoolean: null,
+      explicit: true,
+      evidence: text,
     });
   }
   return next;
@@ -1869,10 +2041,11 @@ function stabilizeExplicitPlannerOperations(
     });
   };
 
-  const days = text.match(
-    /(?:出行天数是|天数先灵活，?\s*暂按)?\s*(\d+)\s*(?:天|日|[-–]?\s*days?)(?:左右|上下)?/iu
+  const formDays = text.match(
+    /(?:出行天数是|天数先灵活，?\s*暂按)\s*(\d+)\s*(?:天|日|[-–]?\s*days?)/iu
   );
-  if (days) setNumber("travel_days", days[1], days[0]);
+  const tripDays = formDays ? Number.parseInt(formDays[1], 10) : statedTripDays(text);
+  if (tripDays) setNumber("travel_days", String(tripDays), formDays?.[0] ?? text);
   const travelers = text.match(
     /(?:出行人数是|人数先灵活，?\s*暂按)\s*(\d+)\s*(?:个)?人/u
   ) ?? text.match(
@@ -2145,6 +2318,23 @@ function incompleteItineraryReply(
   return `可以。${prompts[nextField]}，补齐后我就为你生成完整行程。`;
 }
 
+const ITINERARY_DAY_PATTERN =
+  /第\s*[一二三四五六七八九十\d]{1,3}\s*天|(?:最后|头|首|前|后)\s*[一两二三\d]?\s*天|\bday\s*\d{1,2}\b|\b(?:first|last)\s+day\b/iu;
+const PLAN_CHANGE_PATTERN =
+  /换|改|调|删|去掉|加上|加个|替换|少(?:一|安排|去|走)|多(?:一|安排|留)|轻松|太累|太赶|太满|慢一点|别去|不去了|swap|replace|change|remove|drop|add|lighter|easier|too\s+(?:tiring|busy|much)/iu;
+
+/**
+ * "第三天太累了，换成轻松一点的" or "swap day 2's museum" changes part of an
+ * existing plan even without the word 行程. A request that names a day, or
+ * asks to turn the arrangement into something else, is a revision.
+ */
+function asksToChangePlanPart(text: string): boolean {
+  if (ITINERARY_DAY_PATTERN.test(text) && PLAN_CHANGE_PATTERN.test(text)) return true;
+  return /(?:换成|改成|调成|变成).{0,16}(?:安排|行程|路线|节奏)|(?:安排|行程|节奏).{0,8}(?:太累|太赶|太满|轻松一点|松一点)/u.test(
+    text
+  );
+}
+
 function resolveExplicitItineraryIntent(
   text: string,
   modelIntent: TravelAgentIntent
@@ -2153,7 +2343,7 @@ function resolveExplicitItineraryIntent(
     /(?:修改|调整|改(?:一下|一版)?|优化|重排).{0,18}(?:行程|路线|itinerary)|(?:revise|modify|change|adjust|rework).{0,24}(?:itinerary|trip|route)/iu.test(
       text
     );
-  if (asksToRevise) return "modify_itinerary";
+  if (asksToRevise || asksToChangePlanPart(text)) return "modify_itinerary";
 
   const asksToGenerate =
     /(?:生成|安排|规划|制定|做|给我|来).{0,24}(?:行程|路线|itinerary)|(?:generate|create|make|build|plan|show).{0,24}(?:itinerary|trip itinerary|travel plan)/iu.test(
@@ -2405,13 +2595,16 @@ export async function POST(request: Request) {
       input.text,
       stabilizeExplicitEndpointOperations(
         input.text,
-        stabilizeExplicitDateOperations(
+        stabilizeMonthOnlyDepartureOperations(
           input.text,
-          validateExplicitOperations(
+          stabilizeExplicitDateOperations(
             input.text,
-            openAI.result.intent,
-            openAI.result.operations,
-            pendingActions
+            validateExplicitOperations(
+              input.text,
+              openAI.result.intent,
+              openAI.result.operations,
+              pendingActions
+            )
           )
         )
       ),
@@ -2539,7 +2732,7 @@ export async function POST(request: Request) {
     );
     const mutation = applyTravelStateOperations(
       session.state_json,
-      explicitOperations
+      applyPerPersonBudget(input.text, explicitOperations, currentState.travelers)
     );
     const effectiveIntent = resolveExplicitItineraryIntent(
       input.text,
@@ -2562,8 +2755,13 @@ export async function POST(request: Request) {
       /(推荐|建议|还有|其他|别的|替代|换一个|recommend|suggest|alternative|other)/iu.test(
         input.text
       );
+    // The model sometimes recommends places while labelling the turn as
+    // recording facts; its recommendations still deserve their cards.
     const allowRecommendationCards =
-      effectiveIntent === "recommend_destinations" &&
+      (effectiveIntent === "recommend_destinations" ||
+        (openAI.result.recommendations.length > 0 &&
+          effectiveIntent !== "generate_itinerary" &&
+          effectiveIntent !== "modify_itinerary")) &&
       (mutation.state.cities.length === 0 ||
         explicitlyRequestedRecommendations);
     const coordinatedReply =
@@ -2600,7 +2798,8 @@ export async function POST(request: Request) {
         p_user_content: input.text,
         p_assistant_content: coordinatedReply,
         p_state_json: toJson(mutation.state),
-        p_memory_summary: openAI.result.memorySummary,
+        // An answer without a summary keeps the previous one.
+        p_memory_summary: openAI.result.memorySummary || session.memory_summary || "",
         p_openai_response_id: openAI.id,
         p_pending_actions_json: toJson(nextPendingActions),
         p_response_json: toJson(responseBody),

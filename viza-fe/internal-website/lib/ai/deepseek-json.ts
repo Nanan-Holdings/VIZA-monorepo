@@ -53,41 +53,52 @@ export async function generateDeepSeekJson(request: DeepSeekJsonRequest): Promis
   const system = request.schema
     ? `${request.system}\n\n${jsonSchemaInstruction(request.schema)}`
     : `${request.system}\n\nReturn exactly one JSON object and nothing else.`;
+  const timeoutMs = request.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const startedAt = Date.now();
+  const body = JSON.stringify({
+    model: deepSeekModelName(),
+    max_tokens: request.maxTokens ?? 2_000,
+    temperature: request.temperature ?? 0.3,
+    response_format: { type: "json_object" },
+    messages: [{ role: "system", content: system }, ...request.messages],
+  });
 
-  try {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: deepSeekModelName(),
-        max_tokens: request.maxTokens ?? 2_000,
-        temperature: request.temperature ?? 0.3,
-        response_format: { type: "json_object" },
-        messages: [{ role: "system", content: system }, ...request.messages],
-      }),
-      signal: AbortSignal.timeout(request.timeoutMs ?? DEFAULT_TIMEOUT_MS),
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      console.warn(`[${request.feature}] DeepSeek call failed: HTTP ${response.status}`);
+  // DeepSeek's JSON mode occasionally answers with empty content; one more
+  // attempt almost always succeeds, so retry once while time remains.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const remainingMs = timeoutMs - (Date.now() - startedAt);
+    if (remainingMs < 1_000) break;
+    try {
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body,
+        signal: AbortSignal.timeout(remainingMs),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        console.warn(`[${request.feature}] DeepSeek call failed: HTTP ${response.status}`);
+        return null;
+      }
+      const payload = (await response.json()) as {
+        choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }>;
+      };
+      const choice = payload.choices?.[0];
+      const content = choice?.message?.content;
+      if (typeof content === "string" && content.trim()) {
+        console.info(`[${request.feature}] answered by DeepSeek in ${Date.now() - startedAt}ms`);
+        return content;
+      }
+      console.warn(
+        `[${request.feature}] DeepSeek returned no content (attempt ${attempt}, finish_reason ${String(choice?.finish_reason ?? "none")})`
+      );
+    } catch (error) {
+      const reason = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "request error";
+      console.warn(`[${request.feature}] DeepSeek call failed: ${reason}`);
       return null;
     }
-    const payload = (await response.json()) as {
-      choices?: Array<{ message?: { content?: unknown } }>;
-    };
-    const content = payload.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || !content.trim()) {
-      console.warn(`[${request.feature}] DeepSeek returned no content`);
-      return null;
-    }
-    console.info(`[${request.feature}] answered by DeepSeek in ${Date.now() - startedAt}ms`);
-    return content;
-  } catch (error) {
-    const reason = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "request error";
-    console.warn(`[${request.feature}] DeepSeek call failed: ${reason}`);
-    return null;
   }
+  return null;
 }
 
 export type ChatCompletionsProvider = { baseUrl: string; apiKey: string; model: string };

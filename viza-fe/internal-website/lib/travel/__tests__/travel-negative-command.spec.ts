@@ -238,6 +238,33 @@ function modelTurn(text: string) {
     memory_summary: `用户刚才说：${text}`,
     preference_updates: [] as unknown[],
   };
+  const numberOperation = (path: string, value: number, evidence: string) => ({
+    op: "set",
+    path,
+    value_text: null,
+    value_number: value,
+    value_boolean: null,
+    explicit: true,
+    evidence,
+  });
+  if (text === "京都4天大阪3天") {
+    // Reproduces the model taking one city's days as the trip length.
+    return {
+      ...base,
+      intent: "record_facts",
+      operations: [numberOperation("travel_days", 4, "京都4天")],
+    };
+  }
+  if (text === "我们两个人，人均预算8000") {
+    return {
+      ...base,
+      intent: "record_facts",
+      operations: [
+        numberOperation("travelers", 2, "两个人"),
+        numberOperation("budget", 8000, "人均预算8000"),
+      ],
+    };
+  }
   if (text === "我不知道去哪") {
     return {
       ...base,
@@ -752,6 +779,57 @@ describe("Travel Agent server coordinator", () => {
 
     expect(body.state.countries).toEqual([]);
     expect(body.next_missing_field).toBe("country");
+  });
+
+  it("treats a request to change one day as an itinerary revision", async () => {
+    const body = await (
+      await postTravelChat(request("第三天对爸妈来说太累了，换成轻松一点的安排吧", "revise-day"))
+    ).json();
+
+    expect(body.mode).toBe("modify_itinerary");
+  });
+
+  it("records natural departure and return cities when the model omits them", async () => {
+    const body = await (
+      await postTravelChat(request("从上海出发，回来也是上海", "natural-endpoints"))
+    ).json();
+
+    expect(body.state.origin_city).toBe("上海");
+    expect(body.state.return_city).toBe("上海");
+  });
+
+  it("records a month-only departure as a flexible date", async () => {
+    const body = await (
+      await postTravelChat(request("大概四月出发", "month-only-departure"))
+    ).json();
+
+    expect(body.state.departure_date).toMatch(/^\d{4}-04-01$/u);
+    expect(body.state.date_flexibility).toBe("flexible");
+  });
+
+  it("does not take one city's days as the trip length", async () => {
+    testState.session.state_json = {
+      ...createInitialTravelState(),
+      travel_days: 7,
+    };
+    const body = await (
+      await postTravelChat(request("京都4天大阪3天", "per-city-days"))
+    ).json();
+
+    expect(body.state.travel_days).toBe(7);
+  });
+
+  it("records Chinese traveller counts and turns a per-person budget into the group total", async () => {
+    const body = await (
+      await postTravelChat(request("我们两个人，人均预算8000", "per-person-budget"))
+    ).json();
+    const budget =
+      body.state.budget ??
+      body.pending_actions.find((action: { path: string }) => action.path === "budget")
+        ?.valueNumber;
+
+    expect(body.state.travelers).toBe(2);
+    expect(budget).toBe(16000);
   });
 
   it("advances after a natural-language country when the model omits its operation", async () => {

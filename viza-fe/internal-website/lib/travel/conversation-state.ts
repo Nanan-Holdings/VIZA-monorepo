@@ -314,7 +314,9 @@ export function applyTravelStateOperations(
     const path = operation.path;
     if (path === "cities" || path === "countries") {
       const value = operation.valueText?.trim();
-      if (!value || (operation.op !== "add" && operation.op !== "remove")) {
+      // Proposals saved before "set" was read as "add" can still say "set".
+      const listOp = operation.op === "set" ? "add" : operation.op;
+      if (!value || (listOp !== "add" && listOp !== "remove")) {
         rejected.push(operation);
         continue;
       }
@@ -324,7 +326,7 @@ export function applyTravelStateOperations(
       const hadCanonicalCountries =
         path === "countries" && previousValues.length > 0;
       const nextValues =
-        operation.op === "add"
+        listOp === "add"
           ? addByName(previousValues, value, keyForValue)
           : removeByName(previousValues, value, keyForValue);
       const changed =
