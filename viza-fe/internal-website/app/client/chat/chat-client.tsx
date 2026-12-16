@@ -1118,7 +1118,6 @@ export function ChatClient({
     isLoadingMore,
     hasMoreHistory,
     loadMoreHistory,
-    jumpToMessage,
     jumpTargetId,
     addSocketMessage,
     resetHistoryState,
