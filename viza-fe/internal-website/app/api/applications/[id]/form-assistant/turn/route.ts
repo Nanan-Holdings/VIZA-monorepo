@@ -9,6 +9,7 @@ import {
   requireOwnedApplication,
 } from "@/lib/form-assistant/server-context";
 import { getOrCreateAssistantSession, runAssistantTurn } from "@/lib/form-assistant/service";
+import { createTurnTiming } from "@/lib/form-assistant/turn-timing";
 import { FORM_ASSISTANT_PROVIDERS_UNAVAILABLE_CODE } from "@/types/form-assistant";
 
 export const runtime = "nodejs";
@@ -25,7 +26,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const timing = createTurnTiming();
   const owned = await requireOwnedApplication(id);
+  timing.mark("authMs");
   if ("error" in owned) return Response.json({ error: owned.error }, { status: owned.status });
   if (process.env.FORM_ASSISTANT_ENABLED === "false" || !isFormAssistantEnabled(owned.application.visa_type)) {
     return Response.json({ error: "Form assistant is not enabled for this application." }, { status: 404 });
@@ -48,27 +51,34 @@ export async function POST(
   try {
     // Answers are deliberately re-read immediately before proposing and
     // applying patches so a concurrent manual form save always wins.
-    const [steps, answerRows, documentReadiness] = await Promise.all([
-      loadAssistantSchema(owned.admin, owned.application.country, owned.application.visa_type),
-      loadAssistantAnswers(owned.admin, id, {
+    // The document check (Document Center) is the slowest lookup and is only
+    // needed for the reply, so it keeps running while the model is called.
+    const documentReadiness = timing.track("documentsLoadMs", loadAssistantDocumentReadiness({
+      applicationId: id,
+      country: owned.application.country,
+      visaType: owned.application.visa_type,
+    }).catch((error) => {
+      console.warn("[form-assistant] Document readiness lookup failed", error);
+      return null;
+    }));
+    const [steps, answerRows] = await Promise.all([
+      timing.track(
+        "schemaLoadMs",
+        loadAssistantSchema(owned.admin, owned.application.country, owned.application.visa_type),
+      ),
+      timing.track("answersLoadMs", loadAssistantAnswers(owned.admin, id, {
         applicantId: owned.application.applicant_id,
         authUserId: owned.user.id,
-      }),
-      loadAssistantDocumentReadiness({
-        applicationId: id,
-        country: owned.application.country,
-        visaType: owned.application.visa_type,
-      }).catch((error) => {
-        console.warn("[form-assistant] Document readiness lookup failed", error);
-        return null;
-      }),
+      })),
     ]);
+    timing.mark("contextMs");
     const answers = await repairAssistantOfficialOptionAnswers(
       owned.admin,
       id,
       steps,
       answerRows,
     );
+    timing.mark("repairMs");
     const session = await getOrCreateAssistantSession({
       admin: owned.admin,
       applicationId: id,
@@ -78,6 +88,7 @@ export async function POST(
       visaType: owned.application.visa_type,
       steps,
     });
+    timing.mark("sessionMs");
     const response = await runAssistantTurn({
       admin: owned.admin,
       session,
@@ -103,7 +114,9 @@ export async function POST(
         authUserId: owned.user.id,
       }),
       documentReadiness,
+      timing,
     });
+    console.info("[form-assistant] Turn timing", timing.summary());
     return Response.json(response);
   } catch (error) {
     if (error instanceof Error && error.message === "FORM_ASSISTANT_TURN_IN_PROGRESS") {

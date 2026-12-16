@@ -180,11 +180,14 @@ describe("human-style assistant edge cases", () => {
     "北京和上海哪个都可以吗",
     "Do I have to choose the consulate in my home city?",
     "Is this field required?",
+    "广州和上海领馆排队时间差多少？",
+    "一般要多久才能拿到签证？",
+    "How long does the interview take?",
   ])("treats a question about the form as a question, not an answer: %s", (message) => {
     expect(isApplicantQuestion(message)).toBe(true);
   });
 
-  it.each(["北京", "明天或者后天", "Beijing or Shanghai", "我在新加坡工作", "没有宗教信仰", "是的"])(
+  it.each(["北京", "明天或者后天", "Beijing or Shanghai", "我在新加坡工作", "没有宗教信仰", "是的", "北京还是上海？", "大概 5 天"])(
     "does not mistake an answer for a question: %s",
     (message) => expect(isApplicantQuestion(message)).toBe(false),
   );
@@ -1975,6 +1978,61 @@ describe("buildAssistantState", () => {
     const third = await turn(thirdStub, secondState, "repeat-3");
     expect(third.assistantMessage).toContain("Still waiting");
     expect(third.assistantMessage).not.toBe(second.assistantMessage);
+  });
+});
+
+describe("runAssistantTurn document checklist timing", () => {
+  const requiredField = field("registration_for", "Travel Registration", "旅行登记");
+  const baseTurn = {
+    session: {
+      id: "session-id",
+      schema_fingerprint: "fingerprint",
+      knowledge_release_key: null,
+      state_json: {},
+    },
+    applicationId: "application-id",
+    applicantId: "applicant-id",
+    authUserId: "user-id",
+    steps: [{ stepNumber: 1, stepName: "Travel Registration", fields: [requiredField] }],
+    locale: "en",
+    inputMode: "text" as const,
+    country: "philippines",
+    visaType: "PH_ETRAVEL_ARRIVAL_CARD",
+  };
+
+  it("uses a document checklist that is still loading once every answer is in", async () => {
+    const stub = createAssistantAdminStub();
+    const result = await runAssistantTurn({
+      ...baseTurn,
+      admin: stub.admin,
+      answers: { registration_for: { value: "FOR_ME", source: "user" } },
+      text: "are you sure?",
+      idempotencyKey: "pending-documents",
+      documentReadiness: new Promise((resolve) => setTimeout(() => resolve({
+        documentCollectionComplete: false,
+        missingDocumentCount: 1,
+        missingDocuments: [{ requirementKey: "passport", labelZh: "护照", labelEn: "Passport bio page" }],
+      }), 20)),
+    });
+    expect(result.assistantMessage).toContain("Passport bio page");
+    expect(result.canRunFinalCheck).toBe(false);
+  });
+
+  it("does not wait for the document checklist while answers are still missing", async () => {
+    const stub = createAssistantAdminStub();
+    const neverLoads = new Promise<null>(() => undefined);
+    const result = await Promise.race([
+      runAssistantTurn({
+        ...baseTurn,
+        admin: stub.admin,
+        answers: {},
+        text: "I don't know",
+        idempotencyKey: "documents-not-needed",
+        documentReadiness: neverLoads,
+      }),
+      new Promise<"waited">((resolve) => setTimeout(() => resolve("waited"), 2_000)),
+    ]);
+    expect(result).not.toBe("waited");
   });
 });
 

@@ -479,6 +479,8 @@ export function isApplicantQuestion(text: string): boolean {
   if (!normalized) return false;
   return /(?:一定要|必须|是否|能不能|可不可以|要不要|需不需要|有没有必要|有什么区别|哪个都|随便选|怎么写|怎么选|怎么办|应该怎么|应该选|该选哪|选哪个)/.test(normalized) ||
     /吗\s*(?:[？?，,。；;]|$|还是)|呢\s*[？?]?\s*$/.test(normalized) ||
+    /(?:多少|多久|多长|几天|几个|几次|什么|怎么|为什么|为何|如何|哪里|哪儿|区别|差别)[^。！!]*[？?]\s*$/.test(normalized) ||
+    /\b(?:how (?:long|much|many|soon|often)|why|when|where|what(?:'s| is| are| does| do| happens))\b[^.!]*\?\s*$/.test(normalized) ||
     /\b(?:do i (?:have|need) to|must i|can i|should i|is it (?:required|mandatory|necessary|ok(?:ay)?)|does it (?:matter|have to)|which (?:one )?should i|is (?:this|that) (?:field )?(?:required|mandatory|optional))\b/.test(normalized);
 }
 

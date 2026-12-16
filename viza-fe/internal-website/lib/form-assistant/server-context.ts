@@ -312,17 +312,19 @@ export async function repairAssistantOfficialOptionAnswers(
   answers: Record<string, { value: string; source: string | null }>,
 ): Promise<Record<string, { value: string; source: string | null }>> {
   const repaired = { ...answers };
-  const fields = steps.flatMap((step) => step.fields);
-  for (const field of fields) {
+  const repairs = steps.flatMap((step) => step.fields).flatMap((field) => {
     const current = repaired[field.fieldName];
     if (
       !current?.value.trim()
       || !field.options?.length
       || !["universal_profile", "form_assistant"].includes(current.source ?? "")
-    ) continue;
+    ) return [];
     const canonical = canonicalizeSchemaOptionValue(field, current.value);
-    if (!canonical || canonical === current.value) continue;
-
+    return canonical && canonical !== current.value ? [{ field, current, canonical }] : [];
+  });
+  // Each repair touches its own answer row, so they run together rather than
+  // adding one database round trip per field to every assistant turn.
+  await Promise.all(repairs.map(async ({ field, current, canonical }) => {
     const { data, error } = await admin
       .from("visa_application_answers")
       .update({ value_text: canonical, updated_at: new Date().toISOString() })
@@ -337,12 +339,12 @@ export async function repairAssistantOfficialOptionAnswers(
         fieldName: field.fieldName,
         code: error.code,
       });
-      continue;
+      return;
     }
     if (data?.field_name) {
       repaired[field.fieldName] = { ...current, value: canonical };
     }
-  }
+  }));
   return repaired;
 }
 

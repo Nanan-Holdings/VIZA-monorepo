@@ -8,6 +8,7 @@ import {
   requireOwnedApplication,
 } from "@/lib/form-assistant/server-context";
 import {
+  assistantAnswersComplete,
   buildAssistantState,
   getOrCreateAssistantSession,
   loadAssistantSession,
@@ -32,7 +33,18 @@ export async function GET(
 
   try {
     const locale = new URL(request.url).searchParams.get("locale") ?? "en";
-    const [steps, answerRows, documentReadiness] = await Promise.all([
+    // The document check (Document Center) is the slowest lookup and only
+    // matters once every required answer is in; start it now, wait for it
+    // only then.
+    const documentReadinessPending = loadAssistantDocumentReadiness({
+      applicationId: id,
+      country: owned.application.country,
+      visaType: owned.application.visa_type,
+    }).catch((error) => {
+      console.warn("[form-assistant] Document readiness lookup failed", error);
+      return null;
+    });
+    const [steps, answerRows] = await Promise.all([
       loadAssistantSchema(owned.admin, owned.application.country, owned.application.visa_type),
       loadAssistantAnswers(
         owned.admin,
@@ -44,14 +56,6 @@ export async function GET(
               authUserId: owned.user.id,
             },
       ),
-      loadAssistantDocumentReadiness({
-        applicationId: id,
-        country: owned.application.country,
-        visaType: owned.application.visa_type,
-      }).catch((error) => {
-        console.warn("[form-assistant] Document readiness lookup failed", error);
-        return null;
-      }),
     ]);
     const answers = owned.formAssistantReadOnly
       ? answerRows
@@ -72,9 +76,10 @@ export async function GET(
           visaType: owned.application.visa_type,
           steps,
         });
-    const messages = session
-      ? await loadAssistantMessages(owned.admin, session.id)
-      : [];
+    const [messages, documentReadiness] = await Promise.all([
+      session ? loadAssistantMessages(owned.admin, session.id) : Promise.resolve([]),
+      assistantAnswersComplete(steps, answers) ? documentReadinessPending : Promise.resolve(null),
+    ]);
     return Response.json(buildAssistantState({
       sessionId: session?.id ?? `read-only-${id}`,
       country: owned.application.country,

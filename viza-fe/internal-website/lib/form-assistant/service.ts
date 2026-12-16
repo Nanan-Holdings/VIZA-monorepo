@@ -41,6 +41,7 @@ import {
   getFormFieldSentinelState,
 } from "@/lib/form-field-sentinels";
 import { isExampleAnswerValue } from "@/lib/applications/example-answers";
+import type { TurnTiming } from "./turn-timing";
 
 export { isApplicantQuestion, isFieldClarificationRequest } from "./constants";
 
@@ -2055,6 +2056,15 @@ function buildTurnAcknowledgement(
   return turnAcknowledgement(locale, sequence);
 }
 
+/** Whether every required answer is in, which is when documents matter. */
+export function assistantAnswersComplete(
+  steps: WizardStep[],
+  answers: Record<string, { value: string; source: string | null }>,
+): boolean {
+  const { values } = canonicalizeAssistantAnswerRows(steps, answers);
+  return getMissingDynamicFormFields(steps, values).length === 0;
+}
+
 export function buildAssistantState(params: {
   sessionId: string;
   country: string;
@@ -2628,8 +2638,18 @@ export async function runAssistantTurn(params: {
   country: string;
   visaType: string;
   reloadAnswers?: () => Promise<AssistantAnswerRows>;
-  documentReadiness?: FormAssistantDocumentReadiness | null;
+  /**
+   * The document checklist status. It may still be loading: it is read only
+   * when the reply is built, so the slow Document Center lookup runs alongside
+   * the model call instead of before it.
+   */
+  documentReadiness?: FormAssistantDocumentReadiness | null | Promise<FormAssistantDocumentReadiness | null>;
+  timing?: TurnTiming;
 }): Promise<FormAssistantTurnResponse> {
+  const mark = (phase: string) => params.timing?.mark(phase);
+  const documentReadinessPending = Promise.resolve(params.documentReadiness ?? null);
+  // Settled here so a failed lookup is never left unhandled on an early return.
+  documentReadinessPending.catch(() => undefined);
   const message = params.text.trim().slice(0, MAX_MESSAGE_LENGTH);
   if (!message) throw new Error("Message is required");
   const { data: priorResponse } = await params.admin
@@ -2642,6 +2662,7 @@ export async function runAssistantTurn(params: {
   if (priorResponse?.response_json) {
     return priorResponse.response_json as FormAssistantTurnResponse;
   }
+  mark("replayCheckMs");
   const canonicalInitial = canonicalizeAssistantAnswerRows(params.steps, params.answers);
   params.answers = canonicalInitial.rows;
   const existingValues = canonicalInitial.values;
@@ -2722,6 +2743,7 @@ export async function runAssistantTurn(params: {
     existingValues[confirmationPatch.fieldName]?.trim().toLocaleLowerCase() === "true",
   );
   if (confirmationWasAlreadyApplied && confirmationPatch) {
+    const documentReadiness = await documentReadinessPending;
     const knowledge = await loadApplicationKnowledge({
       admin: params.admin,
       releaseKey: params.session.knowledge_release_key,
@@ -2739,7 +2761,7 @@ export async function runAssistantTurn(params: {
     ));
     const assistantMessage = nextMissing.length > 0
       ? buildQuestion(nextFields, params.locale, params)
-      : buildCompletionQuestion(optionalFields, params.locale, params, params.documentReadiness);
+      : buildCompletionQuestion(optionalFields, params.locale, params, documentReadiness);
     return {
       sessionId: params.session.id,
       assistantMessage,
@@ -2753,7 +2775,7 @@ export async function runAssistantTurn(params: {
       missingFields: nextMissing,
       progress: getAssistantProgress(params.steps, existingValues),
       sources: knowledge.sources,
-      canRunFinalCheck: canRunApplicationFinalCheck(nextMissing.length, params.documentReadiness),
+      canRunFinalCheck: canRunApplicationFinalCheck(nextMissing.length, documentReadiness),
     };
   }
   const visibleCandidatePool = allFields.filter((field) => {
@@ -2783,7 +2805,9 @@ export async function runAssistantTurn(params: {
   const modelVisibleCandidates = visibleCandidates.map((field) =>
     field === currentField ? modelCurrentField ?? field : field,
   );
+  mark("prepareMs");
   const recentConversation = await loadRecentModelConversation(params.admin, params.session.id);
+  mark("conversationMs");
   const relevantExistingAnswers = relevantExistingAnswerContext(
     params.steps,
     currentField,
@@ -2810,12 +2834,14 @@ export async function runAssistantTurn(params: {
     }
     throw new Error("FORM_ASSISTANT_TURN_IN_PROGRESS");
   }
+  mark("saveUserMessageMs");
   const knowledge = await loadApplicationKnowledge({
     admin: params.admin,
     releaseKey: params.session.knowledge_release_key,
     country: params.country,
     visaType: params.visaType,
   });
+  mark("knowledgeMs");
   const timeZone = formAssistantTimeZone(params.country, params.visaType);
   const referenceDate = isoDateInTimeZone(new Date(), timeZone);
   const directSchemaChoice = parseDirectCurrentFieldAnswer(message, currentField, { timeZone });
@@ -2905,6 +2931,7 @@ export async function runAssistantTurn(params: {
   }
   if (applicantQuestion) proposed = { ...proposed, patches: [] };
 
+  mark("modelMs");
   const appliedPatches: FormAssistantAppliedPatch[] = [];
   const skippedConflicts: string[] = [];
   const failedSaves: string[] = [];
@@ -3050,9 +3077,16 @@ export async function runAssistantTurn(params: {
   const optionalFields = params.steps.flatMap((step) => step.fields.filter((field) =>
     !field.required && !nextValues[field.fieldName]?.trim() && evaluateShowIf(field, nextValues, step.fields),
   ));
+  mark("applyMs");
+  // Documents matter only once every required answer is in (the completion
+  // message, the final check, "am I done?"); otherwise do not wait for them.
+  const documentReadiness = nextMissing.length === 0 || applicationReadinessQuestion
+    ? await documentReadinessPending
+    : null;
+  mark("documentsWaitMs");
   const nextQuestion = nextMissing.length > 0
     ? buildQuestion(nextFields, params.locale, params)
-    : buildCompletionQuestion(optionalFields, params.locale, params, params.documentReadiness);
+    : buildCompletionQuestion(optionalFields, params.locale, params, documentReadiness);
   const nextProgress = getAssistantProgress(params.steps, nextValues);
   const correctionConflict = requestedCorrectionField
     ? skippedConflicts.includes(requestedCorrectionFieldName ?? requestedCorrectionField.fieldName)
@@ -3080,7 +3114,7 @@ export async function runAssistantTurn(params: {
       ? `未能保存“${labels}”的答案，请重新发送这项答案。${nextQuestion}`
       : `I couldn't save the answer for “${labels}”. Please send that answer again. ${nextQuestion}`;
   } else if (applicationReadinessQuestion) {
-    assistantMessage = buildApplicationReadinessAnswer(params.documentReadiness, params.locale);
+    assistantMessage = buildApplicationReadinessAnswer(documentReadiness, params.locale);
   } else if (correctionCancellation) {
     assistantMessage = [correctionCancellationMessage, nextQuestion].filter(Boolean).join("\n\n");
   } else if (fieldClarificationRequest) {
@@ -3147,10 +3181,10 @@ export async function runAssistantTurn(params: {
             label: nextMissing[0].label,
             section: nextMissing[0].stepName,
           }
-        : params.documentReadiness && !params.documentReadiness.documentCollectionComplete
+        : documentReadiness && !documentReadiness.documentCollectionComplete
           ? {
               kind: "documents",
-              labels: params.documentReadiness.missingDocuments
+              labels: documentReadiness.missingDocuments
                 .map((document) => params.locale.startsWith("zh") ? document.labelZh : document.labelEn)
                 .filter((label) => label.trim()),
             }
@@ -3171,8 +3205,9 @@ export async function runAssistantTurn(params: {
     missingFields: nextMissing,
     progress: nextProgress,
     sources: knowledge.sources,
-    canRunFinalCheck: canRunApplicationFinalCheck(nextMissing.length, params.documentReadiness),
+    canRunFinalCheck: canRunApplicationFinalCheck(nextMissing.length, documentReadiness),
   };
+  mark("replyMs");
   await persistMessage({
     ...params,
     sessionId: params.session.id,
@@ -3199,5 +3234,6 @@ export async function runAssistantTurn(params: {
       updated_at: new Date().toISOString(),
     })
     .eq("id", params.session.id);
+  mark("saveReplyMs");
   return response;
 }
