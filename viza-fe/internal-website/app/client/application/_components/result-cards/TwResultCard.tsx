@@ -396,8 +396,8 @@ export function TwResultCard({
             </p>
             <p>
               {isZh
-                ? "请重新确认下方两项官网条款授权，再由后台正式提交。"
-                : "Confirm both official-terms authorizations below to start a formal background submission."}
+                ? "请重新确认下方两项官网条款授权。VIZA 会重新填写官网申请表并停在最后一步，由你本人完成提交。"
+                : "Confirm both official-terms authorizations below. VIZA fills the official form again and stops at the last step for you to submit it yourself."}
             </p>
           </div>
         )}

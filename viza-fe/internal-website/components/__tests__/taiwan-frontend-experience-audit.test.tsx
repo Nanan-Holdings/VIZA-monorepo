@@ -829,8 +829,10 @@ describe("Taiwan frontend experience audit", () => {
     render(<TwResultCard result={result} />);
 
     expect(screen.getByText("已停在官方验证码前，尚未提交")).toBeInTheDocument();
-    expect(screen.getByText(/没有识别验证码，也没有点击「确认资料」最终提交/u)).toBeInTheDocument();
-    expect(screen.getByText(/请勿把普通官网入口当成可接续链接/u)).toBeInTheDocument();
+    expect(screen.getByText(/该旧会话不再开放。VIZA 不会把它视为已提交，也不会沿用其中的验证码/u)).toBeInTheDocument();
+    // VIZA fills again and stops; the applicant makes the final submission.
+    expect(screen.getByText(/停在最后一步，由你本人完成提交/u)).toBeInTheDocument();
+    expect(screen.queryByText(/后台正式提交/u)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /官网|移民署|CAPTCHA|验证码/u })).not.toBeInTheDocument();
   });
 
