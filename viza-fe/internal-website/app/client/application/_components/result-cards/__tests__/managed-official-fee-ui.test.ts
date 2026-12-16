@@ -40,7 +40,14 @@ describe("payment-free result and application UI", () => {
       expect(cardSource).not.toContain("/official-fee/pay");
       expect(cardSource).not.toContain("viza_managed_virtual_card");
       expect(cardSource).not.toContain("limited virtual card");
-      expect(cardSource).toContain("Your VIZA consultant will email you the official payment link");
     }
+    expect(vietnamCardSource).toContain("Your VIZA consultant will email you the official payment link");
+    // The UK card reads its copy from messages; the fee is paid on the official portal.
+    expect(ukCardSource).toContain("t(`status.description.${checkpointMessageKey}`)");
+    const ukPaymentCopy = (JSON.parse(source("messages/en.json")) as {
+      ukVisaResult: { status: { description: { payment: string } } };
+    }).ukVisaResult.status.description.payment;
+    expect(ukPaymentCopy).toContain("VIZA does not collect or process the UK government fee");
+    expect(ukPaymentCopy).toContain("official UK portal");
   });
 });
