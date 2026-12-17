@@ -6,7 +6,7 @@ import {
   getUserSessions,
 } from "@/app/actions/companion-sessions";
 import { getImpersonationSession } from "@/lib/impersonation-session";
-import { getUserFromSupabaseSession } from "@/lib/client-session";
+import { getClientSessionWithFallback } from "@/lib/client-session";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,10 @@ async function getUserId(): Promise<string | null> {
     return impersonation.userId;
   }
 
-  const session = await getUserFromSupabaseSession();
+  // The same resolution as the chat ticket and the session actions: the
+  // portal's own session cookie first, then Supabase Auth. Reading only the
+  // Supabase session sent cookie-session users from AI chat back to home.
+  const session = await getClientSessionWithFallback();
   if (session) {
     return session.userId;
   }
