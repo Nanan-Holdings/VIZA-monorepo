@@ -879,3 +879,37 @@ export function needsFollowUp(answer: string, step: InterviewStepCopy) {
   if (answer.trim().length < 8) return true;
   return step.required.some((requirement) => !answerHasRequirement(answer, requirement));
 }
+
+export type MainStepDirective = { question: string; topic: string; alternative?: string; answered?: string };
+
+/**
+ * Directive for moving on to a plan step. Cities and dates are concrete enough to spot in earlier
+ * answers; when they are all there already, the officer gets those answers and is told to ask something else.
+ */
+export function mainStepDirective(step: InterviewStepCopy, earlierAnswers: string[]): MainStepDirective {
+  const concrete = step.required.filter((requirement) => requirement === "city" || requirement === "time");
+  const known = earlierAnswers.filter((answer) => concrete.some((requirement) => answerHasRequirement(answer, requirement)));
+  const answered = concrete.length > 0
+    && concrete.every((requirement) => known.some((answer) => answerHasRequirement(answer, requirement)));
+  return answered
+    ? { question: step.question, topic: step.topic, answered: known.join(" / ") }
+    : { question: step.question, topic: step.topic, alternative: step.followUp };
+}
+
+// Female voice names across Windows, macOS, Chrome and Edge; anything else is treated as male.
+const FEMALE_VOICE = /xiaoxiao|xiaoyi|xiaohan|huihui|yaoyao|tingting|meijia|sinji|aria|jenny|zira|hazel|susan|libby|sonia|samantha|karen|moira|tessa|victoria|female|女/i;
+
+/**
+ * The browser voice for the officer: the interview language and the officer's
+ * gender, preferring the exact accent (en-US over en-GB).
+ */
+export function pickOfficerVoice<V extends { name: string; lang: string }>(voices: V[], lang: string, gender: "male" | "female"): V | undefined {
+  const normalize = (value: string) => value.toLowerCase().replace("_", "-");
+  const target = normalize(lang);
+  const sameLanguage = voices.filter((voice) => normalize(voice.lang).startsWith(target.slice(0, 2)));
+  const fits = (voice: V) => FEMALE_VOICE.test(voice.name) === (gender === "female");
+  return sameLanguage.find((voice) => normalize(voice.lang) === target && fits(voice))
+    ?? sameLanguage.find(fits)
+    ?? sameLanguage.find((voice) => normalize(voice.lang) === target)
+    ?? sameLanguage[0];
+}

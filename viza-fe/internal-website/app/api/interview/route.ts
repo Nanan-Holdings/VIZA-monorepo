@@ -7,6 +7,10 @@ type Message = { role: "user" | "assistant"; content: string };
 type TurnDirective = {
   question: string;
   topic: string;
+  /** Same-topic question to ask instead when the base question is already answered. */
+  alternative?: string;
+  /** Earlier answers that already give the base question's facts (cities, nights, dates). */
+  answered?: string;
   isFollowUp?: boolean;
   shouldEnd?: boolean;
 };
@@ -57,11 +61,21 @@ function buildSystemPrompt(locale: InterfaceLocale, visaType: InterviewVisaType,
 
 /** Placed after the transcript, where the model weighs it most. */
 function turnInstruction(locale: InterfaceLocale, directive?: TurnDirective) {
+  const topic = directive?.topic ?? "综合";
+  if (directive?.answered) {
+    return `本回合指令：
+主题：${topic}
+申请人已经说过：“${directive.answered}”
+这里面的地点、晚数、天数和日期都已知，不要问其中任何一项（包括各住几晚、总共几天、哪天入境离开），也不要换个说法确认。在“${topic}”主题下改问一件还没说过的事，例如为什么选这些地方、城市之间怎么走、在那里具体做什么、和谁同行、回程票订了没有。只输出一个问题。`;
+  }
+  const fallback = directive?.alternative
+    ? `改问备选问题：${directive.alternative}（备选问题也已答过时，在“${topic}”主题下另问一个还没说过的细节）`
+    : `在“${topic}”主题下改问一个还没说过的细节`;
   return `本回合指令：
-主题：${directive?.topic ?? "综合"}
+主题：${topic}
 基础问题：${directive?.question ?? fallbackQuestions(locale)[0]}
 是否追问：${directive?.isFollowUp ? "是，针对申请人上一条回答" : "否"}
-先核对面试记录里申请人是否已经说过基础问题问的事，再只输出一个属于“${directive?.topic ?? "综合"}”主题的问题。`;
+先逐条看申请人之前的所有回答：只要其中已经出现了基础问题的答案（哪怕是在回答别的问题时顺带说的，例如已经说出学校名称、城市或天数），就绝对不要再问基础问题，也不要换个说法再问同一件事（例如已说过读硕士，就不要再问读什么学位），${fallback}。只输出一个问题。`;
 }
 
 const FALLBACK_QUESTIONS = [

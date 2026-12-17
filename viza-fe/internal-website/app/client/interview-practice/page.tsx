@@ -10,8 +10,10 @@ import {
   getInterviewCopy,
   getOfficerProfile,
   INTERVIEW_VISA_TYPES,
+  mainStepDirective,
   needsFollowUp,
   OFFICER_IDS,
+  pickOfficerVoice,
   withVisa,
   type InterviewCopy,
   type InterviewOfficer,
@@ -27,13 +29,15 @@ const TRANSCRIPT_KEY = "viza_interview_transcript";
 type Message = { role: "user" | "assistant"; content: string };
 type PageState = "start" | "checklist" | "officer" | "interview" | "report";
 type OfficerProfile = InterviewOfficer;
+/** What the page asks the officer to cover this turn; see app/api/interview/route.ts. */
+type TurnDirective = { question: string; topic: string; alternative?: string; answered?: string; isFollowUp?: boolean; shouldEnd?: boolean };
 
 async function requestOfficerTurn(
   messages: Message[],
   visaType: InterviewVisaType,
   officer: OfficerProfile,
   locale: InterfaceLocale,
-  directive: { question: string; topic: string; isFollowUp?: boolean; shouldEnd?: boolean }
+  directive: TurnDirective
 ) {
   const response = await fetch("/api/interview", {
     method: "POST",
@@ -1202,14 +1206,7 @@ export default function InterviewPracticePage() {
       utt.lang = locale === "zh" ? "zh-CN" : "en-US";
       utt.rate = officer.speechRate;
       utt.pitch = 0.95;
-      const voices = window.speechSynthesis.getVoices();
-      const matchingVoice = voices.find((voice) => {
-        const isChinese = voice.lang.toLowerCase().startsWith("zh");
-        const isEnglish = voice.lang.toLowerCase().startsWith("en");
-        if (locale === "zh" ? !isChinese : !isEnglish) return false;
-        const likelyFemale = /xiaoxiao|xiaoyi|tingting|meijia|aria|jenny|samantha|female|女/i.test(voice.name);
-        return officer.voiceGender === "female" ? likelyFemale : !likelyFemale;
-      });
+      const matchingVoice = pickOfficerVoice(window.speechSynthesis.getVoices(), utt.lang, officer.voiceGender);
       if (matchingVoice) utt.voice = matchingVoice;
       setIsSpeaking(true);
       utt.onend = () => setIsSpeaking(false);
@@ -1274,7 +1271,7 @@ export default function InterviewPracticePage() {
     setIsStreaming(true);
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
-      let directive: { question: string; topic: string; isFollowUp?: boolean; shouldEnd?: boolean };
+      let directive: TurnDirective;
       let nextIndex = questionIndex;
       isSendingRef.current = false;
       if (shouldFollowUp && activeStep) {
@@ -1283,7 +1280,8 @@ export default function InterviewPracticePage() {
       } else if (questionIndex + 1 < interviewPlan.length) {
         nextIndex = questionIndex + 1;
         setQuestionIndex(nextIndex);
-        directive = { question: interviewPlan[nextIndex].question, topic: interviewPlan[nextIndex].topic };
+        const step = interviewPlan[nextIndex];
+        directive = mainStepDirective(step, turnMessages.filter((message) => message.role === "user").map((message) => message.content));
       } else {
         setQuestionIndex(interviewPlan.length);
         setInterviewCompleted(true);

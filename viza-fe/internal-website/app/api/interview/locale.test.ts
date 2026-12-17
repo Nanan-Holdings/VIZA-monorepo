@@ -56,6 +56,22 @@ describe("interview language alignment", () => {
     expect(body.messages.at(-1).content).toContain("你被哪所学校录取了？");
   });
 
+  it("tells the officer not to re-ask a step the applicant already answered", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await interview(request("", {
+      locale: "zh",
+      visaType: "schengen_tourist",
+      directive: { question: "你主要待在哪个国家？", topic: "主要目的国", answered: "去巴黎住六晚，再去罗马住四晚。" },
+      messages: [{ role: "user", content: "去巴黎住六晚，再去罗马住四晚。" }],
+    }, "zh"));
+    const instruction = JSON.parse(fetchMock.mock.calls[0][1].body).messages.at(-1).content;
+    expect(instruction).toContain("去巴黎住六晚，再去罗马住四晚。");
+    expect(instruction).toContain("不要问其中任何一项");
+    expect(instruction).not.toContain("基础问题：");
+  });
+
   it("ends with the fixed closing line without calling the model", async () => {
     vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
     const fetchMock = vi.fn();
