@@ -7,6 +7,7 @@ export type PassportOcrErrorCode =
   | "unsupported_file"
   | "provider_unavailable"
   | "unreadable"
+  | "not_identity_document"
   | "provider_failed";
 
 export interface PassportOcrError {

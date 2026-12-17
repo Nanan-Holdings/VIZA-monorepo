@@ -390,6 +390,31 @@ export async function POST(request: NextRequest): Promise<NextResponse<PassportO
   }
 }
 
+function unreadableMessage(
+  documentKind: "passport" | "national_identity_card",
+  notIdentityDocument: boolean,
+  zh: boolean,
+): string {
+  if (documentKind === "national_identity_card") {
+    if (notIdentityDocument) {
+      return zh
+        ? "这张图片看起来不是身份证件。请上传身份证件正面的照片。"
+        : "This image does not look like an identity card. Please upload a photo of the front of your identity card.";
+    }
+    return zh
+      ? "无法从这份文件读取身份证件信息，请换一张更清晰的图片。"
+      : "We could not read identity card fields from this file. Please upload a clearer image.";
+  }
+  if (notIdentityDocument) {
+    return zh
+      ? "这张图片看起来不是护照资料页。请上传护照上带照片和底部两行机读码的那一页。"
+      : "This image does not look like a passport. Please upload the passport page with your photo and the two machine-readable lines at the bottom.";
+  }
+  return zh
+    ? "无法从这份文件读取护照信息，请换一张更清晰的护照资料页。"
+    : "We could not read passport fields from this file. Please upload a clearer passport bio page.";
+}
+
 async function processPassportOcr(
   request: NextRequest,
   parsedBody: PassportOcrRequestBody,
@@ -481,20 +506,20 @@ async function processPassportOcr(
     };
 
     if (!result.isReadable) {
+      const notIdentityDocument = result.warnings.includes("not_identity_document");
       await updateOcrAttempt({
         adminClient,
         extractionId,
         status: "failed",
-        metadata: { ...metadata, failureCode: "unreadable" },
-        errorMessage: "Document unreadable",
+        metadata: { ...metadata, failureCode: notIdentityDocument ? "not_identity_document" : "unreadable" },
+        errorMessage: notIdentityDocument ? "Not an identity document" : "Document unreadable",
       });
 
+      const zh = isChineseLocale(request.cookies.get(LOCALE_COOKIE)?.value);
       return jsonFailure(
         {
-          code: "unreadable",
-          message: documentKind === "national_identity_card"
-            ? "We could not read identity card fields from this file. Please upload a clearer image."
-            : "We could not read passport fields from this file. Please upload a clearer passport bio page.",
+          code: notIdentityDocument ? "not_identity_document" : "unreadable",
+          message: unreadableMessage(documentKind, notIdentityDocument, zh),
         },
         422,
       );

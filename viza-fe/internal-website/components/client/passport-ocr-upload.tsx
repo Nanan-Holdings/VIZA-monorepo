@@ -18,6 +18,7 @@ import { isChineseLocale } from "@/lib/i18n/locale";
 import { formatAcceptHint, formatRejectedFileTypeMessage } from "@/lib/upload-accept";
 import { cn } from "@/lib/utils";
 import type { UniversalProfileSnapshot } from "@/lib/universal-profile-prefill";
+import { passportOcrNotices } from "@/lib/passport/ocr-review";
 
 type UploadStatus = "idle" | "uploading" | "uploaded" | "ocr" | "verifying" | "done" | "needs_review" | "error";
 type ScanStage = "reading" | "extracting" | "verifying";
@@ -46,6 +47,7 @@ interface PassportOcrResponse {
     expiryDate: PassportOcrFieldProposal;
     gender: PassportOcrFieldProposal;
   };
+  warnings?: string[];
   error?: {
     code?: string;
     message?: string;
@@ -143,6 +145,7 @@ const OCR_ERROR_COPY = {
     provider_unavailable: "护照 OCR 服务暂时不可用，请稍后重试。",
     provider_failed: "护照 OCR 暂时无法处理这份文件，请稍后重试或换一份更清晰的护照资料页。",
     unreadable: "这份护照资料页暂时无法读取，请换一张更清晰的资料页。",
+    not_identity_document: "这张图片看起来不是护照资料页。请上传护照上带照片和底部两行机读码的那一页。",
     unsupported_file: "护照 OCR 支持 PDF、JPG、PNG 和 WebP 文件。",
     missing_file: "未找到已上传的护照文件，请重新上传。",
     unauthorized: "请先登录后再上传护照。",
@@ -251,6 +254,7 @@ function getResponseError(
         provider_unavailable: "身份证件 OCR 服务暂时不可用，请稍后重试。",
         provider_failed: "身份证件 OCR 暂时无法处理这份文件，请稍后重试或换一张更清晰的身份证件图片。",
         unreadable: "这份身份证件暂时无法读取，请换一张更清晰的图片。",
+        not_identity_document: "这张图片看起来不是身份证件。请上传身份证件正面的照片。",
         unsupported_file: "身份证件 OCR 支持 PDF、JPG、PNG 和 WebP 文件。",
         missing_file: "未找到已上传的身份证件文件，请重新上传。",
         unauthorized: "请先登录后再上传身份证件。",
@@ -502,8 +506,11 @@ export function PassportOcrUpload({
       }
 
       onFieldsApplied?.(profileFields, appliedFieldNames);
-      setStatus("done");
-      setMessage(copy.done);
+      // Fields that failed the MRZ check, or a page whose MRZ was not read,
+      // were filled but still need the applicant's own check.
+      const reviewNotices = requestedDocumentKind === "passport" ? passportOcrNotices(payload.warnings, isZh) : [];
+      setStatus(reviewNotices.length > 0 ? "needs_review" : "done");
+      setMessage(reviewNotices.length > 0 ? reviewNotices.join(" ") : copy.done);
     } catch (error) {
       if (uploadCompleted) {
         setStatus("needs_review");

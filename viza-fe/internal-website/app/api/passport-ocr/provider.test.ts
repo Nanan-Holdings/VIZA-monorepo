@@ -847,6 +847,82 @@ describe("passport OCR provider on DeepSeek vision", () => {
     expect(String(fetchMock.mock.calls[1][1]?.body)).toContain("sideways");
   });
 
+  // ICAO 9303 specimen line 2 with expiry 2032 (check digits recomputed).
+  const SPECIMEN_LINE1 = "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<";
+  const SPECIMEN_LINE2 = "L898902C36UTO7408122F3204153ZE184226B<<<<<16";
+
+  function withMrz(line2: string, fieldOverrides: Record<string, string> = {}) {
+    const payload = readablePayload();
+    return {
+      ...payload,
+      document_type_seen: "passport",
+      fields: { ...payload.fields, expiry_date: "2032-04-15", ...fieldOverrides },
+      mrz: { line1: SPECIMEN_LINE1, line2 },
+    };
+  }
+
+  it("verifies each checked field against its own MRZ check digit", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    // Passport number check digit 6 -> 9; the two dates still verify.
+    const line2 = `${SPECIMEN_LINE2.slice(0, 9)}9${SPECIMEN_LINE2.slice(10)}`;
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(
+      chatResponse(withMrz(line2, { passport_number: "L898902C3", date_of_birth: "1974-08-21" })),
+    ));
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result.warnings).toContain("mrz_check_failed_passport_number");
+    expect(result.warnings).not.toContain("fields_verified_from_mrz");
+    expect(result.fields.passportNumber).toEqual({ value: "L898902C3", confidence: 0.5 });
+    // The date of birth passed its check digit, so the MRZ corrects the misread.
+    expect(result.fields.dateOfBirth.value).toBe("1974-08-12");
+    expect(result.fields.dateOfBirth.confidence).toBe(0.97);
+  });
+
+  it("flags every checked field when the MRZ line is cut short", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(
+      chatResponse(withMrz(SPECIMEN_LINE2.slice(0, 22), { expiry_date: "2031-04-15" })),
+    ));
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result.warnings).toEqual(expect.arrayContaining([
+      "mrz_check_failed_passport_number",
+      "mrz_check_failed_date_of_birth",
+      "mrz_check_failed_expiry_date",
+    ]));
+    expect(result.fields.expiryDate).toEqual({ value: "2031-04-15", confidence: 0.5 });
+  });
+
+  it("notes a passport whose MRZ was not read", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(chatResponse(readablePayload())));
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result.warnings).toContain("mrz_not_read");
+  });
+
+  it("does not run the passport MRZ check on an identity card", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(
+      chatResponse(withMrz("IDUTOD231458907<<<<<<<<<<<<<<<")),
+    ));
+
+    const result = await extractPassportOcr(imageFile, { documentKind: "national_identity_card" });
+    expect(result.warnings.filter((warning) => warning.startsWith("mrz_"))).toEqual([]);
+  });
+
+  it("stops at once when the image is not an identity document", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      chatResponse({ ...readablePayload(), document_type_seen: "other_document", is_readable: false }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await extractPassportOcr(imageFile);
+    expect(result).toMatchObject({ isReadable: false, warnings: ["not_identity_document"] });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("treats a billing or key failure as unavailable, not retryable", async () => {
     vi.stubEnv("DEEPSEEK_API_KEY", "ds-test-key");
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(Response.json({ error: {} }, { status: 402 })));
