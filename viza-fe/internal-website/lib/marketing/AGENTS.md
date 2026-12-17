@@ -44,5 +44,13 @@ sends its captions with no person involved. Publishing itself lives in
 - Keep every supported platform's limits enforced server-side in
   `validation.ts`; UI hints are not a security boundary.
 
+- Caption prompts carry each platform's style and the hard limits from
+  `validation.ts`, and ask for `{url}` instead of a typed address; a caption
+  still over its limit gets one rewrite before the generation is refused. Blog
+  prompts set length and SEO lengths per locale and must never refer to the
+  brief in the published text.
+
 Run focused tests under `lib/marketing/__tests__`, then the package type-check
-and lint commands after changes.
+and lint commands after changes. `generation.live.test.ts` exercises every
+generator against DeepSeek with `LIVE_AI=1` and `DEEPSEEK_API_KEY`; it saves
+and publishes nothing.
