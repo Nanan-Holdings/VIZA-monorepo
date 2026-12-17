@@ -28,6 +28,7 @@
     "travel:qa-prompts": "tsx scripts/qa-travel-agent-prompts.ts",
     "test": "vitest",
     "test:ai-live": "node scripts/run-ai-live.mjs",
+    "test:travel-sweep": "tsx scripts/travel-city-sweep.ts",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test --project=e2e-desktop",
