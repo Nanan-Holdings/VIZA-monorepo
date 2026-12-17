@@ -160,6 +160,14 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": ["./public/**", "./screenshots/**"],
   },
+  // The form-assistant document reader loads pdfjs-dist (and, through it,
+  // @napi-rs/canvas) at runtime without bundling; ship them with that route.
+  outputFileTracingIncludes: {
+    "/api/applications/*/form-assistant/documents/*/extract": [
+      "./node_modules/pdfjs-dist/legacy/build/**/*",
+      "./node_modules/@napi-rs/canvas*/**/*",
+    ],
+  },
   async headers() {
     return [
       {

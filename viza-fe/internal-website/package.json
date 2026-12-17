@@ -83,6 +83,7 @@
     "next-intl": "^4.8.3",
     "opencc-js": "^1.4.1",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "5.4.296",
     "pg": "^8.21.0",
     "posthog-js": "^1.438.11",
     "posthog-node": "^5.56.1",

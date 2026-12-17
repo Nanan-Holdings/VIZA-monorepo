@@ -45,7 +45,9 @@ const IDENTIFIER_FIELD_PATTERN = new RegExp(
     "email",
     "phone|mobile|telephone|fax",
     "address|street|postal|post_code|zip",
-    "card_number|account|iban|swift|bank",
+    // Account and card numbers, not balances: "income vs savings vs trip
+    // cost" is one of the conflicts worth catching.
+    "card_?(number|no)|account_?(number|no)|iban|swift|bic\\b|sort_code|routing",
     "social_media|username|handle",
   ].join("|"),
   "i",
