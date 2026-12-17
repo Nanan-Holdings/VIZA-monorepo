@@ -78,6 +78,19 @@ import {
 import type { DocumentType, FormCardField } from "@/components/application-steps";
 import { EVENT, currentRoute, track } from "@/lib/analytics/events";
 
+// Statuses with a translated label in messages: chat.applicationStatusLabels.
+const APPLICATION_STATUS_LABEL_KEYS = [
+  "draft",
+  "in_progress",
+  "processing",
+  "submitted",
+  "approved",
+  "rejected",
+  "archived",
+  "completed",
+  "cancelled",
+] as const;
+
 // Component protocol types
 enum ComponentName {
   PersonalInfoStep = "PersonalInfoStep",
@@ -1835,7 +1848,7 @@ export function ChatClient({
                 <div className="max-w-4xl w-full mx-auto flex flex-col flex-1 justify-between">
                   <div className="w-full flex flex-col gap-3 md:gap-6">
                     <h1 className="font-heading font-medium text-[18px] md:text-[24px] lg:text-[28px] leading-[1.3] text-[#3d3d3d] text-center tracking-[-0.54px] md:tracking-[-0.72px] lg:tracking-[-0.84px]">
-                      Hi there, which visa can we help you with today?
+                      {t("welcomeHeading")}
                     </h1>
 
                     {/* Mobile cards */}
@@ -1853,7 +1866,7 @@ export function ChatClient({
                         <div className="relative flex items-center justify-between p-5 gap-4 w-full">
                           <div className="flex flex-col gap-1 items-start flex-1 min-w-0">
                             <h2 className="font-heading font-medium text-[16px] leading-[1.3] text-[#3d3d3d] tracking-[-0.48px] text-left">
-                              <span>{t("chatWith")} </span>
+                              <span>{t("chatWith")}</span>
                               <span className="text-brand-500">
                                 {t("vizaAI")}
                               </span>
@@ -1921,7 +1934,7 @@ export function ChatClient({
                           </div>
                           <div className="flex flex-col gap-2 items-start w-full">
                             <h2 className="font-heading font-medium text-[20px] md:text-[22px] lg:text-[24px] leading-[1.3] text-[#3d3d3d] tracking-[-0.6px] text-left">
-                              <span>{t("chatWith")} </span>
+                              <span>{t("chatWith")}</span>
                               <span className="text-brand-500">
                                 {t("vizaAI")}
                               </span>
@@ -2004,7 +2017,13 @@ export function ChatClient({
                           {travelApplicationStatus && (
                             <p className="mt-1 text-[11px] text-[rgba(0,0,0,0.35)]">
                               {t("currentApplicationStatus", {
-                                status: travelApplicationStatus,
+                                status: (APPLICATION_STATUS_LABEL_KEYS as readonly string[]).includes(
+                                  travelApplicationStatus
+                                )
+                                  ? t(
+                                      `applicationStatusLabels.${travelApplicationStatus as (typeof APPLICATION_STATUS_LABEL_KEYS)[number]}`
+                                    )
+                                  : travelApplicationStatus.replace(/_/g, " "),
                               })}
                             </p>
                           )}
