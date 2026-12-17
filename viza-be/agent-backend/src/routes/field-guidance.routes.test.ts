@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateAnswer } from "./field-guidance.routes.js";
+import { genericQuestionFallback, validateAnswer } from "./field-guidance.routes.js";
 
 function dateField(validationRules: Record<string, unknown> = {}) {
   return {
@@ -54,5 +54,31 @@ describe("field guidance date sentinel validation", () => {
 
     expect(result.severity).toBe("error");
     expect(result.messages).toContain("日期格式无法识别。");
+  });
+});
+
+describe("genericQuestionFallback", () => {
+  const longEnglishLabel =
+    "Have you ever been refused a U.S. Visa, or been refused admission to the United States?";
+
+  it("does not quote a long English label into a Chinese answer or leave an empty example", () => {
+    const reply = genericQuestionFallback(
+      { label: longEnglishLabel },
+      { summary: "请根据题目含义和实际情况选择最合适的官方选项。", examples: [] },
+      { messages: ["此必填项还没有填写。"] },
+      "zh",
+    );
+    expect(reply).toBe("请根据题目含义和实际情况选择最合适的官方选项。 此必填项还没有填写。");
+  });
+
+  it("keeps a short label and the examples", () => {
+    expect(
+      genericQuestionFallback(
+        { label: "Given Names" },
+        { summary: "Copy your given names from the passport.", examples: ["XIAOMING"] },
+        { messages: [] },
+        "en",
+      ),
+    ).toBe('For "Given Names": Copy your given names from the passport. Examples: XIAOMING.');
   });
 });

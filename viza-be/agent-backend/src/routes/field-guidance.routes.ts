@@ -1520,6 +1520,35 @@ async function generateAiGuidance(
   }
 }
 
+/**
+ * The fixed answer to a field question when the model is unavailable. A long
+ * or English label is not quoted into a Chinese reply, and the examples
+ * clause is left out when there are no examples.
+ */
+export function genericQuestionFallback(
+  field: Pick<FieldGuidanceField, "label">,
+  guidance: Pick<GuidanceBody, "summary" | "examples">,
+  validation: Pick<ValidationBody, "messages">,
+  locale: "zh" | "en",
+): string {
+  const examples = guidance.examples.map((example) => example.trim()).filter(Boolean).slice(0, 2);
+  const note = validation.messages[0]?.trim();
+  if (locale === "zh") {
+    const quotable = /[\u3400-\u9fff]/.test(field.label) && field.label.length <= 30;
+    return [
+      `${quotable ? `关于“${field.label}”：` : ""}${guidance.summary}`,
+      examples.length ? `可以参考示例：${examples.join("；")}。` : "",
+      note ?? "",
+    ].filter(Boolean).join(" ");
+  }
+  const quotable = field.label.length <= 60;
+  return [
+    `${quotable ? `For "${field.label}": ` : ""}${guidance.summary}`,
+    examples.length ? `Examples: ${examples.join("; ")}.` : "",
+    note ?? "",
+  ].filter(Boolean).join(" ");
+}
+
 async function generateQuestionReply(
   question: string,
   reqBody: FieldGuidanceRequest,
@@ -1534,9 +1563,7 @@ async function generateQuestionReply(
   const fallback =
     standardIdentityQuestionFallback(reqBody, field, locale) ??
     optionSelectionQuestionFallback(reqBody, field, locale) ??
-    (locale === "zh"
-      ? `关于“${field.label}”：${guidance.summary} 可以参考示例：${guidance.examples.slice(0, 2).join("；")}。${validation.messages[0] ?? ""}`
-      : `For "${field.label}": ${guidance.summary} Examples: ${guidance.examples.slice(0, 2).join("; ")}. ${validation.messages[0] ?? ""}`);
+    genericQuestionFallback(field, guidance, validation, locale);
   const scopedFallback = stripOutOfScopeFormReferences(fallback, reqBody);
 
   const textModel = getTextModel();
@@ -1562,7 +1589,7 @@ async function generateQuestionReply(
       model: textModel.model,
       max_tokens: 700,
       messages: [
-        { role: "system", content: `You answer user questions about one visa form field. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the user asks which option to choose and the field has official options, compare the user's question, current answer, and other filled answers against those exact options first. If one option clearly matches, state that option directly before explaining uncertainty. Do not answer only with generic field meaning when the user asked for an option. If the source context is thin, explain the field meaning and tell the user to follow the current destination's official form and documents. For standard identity/passport fields, the passport or official document text is the answer; never infer a passport issuing authority from the pickup city, residence city, or application country. Use ${locale === "zh" ? "Simplified Chinese only, even when the source context is English, Indonesian, or another language" : "English"}. Be concise, practical, and cite uncertainty when the source context is thin. Use plain chat text only: no Markdown headings, bold, bullets, numbered lists, code formatting, or tables.` },
+        { role: "system", content: `You answer user questions about one visa form field. Active application scope: ${activeScopeLabel(reqBody)}. Stay strictly within this country and visa type. Do not mention DS-160, CEAC, U.S. consular forms, or U.S. visa requirements unless the active scope is U.S. DS-160/B1_B2. If the user asks which option to choose and the field has official options, compare the user's question, current answer, and other filled answers against those exact options first. If one option clearly matches, state that option directly before explaining uncertainty. Do not answer only with generic field meaning when the user asked for an option. If the source context is thin, explain the field meaning and tell the user to follow the current destination's official form and documents. For standard identity/passport fields, the passport or official document text is the answer; never infer a passport issuing authority from the pickup city, residence city, or application country. Use ${locale === "zh" ? "Simplified Chinese only, even when the source context is English, Indonesian, or another language" : "English"}. Be concise and practical: answer in the first sentence, then at most three short sentences of reasons or caveats; cite uncertainty when the source context is thin. Refer to fields and answers by their labels and plain meaning; never show internal field keys or answer codes such as employment_status or self_employed. When you count days between two dates, count both the arrival and the departure day and say so consistently. Use plain chat text only: no Markdown headings, bold, bullets, numbered lists, code formatting, or tables.` },
         ...conversation,
         {
           role: "user",

@@ -1,16 +1,29 @@
 /**
  * Exhaustive field guidance copilot evaluations.
  *
- * This script loads every row in visa_form_fields and exercises POST
- * /api/field-guidance with deterministic AI/RAG-free behavior by default.
+ * By default this loads every row in visa_form_fields and exercises POST
+ * /api/field-guidance with the fixed (no-AI, no-RAG) answers, plus the ten
+ * hard fields in field-guidance-hard-fields.ts in Chinese and English.
+ *
+ * FIELD_GUIDANCE_EVAL_USE_AI=1 with DEEPSEEK_API_KEY runs the hard fields
+ * against the real model and checks the answers say the right thing. It skips
+ * the exhaustive set (thousands of model calls) unless
+ * FIELD_GUIDANCE_EVAL_ALL=1.
  */
 
 import supertest from "supertest";
 import { getSupabaseClient } from "../src/db/supabase-client.js";
+import { checkHardFieldReply, HARD_FIELD_CASES, type HardFieldLocale } from "./field-guidance-hard-fields.js";
 
-process.env.FIELD_GUIDANCE_EVAL_DISABLE_RETRIEVAL ??= "1";
-if (process.env.FIELD_GUIDANCE_EVAL_USE_AI !== "1") {
+const USE_AI = process.env.FIELD_GUIDANCE_EVAL_USE_AI === "1";
+const HARD_ONLY = process.env.FIELD_GUIDANCE_EVAL_HARD_ONLY === "1"
+  || (USE_AI && process.env.FIELD_GUIDANCE_EVAL_ALL !== "1");
+process.env.FIELD_GUIDANCE_EVAL_DISABLE_RETRIEVAL ??= USE_AI ? "0" : "1";
+if (!USE_AI) {
+  // Guidance runs on DeepSeek; clearing only the OpenAI key would still send
+  // every case to the model.
   process.env.OPENAI_API_KEY = "";
+  process.env.DEEPSEEK_API_KEY = "";
 }
 
 type Locale = "zh" | "en";
@@ -110,6 +123,7 @@ interface EvalCounters {
   invalidCases: number;
   crossFieldCases: number;
   countryAuditCases: number;
+  hardFieldCases: number;
   fields: number;
   visaTypes: Record<string, number>;
 }
@@ -1026,7 +1040,7 @@ async function main(): Promise<void> {
     .filter(Boolean);
 
   const dbFields: DbFieldRow[] = [];
-  if (!SYNTHETIC_ONLY) {
+  if (!SYNTHETIC_ONLY && !HARD_ONLY) {
     const pageSize = 1_000;
     for (let from = 0; ; from += pageSize) {
       let query = supabase
@@ -1051,10 +1065,10 @@ async function main(): Promise<void> {
     }
   }
 
-  if (dbFields.length === 0 && !SYNTHETIC_ONLY) {
+  if (dbFields.length === 0 && !SYNTHETIC_ONLY && !HARD_ONLY) {
     throw new Error("No visa_form_fields rows found for evaluation.");
   }
-  const photoFields = buildSyntheticPhotoFields();
+  const photoFields = HARD_ONLY ? [] : buildSyntheticPhotoFields();
   const fields = [...dbFields, ...photoFields];
 
   const counters: EvalCounters = {
@@ -1063,6 +1077,7 @@ async function main(): Promise<void> {
     invalidCases: 0,
     crossFieldCases: 0,
     countryAuditCases: 0,
+    hardFieldCases: 0,
     fields: dbFields.length,
     visaTypes: {},
   };
@@ -1073,11 +1088,11 @@ async function main(): Promise<void> {
 
   const guidanceCases = buildGuidanceCases(fields);
   const invalidCases = buildInvalidCases(fields);
-  const crossFieldCases = SYNTHETIC_ONLY ? [] : buildCrossFieldCases(fields);
+  const crossFieldCases = SYNTHETIC_ONLY || HARD_ONLY ? [] : buildCrossFieldCases(fields);
   const photoCases = buildPhotoSpecificCases(photoFields);
-  const standardIdentityCases = buildStandardIdentityFieldCases();
-  const addressOptionCases = buildAddressOptionCopilotCases();
-  const countryAuditCases = buildCountryCopilotAuditCases();
+  const standardIdentityCases = HARD_ONLY ? [] : buildStandardIdentityFieldCases();
+  const addressOptionCases = HARD_ONLY ? [] : buildAddressOptionCopilotCases();
+  const countryAuditCases = HARD_ONLY ? [] : buildCountryCopilotAuditCases();
   const cases = [
     ...guidanceCases,
     ...invalidCases,
@@ -1122,10 +1137,56 @@ async function main(): Promise<void> {
     validateResponse(response.body as GuidanceResponse, testCase, failures);
   });
 
+  const hardCases = HARD_FIELD_CASES.flatMap((testCase) =>
+    (["zh", "en"] as HardFieldLocale[]).map((locale) => ({ testCase, locale })));
+  counters.hardFieldCases = hardCases.length;
+  counters.totalCases += hardCases.length;
+  const hardResults: Array<{ id: string; locale: HardFieldLocale; aiUsed: boolean; ms: number; reply: string }> = [];
+  await runWithConcurrency(hardCases, USE_AI ? 4 : CONCURRENCY, async ({ testCase, locale }) => {
+    const caseName = `hard:${testCase.id}:${locale}`;
+    const startedAt = Date.now();
+    const response = await request
+      .post("/api/field-guidance")
+      .send({
+        visaType: testCase.visaType,
+        country: testCase.country,
+        locale,
+        field: testCase.field,
+        answer: "",
+        allAnswers: testCase.allAnswers ?? {},
+        question: testCase.question[locale],
+      });
+    const body = response.body as GuidanceResponse & { aiUsed?: boolean };
+    hardResults.push({ id: testCase.id, locale, aiUsed: Boolean(body.aiUsed), ms: Date.now() - startedAt, reply: body.reply ?? "" });
+    const problems = response.status === 200
+      ? checkHardFieldReply(testCase, locale, body.reply, { expectAi: USE_AI })
+      : [`Expected HTTP 200, got ${response.status}`];
+    if (response.status === 200 && Boolean(body.aiUsed) !== USE_AI) {
+      problems.push(USE_AI ? "model was not used" : "model was used in fixed-answer mode");
+    }
+    for (const problem of problems) {
+      failures.push({
+        caseName,
+        visaType: testCase.visaType,
+        fieldName: testCase.field.fieldName,
+        message: problem,
+        details: body.reply?.slice(0, 400),
+      });
+    }
+  });
+  const hardMs = hardResults.map((result) => result.ms).sort((a, b) => a - b);
+  if (process.env.FIELD_GUIDANCE_EVAL_PRINT_REPLIES === "1") {
+    for (const result of hardResults.sort((a, b) => `${a.id}${a.locale}`.localeCompare(`${b.id}${b.locale}`))) {
+      console.log(`${result.id} ${result.locale} ${result.ms}ms ai=${result.aiUsed}\n${result.reply}\n`);
+    }
+  }
+
   const report = {
     mode: {
+      hardFieldsOnly: HARD_ONLY,
+      hardFieldMedianMs: hardMs[Math.floor(hardMs.length / 2)] ?? null,
       retrievalDisabled: process.env.FIELD_GUIDANCE_EVAL_DISABLE_RETRIEVAL === "1",
-      aiEnabled: process.env.FIELD_GUIDANCE_EVAL_USE_AI === "1",
+      aiEnabled: USE_AI,
       concurrency: CONCURRENCY,
     },
     counters,
