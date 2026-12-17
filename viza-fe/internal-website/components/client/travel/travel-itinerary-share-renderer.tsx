@@ -695,7 +695,7 @@ export function TravelItineraryShareRenderer() {
         <section className="rounded-[28px] bg-white p-5 shadow-[0_18px_55px_rgba(32,20,43,0.08)] md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-3xl font-bold">
-              {isZh ? "itinery" : "itinerary"}
+              {isZh ? "行程表" : "Itinerary"}
             </h2>
             <span className="rounded-full bg-[#f6efff] px-4 py-2 text-sm font-bold text-[#6f40cc]">
               {rows.length} {isZh ? "项" : "items"}
