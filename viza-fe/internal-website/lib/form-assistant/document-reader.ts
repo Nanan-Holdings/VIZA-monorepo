@@ -80,9 +80,14 @@ type PdfJsModule = {
 };
 
 async function loadPdfJs(): Promise<PdfJsModule> {
-  // The legacy build runs in Node without a DOM; it is a server-external
-  // package (next.config.ts) so its fake worker loads from node_modules.
-  return await import("pdfjs-dist/legacy/build/pdf.mjs") as unknown as PdfJsModule;
+  // The legacy build runs in Node without a DOM. It is loaded from
+  // node_modules at runtime, never bundled: bundling breaks its worker and
+  // @napi-rs/canvas loading, and marking it server-external would break the
+  // browser PDF preview, which bundles the same package. next.config.ts ships
+  // these files with the extract route.
+  return await import(
+    /* webpackIgnore: true */ /* turbopackIgnore: true */ "pdfjs-dist/legacy/build/pdf.mjs"
+  ) as unknown as PdfJsModule;
 }
 
 function pngDataUrl(bytes: Buffer): string {

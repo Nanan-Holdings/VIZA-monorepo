@@ -156,12 +156,17 @@ const nextConfig: NextConfig = {
     ],
   },
   output: "standalone",
-  // pdfjs-dist loads its worker and @napi-rs/canvas from node_modules at
-  // runtime (form-assistant document reading); bundling breaks both.
-  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas"],
   outputFileTracingRoot: projectRoot,
   outputFileTracingExcludes: {
     "*": ["./public/**", "./screenshots/**"],
+  },
+  // The form-assistant document reader loads pdfjs-dist (and, through it,
+  // @napi-rs/canvas) at runtime without bundling; ship them with that route.
+  outputFileTracingIncludes: {
+    "/api/applications/*/form-assistant/documents/*/extract": [
+      "./node_modules/pdfjs-dist/legacy/build/**/*",
+      "./node_modules/@napi-rs/canvas*/**/*",
+    ],
   },
   async headers() {
     return [
