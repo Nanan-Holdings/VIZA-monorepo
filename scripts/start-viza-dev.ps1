@@ -14,7 +14,7 @@ param(
   # applications or writes probe/enrichment data to the shared database.
   [switch]$AiCheck,
   [string]$DbPoolerHost = "aws-1-ap-south-1.pooler.supabase.com",
-  [int]$StartupTimeoutSeconds = 120
+  [int]$StartupTimeoutSeconds = 240
 )
 
 $ErrorActionPreference = "Stop"
