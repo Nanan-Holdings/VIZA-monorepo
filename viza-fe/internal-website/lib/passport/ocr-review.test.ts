@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { passportFieldsNeedingReview, passportOcrNotices } from "../ocr-review";
+import { passportFieldsNeedingReview, passportOcrNotices } from "./ocr-review";
 
 describe("passport OCR review notices", () => {
   it("lists the fields whose MRZ check digit failed, once each, in a fixed order", () => {
