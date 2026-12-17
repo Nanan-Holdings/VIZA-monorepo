@@ -333,6 +333,41 @@ describe("POST /api/passport-ocr", () => {
     expect(mocks.extractPassportOcr).toHaveBeenCalledTimes(1);
   });
 
+  it("says plainly, in the applicant's language, that an image is not a passport", async () => {
+    const POST = await loadPost();
+    configureAdminClient({});
+    mocks.extractPassportOcr.mockResolvedValue({
+      ...OCR_RESULT,
+      isReadable: false,
+      warnings: ["not_identity_document"],
+    });
+
+    const english = await POST(createRequest());
+    expect(english.status).toBe(422);
+    expect(await english.json()).toMatchObject({
+      success: false,
+      error: { code: "not_identity_document", message: expect.stringContaining("does not look like a passport") },
+    });
+
+    configureAdminClient({});
+    const chineseRequest = createRequest();
+    chineseRequest.cookies.set("NEXT_LOCALE", "zh-CN");
+    const chinese = await POST(chineseRequest);
+    expect(await chinese.json()).toMatchObject({
+      error: { code: "not_identity_document", message: expect.stringContaining("不是护照资料页") },
+    });
+  });
+
+  it("keeps a blurry passport as unreadable, not as the wrong document", async () => {
+    const POST = await loadPost();
+    configureAdminClient({});
+    mocks.extractPassportOcr.mockResolvedValue({ ...OCR_RESULT, isReadable: false, warnings: ["document_unreadable"] });
+
+    const response = await POST(createRequest());
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ error: { code: "unreadable" } });
+  });
+
   it("keeps cancelled provider work occupying a slot until it settles", async () => {
     const POST = await loadPost();
     const pendingProviders: Array<Deferred<typeof OCR_RESULT>> = [];

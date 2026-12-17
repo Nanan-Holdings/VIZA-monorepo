@@ -82,8 +82,25 @@ const PASSPORT_EXTRACT_SCHEMA = {
         description:
           "Optional list of issues, e.g. 'expired', 'unreadable_mrz', 'photo_too_blurry', 'not_a_passport'.",
       },
+      documentTypeSeen: {
+        type: "string",
+        enum: ["passport", "national_identity_card", "other_document", "no_document"],
+        description:
+          "What the image actually shows: passport (a passport data page, even if tilted, blurred, glared or partly cut off), national_identity_card, other_document (a receipt, ticket, visa, licence, form...), or no_document (a photo of a person, place or object).",
+      },
+      mrzLine1: {
+        type: "string",
+        description: "First MRZ line copied exactly, character for character, including every '<'. Empty if not visible.",
+      },
+      mrzLine2: {
+        type: "string",
+        description: "Second MRZ line copied exactly, character for character, including every '<'. Empty if not visible.",
+      },
     },
     required: [
+      "documentTypeSeen",
+      "mrzLine1",
+      "mrzLine2",
       "surname",
       "givenNames",
       "dob",
@@ -114,7 +131,9 @@ Read every visible field — including the MRZ (machine-readable zone) at the bo
 - Passport type: "Regular" for ordinary passports (default if unclear), "Official", "Diplomatic", "Permit", or "Other".
 - Empty string for any field you cannot read confidently — do not guess.
 - Set confidence based on how readable the major fields (name, dob, passport number, dates) were.
-- Add a warning if the image does not appear to be a passport, is severely blurry, or the document is expired.`;
+- Add a warning if the image does not appear to be a passport, is severely blurry, or the document is expired.
+- Set documentTypeSeen to what the image really shows, before reading any field.
+- Copy both MRZ lines exactly into mrzLine1 and mrzLine2 before normalising any field; the server checks them.`;
 
 type ScanProvider = { name: "deepseek_vision" | "openai_vision"; model: string; client: OpenAI };
 
@@ -137,8 +156,10 @@ export function choosePassportScanProvider(): ScanProvider | null {
 const STRING_FIELDS = [
   "surname", "givenNames", "dob", "sex", "nationality", "cityOfBirth", "countryOfBirth",
   "passportNumber", "passportType", "issuingCountry", "issuanceCity", "issuanceProvince",
-  "issueDate", "expiryDate", "confidence",
+  "issueDate", "expiryDate", "confidence", "mrzLine1", "mrzLine2",
 ] as const;
+
+const DOCUMENT_TYPES = ["passport", "national_identity_card", "other_document", "no_document"] as const;
 
 /**
  * JSON mode does not enforce the schema, so fill every field the frontend
@@ -159,7 +180,120 @@ export function normalizePassportExtraction(raw: unknown): Record<string, unknow
   out.warnings = Array.isArray(source.warnings)
     ? source.warnings.filter((w): w is string => typeof w === "string").slice(0, 10)
     : [];
+  out.documentTypeSeen = DOCUMENT_TYPES.includes(source.documentTypeSeen as (typeof DOCUMENT_TYPES)[number])
+    ? source.documentTypeSeen
+    : "passport";
+  out.needsReview = [];
   return out;
+}
+
+type MrzCheckedField = "passportNumber" | "dob" | "expiryDate";
+
+const MRZ_WARNING: Record<MrzCheckedField, string> = {
+  passportNumber: "mrz_check_failed_passport_number",
+  dob: "mrz_check_failed_date_of_birth",
+  expiryDate: "mrz_check_failed_expiry_date",
+};
+
+function mrzCharValue(character: string): number | null {
+  if (/^[0-9]$/.test(character)) return Number(character);
+  if (/^[A-Z]$/.test(character)) return character.charCodeAt(0) - 55;
+  if (character === "<") return 0;
+  return null;
+}
+
+function mrzCheckDigitOk(value: string, checkDigit: string | undefined): boolean {
+  if (!checkDigit || !/^\d$/.test(checkDigit)) return false;
+  const weights = [7, 3, 1];
+  let sum = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const charValue = mrzCharValue(value[index]);
+    if (charValue === null) return false;
+    sum += charValue * weights[index % 3];
+  }
+  return sum % 10 === Number(checkDigit);
+}
+
+function mrzDate(value: string, kind: "birth" | "expiry", now: Date): string | null {
+  if (!/^\d{6}$/.test(value)) return null;
+  const yy = Number(value.slice(0, 2));
+  const currentYY = now.getUTCFullYear() % 100;
+  const year = kind === "birth"
+    ? (yy <= currentYY ? 2000 + yy : 1900 + yy)
+    : (yy < currentYY - 10 ? 2100 + yy : 2000 + yy);
+  const month = Number(value.slice(2, 4));
+  const day = Number(value.slice(4, 6));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return `${year}-${value.slice(2, 4)}-${value.slice(4, 6)}`;
+}
+
+/**
+ * Checks the passport number, date of birth and expiry date against their
+ * TD3 MRZ check digits, the same rule as the portal's /api/passport-ocr.
+ * A field that passes takes the MRZ value; a field that fails keeps the
+ * printed value and is listed in needsReview so the applicant confirms it.
+ */
+export function verifyAgainstMrz(extracted: Record<string, unknown>, now = new Date()): Record<string, unknown> {
+  const warnings = [...(extracted.warnings as string[])];
+  const line2 = String(extracted.mrzLine2 ?? "").toUpperCase().replace(/[^A-Z0-9<]/g, "");
+  if (!line2) {
+    warnings.push("mrz_not_read");
+    return { ...extracted, warnings };
+  }
+
+  const wellFormed =
+    line2.length >= 28 &&
+    /^[0-9<]$/.test(line2[9]) &&
+    /^\d{7}$/.test(line2.slice(13, 20)) &&
+    /^[MFX<]$/.test(line2[20]) &&
+    /^\d{7}$/.test(line2.slice(21, 28));
+  const verified: Partial<Record<MrzCheckedField, string>> = {};
+  if (wellFormed) {
+    if (mrzCheckDigitOk(line2.slice(0, 9), line2[9])) verified.passportNumber = line2.slice(0, 9).replace(/</g, "");
+    const dob = mrzCheckDigitOk(line2.slice(13, 19), line2[19]) ? mrzDate(line2.slice(13, 19), "birth", now) : null;
+    if (dob) verified.dob = dob;
+    const expiry = mrzCheckDigitOk(line2.slice(21, 27), line2[27]) ? mrzDate(line2.slice(21, 27), "expiry", now) : null;
+    if (expiry) verified.expiryDate = expiry;
+  }
+
+  const out: Record<string, unknown> = { ...extracted, ...verified };
+  const failed = (Object.keys(MRZ_WARNING) as MrzCheckedField[]).filter((field) => !verified[field]);
+  for (const field of failed) warnings.push(MRZ_WARNING[field]);
+  if (failed.length === 0) {
+    // Nationality and sex have no check digit of their own; trust them only
+    // when the whole line verified.
+    const nationality = line2.slice(10, 13).replace(/</g, "");
+    if (nationality) out.nationality = nationality;
+    if (line2[20] === "M") out.sex = "Male";
+    if (line2[20] === "F") out.sex = "Female";
+    warnings.push("fields_verified_from_mrz");
+  } else if (out.confidence === "high") {
+    out.confidence = "medium";
+  }
+  out.needsReview = failed;
+  out.warnings = warnings;
+  return out;
+}
+
+export function isNotAPassport(extracted: Record<string, unknown>): boolean {
+  return extracted.documentTypeSeen === "other_document" || extracted.documentTypeSeen === "no_document";
+}
+
+export const NOT_A_PASSPORT_MESSAGE = {
+  en: "This image does not look like a passport. Please upload the passport page with your photo and the two machine-readable lines at the bottom.",
+  zh: "这张图片看起来不是护照资料页。请上传护照上带照片和底部两行机读码的那一页。",
+} as const;
+
+/** Reads one passport image end to end: provider call, normalisation, MRZ check. */
+export async function readPassportImage(
+  provider: ScanProvider,
+  imageDataUri: string,
+  signal: AbortSignal,
+): Promise<Record<string, unknown> | null> {
+  const responseText = await requestExtraction(provider, imageDataUri, signal);
+  if (!responseText) return null;
+  return verifyAgainstMrz(normalizePassportExtraction(JSON.parse(responseText)));
 }
 
 async function requestExtraction(
@@ -245,14 +379,14 @@ passportScanRouter.post("/extract", async (req, res) => {
     const requestSignal = createRequestAbortSignal(req, res);
 
     const start = Date.now();
-    const responseText = await runWithProviderCapacity(
-      (signal) => requestExtraction(provider, `data:${declaredMedia};base64,${imageBase64}`, signal),
+    const extracted = await runWithProviderCapacity(
+      (signal) => readPassportImage(provider, `data:${declaredMedia};base64,${imageBase64}`, signal),
       requestSignal,
     );
 
     const elapsedMs = Date.now() - start;
 
-    if (!responseText) {
+    if (!extracted) {
       logger.error("extract_no_structured_output", new Error("OCR provider did not return structured output"), {
         elapsedMs,
         provider: provider.name,
@@ -263,7 +397,16 @@ passportScanRouter.post("/extract", async (req, res) => {
       return;
     }
 
-    const extracted = normalizePassportExtraction(JSON.parse(responseText));
+    if (isNotAPassport(extracted)) {
+      logger.info("passport_scan_not_a_passport", { elapsedMs, provider: provider.name });
+      res.status(422).json({
+        error: true,
+        code: "not_a_passport",
+        message: NOT_A_PASSPORT_MESSAGE.en,
+        messageZh: NOT_A_PASSPORT_MESSAGE.zh,
+      });
+      return;
+    }
 
     // Never log the passport number or any value derived from it: the number
     // space is small enough that even a plain hash could be reversed.
@@ -275,6 +418,7 @@ passportScanRouter.post("/extract", async (req, res) => {
       hasPassportNumber: !!extracted.passportNumber,
       hasName: !!extracted.surname && !!extracted.givenNames,
       hasDates: !!extracted.dob && !!extracted.expiryDate,
+      needsReview: extracted.needsReview,
     });
 
     res.json({ error: false, extracted });

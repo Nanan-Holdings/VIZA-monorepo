@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   storagePath: "user/app/passport.jpg",
   answers: [] as Array<{ field_name: string; value_text: string | null }>,
   updates: [] as unknown[],
+  documentTypes: [] as string[],
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -23,10 +24,16 @@ vi.mock("@/lib/supabase/admin", () => ({
       const query = {
         select: () => query,
         eq: () => query,
+        in: (column: string, values: string[]) => {
+          state.documentTypes = values;
+          return query;
+        },
+        order: () => query,
+        limit: () => query,
         maybeSingle: async () => {
           if (table === "applications") return { data: { applicant_id: "profile-1" } };
           if (table === "applicant_profiles") return { data: { id: "profile-1" } };
-          return { data: { storage_path: state.storagePath } };
+          return { data: { id: "doc-1", storage_path: state.storagePath, metadata: { reviewed_by: "staff-1" } } };
         },
         update: (row: unknown) => {
           state.updates.push(row);
@@ -94,7 +101,20 @@ describe("runOcrConsistencyCheck", () => {
     expect(JSON.parse(String(init.body))).toEqual({ imageBase64: "AQID", mediaType: "image/jpeg" });
     expect(result?.overallMatch).toBe(true);
     expect(result?.fields.date_of_birth).toMatchObject({ ocr: "1974-08-12", match: true, source: "ocr" });
-    expect(state.updates).toHaveLength(1);
+    expect(state.documentTypes).toEqual(expect.arrayContaining(["passport_copy", "passport_bio_page", "passport_scan"]));
+    expect(state.updates).toEqual([
+      expect.objectContaining({ metadata: expect.objectContaining({ reviewed_by: "staff-1", ocr_consistency: result }) }),
+    ]);
+  });
+
+  it("says so when the uploaded scan is not a passport", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: true, code: "not_a_passport" }), { status: 422 }));
+    const { runOcrConsistencyCheck } = await import("./ocr-consistency");
+
+    const { error } = await runOcrConsistencyCheck("app-1");
+
+    expect(error).toContain("does not look like a passport page");
+    expect(state.updates).toHaveLength(0);
   });
 
   it("refuses a PDF scan without calling the backend", async () => {

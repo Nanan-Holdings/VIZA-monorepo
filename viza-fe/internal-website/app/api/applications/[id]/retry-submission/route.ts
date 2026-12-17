@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getClientSessionFromRequest } from "@/lib/client-session";
 import { clientSessionOwnsApplicant } from "@/lib/application-api-auth";
-import { compareFaces } from "@/lib/face/match";
+import { compareFaces, decideFaceMatch, faceMatchProviderName } from "@/lib/face/match";
 import {
   wakeCloudSubmissionWorker,
   wakeDs160SubmissionWorker,
@@ -175,7 +175,7 @@ type JapanMissingField = {
 };
 
 type VietnamDocumentValidationResult =
-  | { ok: true; faceScore: number }
+  | { ok: true; faceScore: number | null }
   | { ok: false; status: number; code: string; message: string; missingFields?: VietnamMissingField[] };
 
 const APPLICATION_DOCUMENTS_BUCKET = "application-documents";
@@ -1257,45 +1257,28 @@ async function validateVietnamDocumentsAndFaceMatch(input: {
     };
   }
 
-  let faceResult: Awaited<ReturnType<typeof compareFaces>>;
+  // The face check only assists staff: a low score, a missing or extra face,
+  // or a provider outage is recorded for review and never blocks submission.
+  const threshold = vietnamFaceMatchThreshold();
+  let faceResult: Awaited<ReturnType<typeof compareFaces>> | null = null;
   try {
     faceResult = await compareFaces(passportDownload.buffer, portraitDownload.buffer);
   } catch (error) {
-    return {
-      ok: false,
-      status: 503,
-      code: "vietnam_face_match_unavailable",
-      message:
-        error instanceof Error
-          ? `证件照与护照页人脸匹配暂时不可用：${error.message}`
-          : "证件照与护照页人脸匹配暂时不可用。",
-    };
+    console.warn("[retry-submission] vietnam face match unavailable", error instanceof Error ? error.name : "UnknownError");
   }
-
-  const threshold = vietnamFaceMatchThreshold();
+  const decision = faceResult ? decideFaceMatch(faceResult, threshold) : "staff_review";
   await input.admin.from("face_match_audit").insert({
     applicant_id: input.application.applicant_id,
     application_id: input.application.id,
-    provider: faceResult.provider,
-    score: faceResult.score.toFixed(4),
+    provider: faceResult?.provider ?? `${faceMatchProviderName()}:unavailable`,
+    score: (faceResult?.score ?? 0).toFixed(4),
     threshold: threshold.toFixed(4),
-    decision: faceResult.score >= threshold ? "auto_approve" : "reject",
+    decision,
     passport_storage_path: passportDocument.storagePath,
     applicant_storage_path: portraitDocument.storagePath,
   }).then(() => undefined);
 
-  if (faceResult.score < threshold) {
-    return {
-      ok: false,
-      status: 422,
-      code: "vietnam_face_match_failed",
-      message: vietnamImageValidationMessage(
-        `证件照与护照资料页人脸相似度为 ${(faceResult.score * 100).toFixed(1)}%，低于 ${(threshold * 100).toFixed(0)}% 的最低要求。`,
-      ),
-    };
-  }
-
-  return { ok: true, faceScore: faceResult.score };
+  return { ok: true, faceScore: faceResult?.score ?? null };
 }
 
 async function insertRetryQueueRow(

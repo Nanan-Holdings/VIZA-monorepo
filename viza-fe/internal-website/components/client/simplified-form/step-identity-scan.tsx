@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Prohibit as Ban,
   Camera,
@@ -18,6 +18,8 @@ import { ClientErrorAlert } from "@/components/client/client-error-alert";
 import { Button } from "@/components/ui/button";
 import { confirmPassportOcrExtraction } from "@/app/client/documents/actions";
 import { uploadApplicationDocumentFromClient } from "@/lib/document-upload-client";
+import { isChineseLocale } from "@/lib/i18n/locale";
+import { passportFieldsNeedingReview, passportOcrNotices, type PassportReviewField } from "@/lib/passport/ocr-review";
 import { cn } from "@/lib/utils";
 import type { SimplifiedIdentity, SimplifiedPassport } from "./types";
 
@@ -215,6 +217,7 @@ export function StepIdentityScan({
 }: StepIdentityScanProps) {
   const t = useTranslations("simplifiedForm.identity");
   const tCommon = useTranslations("simplifiedForm.common");
+  const isZh = isChineseLocale(useLocale());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -402,20 +405,22 @@ export function StepIdentityScan({
   }
 
   if (screen === "result" && extracted) {
-    const rows: Array<[string, string | undefined]> = [
+    const reviewFields = new Set(passportFieldsNeedingReview(extracted.warnings));
+    const notices = passportOcrNotices(extracted.warnings, isZh);
+    const rows: Array<[string, string | undefined, PassportReviewField?]> = [
       [t("firstName"), extracted.givenNames],
       [t("lastName"), extracted.surname],
       [t("nativeAlphabetName"), extracted.nativeFullName],
-      [t("dateOfBirth"), extracted.dob],
+      [t("dateOfBirth"), extracted.dob, "dateOfBirth"],
       [t("gender"), extracted.sex],
       [t("nationality"), extracted.nationality],
       [t("countryOfBirth"), extracted.countryOfBirth],
       [t("cityOfBirth"), extracted.cityOfBirth],
-      [t("scanPassportNumber"), extracted.passportNumber],
+      [t("scanPassportNumber"), extracted.passportNumber, "passportNumber"],
       [t("scanPassportType"), extracted.passportType],
       [t("scanIssuingCountry"), extracted.issuingCountry],
       [t("scanIssueDate"), extracted.issueDate],
-      [t("scanExpiryDate"), extracted.expiryDate],
+      [t("scanExpiryDate"), extracted.expiryDate, "expiryDate"],
     ];
 
     const confColor =
@@ -439,12 +444,12 @@ export function StepIdentityScan({
           {t(`scanConfidence.${extracted.confidence ?? "medium"}` as never)}
         </div>
 
-        {extracted.warnings && extracted.warnings.length > 0 ? (
+        {notices.length > 0 ? (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
             <p className="font-semibold">{t("scanWarningsTitle")}</p>
             <ul className="mt-1 list-disc pl-5">
-              {extracted.warnings.map((w) => (
-                <li key={w}>{w}</li>
+              {notices.map((notice) => (
+                <li key={notice}>{notice}</li>
               ))}
             </ul>
           </div>
@@ -457,10 +462,17 @@ export function StepIdentityScan({
             </div>
           ) : null}
           <dl className="divide-y divide-border rounded-xl border border-input">
-            {rows.map(([label, value]) => (
+            {rows.map(([label, value, reviewField]) => (
               <div key={label} className="flex items-baseline justify-between gap-3 px-3 py-2 text-sm">
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="font-medium text-foreground">{value || "-"}</dd>
+                <dd className="flex items-baseline gap-2 font-medium text-foreground">
+                  {value || "-"}
+                  {reviewField && reviewFields.has(reviewField) ? (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                      {isZh ? "待确认" : "Check"}
+                    </span>
+                  ) : null}
+                </dd>
               </div>
             ))}
           </dl>

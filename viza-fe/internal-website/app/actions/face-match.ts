@@ -2,7 +2,14 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { compareFaces, decideFromScore, DEFAULT_FACE_MATCH_THRESHOLD } from "@/lib/face/match";
+import {
+  compareFaces,
+  decideFaceMatch,
+  DEFAULT_FACE_MATCH_THRESHOLD,
+  type FaceMatchConcern,
+  type FaceMatchDecision,
+  type FaceMatchResult,
+} from "@/lib/face/match";
 
 const STORAGE_BUCKET = "application-documents";
 const PASSPORT_FACE_MATCH_DOCUMENT_TYPES = ["passport_copy", "passport_bio_page", "passport_scan", "passport"] as const;
@@ -11,7 +18,9 @@ const APPLICANT_FACE_MATCH_DOCUMENT_TYPES = ["photo", "applicant_photo", "portra
 export interface FaceMatchActionResult {
   ok: boolean;
   score?: number;
-  decision?: ReturnType<typeof decideFromScore>;
+  /** Never a rejection: below the threshold or with a concern, staff review the photos. */
+  decision?: FaceMatchDecision;
+  concerns?: FaceMatchConcern[];
   reason?: string;
 }
 
@@ -62,9 +71,18 @@ export async function runFaceMatch(applicationId: string): Promise<FaceMatchActi
   const applicantPhoto = await downloadDoc(applicationId, APPLICANT_FACE_MATCH_DOCUMENT_TYPES);
   if ("error" in applicantPhoto) return { ok: false, reason: applicantPhoto.error };
 
-  const result = await compareFaces(passport.buffer, applicantPhoto.buffer);
+  let result: FaceMatchResult;
+  try {
+    result = await compareFaces(passport.buffer, applicantPhoto.buffer);
+  } catch (error) {
+    // A provider outage or timeout says nothing about the photos: no audit
+    // row, no pause; the applicant can simply run the check again.
+    console.warn("[face-match] provider failed", error instanceof Error ? error.name : "UnknownError");
+    return { ok: false, reason: "The photo comparison is temporarily unavailable. Please try again in a minute." };
+  }
   const threshold = Number(process.env.FACE_MATCH_THRESHOLD || DEFAULT_FACE_MATCH_THRESHOLD);
-  const decision = decideFromScore(result.score, threshold);
+  const decision = decideFaceMatch(result, threshold);
+  const concerns = result.concerns ?? [];
 
   await adminClient.from("face_match_audit").insert({
     applicant_id: app.applicant_id,
@@ -77,17 +95,17 @@ export async function runFaceMatch(applicationId: string): Promise<FaceMatchActi
     applicant_storage_path: applicantPhoto.storagePath,
   });
 
-  if (decision === "staff_review" || decision === "reject") {
+  if (decision === "staff_review") {
     // The capability RPC atomically marks the application, legacy queue, and
     // shared runner jobs. Do not perform partial direct updates here.
     const { error: runnerPauseError } = await adminClient.rpc("pause_runner_jobs_for_review", {
       p_application_id: app.id,
-      p_reason: `face_match_${decision}:${result.score.toFixed(2)}`,
+      p_reason: [`face_match_${decision}:${result.score.toFixed(2)}`, ...concerns].join(","),
     });
     if (runnerPauseError) {
       throw new Error(`runner_job pause: ${runnerPauseError.message}`);
     }
   }
 
-  return { ok: true, score: result.score, decision };
+  return { ok: true, score: result.score, decision, concerns };
 }

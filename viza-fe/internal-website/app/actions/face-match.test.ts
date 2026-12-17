@@ -6,14 +6,9 @@ const compareFacesMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: createAdminClientMock }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: createClientMock }));
-vi.mock("@/lib/face/match", () => ({
+vi.mock("@/lib/face/match", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/face/match")>()),
   compareFaces: compareFacesMock,
-  decideFromScore: (score: number, threshold: number) => {
-    if (score >= threshold) return "auto_approve";
-    if (score >= threshold * 0.7) return "staff_review";
-    return "reject";
-  },
-  DEFAULT_FACE_MATCH_THRESHOLD: 0.85,
 }));
 
 import { runFaceMatch } from "./face-match";
@@ -78,10 +73,11 @@ describe("runFaceMatch runner pause fencing", () => {
     };
     createAdminClientMock.mockReturnValue(admin);
 
-    await expect(runFaceMatch("app-1")).resolves.toMatchObject({ ok: true, decision: "reject" });
+    // A low score asks for staff review; it is never a rejection.
+    await expect(runFaceMatch("app-1")).resolves.toMatchObject({ ok: true, decision: "staff_review" });
     expect(rpc).toHaveBeenCalledWith("pause_runner_jobs_for_review", {
       p_application_id: "app-1",
-      p_reason: "face_match_reject:0.40",
+      p_reason: "face_match_staff_review:0.40",
     });
     expect(tables).not.toContain("submission_queue");
     expect(tables.filter((table) => table === "applications")).toHaveLength(1);
@@ -122,5 +118,68 @@ describe("runFaceMatch runner pause fencing", () => {
 
     await expect(runFaceMatch("app-1")).rejects.toThrow("runner_job pause: pause unavailable");
     expect(tables).not.toContain("runner_job");
+  });
+
+  function adminFor(rpc: ReturnType<typeof vi.fn>, tables: string[], auditQuery = query({ data: null, error: null })) {
+    let appCalls = 0;
+    return {
+      rpc,
+      from: vi.fn((table: string) => {
+        tables.push(table);
+        if (table === "applications") {
+          appCalls += 1;
+          return query({ data: { id: "app-1", applicant_id: "applicant-1" }, error: null });
+        }
+        if (table === "applicant_profiles") return query({ data: { id: "applicant-1" }, error: null });
+        if (table === "application_documents") return query({ data: { storage_path: "doc/path" }, error: null });
+        if (table === "face_match_audit") return auditQuery;
+        throw new Error(`unexpected direct table access: ${table} (${appCalls})`);
+      }),
+      storage: {
+        from: vi.fn(() => ({
+          download: vi.fn().mockResolvedValue({
+            data: { arrayBuffer: vi.fn().mockResolvedValue(new TextEncoder().encode("image").buffer) },
+            error: null,
+          }),
+        })),
+      },
+    };
+  }
+
+  it("asks for staff review when the portrait shows several faces, even with a high score", async () => {
+    compareFacesMock.mockResolvedValue({ score: 0.95, provider: "deepseek_vision", concerns: ["multiple_faces_in_portrait"] });
+    const rpc = vi.fn().mockResolvedValue({ data: 1, error: null });
+    createAdminClientMock.mockReturnValue(adminFor(rpc, []));
+
+    await expect(runFaceMatch("app-1")).resolves.toMatchObject({
+      ok: true,
+      decision: "staff_review",
+      concerns: ["multiple_faces_in_portrait"],
+    });
+    expect(rpc).toHaveBeenCalledWith("pause_runner_jobs_for_review", {
+      p_application_id: "app-1",
+      p_reason: "face_match_staff_review:0.95,multiple_faces_in_portrait",
+    });
+  });
+
+  it("approves a clear match without pausing anything", async () => {
+    compareFacesMock.mockResolvedValue({ score: 0.93, provider: "deepseek_vision", concerns: [] });
+    const rpc = vi.fn();
+    createAdminClientMock.mockReturnValue(adminFor(rpc, []));
+
+    await expect(runFaceMatch("app-1")).resolves.toMatchObject({ ok: true, decision: "auto_approve" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("reports a provider outage as a retry, without an audit row or a pause", async () => {
+    compareFacesMock.mockRejectedValue(new Error("Face match did not answer within 30 s"));
+    const rpc = vi.fn();
+    const tables: string[] = [];
+    createAdminClientMock.mockReturnValue(adminFor(rpc, tables));
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(runFaceMatch("app-1")).resolves.toMatchObject({ ok: false, reason: expect.stringContaining("try again") });
+    expect(tables).not.toContain("face_match_audit");
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

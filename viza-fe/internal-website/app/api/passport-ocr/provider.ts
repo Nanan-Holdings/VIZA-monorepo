@@ -54,7 +54,11 @@ interface RawProviderMrz {
   line2: string | null;
 }
 
+type DocumentTypeSeen = "passport" | "national_identity_card" | "other_document" | "no_document";
+
 interface RawProviderOutput {
+  /** What the image shows; null when an older response leaves it out. */
+  document_type_seen: DocumentTypeSeen | null;
   is_readable: boolean;
   confidence: number;
   fields: RawProviderFields;
@@ -92,8 +96,12 @@ let proxyAgentUrl: string | null = null;
 const PASSPORT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["is_readable", "confidence", "fields", "field_confidence", "mrz"],
+  required: ["document_type_seen", "is_readable", "confidence", "fields", "field_confidence", "mrz"],
   properties: {
+    document_type_seen: {
+      type: "string",
+      enum: ["passport", "national_identity_card", "other_document", "no_document"],
+    },
     is_readable: { type: "boolean" },
     confidence: { type: "number", minimum: 0, maximum: 1 },
     fields: {
@@ -335,31 +343,59 @@ function hasValidMrzCheckDigit(value: string, checkDigit: string): boolean {
   return sum % 10 === Number(checkDigit);
 }
 
-function parseMrzLine2(line2: string | null): Partial<RawProviderFields> | null {
+type MrzCheckedField = "passport_number" | "date_of_birth" | "expiry_date";
+
+interface MrzLine2Check {
+  /** Values whose own check digit passed; they override printed values. */
+  verified: Partial<RawProviderFields>;
+  /** Fields whose check digit failed: keep the printed value, ask the applicant. */
+  failed: MrzCheckedField[];
+}
+
+const MRZ_CHECKED_FIELDS: MrzCheckedField[] = ["passport_number", "date_of_birth", "expiry_date"];
+
+/**
+ * Verifies TD3 line 2 field by field. A line whose layout is broken (missing
+ * or shifted characters) cannot be checked at all, so every checked field
+ * fails. Returns null when no line 2 was read.
+ */
+function checkMrzLine2(line2: string | null): MrzLine2Check | null {
   const normalized = normalizeMrzDataLine(line2);
-  if (!normalized || normalized.length < 28) return null;
+  if (!normalized) return null;
 
-  const passportNumberValid = hasValidMrzCheckDigit(normalized.slice(0, 9), normalized[9]);
-  const dateOfBirthValid = hasValidMrzCheckDigit(normalized.slice(13, 19), normalized[19]);
-  const expiryDateValid = hasValidMrzCheckDigit(normalized.slice(21, 27), normalized[27]);
-  // A visually copied or truncated line can still contain plausible-looking
-  // dates. Only let MRZ data override printed fields when all three core TD3
-  // check digits agree.
-  if (!passportNumberValid || !dateOfBirthValid || !expiryDateValid) return null;
+  const wellFormed =
+    normalized.length >= 28 &&
+    /^[0-9<]$/.test(normalized[9]) &&
+    /^\d{7}$/.test(normalized.slice(13, 20)) &&
+    /^[MFX<]$/.test(normalized[20]) &&
+    /^\d{7}$/.test(normalized.slice(21, 28));
+  if (!wellFormed) return { verified: {}, failed: [...MRZ_CHECKED_FIELDS] };
 
-  const passportNumber = cleanPassportNumber(normalized.slice(0, 9).replace(/</g, ""));
-  const nationality = cleanText(normalized.slice(10, 13).replace(/</g, ""));
-  const dateOfBirth = normalizeMrzDate(normalized.slice(13, 19), "birth");
-  const gender = normalizeGender(normalized.slice(20, 21));
-  const expiryDate = normalizeMrzDate(normalized.slice(21, 27), "expiry");
+  const verified: Partial<RawProviderFields> = {};
+  const failed: MrzCheckedField[] = [];
+  if (hasValidMrzCheckDigit(normalized.slice(0, 9), normalized[9])) {
+    verified.passport_number = cleanPassportNumber(normalized.slice(0, 9).replace(/</g, ""));
+  } else {
+    failed.push("passport_number");
+  }
+  const dateOfBirth = hasValidMrzCheckDigit(normalized.slice(13, 19), normalized[19])
+    ? normalizeMrzDate(normalized.slice(13, 19), "birth")
+    : null;
+  if (dateOfBirth) verified.date_of_birth = dateOfBirth;
+  else failed.push("date_of_birth");
+  const expiryDate = hasValidMrzCheckDigit(normalized.slice(21, 27), normalized[27])
+    ? normalizeMrzDate(normalized.slice(21, 27), "expiry")
+    : null;
+  if (expiryDate) verified.expiry_date = expiryDate;
+  else failed.push("expiry_date");
 
-  return {
-    passport_number: passportNumber,
-    nationality,
-    date_of_birth: dateOfBirth,
-    gender,
-    expiry_date: expiryDate,
-  };
+  // Nationality and sex carry no check digit of their own; trust them only
+  // when the whole line verified.
+  if (failed.length === 0) {
+    verified.nationality = cleanText(normalized.slice(10, 13).replace(/</g, ""));
+    verified.gender = normalizeGender(normalized.slice(20, 21));
+  }
+  return { verified, failed };
 }
 
 function containsCjk(value: string | null): boolean {
@@ -428,30 +464,59 @@ function repairLatinNameParts(fields: RawProviderFields, warnings: string[]): Ra
   };
 }
 
-function preferMrzLine2Fields(raw: RawProviderOutput, fields: RawProviderFields, warnings: string[]): RawProviderFields {
-  const mrzFields = parseMrzLine2(raw.mrz.line2);
-  if (!mrzFields) return fields;
-
-  const merged = {
-    ...fields,
-    passport_number: mrzFields.passport_number ?? fields.passport_number,
-    nationality: mrzFields.nationality ?? fields.nationality,
-    date_of_birth: mrzFields.date_of_birth ?? fields.date_of_birth,
-    gender: mrzFields.gender ?? fields.gender,
-    expiry_date: mrzFields.expiry_date ?? fields.expiry_date,
-  };
-
-  warnings.push("fields_verified_from_mrz");
-  return merged;
+/** The image is not a passport or identity card at all (a receipt, a selfie, a landscape...). */
+function isNotIdentityDocument(raw: RawProviderOutput | null): boolean {
+  return raw?.document_type_seen === "other_document" || raw?.document_type_seen === "no_document";
 }
 
-function normalizeFields(raw: RawProviderOutput): { fields: PassportOcrProposedFields; warnings: string[] } {
+function notIdentityDocumentResult(provider: string, raw: RawProviderOutput): PassportOcrProviderResult {
+  return {
+    provider,
+    confidence: raw.confidence,
+    isReadable: false,
+    fields: EMPTY_FIELDS,
+    warnings: ["not_identity_document"],
+  };
+}
+
+/** Confidence ceiling for a field whose MRZ check digit failed. */
+const MRZ_FAILED_CONFIDENCE = 0.5;
+
+function preferMrzLine2Fields(
+  raw: RawProviderOutput,
+  fields: RawProviderFields,
+  warnings: string[],
+): { fields: RawProviderFields; failed: MrzCheckedField[] } {
+  const check = checkMrzLine2(raw.mrz.line2);
+  if (!check) {
+    warnings.push("mrz_not_read");
+    return { fields, failed: [] };
+  }
+
+  const merged: RawProviderFields = { ...fields };
+  for (const [key, value] of Object.entries(check.verified) as Array<[keyof RawProviderFields, string | null]>) {
+    if (value) merged[key] = value;
+  }
+  for (const field of check.failed) warnings.push(`mrz_check_failed_${field}`);
+  if (check.failed.length === 0) warnings.push("fields_verified_from_mrz");
+  return { fields: merged, failed: check.failed };
+}
+
+function normalizeFields(
+  raw: RawProviderOutput,
+  documentKind: "passport" | "national_identity_card",
+): { fields: PassportOcrProposedFields; warnings: string[] } {
   const warnings: string[] = [];
-  const fields = repairLatinNameParts(
-    preferMrzLine2Fields(raw, preferMrzLatinName(raw, warnings), warnings),
-    warnings,
-  );
-  const confidence = raw.field_confidence;
+  const latinFields = preferMrzLatinName(raw, warnings);
+  // Identity cards use a different MRZ layout; only passports are checked here.
+  const checked = documentKind === "passport"
+    ? preferMrzLine2Fields(raw, latinFields, warnings)
+    : { fields: latinFields, failed: [] };
+  const fields = repairLatinNameParts(checked.fields, warnings);
+  const confidence: RawFieldConfidence = { ...raw.field_confidence };
+  for (const field of checked.failed) {
+    confidence[field] = Math.min(confidence[field] ?? MRZ_FAILED_CONFIDENCE, MRZ_FAILED_CONFIDENCE);
+  }
 
   return {
     warnings,
@@ -489,7 +554,12 @@ function parseRawProviderOutput(value: unknown): RawProviderOutput | null {
   if (!isRecord(value) || !isRecord(value.fields) || !isRecord(value.field_confidence)) return null;
   if (typeof value.is_readable !== "boolean") return null;
 
+  const seen = value.document_type_seen;
   return {
+    document_type_seen:
+      seen === "passport" || seen === "national_identity_card" || seen === "other_document" || seen === "no_document"
+        ? seen
+        : null,
     is_readable: value.is_readable,
     confidence: clampConfidence(value.confidence),
     fields: {
@@ -579,6 +649,7 @@ function buildOpenAIInput(file: PassportOcrFile, options: OpenAIExtractionOption
             (isIdentityCard
               ? "Extract only visible national identity card fields. Return null for missing or uncertain fields. Set passport_number to null and put the card number in identity_document_number. "
               : "Extract only visible passport bio page fields. Return null for missing or uncertain fields. Set identity_document_number to null. ") +
+            "First set document_type_seen to what the image actually shows: passport (a passport data page, even if tilted, blurred, glared or partly cut off), national_identity_card, other_document (any other paper or card, such as a receipt, a ticket, a visa, a driving licence or a form), or no_document (a photo of a person, a place or an object). " +
             "Do not infer values that are not visible. Dates must be YYYY-MM-DD when possible. " +
             "For full_name, given_names, and surname, return the Latin alphabet/romanized passport name from the visual inspection zone or MRZ; never return local-script names such as Chinese characters in those Latin fields. " +
             "For native_full_name, return the visible local-script/native name exactly as printed, such as Chinese characters, when present; otherwise return null. " +
@@ -888,6 +959,7 @@ async function extractWithOpenAI(
       }
 
       const raw = parseRawProviderOutput(parsedJson);
+      if (raw && isNotIdentityDocument(raw)) return notIdentityDocumentResult("openai_vision", raw);
       if (!raw || !raw.is_readable) {
         unreadableResult = {
           provider: "openai_vision",
@@ -901,7 +973,7 @@ async function extractWithOpenAI(
       }
 
       throwIfAborted(signal);
-      const normalized = normalizeFields(raw);
+      const normalized = normalizeFields(raw, documentKind);
       return {
         provider: "openai_vision",
         confidence: raw.confidence,
@@ -1022,6 +1094,7 @@ async function extractWithDeepSeek(
     }
 
     const raw = parseRawProviderOutput(parsedJson);
+    if (raw && isNotIdentityDocument(raw)) return notIdentityDocumentResult("deepseek_vision", raw);
     if (!raw || !raw.is_readable) {
       unreadableResult = {
         provider: "deepseek_vision",
@@ -1033,7 +1106,7 @@ async function extractWithDeepSeek(
       continue;
     }
 
-    const normalized = normalizeFields(raw);
+    const normalized = normalizeFields(raw, documentKind);
     return {
       provider: "deepseek_vision",
       confidence: raw.confidence,

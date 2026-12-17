@@ -57,6 +57,7 @@ import {
   validateDs160PhotoBytes,
 } from "@/lib/ds160-photo-contract";
 import { runFaceMatch, type FaceMatchActionResult } from "@/app/actions/face-match";
+import type { FaceMatchConcern } from "@/lib/face/match";
 import type { FieldGuidanceChatMessage } from "@/types/field-guidance";
 import type { VisaFormFieldRow } from "@/types/visa-form-fields";
 import {
@@ -930,6 +931,21 @@ function RequirementRow({
   );
 }
 
+const FACE_MATCH_CONCERN_COPY: Record<FaceMatchConcern, { zh: string; en: string }> = {
+  no_face_in_passport: {
+    zh: "护照资料页上没有找到人脸，请换一张清晰完整的资料页；工作人员也会人工查看。",
+    en: "No face was found on the passport page. Please upload a clear, complete page; staff will also check it by hand.",
+  },
+  no_face_in_portrait: {
+    zh: "证件照里没有找到人脸，请换一张正脸照片；工作人员也会人工查看。",
+    en: "No face was found in the portrait. Please upload a front-facing photo; staff will also check it by hand.",
+  },
+  multiple_faces_in_portrait: {
+    zh: "证件照里有不止一张人脸，签证照片只能有本人；工作人员会人工查看。",
+    en: "The portrait shows more than one face; a visa photo must show only you. Staff will check it by hand.",
+  },
+};
+
 function VietnamPhotoComparisonPanel({
   passportView,
   photoView,
@@ -953,10 +969,9 @@ function VietnamPhotoComparisonPanel({
   const decisionLabel = faceMatch?.decision
     ? faceMatch.decision === "auto_approve"
       ? isZh ? "相似度通过" : "Match passed"
-      : faceMatch.decision === "staff_review"
-        ? isZh ? "需要人工复核" : "Staff review needed"
-        : isZh ? "相似度过低" : "Match too low"
+      : isZh ? "需要人工复核" : "Staff review needed"
     : isZh ? "待检测" : "Not checked";
+  const concernText = (faceMatch?.concerns ?? []).map((concern) => FACE_MATCH_CONCERN_COPY[concern][isZh ? "zh" : "en"]);
   const decisionClass = faceMatch?.decision === "auto_approve"
     ? "border-emerald-200 bg-emerald-50 text-emerald-800"
     : faceMatch?.decision
@@ -1008,7 +1023,13 @@ function VietnamPhotoComparisonPanel({
           <p className="text-sm font-semibold">{isZh ? "VIZA 检测" : "VIZA check"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {faceMatch?.ok
-              ? isZh ? "检测结果已生成，会作为提交前材料证据。" : "Comparison result generated and saved as pre-submission evidence."
+              ? concernText.length > 0
+                ? concernText.join(" ")
+                : faceMatch.decision === "staff_review"
+                  ? isZh
+                    ? "相似度不够高，VIZA 工作人员会人工对照两张照片，不会因此直接拒绝。"
+                    : "The similarity is not high enough, so VIZA staff will compare the two photos by hand. This alone never rejects your application."
+                  : isZh ? "检测结果已生成，会作为提交前材料证据。" : "Comparison result generated and saved as pre-submission evidence."
               : faceMatch?.reason ?? (isZh ? "上传两项材料后生成相似度。" : "Generate similarity after both files are uploaded.")}
           </p>
         </div>
