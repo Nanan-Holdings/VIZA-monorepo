@@ -1499,6 +1499,19 @@ function getUniqueCities(
   return result;
 }
 
+// Flight times arrive as ISO date-times ("2027-03-01T08:00:00"); show them
+// as "3月1日 08:00" / "Mar 1 08:00". Anything else is shown as given.
+function formatFlightMoment(value: string, language: TravelInterfaceLocale): string {
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/u);
+  return match ? `${formatMonthDay(match[1], language)} ${match[2]}` : value;
+}
+
+// The dining name can already carry its meal ("午餐：机场简餐").
+function withMealLabel(label: string, separator: string, name: string): string {
+  const trimmed = name.trim();
+  return trimmed.toLowerCase().startsWith(label.toLowerCase()) ? trimmed : `${label}${separator}${trimmed}`;
+}
+
 function formatMonthDay(
   value: string,
   language: TravelInterfaceLocale = "zh"
@@ -3380,8 +3393,8 @@ function buildAttractionRows(
             name: getDiningNameForLanguage(day.city, day.food[0], language),
             details:
               language === "zh"
-                ? `午餐：${getDiningNameForLanguage(day.city, day.food[0], language)}。`
-                : `Lunch: ${getTravelTextForLanguage(day.food[0], language)}.`,
+                ? `${withMealLabel("午餐", "：", getDiningNameForLanguage(day.city, day.food[0], language))}。`
+                : `${withMealLabel("Lunch", ": ", getTravelTextForLanguage(day.food[0], language))}.`,
             contact: "-",
           },
           dayNumber,
@@ -3401,8 +3414,8 @@ function buildAttractionRows(
             name: getDiningNameForLanguage(day.city, day.food[1], language),
             details:
               language === "zh"
-                ? `晚餐：${getDiningNameForLanguage(day.city, day.food[1], language)}。`
-                : `Dinner: ${getTravelTextForLanguage(day.food[1], language)}.`,
+                ? `${withMealLabel("晚餐", "：", getDiningNameForLanguage(day.city, day.food[1], language))}。`
+                : `${withMealLabel("Dinner", ": ", getTravelTextForLanguage(day.food[1], language))}.`,
             contact: "-",
           },
           dayNumber,
@@ -3535,10 +3548,10 @@ function buildSelectedFlightRows(
           : option?.flight_number ?? getFlightNumberFallback(route);
       const detailItems = [
         option?.departure
-          ? `出发：${option.departure}`
+          ? `出发：${formatFlightMoment(option.departure, language)}`
           : `出发：${departureTime}`,
         option?.arrival
-          ? `到达：${option.arrival}`
+          ? `到达：${formatFlightMoment(option.arrival, language)}`
           : arrivalTime
             ? `到达：${arrivalTime}`
             : "",
@@ -3572,10 +3585,10 @@ function buildSelectedFlightRows(
               ? detailItems.map((item) => item).join("；") || "-"
               : [
                   option?.departure
-                    ? `departure: ${option.departure}`
+                    ? `departure: ${formatFlightMoment(option.departure, language)}`
                     : `departure: ${departureTime}`,
                   option?.arrival
-                    ? `arrival: ${option.arrival}`
+                    ? `arrival: ${formatFlightMoment(option.arrival, language)}`
                     : arrivalTime
                       ? `arrival: ${arrivalTime}`
                       : "",
