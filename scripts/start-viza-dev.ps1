@@ -102,8 +102,22 @@ function Stop-StartedProcesses {
       continue
     }
 
-    Write-Step "Stopping process tree from $($pidFile.Name): PID $rawPid"
-    cmd /c "taskkill /PID $rawPid /T /F >nul 2>nul"
+    # A PID file can outlive its process (or come from another machine), and the
+    # number may now belong to an unrelated program: stop it only when the
+    # process still runs from this repository.
+    $process = Get-CimInstance Win32_Process -Filter "ProcessId = $rawPid" -ErrorAction SilentlyContinue
+    $repoPattern = "*$([WildcardPattern]::Escape($repoRoot))*"
+    $startedWithPidFile = $false
+    if ($process -and $process.CreationDate) {
+      $secondsBeforeFile = ($pidFile.LastWriteTime - $process.CreationDate).TotalSeconds
+      $startedWithPidFile = $secondsBeforeFile -ge -10 -and $secondsBeforeFile -le 120
+    }
+    if ($process -and ($startedWithPidFile -or $process.CommandLine -like $repoPattern)) {
+      Write-Step "Stopping process tree from $($pidFile.Name): PID $rawPid"
+      cmd /c "taskkill /PID $rawPid /T /F >nul 2>nul"
+    } else {
+      Write-Warn "Skipping $($pidFile.Name): PID $rawPid is not a VIZA process from this repository."
+    }
     Remove-Item -LiteralPath $pidFile.FullName -Force -ErrorAction SilentlyContinue
   }
 }
