@@ -422,7 +422,7 @@ DeepSeek 做不了的（没有识图、语音、向量化接口）：护照 OCR�
 | 申请校验按印尼规则、无登录、读错数据 | 删掉后端 `/api/validate-application`。确认页的"验证申请"改为调用门户新接口 `/api/applications/[id]/ai-check`：先确认申请属于本人，再读这份申请实际的表单答案、表单字段和该国知识库，让 DeepSeek 只找具体矛盾（日期顺序、停留超限、护照有效期、前后矛盾），不报缺项。去掉护照号、姓名、邮箱、电话、地址、银行信息后再发给模型。结果只做提醒，每条带"去修改"跳到对应字段，永远不拦提交。长表单的确认页（没有提交按钮的那种）也能用。 | 单测；用你账号的 4 份申请只读实测，各约 1 秒：申根发现"离开减到达是 8 天，但停留天数写 5 天"，英国提示"没有收入却每月花 1 万英镑"，美国提示"说有过美签但签证号写不适用"，阿联酋没有问题。中英文各测了两份，发给模型的内容里没有身份信息。 |
 | 护照识别、材料识别要 OpenAI（没额度） | 实测 DeepSeek 现在能看图片。护照识别在有 DeepSeek key 时默认用它（`PASSPORT_OCR_PROVIDER=openai_vision` 可切回），沿用原来的 MRZ 校验位核对。材料识别的图片也走 DeepSeek；PDF DeepSeek 读不了，仍需 OpenAI，没有就提示手动填。 | 单测；用 ICAO 公开样例护照画的图实测两次，约 1.7 秒，护照号、姓、出生日期、有效期都对。 |
 | 语音输入要 OpenAI（没额度） | 浏览器自带语音识别（Edge、Safari、Chrome）时直接在浏览器里识别，边说边把字写进输入框，按发送才发出；没有这个功能的浏览器仍走原来的录音上传。注意：Chrome 的识别要连 Google，中国大陆用 Chrome 会失败并提示改用打字；Edge 和 Safari 可用。 | 组件测试（英文/中文识别语言、不上传不自动发送、服务连不上时的提示）。没在真机上用麦克风试过。 |
-| 表单助手没有回归测试 | 新增 `lib/form-assistant/live-quality.test.ts`，F1–F6 六个场景，设 `LIVE_AI=1` 和 DeepSeek key 才会真跑。 | 连跑两次 6/6。原来 F5 用"码农"，模型会追问"受雇还是自由职业"，这其实是对的，所以改成"在一家公司当码农"。 |
+| 表单助手没有回归测试 | 新增 `lib/form-assistant/live-quality.live.test.ts`，F1–F6 六个场景，设 `LIVE_AI=1` 和 DeepSeek key 才会真跑。 | 连跑两次 6/6。原来 F5 用"码农"，模型会追问"受雇还是自由职业"，这其实是对的，所以改成"在一家公司当码农"。 |
 
 还需要你决定或操作的：
 - 部署：门户 Vercel 还是 402。上线时先部署门户、再部署后端，否则旧门户连不上新后端的聊天；agent-backend 的部署环境要有 `DEEPSEEK_API_KEY`。推送前我会再问你。
@@ -569,7 +569,7 @@ DeepSeek 做不了的（没有识图、语音、向量化接口）：护照 OCR�
 跑 live 测试：
 
 ```
-LIVE_AI=1 DEEPSEEK_API_KEY=... npx vitest run lib/form-assistant/live-quality.test.ts lib/form-assistant/document-extraction.live.test.ts "app/api/applications/[id]/ai-check/route.live.test.ts"
+LIVE_AI=1 DEEPSEEK_API_KEY=... npx vitest run lib/form-assistant/live-quality.live.test.ts lib/form-assistant/document-extraction.live.test.ts "app/api/applications/[id]/ai-check/route.live.test.ts"
 ```
 
 ### 17.1 表单助手（`a6435773`）
