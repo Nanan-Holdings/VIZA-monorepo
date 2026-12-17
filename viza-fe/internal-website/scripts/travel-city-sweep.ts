@@ -192,9 +192,9 @@ async function main() {
   for (let index = 0; index < cities.length; index += 40) {
     const batch = cities.slice(index, index + 40);
     const response = await post("/api/travel/geocode", { locale, items: batch.map((city) => ({ key: city.en, query: `${city.en}, ${city.country}` })) }, 120_000);
-    const found = new Map(((response.data.results ?? []) as Array<{ key: string; latitude?: number }>).map((item) => [item.key, item]));
+    const found = new Map(((response.data.results ?? []) as Array<{ key: string; lat?: number }>).map((item) => [item.key, item]));
     for (const city of batch) {
-      if (response.status !== 200 || typeof found.get(city.en)?.latitude !== "number") geocodeMisses.push(city.en);
+      if (response.status !== 200 || typeof found.get(city.en)?.lat !== "number") geocodeMisses.push(city.en);
     }
   }
 
