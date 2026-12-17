@@ -31,6 +31,15 @@ describe("document extraction policy", () => {
     expect(canDocumentProposeField("random_upload", "passport_number")).toBe(false);
   });
 
+  it("lets an employment certificate fill job and salary fields only", () => {
+    expect(canDocumentProposeField("employment_certificate", "employer_name")).toBe(true);
+    expect(canDocumentProposeField("certificate_of_employment", "job_title")).toBe(true);
+    expect(canDocumentProposeField("employment_letter", "monthly_income")).toBe(true);
+    expect(canDocumentProposeField("employment_letter", "passport_number")).toBe(false);
+    expect(canDocumentProposeField("employment_letter", "account_balance")).toBe(false);
+    expect(canDocumentProposeField("bank_statement", "employer_name")).toBe(false);
+  });
+
   it("does not request documents for Singapore Arrival Card", () => {
     expect(getDocumentRequirements("singapore", "SG_ARRIVAL_CARD")).toEqual([]);
     expect(getDocumentRequirements({ country: "SG", visaType: "sgac" })).toEqual([]);

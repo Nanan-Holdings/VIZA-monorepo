@@ -156,6 +156,9 @@ const nextConfig: NextConfig = {
     ],
   },
   output: "standalone",
+  // pdfjs-dist loads its worker and @napi-rs/canvas from node_modules at
+  // runtime (form-assistant document reading); bundling breaks both.
+  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas"],
   outputFileTracingRoot: projectRoot,
   outputFileTracingExcludes: {
     "*": ["./public/**", "./screenshots/**"],

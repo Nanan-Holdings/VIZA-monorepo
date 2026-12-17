@@ -12,6 +12,7 @@ export type DocumentFieldCategory =
   | "accommodation"
   | "financial"
   | "invitation"
+  | "employment"
   | "photo"
   | "signature";
 
@@ -113,6 +114,14 @@ const INVITATION_FIELD_NAMES = [
   "relationship_to_inviter",
 ] as const;
 
+const EMPLOYMENT_FIELD_NAMES = [
+  "employer_name",
+  "employer_address",
+  "employer_phone",
+  "job_title",
+  "employment_start_date",
+] as const;
+
 const PHOTO_FIELD_NAMES = ["photo_url", "portrait_url", "applicant_photo"] as const;
 const SIGNATURE_FIELD_NAMES = ["signature_url", "electronic_signature"] as const;
 
@@ -141,6 +150,18 @@ const POLICY_BY_TYPE: Record<string, DocumentExtractionPolicy> = {
     documentTypes: ["invitation_letter", "sponsor_letter", "letter_of_invitation"],
     allowedFieldCategories: ["invitation"],
     allowedFieldNames: INVITATION_FIELD_NAMES,
+  },
+  employment_letter: {
+    documentTypes: [
+      "employment_letter",
+      "employment_certificate",
+      "certificate_of_employment",
+      "employment_verification",
+      "employer_letter",
+    ],
+    // An employment letter usually states salary too.
+    allowedFieldCategories: ["employment", "financial"],
+    allowedFieldNames: [...EMPLOYMENT_FIELD_NAMES, "monthly_income"],
   },
   photo: {
     documentTypes: ["applicant_photo", "portrait", "photo", "passport_photo"],
@@ -179,6 +200,7 @@ const FIELD_CATEGORY_BY_NAME: Record<string, DocumentFieldCategory> = {
   ...Object.fromEntries(ACCOMMODATION_FIELD_NAMES.map((name) => [name, "accommodation"])),
   ...Object.fromEntries(FINANCIAL_FIELD_NAMES.map((name) => [name, "financial"])),
   ...Object.fromEntries(INVITATION_FIELD_NAMES.map((name) => [name, "invitation"])),
+  ...Object.fromEntries(EMPLOYMENT_FIELD_NAMES.map((name) => [name, "employment"])),
   ...Object.fromEntries(PHOTO_FIELD_NAMES.map((name) => [name, "photo"])),
   ...Object.fromEntries(SIGNATURE_FIELD_NAMES.map((name) => [name, "signature"])),
 };

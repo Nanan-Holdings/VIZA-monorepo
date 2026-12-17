@@ -7,3 +7,8 @@ export {
   type FormAssistantValidationResult,
   type FormFillingAssistantProps,
 } from "./form-filling-assistant";
+export {
+  DocumentProposalReview,
+  type DocumentProposal,
+  type DocumentProposalReviewProps,
+} from "./document-proposal-review";

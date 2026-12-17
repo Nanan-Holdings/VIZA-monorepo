@@ -808,6 +808,17 @@
         "acknowledgingWarnings": "正在保存你的确认...",
         "goToReview": "继续审核",
         "goToFinalReview": "进入最终审核页面"
+      },
+      "documentReview": {
+        "title": "从“{document}”读到的信息",
+        "intro": "请核对从材料里读到的内容。只有勾选的项会填进表单，保存前可以先改。",
+        "uncertain": "材料上不够清楚，请核对后再保存。",
+        "valueLabel": "{field}的值",
+        "confirm": "把 {count} 项填进表单",
+        "dismiss": "不使用",
+        "close": "关闭",
+        "nothingFound": "“{document}”里没有能回答剩余问题的信息，你可以继续在对话里回答。",
+        "saveFailed": "没有保存成功，请重试。"
       }
     },
     "findingRecentApplication": "正在打开最近的申请表单...",

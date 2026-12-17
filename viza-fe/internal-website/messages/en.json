@@ -808,6 +808,17 @@
         "acknowledgingWarnings": "Saving your confirmation...",
         "goToReview": "Continue to review",
         "goToFinalReview": "Go to final review"
+      },
+      "documentReview": {
+        "title": "Read from {document}",
+        "intro": "Check what was read from your document. Only the ticked answers are saved to the form; you can correct any value first.",
+        "uncertain": "Not printed clearly. Check it before saving.",
+        "valueLabel": "Value for {field}",
+        "confirm": "Save {count, plural, =0 {nothing} one {# answer} other {# answers}} to the form",
+        "dismiss": "Don't use these",
+        "close": "Close",
+        "nothingFound": "Nothing in {document} answers the questions still open. You can keep answering in the chat.",
+        "saveFailed": "These answers weren't saved. Please try again."
       }
     },
     "findingRecentApplication": "Opening your most recent application form...",
