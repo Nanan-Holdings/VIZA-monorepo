@@ -405,6 +405,16 @@ async function retrieveVisaKnowledgeInternal(
   }
 
   throwIfRequestAborted(normalizedQuery.signal);
+  // Keyword ranking cannot tell countries apart: without a country it returns
+  // whichever country's chunks share the most words ("visa", "fee") and the
+  // model answers with another country's rules. Better no context than that.
+  if (!normalizedQuery.country) {
+    return {
+      chunks: [],
+      usedEmbedding: false,
+      fallbackReason: "no_country_for_keyword_search",
+    };
+  }
   const fallbackChunks = await retrieveWithFilteredFallback(
     intentQuery,
     matchCount,
