@@ -288,7 +288,7 @@ function getCityImage(city: string, seed = "share"): string {
 
 function formatDayTab(day: ItineraryDay, locale: "zh" | "en" = "zh"): string {
   const value = typeof day.day === "number" ? day.day : String(day.day);
-  return locale === "zh" ? `天 ${value}` : `Day ${value}`;
+  return locale === "zh" ? `第 ${value} 天` : `Day ${value}`;
 }
 
 function joinList(items: string[], locale: "zh" | "en" = "zh"): string {

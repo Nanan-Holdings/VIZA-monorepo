@@ -2228,7 +2228,7 @@ function formatDayTab(
 ): string {
   const dayNumber = typeof day.day === "number" ? day.day : String(day.day);
   if (language === "en") return `Day ${dayNumber}`;
-  return `天 ${dayNumber}`;
+  return `第 ${dayNumber} 天`;
 }
 
 function getCitySectionKey(city: string): string {
