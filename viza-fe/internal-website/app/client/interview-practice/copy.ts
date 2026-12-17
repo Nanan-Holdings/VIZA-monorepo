@@ -10,6 +10,23 @@ export type InterviewStepCopy = {
   followUp: string;
 };
 
+export const INTERVIEW_VISA_TYPES = ["us_b1b2", "us_f1", "uk_visitor", "schengen_tourist"] as const;
+export type InterviewVisaType = (typeof INTERVIEW_VISA_TYPES)[number];
+
+export function isInterviewVisaType(value: unknown): value is InterviewVisaType {
+  return typeof value === "string" && (INTERVIEW_VISA_TYPES as readonly string[]).includes(value);
+}
+
+export type InterviewVisaCopy = {
+  /** Short name used inside labels, for example "B1/B2". */
+  short: string;
+  /** Full name shown on the visa-type choice. */
+  label: string;
+  description: string;
+  checklistItems: Array<{ label: string; description: string }>;
+  plan: InterviewStepCopy[];
+};
+
 export type InterviewOfficer = {
   id: OfficerId;
   name: string;
@@ -58,7 +75,7 @@ export type InterviewCopy = {
     stepTwo: string;
     title: string;
     description: string;
-    items: Array<{ label: string; description: string }>;
+    visaTitle: string;
     checked: string;
     pending: string;
     checkedCount: string;
@@ -76,7 +93,10 @@ export type InterviewCopy = {
     startButton: string;
   };
   interview: {
+    /** Contains {visa}. */
     statusPill: string;
+    /** Contains {visa}. */
+    protocol: string;
     muted: string;
     readingEnabled: string;
     endButton: string;
@@ -130,11 +150,14 @@ export type InterviewCopy = {
     voiceAnswer: string;
     sendAnswer: string;
     engineRunning: string;
+    /** Contains {visa}. */
     footerLabel: string;
     unsupportedSpeechRecognition: string;
   };
   report: {
+    /** Contains {visa}. */
     footerLabel: string;
+    /** Contains {visa}. */
     title: string;
     overallScore: string;
     passProbability: string;
@@ -162,24 +185,11 @@ export type InterviewCopy = {
   };
   loadingReport: { title: string; description: string };
   plan: {
-    fallbackCountry: string;
-    fallbackDuration: string;
-    fallbackFunding: string;
-    fallbackOccupation: string;
-    fallbackTies: string;
-    opening: InterviewStepCopy;
-    family: InterviewStepCopy[];
-    business: InterviewStepCopy[];
-    travel: InterviewStepCopy[];
-    stay: InterviewStepCopy;
-    funding: InterviewStepCopy;
-    work: InterviewStepCopy;
-    returnPlan: InterviewStepCopy;
-    travelHistory: InterviewStepCopy;
     endingTopic: string;
     endingMessage: string;
     fallbackQuestions: string[];
   };
+  visas: Record<InterviewVisaType, InterviewVisaCopy>;
 };
 
 const OFFICER_IMAGE =
@@ -277,7 +287,7 @@ export function getOfficerProfile(id: string, locale: InterfaceLocale): Intervie
 const enCopy: InterviewCopy = {
   start: {
     navLabel: "Practice interview",
-    badge: "B1/B2 · AI visa interview simulation",
+    badge: "AI visa interview simulation · U.S. · UK · Schengen",
     titleLead: "One practice session,",
     titleAccent: "one less surprise",
     description: "Practice a realistic conversation with an AI consular officer. When you finish, review a score with question-by-question notes and practice tips.",
@@ -308,22 +318,15 @@ const enCopy: InterviewCopy = {
     readyButton: "Start now →",
     systemNormal: "System normal",
     engineRunning: "AI engine running",
-    footerLabel: "B1/B2 tourist visa",
+    footerLabel: "U.S., UK and Schengen visa practice",
   },
   checklist: {
     back: "← Back",
     stepOne: "Interview preparation",
     stepTwo: "2 Choose an officer",
     title: "Confirm your materials",
-    description: "Check the documents you will bring to the consulate. This only confirms your preparation; no personal profile is required.",
-    items: [
-      { label: "Passport (valid for at least 6 months)", description: "Make sure your passport will not expire during the visa validity period" },
-      { label: "DS-160 nonimmigrant visa application", description: "Completed online, with the confirmation page printed" },
-      { label: "Interview appointment confirmation", description: "Appointment confirmation issued by the embassy or consulate" },
-      { label: "Recent color passport photo", description: "Meets U.S. visa photo requirements (5×5 cm)" },
-      { label: "Bank statements / proof of funds", description: "Savings or income evidence from the past 3–6 months" },
-      { label: "Employment letter / business license", description: "Shows stable work or business ties at home" },
-    ],
+    description: "Choose the visa you are practicing for, then check the documents you will bring. This only confirms your preparation; no personal profile is required.",
+    visaTitle: "Visa type",
     checked: "Confirmed",
     pending: "To confirm",
     checkedCount: "confirmed",
@@ -341,7 +344,8 @@ const enCopy: InterviewCopy = {
     startButton: "Start practice interview",
   },
   interview: {
-    statusPill: "B1/B2 tourist visa · Practice in progress",
+    statusPill: "{visa} · Practice in progress",
+    protocol: "Protocol: {visa}",
     muted: "🔇 Muted",
     readingEnabled: "🔊 Reading on",
     endButton: "End interview",
@@ -427,12 +431,12 @@ const enCopy: InterviewCopy = {
     voiceAnswer: "Voice answer",
     sendAnswer: "Send answer",
     engineRunning: "AI engine running",
-    footerLabel: "B1/B2 visa simulation",
+    footerLabel: "{visa} visa simulation",
     unsupportedSpeechRecognition: "Speech recognition is not supported in this browser. Please use Chrome or Edge.",
   },
   report: {
-    footerLabel: "B1/B2 visa simulation",
-    title: "B1/B2 visa practice interview",
+    footerLabel: "{visa} visa simulation",
+    title: "{visa} visa practice interview",
     overallScore: "Overall score",
     passProbability: "Pass likelihood:",
     completed: "Completed",
@@ -459,39 +463,110 @@ const enCopy: InterviewCopy = {
   },
   loadingReport: { title: "Generating your interview report…", description: "The AI is analyzing your answers. Please wait." },
   plan: {
-    fallbackCountry: "the U.S.",
-    fallbackDuration: "this period",
-    fallbackFunding: "this trip",
-    fallbackOccupation: "your current work or status",
-    fallbackTies: "your plans at home",
-    opening: { topic: "Trip purpose", question: "What are you going to the U.S. for?", required: ["detail"], followUp: "What exactly will you do there?" },
-    family: [
-      { topic: "Relationship to invitee", question: "Who are you visiting?", required: ["detail"], followUp: "What is your relationship?" },
-      { topic: "Invitee details", question: "What does that person do in the U.S.?", required: ["detail"], followUp: "What is their current status?" },
-    ],
-    business: [
-      { topic: "Business activity", question: "What business activity are you attending?", required: ["detail"], followUp: "What is the event or other company called?" },
-      { topic: "Role connection", question: "Why do you need to go?", required: ["work", "detail"], followUp: "How does this relate to your responsibilities?" },
-    ],
-    travel: [
-      { topic: "Travel plans", question: "Which places in {cities} are you planning to visit?", required: ["city", "detail"], followUp: "Which city is the main destination?" },
-      { topic: "Travel companions", question: "Who is traveling with you?", required: ["detail"], followUp: "Are you traveling alone?" },
-    ],
-    stay: { topic: "Length of stay", question: "How long will you stay in the U.S. ({duration})?", required: ["time"], followUp: "How many days exactly?" },
-    funding: { topic: "Source of funds", question: "Who will pay for this trip ({funding})?", required: ["money"], followUp: "What budget are you planning for this trip?" },
-    work: { topic: "Work situation", question: "What do you do for work ({occupation})?", required: ["work", "detail"], followUp: "How long have you worked there?" },
-    returnPlan: { topic: "Plans after returning", question: "What will you do after the trip?", required: ["ties", "detail"], followUp: "You mentioned {ties}; what are those plans specifically?" },
-    travelHistory: { topic: "Travel history", question: "Have you traveled abroad before?", required: ["detail"], followUp: "Where did you go most recently?" },
     endingTopic: "Interview complete",
-    endingMessage: "Thank you. That concludes today's interview.",
+    endingMessage: "That concludes today's interview. Thank you for your time.",
     fallbackQuestions: ["What is the main purpose of your trip?", "What exactly will you do?", "Why did you choose this time?", "Which cities are you visiting?", "How long will you stay?", "Have you booked a return ticket?", "Where will you stay?", "Who will pay for the trip?", "What is your approximate budget?", "What do you do at home?", "Which company or organization do you work for?", "What will bring you back home after the trip?"],
+  },
+  visas: {
+    us_b1b2: {
+      short: "B1/B2",
+      label: "U.S. B1/B2 visitor visa",
+      description: "Tourism, family visits or short business trips",
+      checklistItems: [
+        { label: "Passport (valid for at least 6 months)", description: "Make sure your passport will not expire during the visa validity period" },
+        { label: "DS-160 nonimmigrant visa application", description: "Completed online, with the confirmation page printed" },
+        { label: "Interview appointment confirmation", description: "Appointment confirmation issued by the embassy or consulate" },
+        { label: "Recent color passport photo", description: "Meets U.S. visa photo requirements (5×5 cm)" },
+        { label: "Bank statements / proof of funds", description: "Savings or income evidence from the past 3–6 months" },
+        { label: "Employment letter / business license", description: "Shows stable work or business ties at home" },
+      ],
+      plan: [
+        { topic: "Trip purpose", question: "What are you going to the U.S. for?", required: ["detail"], followUp: "What exactly will you do there?" },
+        { topic: "Itinerary", question: "Which cities will you visit?", required: ["city", "detail"], followUp: "Which city is your main destination?" },
+        { topic: "Travel companions", question: "Who are you traveling with?", required: ["detail"], followUp: "What is your relationship with them?" },
+        { topic: "Length of stay", question: "How long will you stay in the U.S.?", required: ["time"], followUp: "What are your exact travel dates?" },
+        { topic: "Source of funds", question: "Who is paying for this trip?", required: ["money"], followUp: "What is your budget for the trip?" },
+        { topic: "Work situation", question: "What do you do for work?", required: ["work", "detail"], followUp: "How long have you worked there?" },
+        { topic: "Plans after returning", question: "What will you do after the trip?", required: ["ties", "detail"], followUp: "What brings you back home?" },
+        { topic: "Travel history", question: "Have you traveled abroad before?", required: ["detail"], followUp: "Where did you go most recently?" },
+      ],
+    },
+    us_f1: {
+      short: "F-1",
+      label: "U.S. F-1 student visa",
+      description: "Degree or language study at a U.S. school",
+      checklistItems: [
+        { label: "Passport (valid for at least 6 months)", description: "Valid beyond your intended period of stay" },
+        { label: "DS-160 confirmation page", description: "Completed online and printed" },
+        { label: "Form I-20", description: "Issued by your school and signed by you" },
+        { label: "SEVIS I-901 fee receipt", description: "Payment confirmation for the SEVIS fee" },
+        { label: "Admission letter, transcripts and test scores", description: "Offer letter, degree certificates, TOEFL/IELTS or GRE scores" },
+        { label: "Proof of funds for tuition and living costs", description: "Bank statements and your sponsor's income evidence" },
+      ],
+      plan: [
+        { topic: "Study purpose", question: "Why do you want to study in the U.S.?", required: ["detail"], followUp: "Why not study this in your home country?" },
+        { topic: "School", question: "Which school admitted you?", required: ["detail"], followUp: "Why did you choose this school?" },
+        { topic: "Program", question: "What will you study?", required: ["detail"], followUp: "How does this program connect to what you studied before?" },
+        { topic: "Academic background", question: "Where did you study before, and what?", required: ["work", "detail"], followUp: "What were your GPA and test scores?" },
+        { topic: "Funding", question: "Who will pay for your tuition and living costs?", required: ["money"], followUp: "How much will the first year cost?" },
+        { topic: "Sponsor", question: "What do your parents do for work?", required: ["work", "detail"], followUp: "What is their annual income?" },
+        { topic: "Plans after graduation", question: "What will you do after you graduate?", required: ["ties", "detail"], followUp: "What kind of job do you plan to look for back home?" },
+        { topic: "Travel history", question: "Have you been to the U.S. before?", required: ["detail"], followUp: "Have you applied for a U.S. visa before?" },
+      ],
+    },
+    uk_visitor: {
+      short: "UK Standard Visitor",
+      label: "UK Standard Visitor visa",
+      description: "Tourism, family visits or business in the UK",
+      checklistItems: [
+        { label: "Passport and previous passports", description: "Current passport plus old ones that show your travel history" },
+        { label: "Online application and biometrics appointment", description: "Submitted on GOV.UK, with the visa centre booking" },
+        { label: "Bank statements / proof of funds", description: "Statements from the past 6 months" },
+        { label: "Employment letter and approved leave", description: "States your role, salary and the dates of your leave" },
+        { label: "Travel plan and accommodation", description: "Planned itinerary and hotel or host details" },
+        { label: "Invitation letter, if visiting someone", description: "From your host, with their UK status" },
+      ],
+      plan: [
+        { topic: "Purpose of visit", question: "What is the purpose of your visit to the UK?", required: ["detail"], followUp: "What exactly will you do there?" },
+        { topic: "Itinerary", question: "Which places in the UK will you visit?", required: ["city", "detail"], followUp: "Where will you spend most of your time?" },
+        { topic: "Length of stay", question: "How long will you stay in the UK?", required: ["time"], followUp: "What are your exact travel dates?" },
+        { topic: "Accommodation", question: "Where will you stay?", required: ["detail"], followUp: "Have you already booked it?" },
+        { topic: "Funding", question: "How will you pay for the trip?", required: ["money"], followUp: "How much do you expect to spend?" },
+        { topic: "Employment", question: "What is your job?", required: ["work", "detail"], followUp: "Has your employer approved your leave?" },
+        { topic: "Ties to home", question: "What will make you return home after the visit?", required: ["ties", "detail"], followUp: "What commitments do you have at home?" },
+        { topic: "Travel history", question: "Have you visited the UK or other countries before?", required: ["detail"], followUp: "Did you return on time after each trip?" },
+      ],
+    },
+    schengen_tourist: {
+      short: "Schengen tourist",
+      label: "Schengen short-stay tourist visa",
+      description: "Tourism in one or more Schengen countries",
+      checklistItems: [
+        { label: "Passport (valid 3 months after you leave)", description: "Issued within the last 10 years, with two blank pages" },
+        { label: "Schengen application form and appointment", description: "Signed form for your main destination country" },
+        { label: "Travel medical insurance", description: "Covers the whole Schengen area, at least €30,000" },
+        { label: "Flight and hotel bookings", description: "Round-trip itinerary and accommodation for every night" },
+        { label: "Bank statements / proof of funds", description: "Statements from the past 3–6 months" },
+        { label: "Employment letter and approved leave", description: "Shows your job and that you will return to it" },
+      ],
+      plan: [
+        { topic: "Trip purpose", question: "What is the purpose of your trip to Europe?", required: ["detail"], followUp: "What exactly have you planned?" },
+        { topic: "Main destination", question: "Which country is your main destination?", required: ["city", "detail"], followUp: "How many nights will you spend there?" },
+        { topic: "Route", question: "What is your route through Europe?", required: ["city", "detail"], followUp: "Where will you enter the Schengen area?" },
+        { topic: "Length of stay", question: "How long will you stay in Europe?", required: ["time"], followUp: "What are your entry and exit dates?" },
+        { topic: "Bookings and insurance", question: "Have you booked your hotels and travel insurance?", required: ["detail"], followUp: "How much does your insurance cover?" },
+        { topic: "Funding", question: "Who is paying for this trip?", required: ["money"], followUp: "What is your budget?" },
+        { topic: "Employment", question: "What do you do for work?", required: ["work", "detail"], followUp: "Has your leave been approved?" },
+        { topic: "Return plans", question: "What will you do after you return?", required: ["ties", "detail"], followUp: "What do you need to be back for?" },
+      ],
+    },
   },
 };
 
 const zhCopy: InterviewCopy = {
   start: {
     navLabel: "模拟面试",
-    badge: "B1/B2 · AI 签证面试仿真",
+    badge: "AI 签证面试仿真 · 美国 · 英国 · 申根",
     titleLead: "一次模拟，",
     titleAccent: "少一份意外",
     description: "与 AI 领事官进行仿真对话练习，考察真实签证场景问题，面试结束后给出逐题评分与练习提示。",
@@ -522,22 +597,15 @@ const zhCopy: InterviewCopy = {
     readyButton: "立即开始 →",
     systemNormal: "系统正常",
     engineRunning: "AI 引擎运行中",
-    footerLabel: "B1/B2 旅游签证",
+    footerLabel: "美国、英国、申根签证面试练习",
   },
   checklist: {
     back: "← 返回",
     stepOne: "面试准备",
     stepTwo: "2 选择面试官",
     title: "确认随身材料",
-    description: "勾选你会带去领事馆的文件。这里只做准备确认，不需要填写个人档案。",
-    items: [
-      { label: "护照（有效期 6 个月以上）", description: "确保护照在签证有效期内不会过期" },
-      { label: "DS-160 非移民签证申请表", description: "已在线填写并打印确认页" },
-      { label: "面试预约确认函", description: "大使馆或领事馆出具的预约确认文件" },
-      { label: "近期白底彩色证件照", description: "符合美国签证照片要求（5×5cm）" },
-      { label: "银行流水 / 资金证明", description: "近 3–6 个月的存款或收入证明" },
-      { label: "在职证明 / 营业执照", description: "证明您在国内有稳定的工作或业务" },
-    ],
+    description: "先选择要练习的签证类型，再勾选你会带去的文件。这里只做准备确认，不需要填写个人档案。",
+    visaTitle: "签证类型",
     checked: "已确认",
     pending: "待确认",
     checkedCount: "已确认",
@@ -555,7 +623,8 @@ const zhCopy: InterviewCopy = {
     startButton: "开始模拟面试",
   },
   interview: {
-    statusPill: "B1/B2 旅游签证 · 模拟进行中",
+    statusPill: "{visa} · 模拟进行中",
+    protocol: "协议：{visa}",
     muted: "🔇 已静音",
     readingEnabled: "🔊 朗读开启",
     endButton: "结束面试",
@@ -641,12 +710,12 @@ const zhCopy: InterviewCopy = {
     voiceAnswer: "语音回答",
     sendAnswer: "发送回答",
     engineRunning: "AI 引擎运行中",
-    footerLabel: "B1/B2 签证模拟",
+    footerLabel: "{visa}签证模拟",
     unsupportedSpeechRecognition: "您的浏览器不支持语音识别，请使用 Chrome 或 Edge。",
   },
   report: {
-    footerLabel: "B1/B2 签证模拟",
-    title: "B1/B2 签证模拟面试",
+    footerLabel: "{visa}签证模拟",
+    title: "{visa}签证模拟面试",
     overallScore: "综合评分",
     passProbability: "通过概率：",
     completed: "共完成",
@@ -673,32 +742,103 @@ const zhCopy: InterviewCopy = {
   },
   loadingReport: { title: "正在生成面试报告…", description: "AI 正在分析您的回答，请稍候" },
   plan: {
-    fallbackCountry: "美国",
-    fallbackDuration: "这段时间",
-    fallbackFunding: "这次费用",
-    fallbackOccupation: "目前的工作或身份",
-    fallbackTies: "国内安排",
-    opening: { topic: "赴美目的", question: "你去美国做什么？", required: ["detail"], followUp: "具体做什么？" },
-    family: [
-      { topic: "邀请关系", question: "你去看谁？", required: ["detail"], followUp: "你们是什么关系？" },
-      { topic: "邀请人情况", question: "他在美国做什么？", required: ["detail"], followUp: "他现在是什么身份？" },
-    ],
-    business: [
-      { topic: "商务事项", question: "你去参加什么商务活动？", required: ["detail"], followUp: "活动或对方公司的名称是什么？" },
-      { topic: "职位关联", question: "为什么必须由你去？", required: ["work", "detail"], followUp: "这和你的职责有什么关系？" },
-    ],
-    travel: [
-      { topic: "旅行安排", question: "你准备去{cities}哪些地方？", required: ["city", "detail"], followUp: "最主要去哪个城市？" },
-      { topic: "同行人员", question: "谁和你一起去？", required: ["detail"], followUp: "你是一个人去吗？" },
-    ],
-    stay: { topic: "停留时间", question: "你准备在美国待{duration}？", required: ["time"], followUp: "具体待多少天？" },
-    funding: { topic: "费用来源", question: "{funding}，谁承担费用？", required: ["money"], followUp: "这次大约准备多少预算？" },
-    work: { topic: "工作情况", question: "{occupation}，你具体做什么工作？", required: ["work", "detail"], followUp: "你在那里工作多久了？" },
-    returnPlan: { topic: "回国安排", question: "旅行结束后你回来做什么？", required: ["ties", "detail"], followUp: "你提到{ties}，具体是什么安排？" },
-    travelHistory: { topic: "出境记录", question: "你以前出过国吗？", required: ["detail"], followUp: "最近一次去了哪里？" },
     endingTopic: "结束",
     endingMessage: "好的，今天的面试到这里就结束了，感谢您的配合。",
     fallbackQuestions: ["这次去美国主要是什么打算？", "具体去做什么？", "为什么选这个时间去？", "计划去哪些城市？", "打算在美国待多长时间？", "回程机票订了吗？", "住宿安排好了吗？", "这次费用自己出还是有人资助？", "大概预算多少？", "目前在国内做什么工作？", "在哪家公司或机构？", "家里还有什么牵挂，回国后有什么安排？"],
+  },
+  visas: {
+    us_b1b2: {
+      short: "B1/B2",
+      label: "美国 B1/B2 访问签证",
+      description: "旅游、探亲或短期商务",
+      checklistItems: [
+        { label: "护照（有效期 6 个月以上）", description: "确保护照在签证有效期内不会过期" },
+        { label: "DS-160 非移民签证申请表", description: "已在线填写并打印确认页" },
+        { label: "面试预约确认函", description: "大使馆或领事馆出具的预约确认文件" },
+        { label: "近期白底彩色证件照", description: "符合美国签证照片要求（5×5cm）" },
+        { label: "银行流水 / 资金证明", description: "近 3–6 个月的存款或收入证明" },
+        { label: "在职证明 / 营业执照", description: "证明您在国内有稳定的工作或业务" },
+      ],
+      plan: [
+        { topic: "赴美目的", question: "你去美国做什么？", required: ["detail"], followUp: "具体做什么？" },
+        { topic: "旅行安排", question: "打算去哪些城市？", required: ["city", "detail"], followUp: "最主要去哪个城市？" },
+        { topic: "同行人员", question: "和谁一起去？", required: ["detail"], followUp: "你们是什么关系？" },
+        { topic: "停留时间", question: "准备在美国待多久？", required: ["time"], followUp: "具体哪天去、哪天回？" },
+        { topic: "费用来源", question: "这次费用谁出？", required: ["money"], followUp: "大约准备多少预算？" },
+        { topic: "工作情况", question: "你现在做什么工作？", required: ["work", "detail"], followUp: "在那里工作多久了？" },
+        { topic: "回国安排", question: "旅行结束后回来做什么？", required: ["ties", "detail"], followUp: "国内有什么让你一定要回来？" },
+        { topic: "出境记录", question: "以前出过国吗？", required: ["detail"], followUp: "最近一次去了哪里？" },
+      ],
+    },
+    us_f1: {
+      short: "F-1",
+      label: "美国 F-1 学生签证",
+      description: "赴美读学位或语言课程",
+      checklistItems: [
+        { label: "护照（有效期 6 个月以上）", description: "有效期覆盖计划停留时间" },
+        { label: "DS-160 确认页", description: "已在线填写并打印" },
+        { label: "I-20 表格", description: "学校签发，本人已签字" },
+        { label: "SEVIS I-901 缴费收据", description: "SEVIS 费用的付款确认" },
+        { label: "录取信、成绩单和考试成绩", description: "录取通知、学位证书、托福/雅思或 GRE 成绩" },
+        { label: "学费和生活费资金证明", description: "银行流水及资助人收入证明" },
+      ],
+      plan: [
+        { topic: "留学目的", question: "为什么想去美国读书？", required: ["detail"], followUp: "为什么不在国内读？" },
+        { topic: "录取学校", question: "你被哪所学校录取了？", required: ["detail"], followUp: "为什么选这所学校？" },
+        { topic: "所读专业", question: "去读什么专业？", required: ["detail"], followUp: "这个专业和你之前学的有什么关系？" },
+        { topic: "学业背景", question: "你之前在哪里读书，学什么？", required: ["work", "detail"], followUp: "GPA 和语言成绩是多少？" },
+        { topic: "费用来源", question: "学费和生活费谁出？", required: ["money"], followUp: "第一年大概要花多少钱？" },
+        { topic: "资助人", question: "你父母做什么工作？", required: ["work", "detail"], followUp: "他们一年收入大概多少？" },
+        { topic: "毕业计划", question: "毕业后打算做什么？", required: ["ties", "detail"], followUp: "回国想找什么工作？" },
+        { topic: "赴美记录", question: "以前去过美国吗？", required: ["detail"], followUp: "以前申请过美国签证吗？" },
+      ],
+    },
+    uk_visitor: {
+      short: "英国访客",
+      label: "英国标准访客签证",
+      description: "赴英旅游、探亲或商务访问",
+      checklistItems: [
+        { label: "护照及旧护照", description: "现有护照和能体现出行记录的旧护照" },
+        { label: "在线申请表和生物信息预约", description: "已在 GOV.UK 提交，并预约签证中心" },
+        { label: "银行流水 / 资金证明", description: "近 6 个月的流水" },
+        { label: "在职证明和准假证明", description: "写明职位、收入和请假日期" },
+        { label: "行程安排和住宿", description: "计划行程及酒店或接待人信息" },
+        { label: "邀请函（探亲访友时）", description: "由邀请人出具，注明其在英身份" },
+      ],
+      plan: [
+        { topic: "访问目的", question: "这次去英国做什么？", required: ["detail"], followUp: "具体有什么安排？" },
+        { topic: "行程安排", question: "打算去英国哪些地方？", required: ["city", "detail"], followUp: "主要待在哪个城市？" },
+        { topic: "停留时间", question: "准备在英国待多久？", required: ["time"], followUp: "具体哪天入境、哪天离开？" },
+        { topic: "住宿安排", question: "在英国住在哪里？", required: ["detail"], followUp: "已经订好了吗？" },
+        { topic: "费用来源", question: "这次旅行的费用谁承担？", required: ["money"], followUp: "大概准备花多少钱？" },
+        { topic: "工作情况", question: "你现在做什么工作？", required: ["work", "detail"], followUp: "公司批准你请假了吗？" },
+        { topic: "国内约束", question: "什么让你访问结束后一定回国？", required: ["ties", "detail"], followUp: "国内有哪些需要你回来的事？" },
+        { topic: "出行记录", question: "以前去过英国或其他国家吗？", required: ["detail"], followUp: "每次都按时回国了吗？" },
+      ],
+    },
+    schengen_tourist: {
+      short: "申根旅游",
+      label: "申根短期旅游签证",
+      description: "在一个或多个申根国家旅游",
+      checklistItems: [
+        { label: "护照（离境后仍有 3 个月有效期）", description: "10 年内签发，至少两页空白页" },
+        { label: "申根申请表和预约", description: "向主要目的国递交，本人已签字" },
+        { label: "旅行医疗保险", description: "覆盖整个申根区，保额不低于 3 万欧元" },
+        { label: "机票和酒店预订", description: "往返行程，每晚都有住宿" },
+        { label: "银行流水 / 资金证明", description: "近 3–6 个月的流水" },
+        { label: "在职证明和准假证明", description: "证明你的工作及回国后复工" },
+      ],
+      plan: [
+        { topic: "出行目的", question: "这次去欧洲做什么？", required: ["detail"], followUp: "具体有什么安排？" },
+        { topic: "主要目的国", question: "你主要待在哪个国家？", required: ["city", "detail"], followUp: "在那里住几晚？" },
+        { topic: "行程路线", question: "你的行程路线是怎样的？", required: ["city", "detail"], followUp: "从哪个国家入境申根区？" },
+        { topic: "停留时间", question: "一共在欧洲待多久？", required: ["time"], followUp: "具体哪天入境、哪天离开？" },
+        { topic: "预订与保险", question: "酒店和旅行保险办好了吗？", required: ["detail"], followUp: "保险保额是多少？" },
+        { topic: "费用来源", question: "这次费用谁承担？", required: ["money"], followUp: "大概预算多少？" },
+        { topic: "工作情况", question: "你现在做什么工作？", required: ["work", "detail"], followUp: "请假批下来了吗？" },
+        { topic: "回国安排", question: "回国后有什么安排？", required: ["ties", "detail"], followUp: "国内有什么需要你按时回来？" },
+      ],
+    },
   },
 };
 
@@ -708,54 +848,68 @@ export function getInterviewCopy(locale: InterfaceLocale): InterviewCopy {
   return INTERVIEW_COPY[locale];
 }
 
-type ApplicantProfile = {
-  purpose: string;
-  cities: string;
-  travelDates: string;
-  duration: string;
-  funding: string;
-  occupation: string;
-  familyTies: string;
-};
-
-function compact(value: string, fallback: string) {
-  return value.trim() || fallback;
+export function withVisa(template: string, visa: InterviewVisaCopy): string {
+  return template.replace("{visa}", visa.short);
 }
 
-function interpolate(value: string, replacements: Record<string, string>) {
-  return Object.entries(replacements).reduce((result, [key, replacement]) => result.replace(`{${key}}`, replacement), value);
+export function buildInterviewPlan(visaType: InterviewVisaType, locale: InterfaceLocale): InterviewStepCopy[] {
+  return getInterviewCopy(locale).visas[visaType].plan;
 }
 
-export function buildInterviewPlan(profile: ApplicantProfile, locale: InterfaceLocale): InterviewStepCopy[] {
-  const copy = getInterviewCopy(locale).plan;
-  const cities = compact(profile.cities, copy.fallbackCountry);
-  const duration = compact(profile.duration, copy.fallbackDuration);
-  const funding = compact(profile.funding, copy.fallbackFunding);
-  const occupation = compact(profile.occupation, copy.fallbackOccupation);
-  const ties = compact(profile.familyTies, copy.fallbackTies);
-  const purpose = profile.purpose.toLowerCase();
-  const isFamilyVisit = locale === "zh"
-    ? /探亲|访友|看望|亲戚|家人/.test(purpose)
-    : /visit|family|relative|parent|friend|see someone/.test(purpose);
-  const isBusinessTrip = locale === "zh"
-    ? /商务|会议|展会|客户|公司|培训/.test(purpose)
-    : /business|meeting|conference|trade show|client|company|training/.test(purpose);
-  const purposeQuestions = isFamilyVisit
-    ? copy.family
-    : isBusinessTrip
-    ? copy.business
-    : copy.travel.map((step) => ({
-        ...step,
-        question: interpolate(step.question, { cities }),
-      }));
+const CITY_PATTERN = /纽约|洛杉矶|旧金山|芝加哥|波士顿|拉斯维加斯|西雅图|华盛顿|迈阿密|奥兰多|夏威夷|伦敦|爱丁堡|曼彻斯特|牛津|剑桥|巴黎|罗马|米兰|威尼斯|佛罗伦萨|巴塞罗那|马德里|柏林|慕尼黑|阿姆斯特丹|维也纳|布拉格|苏黎世|日内瓦|里斯本|英国|英格兰|苏格兰|法国|意大利|西班牙|德国|瑞士|荷兰|奥地利|捷克|葡萄牙|希腊|城市|new york|los angeles|san francisco|chicago|boston|las vegas|seattle|washington|miami|orlando|hawaii|london|edinburgh|manchester|oxford|cambridge|paris|rome|milan|venice|florence|barcelona|madrid|berlin|munich|amsterdam|vienna|prague|zurich|geneva|lisbon|england|scotland|france|italy|spain|germany|switzerland|netherlands|austria|czech|portugal|greece|city|cities/i;
 
-  return [
-    copy.opening,
-    ...purposeQuestions,
-    { ...copy.stay, question: interpolate(copy.stay.question, { duration }) },
-    { ...copy.funding, question: interpolate(copy.funding.question, { funding }) },
-    { ...copy.work, question: interpolate(copy.work.question, { occupation }) },
-    { ...copy.returnPlan, followUp: interpolate(copy.returnPlan.followUp, { ties }) },
-    copy.travelHistory,
-  ];
+/** Chinese packs more into each character, so it is measured in characters and English in words. */
+function isDetailed(text: string) {
+  if (/\p{Script=Han}/u.test(text)) return text.replace(/[\s\p{P}]/gu, "").length >= 12;
+  return text.split(/\s+/).filter(Boolean).length >= 6;
+}
+
+function answerHasRequirement(answer: string, requirement: InterviewRequired) {
+  const text = answer.trim();
+  if (requirement === "detail") return isDetailed(text);
+  if (requirement === "city") return CITY_PATTERN.test(text);
+  if (requirement === "time") return /\d|天|周|月|号|日期|时间|行程|回程|机票|day|days|week|weeks|month|months|date|itinerary|return flight|ticket|stay/i.test(text);
+  if (requirement === "money") return /\d|美元|美金|英镑|欧元|人民币|费用|预算|存款|银行|流水|工资|收入|资助|自费|钱|usd|dollar|pound|euro|money|budget|savings|bank|income|salary|fund|self[- ]?funded|pay/i.test(text);
+  if (requirement === "work") return /工作|公司|单位|机构|职位|老板|上班|请假|学生|学校|大学|业务|生意|work|company|organization|position|boss|employed|leave|student|school|university|college|business|job/i.test(text);
+  return /家人|父母|孩子|妻子|丈夫|配偶|家庭|房子|工作|公司|学校|回国|回来|项目|family|parents|children|wife|husband|spouse|home|house|work|company|school|return|project|responsibilit|career/i.test(text);
+}
+
+/** Whether the applicant's answer leaves out what this step is checking. */
+export function needsFollowUp(answer: string, step: InterviewStepCopy) {
+  if (answer.trim().length < 8) return true;
+  return step.required.some((requirement) => !answerHasRequirement(answer, requirement));
+}
+
+export type MainStepDirective = { question: string; topic: string; alternative?: string; answered?: string };
+
+/**
+ * Directive for moving on to a plan step. Cities and dates are concrete enough to spot in earlier
+ * answers; when they are all there already, the officer gets those answers and is told to ask something else.
+ */
+export function mainStepDirective(step: InterviewStepCopy, earlierAnswers: string[]): MainStepDirective {
+  const concrete = step.required.filter((requirement) => requirement === "city" || requirement === "time");
+  const known = earlierAnswers.filter((answer) => concrete.some((requirement) => answerHasRequirement(answer, requirement)));
+  const answered = concrete.length > 0
+    && concrete.every((requirement) => known.some((answer) => answerHasRequirement(answer, requirement)));
+  return answered
+    ? { question: step.question, topic: step.topic, answered: known.join(" / ") }
+    : { question: step.question, topic: step.topic, alternative: step.followUp };
+}
+
+// Female voice names across Windows, macOS, Chrome and Edge; anything else is treated as male.
+const FEMALE_VOICE = /xiaoxiao|xiaoyi|xiaohan|huihui|yaoyao|tingting|meijia|sinji|aria|jenny|zira|hazel|susan|libby|sonia|samantha|karen|moira|tessa|victoria|female|女/i;
+
+/**
+ * The browser voice for the officer: the interview language and the officer's
+ * gender, preferring the exact accent (en-US over en-GB).
+ */
+export function pickOfficerVoice<V extends { name: string; lang: string }>(voices: V[], lang: string, gender: "male" | "female"): V | undefined {
+  const normalize = (value: string) => value.toLowerCase().replace("_", "-");
+  const target = normalize(lang);
+  const sameLanguage = voices.filter((voice) => normalize(voice.lang).startsWith(target.slice(0, 2)));
+  const fits = (voice: V) => FEMALE_VOICE.test(voice.name) === (gender === "female");
+  return sameLanguage.find((voice) => normalize(voice.lang) === target && fits(voice))
+    ?? sameLanguage.find(fits)
+    ?? sameLanguage.find((voice) => normalize(voice.lang) === target)
+    ?? sameLanguage[0];
 }

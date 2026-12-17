@@ -35,6 +35,14 @@ const HASHTAG_LIMITS: Partial<Record<MarketingSocialPlatform, number>> = {
 const YOUTUBE_TITLE_LIMIT = 100;
 const MAX_SCHEDULE_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
 
+export function socialCaptionLimit(platform: MarketingSocialPlatform): number {
+  return SOCIAL_LIMITS[platform];
+}
+
+export function socialHashtagLimit(platform: MarketingSocialPlatform): number | undefined {
+  return HASHTAG_LIMITS[platform];
+}
+
 export function countHashtags(text: string): number {
   return text.match(/(^|\s)#[^\s#]+/g)?.length ?? 0;
 }

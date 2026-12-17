@@ -9,10 +9,16 @@ import {
   buildInterviewPlan,
   getInterviewCopy,
   getOfficerProfile,
+  INTERVIEW_VISA_TYPES,
+  mainStepDirective,
+  needsFollowUp,
   OFFICER_IDS,
+  pickOfficerVoice,
+  withVisa,
   type InterviewCopy,
   type InterviewOfficer,
-  type InterviewRequired,
+  type InterviewVisaCopy,
+  type InterviewVisaType,
   type OfficerId,
 } from "./copy";
 
@@ -22,63 +28,23 @@ const TRANSCRIPT_KEY = "viza_interview_transcript";
 
 type Message = { role: "user" | "assistant"; content: string };
 type PageState = "start" | "checklist" | "officer" | "interview" | "report";
-type ApplicantProfile = {
-  purpose: string;
-  cities: string;
-  travelDates: string;
-  duration: string;
-  funding: string;
-  occupation: string;
-  familyTies: string;
-};
-type InterviewStep = {
-  topic: string;
-  question: string;
-  required: InterviewRequired[];
-  followUp: string;
-};
 type OfficerProfile = InterviewOfficer;
-
-// ─── Constants ───────────────────────────────────────────────────────────────
-
-const DEFAULT_PROFILE: ApplicantProfile = {
-  purpose: "",
-  cities: "",
-  travelDates: "",
-  duration: "",
-  funding: "",
-  occupation: "",
-  familyTies: "",
-};
-
-function answerHasRequirement(answer: string, requirement: InterviewStep["required"][number]) {
-  const text = answer.trim();
-  if (requirement === "detail") return text.length >= 14;
-  if (requirement === "city") return /纽约|洛杉矶|旧金山|芝加哥|波士顿|拉斯维加斯|西雅图|华盛顿|迈阿密|奥兰多|夏威夷|城市|new york|los angeles|san francisco|chicago|boston|las vegas|seattle|washington|miami|orlando|hawaii|city|cities/i.test(text);
-  if (requirement === "time") return /\d|天|周|月|号|日期|时间|行程|回程|机票|day|days|week|weeks|month|months|date|itinerary|return flight|ticket|stay/i.test(text);
-  if (requirement === "money") return /\d|美元|美金|人民币|费用|预算|存款|银行|流水|工资|收入|资助|自费|钱|usd|dollar|money|budget|savings|bank|income|salary|fund|self[- ]?funded|pay/i.test(text);
-  if (requirement === "work") return /工作|公司|单位|机构|职位|老板|上班|请假|学生|学校|业务|生意|work|company|organization|position|boss|employed|leave|student|school|business|job/i.test(text);
-  return /家人|父母|孩子|妻子|丈夫|配偶|家庭|房子|工作|公司|学校|回国|回来|项目|family|parents|children|wife|husband|spouse|home|house|work|company|school|return|project|responsibilit|career/i.test(text);
-}
-
-function needsFollowUp(answer: string, step: InterviewStep) {
-  if (answer.trim().length < 8) return true;
-  return step.required.some((requirement) => !answerHasRequirement(answer, requirement));
-}
+/** What the page asks the officer to cover this turn; see app/api/interview/route.ts. */
+type TurnDirective = { question: string; topic: string; alternative?: string; answered?: string; isFollowUp?: boolean; shouldEnd?: boolean };
 
 async function requestOfficerTurn(
   messages: Message[],
-  profile: ApplicantProfile,
+  visaType: InterviewVisaType,
   officer: OfficerProfile,
   locale: InterfaceLocale,
-  directive: { question: string; topic: string; isFollowUp?: boolean; shouldEnd?: boolean }
+  directive: TurnDirective
 ) {
   const response = await fetch("/api/interview", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       messages,
-      profile,
+      visaType,
       locale,
       directive,
       officer: { name: officer.name, style: officer.style, pressure: officer.pressure },
@@ -294,14 +260,19 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
 
 function ChecklistPage({
   copy,
+  visaType,
+  onVisaChange,
   onConfirm,
   onBack,
 }: {
   copy: InterviewCopy;
+  visaType: InterviewVisaType;
+  onVisaChange: (visaType: InterviewVisaType) => void;
   onConfirm: () => void;
   onBack: () => void;
 }) {
-  const [checked, setChecked] = useState<boolean[]>(copy.checklist.items.map(() => false));
+  const items = copy.visas[visaType].checklistItems;
+  const [checked, setChecked] = useState<boolean[]>(() => items.map(() => false));
   const allChecked = checked.every(Boolean);
 
   function toggle(i: number) {
@@ -328,8 +299,31 @@ function ChecklistPage({
             <p className="mt-2 text-[13px] text-[#6b7b8f]">{copy.checklist.description}</p>
           </div>
 
+          <div role="radiogroup" aria-label={copy.checklist.visaTitle} className="mb-5">
+            <div className="mb-2 text-[12px] font-semibold text-[#537295]">{copy.checklist.visaTitle}</div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {INTERVIEW_VISA_TYPES.map((type) => {
+                const visa = copy.visas[type];
+                const selected = type === visaType;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => onVisaChange(type)}
+                    className={`min-h-[44px] rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#03346E]/40 ${selected ? "border-[#03346E] bg-[#eef3fa]" : "border-[#dfe6ef] bg-white hover:bg-[#f7f9fc]"}`}
+                  >
+                    <div className={`text-[14px] font-semibold ${selected ? "text-[#03346E]" : "text-[#22364e]"}`}>{visa.label}</div>
+                    <div className="mt-0.5 text-[11px] text-[#6b7b8f]">{visa.description}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="overflow-hidden rounded-lg border border-[#dfe6ef] bg-white shadow-[0_10px_30px_rgba(20,45,75,0.06)]">
-            {copy.checklist.items.map((item, i) => (
+            {items.map((item, i) => (
               <button
                 key={item.label}
                 onClick={() => toggle(i)}
@@ -348,7 +342,7 @@ function ChecklistPage({
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-4">
-            <span className="text-[12px] text-[#6f7f91]">{copy.checklist.checkedCount} {checked.filter(Boolean).length} / {copy.checklist.items.length}</span>
+            <span className="text-[12px] text-[#6f7f91]">{copy.checklist.checkedCount} {checked.filter(Boolean).length} / {items.length}</span>
             <button
               onClick={onConfirm}
               disabled={!allChecked}
@@ -435,10 +429,11 @@ function OfficerSelectionPage({ copy, officers, officer, onChange, onConfirm, on
 // ─── Interview Page ───────────────────────────────────────────────────────────
 
 function InterviewPage({
-  copy, locale, messages, isStreaming, isSpeaking, isMuted, input, interviewDone,
+  copy, visa, locale, messages, isStreaming, isSpeaking, isMuted, input, interviewDone,
   officer, avatarStream, avatarStatus, onInputChange, onSend, onEnd, onAbandon, onToggleMute, onStartListening,
 }: {
   copy: InterviewCopy;
+  visa: InterviewVisaCopy;
   locale: InterfaceLocale;
   messages: Message[]; isStreaming: boolean; isSpeaking: boolean; isMuted: boolean;
   input: string; interviewDone: boolean;
@@ -645,7 +640,7 @@ function InterviewPage({
         <img src="/logo/viza-logo-white.svg" alt="VIZA" className="h-[15px] w-auto" />
         <div className="flex items-center gap-1.5 bg-white/12 border border-white/20 rounded-full px-3 py-1">
           <div className="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_4px_#4ade80]" />
-          <span className="text-white/90 text-[10px] font-medium">{copy.interview.statusPill}</span>
+          <span className="text-white/90 text-[10px] font-medium">{withVisa(copy.interview.statusPill, visa)}</span>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onToggleMute} className="flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3 py-1.5 text-white/80 text-[10px] font-medium hover:bg-white/15 transition-colors">
@@ -795,7 +790,7 @@ function InterviewPage({
                 </span>
               </div>
               <div className="flex items-center bg-white/92 border border-[rgba(3,52,110,0.18)] rounded-[4px] px-2.5 py-1 shadow-sm">
-                <span className="text-[9px] font-bold text-[#03346E] tracking-[.08em] font-mono">{copy.start.protocol}</span>
+                <span className="text-[9px] font-bold text-[#03346E] tracking-[.08em] font-mono">{withVisa(copy.interview.protocol, visa)}</span>
               </div>
             </div>
 
@@ -978,7 +973,7 @@ function InterviewPage({
           </span>
           <span className="text-[10px] text-[#989898] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#3D6DAD] inline-block" />{copy.interview.engineRunning}</span>
         </div>
-        <span className="text-[10px] text-[#989898]">{copy.interview.footerLabel}</span>
+        <span className="text-[10px] text-[#989898]">{withVisa(copy.interview.footerLabel, visa)}</span>
       </footer>
     </div>
   );
@@ -986,7 +981,7 @@ function InterviewPage({
 
 // ─── Report Page ──────────────────────────────────────────────────────────────
 
-function ReportPage({ copy, report, onRetry }: { copy: InterviewCopy; report: InterviewReport; onRetry: () => void }) {
+function ReportPage({ copy, visa, report, onRetry }: { copy: InterviewCopy; visa: InterviewVisaCopy; report: InterviewReport; onRetry: () => void }) {
   const passLikelihoodColor = report.passLikelihood === "高"
     ? { dot: "#4ADE80", bg: "#15803D", text: "#BBF7D0" }
     : report.passLikelihood === "中"
@@ -1016,7 +1011,7 @@ function ReportPage({ copy, report, onRetry }: { copy: InterviewCopy; report: In
         {/* nav */}
         <div className="flex items-center justify-between mb-7">
           <img src="/logo/viza-logo-white.svg" alt="VIZA" className="h-4 w-auto" />
-          <span className="text-[rgba(255,255,255,0.45)] text-[12px]">{copy.report.title}</span>
+          <span className="text-[rgba(255,255,255,0.45)] text-[12px]">{withVisa(copy.report.title, visa)}</span>
         </div>
         {/* hero body */}
         <div className="flex items-center gap-8 flex-wrap">
@@ -1137,7 +1132,7 @@ function ReportPage({ copy, report, onRetry }: { copy: InterviewCopy; report: In
           <span className="text-[11px] text-[#989898] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />{copy.report.systemNormal}</span>
           <span className="text-[11px] text-[#989898] flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#3D6DAD] inline-block" />{copy.report.reportGenerated}</span>
         </div>
-        <span className="text-[11px] text-[#989898]">{copy.report.footerLabel}</span>
+        <span className="text-[11px] text-[#989898]">{withVisa(copy.report.footerLabel, visa)}</span>
       </footer>
     </div>
   );
@@ -1161,7 +1156,8 @@ export default function InterviewPracticePage() {
   const locale = normalizeInterfaceLocale(useLocale());
   const copy = getInterviewCopy(locale);
   const [pageState, setPageState] = useState<PageState>("start");
-  const profile = DEFAULT_PROFILE;
+  const [visaType, setVisaType] = useState<InterviewVisaType>("us_b1b2");
+  const visa = copy.visas[visaType];
   const [officerId, setOfficerId] = useState<OfficerId>("miller");
   const officer = getOfficerProfile(officerId, locale);
   const officers = OFFICER_IDS.map((id) => getOfficerProfile(id, locale));
@@ -1175,7 +1171,7 @@ export default function InterviewPracticePage() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [followUpCounts, setFollowUpCounts] = useState<Record<number, number>>({});
   const [interviewCompleted, setInterviewCompleted] = useState(false);
-  const interviewPlan = buildInterviewPlan(profile, locale);
+  const interviewPlan = buildInterviewPlan(visaType, locale);
   const interviewDone = interviewCompleted;
   const {
     status: avatarStatus,
@@ -1210,14 +1206,7 @@ export default function InterviewPracticePage() {
       utt.lang = locale === "zh" ? "zh-CN" : "en-US";
       utt.rate = officer.speechRate;
       utt.pitch = 0.95;
-      const voices = window.speechSynthesis.getVoices();
-      const matchingVoice = voices.find((voice) => {
-        const isChinese = voice.lang.toLowerCase().startsWith("zh");
-        const isEnglish = voice.lang.toLowerCase().startsWith("en");
-        if (locale === "zh" ? !isChinese : !isEnglish) return false;
-        const likelyFemale = /xiaoxiao|xiaoyi|tingting|meijia|aria|jenny|samantha|female|女/i.test(voice.name);
-        return officer.voiceGender === "female" ? likelyFemale : !likelyFemale;
-      });
+      const matchingVoice = pickOfficerVoice(window.speechSynthesis.getVoices(), utt.lang, officer.voiceGender);
       if (matchingVoice) utt.voice = matchingVoice;
       setIsSpeaking(true);
       utt.onend = () => setIsSpeaking(false);
@@ -1282,7 +1271,7 @@ export default function InterviewPracticePage() {
     setIsStreaming(true);
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
-      let directive: { question: string; topic: string; isFollowUp?: boolean; shouldEnd?: boolean };
+      let directive: TurnDirective;
       let nextIndex = questionIndex;
       isSendingRef.current = false;
       if (shouldFollowUp && activeStep) {
@@ -1291,19 +1280,20 @@ export default function InterviewPracticePage() {
       } else if (questionIndex + 1 < interviewPlan.length) {
         nextIndex = questionIndex + 1;
         setQuestionIndex(nextIndex);
-        directive = { question: interviewPlan[nextIndex].question, topic: interviewPlan[nextIndex].topic };
+        const step = interviewPlan[nextIndex];
+        directive = mainStepDirective(step, turnMessages.filter((message) => message.role === "user").map((message) => message.content));
       } else {
         setQuestionIndex(interviewPlan.length);
         setInterviewCompleted(true);
         directive = { question: copy.plan.endingMessage, topic: copy.plan.endingTopic, shouldEnd: true };
       }
-      const reply = await requestOfficerTurn(turnMessages, profile, officer, locale, directive).catch(() => directive.question);
+      const reply = await requestOfficerTurn(turnMessages, visaType, officer, locale, directive).catch(() => directive.question);
       addOfficerMessage(reply);
     } finally {
       isSendingRef.current = false;
       setIsStreaming(false);
     }
-  }, [copy.plan.endingMessage, copy.plan.endingTopic, input, isStreaming, interviewDone, interviewPlan, questionIndex, followUpCounts, locale, messages, officer, profile, addOfficerMessage]);
+  }, [copy.plan.endingMessage, copy.plan.endingTopic, input, isStreaming, interviewDone, interviewPlan, questionIndex, followUpCounts, locale, messages, officer, visaType, addOfficerMessage]);
 
   // Abandon: user manually quits mid-interview → back to start, no report
   const handleAbandon = useCallback(() => {
@@ -1325,7 +1315,7 @@ export default function InterviewPracticePage() {
     try { window.localStorage.setItem(TRANSCRIPT_KEY, JSON.stringify(messages)); } catch { void 0; }
     setIsGeneratingReport(true); setPageState("report");
     try {
-      const res = await fetch("/api/interview/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, locale }) });
+      const res = await fetch("/api/interview/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages, locale, visaType }) });
       if (!res.ok) throw new Error("Report generation failed");
       setReport((await res.json()) as InterviewReport);
     } catch (err) {
@@ -1341,7 +1331,7 @@ export default function InterviewPracticePage() {
         })),
       });
     } finally { setIsGeneratingReport(false); }
-  }, [copy.plan.endingMessage, copy.report.fallback, copy.report.flagLabels.neutral, locale, messages]);
+  }, [copy.plan.endingMessage, copy.report.fallback, copy.report.flagLabels.neutral, locale, messages, visaType]);
 
   // Quitting early still scores the questions already answered, so a long
   // practice is not thrown away; with nothing answered it just leaves.
@@ -1358,7 +1348,10 @@ export default function InterviewPracticePage() {
   if (pageState === "start") return <StartPage copy={copy} onStart={() => setPageState("checklist")} />;
   if (pageState === "checklist") return (
     <ChecklistPage
+      key={visaType}
       copy={copy}
+      visaType={visaType}
+      onVisaChange={setVisaType}
       onConfirm={() => setPageState("officer")}
       onBack={() => setPageState("start")}
     />
@@ -1374,12 +1367,12 @@ export default function InterviewPracticePage() {
     />
   );
   if (pageState === "interview") return (
-    <InterviewPage copy={copy} locale={locale} messages={messages} isStreaming={isStreaming} isSpeaking={isSpeaking || avatarSpeaking} isMuted={isMuted}
+    <InterviewPage copy={copy} visa={visa} locale={locale} messages={messages} isStreaming={isStreaming} isSpeaking={isSpeaking || avatarSpeaking} isMuted={isMuted}
       officer={officer}
       input={input} interviewDone={interviewDone} avatarStream={avatarStream} avatarStatus={avatarStatus}
       onInputChange={setInput} onSend={handleSend} onEnd={handleEndInterview} onAbandon={handleQuit}
       onToggleMute={handleToggleMute} onStartListening={() => { void interruptAvatar(); }} />
   );
   if (isGeneratingReport || !report) return <LoadingReport copy={copy} />;
-  return <ReportPage copy={copy} report={report} onRetry={handleRetry} />;
+  return <ReportPage copy={copy} visa={visa} report={report} onRetry={handleRetry} />;
 }

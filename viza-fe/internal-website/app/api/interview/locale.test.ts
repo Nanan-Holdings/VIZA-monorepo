@@ -40,6 +40,51 @@ describe("interview language alignment", () => {
     expect(body.messages[1].content).toBe("我打算去纽约");
   });
 
+  it("briefs the officer for the chosen visa and keeps the turn instruction after the transcript", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await interview(request("", {
+      locale: "zh",
+      visaType: "us_f1",
+      directive: { question: "你被哪所学校录取了？", topic: "录取学校" },
+      messages: [{ role: "user", content: "想去读书。" }],
+    }, "zh"));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.messages[0].content).toContain("F-1 学生签证");
+    expect(body.messages.at(-1).role).toBe("system");
+    expect(body.messages.at(-1).content).toContain("你被哪所学校录取了？");
+  });
+
+  it("tells the officer not to re-ask a step the applicant already answered", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await interview(request("", {
+      locale: "zh",
+      visaType: "schengen_tourist",
+      directive: { question: "你主要待在哪个国家？", topic: "主要目的国", answered: "去巴黎住六晚，再去罗马住四晚。" },
+      messages: [{ role: "user", content: "去巴黎住六晚，再去罗马住四晚。" }],
+    }, "zh"));
+    const instruction = JSON.parse(fetchMock.mock.calls[0][1].body).messages.at(-1).content;
+    expect(instruction).toContain("去巴黎住六晚，再去罗马住四晚。");
+    expect(instruction).toContain("不要问其中任何一项");
+    expect(instruction).not.toContain("基础问题：");
+  });
+
+  it("ends with the fixed closing line without calling the model", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await interview(request("", {
+      locale: "en",
+      directive: { question: "", topic: "", shouldEnd: true },
+      messages: [{ role: "user", content: "Yes." }],
+    }, "en"));
+    expect(await response.text()).toContain("That concludes today's interview.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("localizes report fallback labels without rewriting the applicant's answer", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
     const body = { messages: [

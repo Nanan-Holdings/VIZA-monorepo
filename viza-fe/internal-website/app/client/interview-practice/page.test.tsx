@@ -120,6 +120,29 @@ describe("Interview practice locale behavior", () => {
     expect(screen.getByRole("button", { name: /Chen.*快速型/ })).toBeInTheDocument();
   });
 
+  it("practices the chosen visa type with its own materials, questions and report", async () => {
+    const fetchMock = setupFetch();
+    render(<InterviewPracticePage />);
+    fireEvent.click(screen.getByRole("button", { name: "▶ Start practice interview" }));
+    fireEvent.click(await screen.findByRole("radio", { name: /Schengen short-stay tourist visa/ }));
+    expect(screen.getByRole("radio", { name: /Schengen short-stay tourist visa/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("button", { name: /DS-160/ })).not.toBeInTheDocument();
+    for (const item of [/Passport \(valid 3 months/, /Schengen application form/, /Travel medical insurance/, /Flight and hotel/, /Bank statements/, /Employment letter and approved leave/]) {
+      fireEvent.click(screen.getByRole("button", { name: item }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Next: choose/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start practice interview" }));
+    expect(await screen.findByText("Schengen tourist · Practice in progress")).toBeInTheDocument();
+    expect(await screen.findAllByText("What is the purpose of your trip to Europe?")).not.toHaveLength(0);
+
+    fireEvent.change(screen.getByPlaceholderText(/Type an answer/), { target: { value: "A two-week holiday in France and Italy with my husband." } });
+    fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
+    await waitFor(() => {
+      const interviewCall = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/interview"));
+      expect(JSON.parse(String((interviewCall?.[1] as RequestInit).body)).visaType).toBe("schengen_tourist");
+    });
+  });
+
   it("uses the selected locale for speech recognition and interview requests", async () => {
     const fetchMock = setupFetch();
     const recognitionInstances: Array<{
