@@ -157,6 +157,28 @@ type LlmScore = {
   topic: string;
 };
 
+// A pass likelihood needs a fair sample of answers: a strong first answer
+// says little about the rest of an interview.
+const MIN_ANSWERS_FOR_LIKELIHOOD = 4;
+
+function limitByAnswerCount(
+  report: InterviewReport,
+  messages: Message[],
+  locale: InterfaceLocale
+): InterviewReport {
+  const answered = buildPairs(messages).filter((pair) => pair.answer.trim()).length;
+  if (answered >= MIN_ANSWERS_FOR_LIKELIHOOD) return report;
+  const note =
+    locale === "en"
+      ? `Only ${answered} question${answered === 1 ? "" : "s"} answered: finish at least ${MIN_ANSWERS_FOR_LIKELIHOOD} for a reliable pass likelihood.`
+      : `只回答了 ${answered} 题，至少完成 ${MIN_ANSWERS_FOR_LIKELIHOOD} 题，通过概率才有参考价值。`;
+  return {
+    ...report,
+    passLikelihood: report.passLikelihood === "高" ? "中" : report.passLikelihood,
+    improvements: [note, ...report.improvements],
+  };
+}
+
 export async function POST(request: NextRequest) {
   let locale = normalizeInterfaceLocale(request.cookies.get("NEXT_LOCALE")?.value ?? "zh");
   let messages: Message[];
@@ -229,7 +251,7 @@ ${locale === "en" ? "The user selected English. Write every strengths, improveme
   const provider = resolveChatCompletionsProvider(
     process.env.LLM_BASE_URL?.trim() ? process.env.LLM_REPORT_MODEL?.trim() || "qwen2.5:3b" : undefined,
   );
-  if (!provider) return Response.json(buildLocalReport(messages, locale));
+  if (!provider) return Response.json(limitByAnswerCount(buildLocalReport(messages, locale), messages, locale));
 
   try {
     const res = await fetch(`${provider.baseUrl}/chat/completions`, {
@@ -249,7 +271,7 @@ ${locale === "en" ? "The user selected English. Write every strengths, improveme
     });
 
     if (!res.ok) {
-      return Response.json(buildLocalReport(messages, locale));
+      return Response.json(limitByAnswerCount(buildLocalReport(messages, locale), messages, locale));
     }
 
     const payload = (await res.json()) as {
@@ -271,7 +293,7 @@ ${locale === "en" ? "The user selected English. Write every strengths, improveme
     try {
       parsed = JSON.parse(raw);
     } catch {
-      return Response.json(buildLocalReport(messages, locale));
+      return Response.json(limitByAnswerCount(buildLocalReport(messages, locale), messages, locale));
     }
 
     const scoreByIndex = new Map<number, LlmScore>();
@@ -311,8 +333,8 @@ ${locale === "en" ? "The user selected English. Write every strengths, improveme
       questionAnalysis,
     };
 
-    return Response.json(report);
+    return Response.json(limitByAnswerCount(report, messages, locale));
   } catch {
-    return Response.json(buildLocalReport(messages, locale));
+    return Response.json(limitByAnswerCount(buildLocalReport(messages, locale), messages, locale));
   }
 }

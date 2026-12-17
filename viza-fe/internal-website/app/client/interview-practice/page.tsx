@@ -1033,7 +1033,7 @@ function ReportPage({ copy, visa, report, onRetry }: { copy: InterviewCopy; visa
                 {copy.report.passProbability} {passLabel}
               </span>
             </div>
-            <div className="text-[rgba(255,255,255,0.35)] text-[11px] mt-2">{copy.report.completed} {report.questionAnalysis.length} · 7 {copy.report.modules}</div>
+            <div className="text-[rgba(255,255,255,0.35)] text-[11px] mt-2">{copy.report.completed} {report.questionAnalysis.length} {copy.report.modules}</div>
           </div>
           {/* divider */}
           <div className="w-px self-stretch bg-[rgba(255,255,255,0.12)] flex-shrink-0 hidden sm:block" style={{ minHeight: 64 }} />
