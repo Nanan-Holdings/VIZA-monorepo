@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/en.json";
 import zhMessages from "../../../messages/zh.json";
 import { FORM_ASSISTANT_PROVIDERS_UNAVAILABLE_CODE } from "@/types/form-assistant";
@@ -42,7 +42,13 @@ describe("FormFillingAssistant", () => {
   const originalMediaRecorder = globalThis.MediaRecorder;
   const originalMediaDevices = navigator.mediaDevices;
 
+  beforeEach(() => {
+    // The recording-upload tests below exercise the opt-in server path.
+    vi.stubEnv("NEXT_PUBLIC_FORM_ASSISTANT_SERVER_TRANSCRIPTION", "true");
+  });
+
   afterEach(() => {
+    vi.unstubAllEnvs();
     Object.defineProperty(globalThis, "MediaRecorder", {
       configurable: true,
       value: originalMediaRecorder,
@@ -867,8 +873,28 @@ describe("FormFillingAssistant", () => {
       recognition.onerror?.({ error: "network" });
       recognition.onend?.();
 
-      expect(await screen.findByText(/could not be transcribed/)).toBeTruthy();
+      expect(await screen.findByText(/speech service can't be reached.*Edge or Safari/)).toBeTruthy();
       expect(screen.getByRole("button", { name: "Start voice input" })).toBeTruthy();
+    });
+  });
+
+  describe("browsers without speech recognition", () => {
+    it("says so on the button and never starts a recording that cannot be transcribed", async () => {
+      vi.stubEnv("NEXT_PUBLIC_FORM_ASSISTANT_SERVER_TRANSCRIPTION", "");
+      const getUserMedia = vi.fn();
+      Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia }, writable: true });
+      Object.defineProperty(globalThis, "MediaRecorder", { configurable: true, value: class {}, writable: true });
+      const { props } = renderAssistant();
+
+      const button = screen.getByRole("button", { name: "Start voice input" });
+      await waitFor(() => expect(button).toHaveAttribute("data-voice-supported", "false"));
+      expect(button).toHaveAttribute("title", expect.stringMatching(/Edge or Safari/));
+
+      fireEvent.click(button);
+      expect(await screen.findByText(/isn't available in this browser/)).toBeTruthy();
+      expect(getUserMedia).not.toHaveBeenCalled();
+      expect(props.onTranscribe).not.toHaveBeenCalled();
+      expect(screen.getByRole("textbox", { name: "Message for the form filling assistant" })).not.toBeDisabled();
     });
   });
 });

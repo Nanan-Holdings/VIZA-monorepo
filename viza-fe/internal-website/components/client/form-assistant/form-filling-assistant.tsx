@@ -101,6 +101,18 @@ const MIME_CANDIDATES = [
 
 type RecordingState = "idle" | "recording" | "transcribing";
 
+/**
+ * Uploading a recording for server transcription needs a paid speech API, so
+ * it is off unless NEXT_PUBLIC_FORM_ASSISTANT_SERVER_TRANSCRIPTION is "true".
+ * Without it, only the browser's own speech recognition is used.
+ */
+function canUploadRecording(): boolean {
+  return process.env.NEXT_PUBLIC_FORM_ASSISTANT_SERVER_TRANSCRIPTION === "true" &&
+    typeof MediaRecorder !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
+}
+
 function getMimeType(): string {
   if (typeof MediaRecorder === "undefined") return "";
   if (typeof MediaRecorder.isTypeSupported !== "function") return "";
@@ -154,6 +166,9 @@ export function FormFillingAssistant({
   const [recordingState, setRecordingState] = useState<RecordingState>("idle");
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordingError, setRecordingError] = useState<string | null>(null);
+  // Known only in the browser; assume support until mounted so the server
+  // render and the first client render match.
+  const [voiceSupported, setVoiceSupported] = useState(true);
   // A message sent while the assistant is still replying waits and goes out after.
   const [sendQueued, setSendQueued] = useState(false);
   const [reviewActionPending, setReviewActionPending] = useState(false);
@@ -309,8 +324,11 @@ export function FormFillingAssistant({
             ? "errors.noDevice"
             : event.error === "no-speech"
               ? "errors.emptyTranscript"
-              // "network": the browser's speech service is unreachable.
-              : "errors.transcriptionFailed",
+              // Chrome sends speech to Google, which is unreachable in
+              // mainland China; nothing was recorded or uploaded.
+              : event.error === "network"
+                ? "errors.speechServiceUnreachable"
+                : "errors.transcriptionFailed",
       ));
     };
     recognition.onend = () => {
@@ -344,7 +362,7 @@ export function FormFillingAssistant({
     const BrowserSpeech = getBrowserSpeechRecognition();
     if (BrowserSpeech && startBrowserSpeech(BrowserSpeech)) return;
 
-    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+    if (!canUploadRecording()) {
       setRecordingError(t("errors.unsupported"));
       return;
     }
@@ -408,6 +426,10 @@ export function FormFillingAssistant({
 
     startTimers();
   }, [loading, readOnly, recordingState, resetRecordingUi, startBrowserSpeech, startTimers, stopTracks, t, transcribeRecordedAudio]);
+
+  useEffect(() => {
+    setVoiceSupported(Boolean(getBrowserSpeechRecognition()) || canUploadRecording());
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -846,9 +868,12 @@ export function FormFillingAssistant({
                   type="button"
                   variant={recordingState === "recording" ? "destructive" : "outline"}
                   size="icon"
-                  className="h-11 w-11 rounded-full border-gray-200"
+                  className={cn("h-11 w-11 rounded-full border-gray-200", !voiceSupported && "text-gray-400 opacity-60")}
                   aria-label={recordingState === "recording" ? t("composer.stopRecording") : t("composer.startRecording")}
                   aria-pressed={recordingState === "recording"}
+                  title={voiceSupported ? undefined : t("errors.unsupported")}
+                  aria-description={voiceSupported ? undefined : t("errors.unsupported")}
+                  data-voice-supported={voiceSupported ? "true" : "false"}
                   onClick={() => (recordingState === "recording" ? stopRecording() : void startRecording())}
                   disabled={readOnly || loading || recordingState === "transcribing"}
                 >

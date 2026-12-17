@@ -786,7 +786,7 @@
         "send": "发送消息"
       },
       "errors": {
-        "unsupported": "当前浏览器不支持语音输入，你可以继续使用文字输入。",
+        "unsupported": "当前浏览器不支持语音输入。请改用 Edge 或 Safari，或直接打字回答。",
         "permissionDenied": "没有获得麦克风权限，你可以继续使用文字输入。",
         "noDevice": "没有找到麦克风，你可以继续使用文字输入。",
         "recordingFailed": "无法开始录音，请重试或输入答案。",
@@ -794,6 +794,7 @@
         "fileTooLarge": "录音超过 10 MB 限制，请录制更短的答案。",
         "emptyTranscript": "没有识别到文字，请重试或输入答案。",
         "transcriptionFailed": "录音转写失败，请重试或输入答案。",
+        "speechServiceUnreachable": "连不上浏览器的语音识别服务（Chrome 需要连接 Google）。请改用 Edge 或 Safari，或直接打字回答。",
         "sendFailed": "消息未发送，输入内容已保留，请重试。",
         "confirmationFailed": "此确认尚未保存，请重新勾选复选框。",
         "providersUnavailable": "AI 服务暂时不可用。答案尚未保存，输入内容已保留；你可以稍后重试，或直接在表单中填写。",
