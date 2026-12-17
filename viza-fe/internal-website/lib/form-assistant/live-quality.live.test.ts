@@ -3,7 +3,7 @@
  * Live regression for the form assistant against the real model (DeepSeek).
  * Skipped unless LIVE_AI=1 and DEEPSEEK_API_KEY are set, so normal test runs
  * stay offline. Run with:
- *   LIVE_AI=1 DEEPSEEK_API_KEY=... npx vitest run lib/form-assistant/live-quality.test.ts
+ *   LIVE_AI=1 DEEPSEEK_API_KEY=... npx vitest run lib/form-assistant/live-quality.live.test.ts  (or: npm run test:ai-live)
  * Uses an in-memory database stub and synthetic answers only: nothing is read
  * from or written to Supabase.
  */

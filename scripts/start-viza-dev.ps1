@@ -10,6 +10,10 @@ param(
   [switch]$CleanNext,
   [switch]$Reset,
   [switch]$Stop,
+  # Local AI-feature check: DeepSeek for every AI feature, nothing that submits
+  # applications or writes probe/enrichment data to the shared database.
+  [switch]$AiCheck,
+  [string]$DbPoolerHost = "aws-1-ap-south-1.pooler.supabase.com",
   [int]$StartupTimeoutSeconds = 120
 )
 
@@ -369,6 +373,82 @@ if ($Stop) {
   exit 0
 }
 
+function Get-EnvFileValue {
+  param([string]$Path, [string]$Key)
+  if (!(Test-Path $Path)) { return $null }
+  foreach ($line in Get-Content -LiteralPath $Path) {
+    if ($line -match "^\s*$([regex]::Escape($Key))\s*=\s*(.*)$") {
+      $value = $Matches[1].Trim().Trim('"').Trim("'")
+      if ($value) { return $value }
+    }
+  }
+  return $null
+}
+
+function Find-SecretValue {
+  param([string]$Key, [string[]]$Files)
+  $fromProcess = [Environment]::GetEnvironmentVariable($Key)
+  if ($fromProcess) { return $fromProcess }
+  foreach ($file in $Files) {
+    $value = Get-EnvFileValue -Path $file -Key $Key
+    if ($value) { return $value }
+  }
+  return $null
+}
+
+function Initialize-AiCheckEnvironment {
+  $envFiles = @(
+    (Join-Path $frontendDir ".env.local"),
+    (Join-Path $agentBackendDir ".env.local"),
+    (Join-Path $agentBackendDir ".env")
+  )
+
+  # Child processes inherit these, so no value ever appears on a command line.
+  $deepSeekKey = Find-SecretValue -Key "DEEPSEEK_API_KEY" -Files $envFiles
+  if (!$deepSeekKey) {
+    throw "DEEPSEEK_API_KEY is missing. Add DEEPSEEK_API_KEY=... to viza-fe\internal-website\.env.local (or set it in this shell), then run again."
+  }
+  $env:DEEPSEEK_API_KEY = $deepSeekKey
+
+  # Background jobs that write to the shared database stay off.
+  $env:STATUS_PROBE_SCHEDULER_ENABLED = "false"
+  $env:TRAVEL_GOOGLE_FALLBACK_ENABLED = "false"
+  $env:INDONESIA_LIVE_SUBMISSION_ENABLED = "false"
+  $env:NEXT_PUBLIC_INDONESIA_LIVE_SUBMISSION_ENABLED = "false"
+  # Local OpenAI proxies are usually not running; call the providers directly.
+  $env:OPENAI_FORM_ASSISTANT_PROXY_URL = ""
+  $env:PASSPORT_OCR_PROXY_URL = ""
+
+  # The direct database host is IPv6-only; use the pooler when it does not resolve.
+  $databaseUrl = Find-SecretValue -Key "DATABASE_URL" -Files @((Join-Path $agentBackendDir ".env.local"), (Join-Path $agentBackendDir ".env"))
+  if ($databaseUrl) {
+    $uri = [Uri]$databaseUrl
+    $resolves = $null -ne (Resolve-DnsName -Name $uri.Host -Type A -ErrorAction SilentlyContinue | Where-Object { $_.Type -eq "A" } | Select-Object -First 1)
+    if (!$resolves -and $uri.Host -match "^db\.([a-z0-9]+)\.supabase\.co$") {
+      $projectRef = $Matches[1]
+      $builder = [UriBuilder]$uri
+      $builder.UserName = "$($builder.UserName).$projectRef"
+      $builder.Host = $DbPoolerHost
+      $builder.Port = 6543
+      $env:DATABASE_URL = $builder.Uri.AbsoluteUri
+      Write-Warn "Database host has no IPv4 address; agent-backend uses the Supabase pooler."
+    }
+  }
+
+  foreach ($key in @("SUPABASE_SERVICE_ROLE_KEY", "OPENAI_API_KEY", "RAPIDAPI_KEY")) {
+    $files = $envFiles + @((Join-Path $travelServiceDir ".env"))
+    $state = if (Find-SecretValue -Key $key -Files $files) { "set" } else { "missing (features that need it use their fallback)" }
+    Write-Host "  ${key}: $state" -ForegroundColor DarkGray
+  }
+  Write-Host "  DEEPSEEK_API_KEY: set" -ForegroundColor DarkGray
+}
+
+if ($AiCheck) {
+  $NoSubmission = $true
+  Write-Step "AI check mode: DeepSeek for AI features, no submissions, no probe or enrichment writes."
+  Initialize-AiCheckEnvironment
+}
+
 if ($Reset) {
   Stop-StartedProcesses
   Stop-RepoDevProcesses
@@ -437,10 +517,11 @@ if (!$NoTravel) {
   }
 }
 
+$liveSubmission = if ($AiCheck) { "false" } else { "true" }
 $started += Start-DevProcess `
   -Name "VIZA Frontend" `
   -WorkingDirectory $frontendDir `
-  -Command "`$env:NEXT_PUBLIC_AGENT_BACKEND_URL = 'http://127.0.0.1:$selectedAgentPort'; `$env:AGENT_BACKEND_URL = 'http://127.0.0.1:$selectedAgentPort'; `$env:TRAVEL_BACKEND_URL = 'http://127.0.0.1:$selectedTravelPort'; `$env:NEXT_PUBLIC_APP_URL = 'http://127.0.0.1:$selectedFrontendPort'; `$env:APP_BASE_URL = 'http://127.0.0.1:$selectedFrontendPort'; `$env:SUBMISSION_SERVICE_LOCAL_URL = 'http://127.0.0.1:$SubmissionPort'; `$env:INDONESIA_LIVE_SUBMISSION_ENABLED = 'true'; `$env:NEXT_PUBLIC_INDONESIA_LIVE_SUBMISSION_ENABLED = 'true'; npm run dev -- -p $selectedFrontendPort"
+  -Command "`$env:NEXT_PUBLIC_AGENT_BACKEND_URL = 'http://127.0.0.1:$selectedAgentPort'; `$env:AGENT_BACKEND_URL = 'http://127.0.0.1:$selectedAgentPort'; `$env:TRAVEL_BACKEND_URL = 'http://127.0.0.1:$selectedTravelPort'; `$env:NEXT_PUBLIC_APP_URL = 'http://127.0.0.1:$selectedFrontendPort'; `$env:APP_BASE_URL = 'http://127.0.0.1:$selectedFrontendPort'; `$env:SUBMISSION_SERVICE_LOCAL_URL = 'http://127.0.0.1:$SubmissionPort'; `$env:INDONESIA_LIVE_SUBMISSION_ENABLED = '$liveSubmission'; `$env:NEXT_PUBLIC_INDONESIA_LIVE_SUBMISSION_ENABLED = '$liveSubmission'; npm run dev -- -p $selectedFrontendPort"
 
 foreach ($process in $started) {
   Wait-ProcessAlive -Name $process.Name -ProcessId $process.Pid -Stdout $process.Stdout -Stderr $process.Stderr
