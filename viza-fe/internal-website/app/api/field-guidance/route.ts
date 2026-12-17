@@ -722,6 +722,25 @@ function isUnavailableText(value: string | null): boolean {
   return normalized.includes("ai 暂时不可用") || normalized.includes("ai unavailable");
 }
 
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Days from the answered arrival date to the departure date, counting both,
+ * so the model does not have to do the arithmetic (it said "10 to 24 January
+ * inclusive is 14 days").
+ */
+function stayLengthNote(answers: Record<string, unknown> | undefined): string {
+  const find = (pattern: RegExp) => Object.entries(answers ?? {}).find(
+    ([key, value]) => pattern.test(key) && typeof value === "string" && ISO_DATE.test(value.trim()),
+  )?.[1] as string | undefined;
+  const arrival = find(/arriv|entry|入境|到达/i);
+  const departure = find(/depart|exit|leav|离境|离开/i);
+  if (!arrival || !departure) return "Stay length from the answered dates: not available";
+  const days = Math.round((Date.parse(departure.trim()) - Date.parse(arrival.trim())) / 86_400_000);
+  if (!Number.isFinite(days) || days < 0) return "Stay length from the answered dates: not available";
+  return `Stay length from the answered dates: ${days + 1} days counting both the arrival and departure day (${days} nights). Use these numbers; do not recount.`;
+}
+
 function buildDirectModelPrompt(request: FieldGuidanceRequest, base: FieldGuidanceResponse): string {
   const locale = getLocale(request);
   const options = normalizeOptions(request.field.options, locale)
@@ -756,6 +775,7 @@ function buildDirectModelPrompt(request: FieldGuidanceRequest, base: FieldGuidan
     `Required: ${request.field.required ? "yes" : "no"}`,
     `Current value: ${currentValue}`,
     relatedAnswers ? `Related filled answers:\n${relatedAnswers}` : "Related filled answers: none",
+    stayLengthNote(request.allAnswers),
     conversationHistory ? `Conversation history:\n${conversationHistory}` : "Conversation history: none",
     options ? `Official options:\n${options}` : "Official options: none",
     `Local rules to consider:\n${JSON.stringify(localRules)}`,
@@ -926,13 +946,34 @@ async function forwardToBackend(requestBody: FieldGuidanceRequest): Promise<Fiel
   }
 }
 
+/**
+ * A model reply to the applicant's own question is kept when it says
+ * something of its own: not empty, not the question echoed back, not "click
+ * the option". The shared check also wants an example and a source, which
+ * fits a bare "what does this mean" but throws away direct answers such as
+ * "leave it blank, you have no employer" or "enter the hotel's name".
+ */
+function isUsefulCopilotReply(
+  request: FieldGuidanceRequest,
+  response: FieldGuidanceResponse,
+): boolean {
+  const question = request.question?.trim() ?? "";
+  if (isUsefulFieldClarificationReply(response.reply, question, request.field)) return true;
+  if (!response.aiUsed) return false;
+  const reply = response.reply?.trim() ?? "";
+  const comparable = (value: string) => value.toLocaleLowerCase().replace(/[\s\p{P}]/gu, "");
+  return comparable(reply).length >= 12 &&
+    comparable(reply) !== comparable(question) &&
+    !/\b(?:choose|select|click|find)\b.{0,50}\b(?:option|dropdown|button|control)\b/i.test(reply);
+}
+
 function enforceSharedClarificationPolicy(
   request: FieldGuidanceRequest,
   response: FieldGuidanceResponse,
 ): FieldGuidanceResponse {
   const question = request.question?.trim();
   if (!question || !isFieldClarificationRequest(question)) return response;
-  if (isUsefulFieldClarificationReply(response.reply, question, request.field)) return response;
+  if (isUsefulCopilotReply(request, response)) return response;
   return {
     ...response,
     reply: buildFieldClarificationFallback(request.field, getLocale(request)),
@@ -964,11 +1005,7 @@ export async function POST(request: Request) {
   try {
     const guidance = await forwardToBackend(requestBody);
     const clarificationQuestion = isFieldClarificationRequest(requestBody.question ?? "");
-    const usefulBackendReply = !clarificationQuestion || isUsefulFieldClarificationReply(
-      guidance.reply,
-      requestBody.question ?? "",
-      requestBody.field,
-    );
+    const usefulBackendReply = !clarificationQuestion || isUsefulCopilotReply(requestBody, guidance);
     if (guidance.aiUsed && usefulBackendReply) {
       return Response.json(finalizeGuidance(requestBody, guidance));
     }
