@@ -203,6 +203,7 @@ describe("visa knowledge request cancellation", () => {
     await expect(
       retrieveVisaKnowledge({
         query: "Singapore requirements",
+        country: "singapore",
         intent: "requirements",
         signal: controller.signal,
       }),
@@ -357,6 +358,20 @@ describe("visa knowledge request cancellation", () => {
       filter_document_types: null,
       min_similarity: 0.35,
     });
+  });
+
+  it("skips keyword search when no country is known instead of mixing countries", async () => {
+    vi.stubEnv("OPENAI_EMBEDDINGS_ENABLED", "false");
+    const { retrieveVisaKnowledge } = await importService();
+
+    await expect(
+      retrieveVisaKnowledge({ query: "how much is the visa fee", intent: "requirements" }),
+    ).resolves.toEqual({
+      chunks: [],
+      usedEmbedding: false,
+      fallbackReason: "no_country_for_keyword_search",
+    });
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 
   it("does not share user query results across concurrent requests", async () => {
