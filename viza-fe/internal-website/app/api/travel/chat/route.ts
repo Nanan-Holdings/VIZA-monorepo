@@ -2030,6 +2030,94 @@ function isExplicitPlannerDestinationForm(text: string): boolean {
   return explicitPlannerDestinationOperations(text).length > 0;
 }
 
+// "巴黎3天再去罗马2天" / "Paris for 3 days then Rome 2": a known city with
+// its own day count is a destination the traveller has stated, even when the
+// model's answer listed only some of them. Once one city carries a unit, a
+// bare number after another city ("then Rome 2") is read as its days too.
+const CITY_DAY_COUNT_PATTERN =
+  /^\s*(?:for\s+)?(\d+|[一二两三四五六七八九十]+)\s*(?:个\s*)?(?:天|日|晚|days?\b|nights?\b)/u;
+const CITY_BARE_DAY_COUNT_PATTERN =
+  /^\s*(?:for\s+)?(\d{1,2})(?![\d天日晚号月个人位])(?!\s*(?:people|persons?|pax|adults?|travell?ers?|of\b|月|号|个人|人|位))/u;
+const CHINESE_DAY_DIGITS: Record<string, number> = {
+  一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10,
+};
+
+function dayCountValue(raw: string): number | null {
+  if (/^\d+$/u.test(raw)) return Number.parseInt(raw, 10);
+  if (raw.length === 1) return CHINESE_DAY_DIGITS[raw] ?? null;
+  if (raw.length === 2 && raw.startsWith("十")) return 10 + (CHINESE_DAY_DIGITS[raw[1]] ?? 0);
+  if (raw.length === 2 && raw.endsWith("十")) return (CHINESE_DAY_DIGITS[raw[0]] ?? 0) * 10;
+  return null;
+}
+
+type StatedCityDays = { valueText: string; days: number; start: number };
+
+function statedCityDays(text: string, locale: InterfaceLocale): StatedCityDays[] {
+  const normalized = normalizeDestinationText(text);
+  const found = new Map<string, StatedCityDays>();
+  const scan = (pattern: RegExp) => {
+    for (const label of DESTINATION_LABELS) {
+      if (label.path !== "cities") continue;
+      const valueText = locale === "zh" ? label.valueZh : label.valueEn;
+      const key = canonicalDestinationValue("cities", valueText);
+      if (found.has(key)) continue;
+      for (const range of destinationLabelRanges(text, label.label)) {
+        const match = normalized.slice(range.end, range.end + 16).match(pattern);
+        const days = match ? dayCountValue(match[1]) : null;
+        if (days && days > 0 && days <= 60) {
+          found.set(key, { valueText, days, start: range.start });
+          break;
+        }
+      }
+    }
+  };
+  scan(CITY_DAY_COUNT_PATTERN);
+  if (found.size > 0) scan(CITY_BARE_DAY_COUNT_PATTERN);
+  return [...found.values()].sort((a, b) => a.start - b.start);
+}
+
+function scheduledCityOperations(
+  text: string,
+  locale: InterfaceLocale
+): TravelStateOperation[] {
+  return statedCityDays(text, locale).map(({ valueText }) => ({
+    op: "add",
+    path: "cities",
+    valueText,
+    valueNumber: null,
+    valueBoolean: null,
+    explicit: true,
+    evidence: text,
+  }));
+}
+
+// The state only spreads a total evenly across cities; when the traveller gave
+// every city its own days, keep exactly those days and their sum.
+function applyStatedCityDays(
+  state: ReturnType<typeof coerceTravelState>,
+  text: string,
+  locale: InterfaceLocale
+): void {
+  const stated = statedCityDays(text, locale);
+  if (stated.length < 2 || stated.length !== state.cities.length) return;
+  const daysByKey = new Map(
+    stated.map((item) => [canonicalDestinationValue("cities", item.valueText), item.days])
+  );
+  const cityDays: Record<string, number> = {};
+  for (const city of state.cities) {
+    const days = daysByKey.get(canonicalDestinationValue("cities", city));
+    if (!days) return;
+    cityDays[city] = days;
+  }
+  const total = Object.values(cityDays).reduce((sum, days) => sum + days, 0);
+  if (state.travel_days !== total || JSON.stringify(state.city_days) !== JSON.stringify(cityDays)) {
+    state.selected_flights = [];
+    state.selected_hotels = [];
+  }
+  state.city_days = cityDays;
+  state.travel_days = total;
+}
+
 function stabilizeExplicitPlannerOperations(
   text: string,
   operations: TravelStateOperation[],
@@ -2048,6 +2136,9 @@ function stabilizeExplicitPlannerOperations(
   // Merge every explicit destination recovered from the user's sentence.
   // A partial model response must not hide another fact from the same turn.
   next = appendExplicitDestinationOperations(next, directDestinations);
+  if (!DESTINATION_QUESTION_PATTERN.test(text) && !DESTINATION_HYPOTHETICAL_PATTERN.test(text)) {
+    next = appendExplicitDestinationOperations(next, scheduledCityOperations(text, locale));
+  }
 
   if (currentState !== null) {
     next = appendExplicitDestinationOperations(
@@ -2811,6 +2902,7 @@ export async function POST(request: Request) {
         currentState.travelers
       )
     );
+    applyStatedCityDays(mutation.state, input.text, input.locale);
     const nextField = nextMissingField(mutation.state);
     const uiAction = getUiAction(effectiveIntent, nextField);
     // An incomplete itinerary request gets a deterministic collect-field
