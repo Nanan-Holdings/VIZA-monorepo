@@ -4,12 +4,23 @@
  * with no day.
  */
 
+import type { TravelStateOperation } from "@/lib/travel/conversation-state";
+
 const DAY_COUNT_PATTERN = /(?<!月\s*)(?<!\d)(\d+)\s*(?:个\s*)?[-–]?\s*(?:天|日(?![本元])|days?\b)/giu;
 
+/** "Rome for 2" after "Paris for 3 days": the unit is left out of later cities. */
+const ELIDED_DAY_COUNT_PATTERN =
+  /\bfor\s+(\d+)\b(?!\s*(?:days?|nights?|weeks?|months?|years?|people|persons?|adults?|kids?|children|travell?ers?|rmb|yuan|k\b|%|元|人|天))/giu;
+
 export function statedDayCounts(text: string): number[] {
-  return [...text.matchAll(DAY_COUNT_PATTERN)].map((match) =>
+  const counts = [...text.matchAll(DAY_COUNT_PATTERN)].map((match) =>
     Number.parseInt(match[1], 10)
   );
+  if (counts.length === 0) return counts;
+  return [
+    ...counts,
+    ...[...text.matchAll(ELIDED_DAY_COUNT_PATTERN)].map((match) => Number.parseInt(match[1], 10)),
+  ];
 }
 
 const TOTAL_DAYS_PATTERN =
@@ -54,7 +65,7 @@ const HOLIDAY_MONTHS: Array<[RegExp, number]> = [
   [/元旦/u, 1],
 ];
 const TRAVEL_START_WORD =
-  /(?:出发|出行|启程|动身|去|走|玩|旅行|旅游|\b(?:travel(?:l?ing)?|go(?:ing)?|leav(?:e|ing)|depart(?:ing)?|trip|visit(?:ing)?|fly(?:ing)?)\b)/iu;
+  /(?:出发|出行|启程|动身|去|走|玩|旅行|旅游|\b(?:travel(?:l?ing)?|go(?:ing)?|leav(?:e|ing)|depart(?:ing)?|trip|visit(?:ing)?|fly(?:ing)?)\b|\b(?:a|one|\d+)\s+(?:weeks?|days?)\b)/iu;
 
 /**
  * "四月出发" or "in April" names a month without a day. It is kept as a
@@ -79,7 +90,7 @@ export function monthOnlyDepartureDate(text: string, now: Date): string | null {
     month = holiday[1];
   } else {
     const en = text.match(
-      new RegExp(`\\b(?:(early|mid|late)[-\\s]+|(?:in|around|during)\\s+)(${ENGLISH_MONTHS.join("|")})\\b`, "iu")
+      new RegExp(`\\b(?:(early|mid|late)[-\\s]+|(?:in|around|during|next|this)\\s+)(${ENGLISH_MONTHS.join("|")})\\b`, "iu")
     );
     if (en) {
       month = ENGLISH_MONTHS.indexOf(en[2].toLowerCase()) + 1;
@@ -122,10 +133,46 @@ function chineseNumber(value: string): number | null {
 }
 
 /** The number of travellers the message states ("我们两个人", "3 people"), or null. */
+const SOLO_TRAVELLER_PATTERN =
+  /^(?:就)?(?:我|只有我|就我)(?:一个人|自己|一人)?(?:去)?[。.!！]?$|(?<![\d一二两三四五六七八九十每])一个人(?:去|出行|旅行|旅游)?|独自|\b(?:just|only)\s+me\b|\bsolo\b|\bby\s+myself\b|\bon\s+my\s+own\b|\bjust\s+myself\b/iu;
+
 export function statedTravelerCount(text: string): number | null {
+  if (SOLO_TRAVELLER_PATTERN.test(text.trim())) return 1;
   const match = text.match(
-    /(\d+|[一两二三四五六七八九十]{1,3})\s*(?:个\s*)?(?:人(?!民币|均)|位|口人|travell?ers?\b|people\b|persons?\b|adults?\b)/iu
+    /(?<![每\d一两二三四五六七八九十])(\d+|[一两二三四五六七八九十]{1,3})\s*(?:个\s*)?(?:人(?!民币|均)|位|口人|travell?ers?\b|people\b|persons?\b|adults?\b)/iu
   );
   return match ? chineseNumber(match[1]) : null;
 }
 
+/**
+ * A trip cannot start in the past. When the user gave no year and the model
+ * picked one that makes the date past, move it to the next occurrence.
+ */
+export function rollPastDepartureDatesForward(
+  text: string,
+  operations: TravelStateOperation[],
+  now = new Date()
+): TravelStateOperation[] {
+  const today = now.toISOString().slice(0, 10);
+  return operations.map((operation) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(operation.valueText ?? "");
+    if (
+      operation.op !== "set" ||
+      operation.path !== "departure_date" ||
+      !match ||
+      match[0] >= today ||
+      text.includes(match[1])
+    ) {
+      return operation;
+    }
+    const [, , month, day] = match;
+    for (let year = now.getUTCFullYear(); year <= now.getUTCFullYear() + 1; year += 1) {
+      const candidate = `${year}-${month}-${day}`;
+      const parsed = new Date(`${candidate}T00:00:00Z`);
+      if (!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === candidate && candidate >= today) {
+        return { ...operation, valueText: candidate };
+      }
+    }
+    return operation;
+  });
+}

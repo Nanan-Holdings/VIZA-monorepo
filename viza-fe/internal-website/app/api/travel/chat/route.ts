@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   monthOnlyDepartureDate,
   perPersonBudget,
+  rollPastDepartureDatesForward,
   statedDayCounts,
   statedTravelerCount,
   statedTripDays,
@@ -835,6 +836,7 @@ function systemPrompt(locale: InterfaceLocale): string {
     "The UI will collect the next required field after your answer. Do not append a second unrelated follow-up question when you are recording facts or requesting an itinerary.",
     "If you infer a potentially useful change, emit it with explicit=false so it can wait for confirmation. Never claim it was applied.",
     "Use add/remove for cities and countries; set for scalar facts; unset to clear one fact; reset only when the user explicitly asks to restart everything.",
+    "Dates: today's date is in the server context as today; a date the user gives without a year is its next occurrence on or after today, never a past date.",
     "Scalar facts: travel_days is the whole trip's length (never one city's days); departure_date is YYYY-MM-DD, with date_flexibility flexible or fixed; origin_city/origin_country are where the trip starts and return_city/return_country where it ends, as city and country names.",
     "Say a fact is recorded only when this answer contains an operation for it.",
     "For travel_order, use set with value_text containing every selected city in order, separated by Chinese commas. Set final_note to an empty string when the user explicitly says there are no extra notes.",
@@ -842,6 +844,10 @@ function systemPrompt(locale: InterfaceLocale): string {
     "Keep memory_summary to a compact factual summary of the conversation. Do not store secrets or speculative facts.",
     "Only put a stable preference in preference_updates when the user explicitly states it this turn. Supported preferences are interests, pace, dietary needs, accommodation, transport, and things to avoid.",
   ].join("\n");
+}
+
+function hasProtocolFields(value: unknown): boolean {
+  return isRecord(value) && typeof value.intent === "string" && Array.isArray(value.operations);
 }
 
 async function callTravelModel(args: {
@@ -854,12 +860,13 @@ async function callTravelModel(args: {
   history: Array<{ role: "user" | "assistant"; content: string }>;
 }): Promise<{ id: string; result: TravelAgentModelResult }> {
   const context = JSON.stringify({
+    today: toIsoDate(new Date()),
     current_travel_state: args.state,
     conversation_summary: args.memorySummary,
     saved_preferences: args.preferences,
     pending_confirmation_actions: args.pendingActions,
   });
-  const outputText = await generateDeepSeekJson({
+  const request = {
     feature: "travel-chat",
     system: `${systemPrompt(args.locale)}\n\nCurrent server context:\n${context}`,
     messages: [
@@ -877,13 +884,36 @@ async function callTravelModel(args: {
     timeoutMs:
       Number.parseInt(process.env.TRAVEL_AGENT_TIMEOUT_MS ?? "", 10) ||
       TRAVEL_AGENT_TIMEOUT_MS,
-  });
+  };
+  const outputText = await generateDeepSeekJson(request);
   if (!outputText) throw new Error("The travel model returned no reply.");
   let parsed: unknown;
   try {
     parsed = JSON.parse(outputText);
   } catch {
     throw new Error("The travel model returned invalid JSON.");
+  }
+  // Earlier turns are replayed as {"reply": ...}, and the model sometimes copies
+  // that shape, which silently drops the facts the user just gave.
+  if (!hasProtocolFields(parsed)) {
+    const retryText = await generateDeepSeekJson({
+      ...request,
+      messages: [
+        ...request.messages,
+        { role: "assistant" as const, content: outputText },
+        {
+          role: "user" as const,
+          content:
+            "That answer left out required fields. Answer my previous message again as the complete JSON object, with reply, intent, operations, recommendations, quick_replies, memory_summary and preference_updates.",
+        },
+      ],
+    });
+    try {
+      const retried: unknown = retryText ? JSON.parse(retryText) : null;
+      if (hasProtocolFields(retried)) parsed = retried;
+    } catch {
+      // Keep the first answer.
+    }
   }
   const result = parseModelResult(parsed);
   if (!result) throw new Error("The travel model output did not match the protocol.");
@@ -1144,7 +1174,7 @@ function extractExplicitDepartureDate(text: string): string | null {
   if (shortDate) return shortDate.replace(/出发$/u, "").trim();
 
   const explicitChinese = trimmed.match(
-    /(?:出发|启程)(?:时间|日期)?(?:就)?(?:定在|定为|安排在|是|为|[:：])?\s*([^，,；;。.!！？?]{2,30})/u
+    /(?:出发|启程)(?:时间|日期)?(?:就)?(?:改成|改为|改到|换成|定在|定为|安排在|是|为|[:：])?\s*([^，,；;。.!！？?]{2,30})/u
   )?.[1];
   if (explicitChinese) return explicitChinese.trim();
 
@@ -1157,6 +1187,7 @@ function extractExplicitDepartureDate(text: string): string | null {
 function toIsoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
 
 function resolveExplicitDepartureDate(
   value: string,
@@ -1242,8 +1273,9 @@ function reconcileExplicitDepartureDate(
 ): TravelStateOperation[] {
   const departureDateText = extractExplicitDepartureDate(text);
   if (!departureDateText) return operations;
-  const departureDate =
-    resolveExplicitDepartureDate(departureDateText) ?? departureDateText;
+  const departureDate = resolveExplicitDepartureDate(departureDateText);
+  // "改成4月15日" and similar phrasings are left to the model's reading.
+  if (!departureDate) return operations;
   const normalizedOperations = operations.map((operation) => {
     if (
       operation.explicit &&
@@ -2591,7 +2623,7 @@ export async function POST(request: Request) {
       pendingActions
     );
     const hasSelectedCountry = currentState.countries.length > 0;
-    let validated = stabilizeExplicitPlannerOperations(
+    let validated = rollPastDepartureDatesForward(input.text, stabilizeExplicitPlannerOperations(
       input.text,
       stabilizeExplicitEndpointOperations(
         input.text,
@@ -2611,7 +2643,7 @@ export async function POST(request: Request) {
       hasSelectedCountry,
       input.locale,
       currentState
-    );
+    ));
     if (pendingDecisionIntent === "confirm_action") {
       // Confirmation applies the exact persisted, user-visible proposal. It
       // must not depend on the model repeating a scalar value in the short
