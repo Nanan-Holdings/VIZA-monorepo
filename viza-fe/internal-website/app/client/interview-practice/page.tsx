@@ -133,7 +133,7 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
       </nav>
 
       {/* Hero */}
-      <div className="bg-[#03346E] px-8 pt-10 pb-0 grid grid-cols-[1fr_280px] gap-10 items-end overflow-hidden lg:grid-cols-[1fr_300px]">
+      <div className="bg-[#03346E] px-5 pt-8 pb-0 grid grid-cols-1 gap-6 items-end overflow-hidden sm:px-8 sm:pt-10 sm:grid-cols-[1fr_280px] sm:gap-10 lg:grid-cols-[1fr_300px]">
         {/* Left */}
         <div className="pb-10">
           <div className="inline-flex items-center gap-1.5 bg-white/12 border border-white/20 rounded-full px-3 py-1 mb-5">
@@ -150,7 +150,7 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
             {copy.start.startButton}
           </button>
           {/* Stats */}
-          <div className="flex gap-6 mt-8 pt-6 border-t border-white/10">
+          <div className="flex flex-wrap gap-4 mt-8 pt-6 border-t border-white/10 sm:gap-6">
             {copy.start.stats.map((s, i) => (
               <div key={i} className="flex items-center gap-3">
                 {i > 0 && <div className="w-px h-7 bg-white/15" />}
@@ -163,8 +163,8 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
           </div>
         </div>
 
-        {/* Right — HUD panel */}
-        <div className="self-end">
+        {/* Right — HUD panel (decorative; hidden on phones) */}
+        <div className="hidden self-end sm:block">
           <div className="rounded-t-[14px] overflow-hidden shadow-[0_-8px_40px_rgba(0,0,0,0.3)]"
             style={{ background: "linear-gradient(160deg,#1a3a6e 0%,#0d2347 100%)" }}>
             <div className="px-4 pt-4 pb-3">
@@ -205,11 +205,11 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
       </div>
 
       {/* Body */}
-      <div className="px-8 py-8">
+      <div className="px-5 py-8 sm:px-8">
 
         {/* Feature cards */}
         <p className="text-[11px] font-semibold uppercase tracking-[.07em] text-[#989898] mb-4">{copy.start.featuresLabel}</p>
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-3">
           {copy.start.features.map((f) => (
             <div key={f.title} className="bg-white border border-[#efefef] rounded-xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
               <div className="w-[40px] h-[40px] rounded-[10px] bg-[#EEF3FA] flex items-center justify-center text-[18px] mb-4">{f.icon}</div>
@@ -221,7 +221,7 @@ function StartPage({ copy, onStart }: { copy: InterviewCopy; onStart: () => void
 
         {/* Steps */}
         <p className="text-[11px] font-semibold uppercase tracking-[.07em] text-[#989898] mb-4">{copy.start.stepsLabel}</p>
-        <div className="grid grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-3">
           {copy.start.steps.map((s, i) => (
             <div key={i} className="bg-white border border-[#efefef] rounded-xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex gap-4 items-start">
               <div className="w-[36px] h-[36px] rounded-full bg-[#03346E] text-white text-[14px] font-bold flex items-center justify-center flex-shrink-0">{s.number}</div>
@@ -1038,7 +1038,7 @@ function ReportPage({ copy, visa, report, onRetry }: { copy: InterviewCopy; visa
           {/* divider */}
           <div className="w-px self-stretch bg-[rgba(255,255,255,0.12)] flex-shrink-0 hidden sm:block" style={{ minHeight: 64 }} />
           {/* 4 mini stats */}
-          <div className="grid grid-cols-2 gap-x-10 gap-y-3 flex-shrink-0">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 flex-shrink-0 sm:gap-x-10">
             {dims.map((d) => (
               <div key={d.label}>
                 <div className="text-[rgba(255,255,255,0.4)] text-[11px]">{d.label}</div>
@@ -1057,7 +1057,7 @@ function ReportPage({ copy, visa, report, onRetry }: { copy: InterviewCopy; visa
       </div>
 
       {/* ── Body ── */}
-      <div className="px-5 py-5 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4">
+      <div className="px-5 py-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Left col */}
         <div className="flex flex-col gap-4">
           {/* Dimensions */}
