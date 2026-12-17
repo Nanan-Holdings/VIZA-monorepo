@@ -14,6 +14,7 @@ import {
   buildApplicationContext,
   buildSystemPrompt,
   normalizeResponseLocale,
+  resolveReplyLocale,
   type ApplicationBlockPayload,
   type ResponseLocale,
 } from '../agent/index.js';
@@ -1459,6 +1460,9 @@ export function registerVisaNamespace(nsp: Namespace): void {
           knowledgeCountry,
           responseLocale
         );
+        // Cards and quick replies follow the interface; the answer follows
+        // the language the user wrote in.
+        const replyLocale = resolveReplyLocale(responseLocale, message);
         const dynamicSystemPrompt = buildSystemPrompt(
           appContext,
           knowledgeContext,
@@ -1472,7 +1476,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
             .filter((note): note is string => Boolean(note))
             .join('\n\n') || undefined,
           statePrompt,
-          responseLocale
+          replyLocale
         );
 
         socket.emit('app_log', {
@@ -1487,6 +1491,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
             historySource,
             historyLength: chatHistory.length,
             responseLocale,
+            replyLocale,
             resolvedStateSummary: stateSummary,
             stateConfidence: conversationState.confidence,
             usedEmbedding: knowledgeResult.usedEmbedding,
@@ -1631,10 +1636,13 @@ export function registerVisaNamespace(nsp: Namespace): void {
                 timestamp: Date.now(),
               });
             },
-            onError: (err) => {
+            onError: () => {
               socket.emit('error', {
                 type: 'error',
-                message: err.message || 'AI agent error',
+                message:
+                  replyLocale === 'zh'
+                    ? '这次回答没有生成成功，请再发一次。'
+                    : "The answer didn't come through. Please send your message again.",
                 code: 'AGENT_ERROR',
                 timestamp: Date.now(),
               });
@@ -1642,7 +1650,7 @@ export function registerVisaNamespace(nsp: Namespace): void {
           },
           dynamicSystemPrompt,
           requestController.signal,
-          responseLocale
+          replyLocale
         );
       } catch (err) {
         if (err instanceof ChatCapacityError) {
@@ -1673,7 +1681,10 @@ export function registerVisaNamespace(nsp: Namespace): void {
 
         socket.emit('error', {
           type: 'error',
-          message: err instanceof Error ? err.message : 'Unknown error',
+          message:
+            responseLocale === 'zh'
+              ? '这次回答没有生成成功，请再发一次。'
+              : "The answer didn't come through. Please send your message again.",
           code: 'AGENT_ERROR',
           timestamp: Date.now(),
         });

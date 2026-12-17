@@ -5,6 +5,7 @@ import {
   buildSystemPrompt,
   buildTodayInstruction,
   createPlainTextStreamSanitizer,
+  resolveReplyLocale,
   sanitizeAgentPlainText,
   streamChat,
 } from "./index.js";
@@ -120,5 +121,19 @@ describe('buildTodayInstruction', () => {
   it('is part of every system prompt', () => {
     const prompt = buildSystemPrompt({ profile: null, application: null }, '', '', '', 'zh', new Date('2026-12-16T04:00:00Z'));
     expect(prompt).toContain('Today is 2026-12-16 (Wednesday)');
+  });
+});
+
+describe("resolveReplyLocale", () => {
+  it("answers in the language the user wrote in", () => {
+    expect(resolveReplyLocale("en", "我要去韩国转机，需要签证吗？")).toBe("zh");
+    expect(resolveReplyLocale("zh", "Do I need a visa for the UK?")).toBe("en");
+  });
+
+  it("keeps the interface language for mixed or very short messages", () => {
+    expect(resolveReplyLocale("zh", "我想apply UK的visitor visa，bank statement要几个月的？")).toBe("zh");
+    expect(resolveReplyLocale("en", "Japan visa 要多久 to process?")).toBe("en");
+    expect(resolveReplyLocale("zh", "ok")).toBe("zh");
+    expect(resolveReplyLocale("en", "好的")).toBe("en");
   });
 });
