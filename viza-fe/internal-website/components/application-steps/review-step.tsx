@@ -158,6 +158,8 @@ interface ValidationPanelProps {
   onProceed?: () => void;
   /** Opens the form at a field the check flagged. */
   onEditField?: (fieldName: string) => void;
+  /** Fields the form can open; others get no Edit link. Defaults to all. */
+  canEditField?: (fieldName: string) => boolean;
   fieldLabels?: Record<string, { zh: string; en: string }>;
 }
 
@@ -174,7 +176,7 @@ function displayValidationField(
     ?? finding.fieldName;
 }
 
-export function ValidationPanel({ applicationId, onProceed, onEditField, fieldLabels }: ValidationPanelProps) {
+export function ValidationPanel({ applicationId, onProceed, onEditField, canEditField, fieldLabels }: ValidationPanelProps) {
   const t = useTranslations("applicationSteps");
   const locale = useLocale();
   const side = isChineseLocale(locale) ? "zh" : "en";
@@ -216,7 +218,7 @@ export function ValidationPanel({ applicationId, onProceed, onEditField, fieldLa
               >
                 <span className="font-medium">{displayValidationField(finding, fieldLabels, side)}:</span>{" "}
                 {finding.message}
-                {finding.fieldName && onEditField ? (
+                {finding.fieldName && onEditField && (canEditField?.(finding.fieldName) ?? true) ? (
                   <button
                     type="button"
                     className="ml-2 font-medium text-brand-700 underline underline-offset-2"
@@ -314,6 +316,21 @@ export function ReviewStep({
     completed: rows.filter((row) => displayValue(row.value) !== EMPTY_VALUE),
     missing: rows.filter((row) => displayValue(row.value) === EMPTY_VALUE),
   });
+  // The AI check names fields; map each to the section that edits it and to
+  // its Chinese and English label ("中文 / English" in the row labels).
+  const sectionByField = new Map<string, "personal" | "passport" | "travel">([
+    ...personalRows.map((row) => [row.fieldName, "personal"] as const),
+    ...passportRows.map((row) => [row.fieldName, "passport"] as const),
+    ...travelRows.map((row) => [row.fieldName, "travel"] as const),
+  ]);
+  const validationFieldLabels = Object.fromEntries([...personalRows, ...passportRows, ...travelRows].map((row) => {
+    const parts = row.label.split(" / ");
+    const englishStart = Math.max(1, parts.findIndex((part) => /[A-Za-z]/.test(part)));
+    return [row.fieldName, {
+      zh: parts.slice(0, englishStart).join(" / "),
+      en: parts.slice(englishStart).join(" / ") || row.label,
+    }];
+  }));
   const personal = splitRows(personalRows);
   const passport = splitRows(passportRows);
   const travel = splitRows(travelRows);
@@ -367,7 +384,16 @@ export function ReviewStep({
 
       {showAction && mode === "submit" ? (
         <>
-          <ValidationPanel applicationId={_applicationId} onProceed={() => setDisclaimerOpen(true)} />
+          <ValidationPanel
+            applicationId={_applicationId}
+            onProceed={() => setDisclaimerOpen(true)}
+            onEditField={onEdit ? (fieldName) => {
+              const section = sectionByField.get(fieldName.replace(/__\d+$/, ""));
+              if (section) onEdit(section, fieldName);
+            } : undefined}
+            canEditField={(fieldName) => sectionByField.has(fieldName.replace(/__\d+$/, ""))}
+            fieldLabels={validationFieldLabels}
+          />
           <SubmissionDisclaimerDialog
             open={disclaimerOpen}
             onCancel={() => setDisclaimerOpen(false)}

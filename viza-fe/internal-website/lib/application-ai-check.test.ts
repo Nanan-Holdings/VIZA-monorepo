@@ -87,6 +87,12 @@ describe("buildAiCheckAnswers", () => {
     expect(isIdentifierField("phone_number")).toBe(true);
     expect(isIdentifierField("passport_expiry_date")).toBe(false);
     expect(isIdentifierField("accommodation_name")).toBe(false);
+    expect(isIdentifierField("bank_account_number")).toBe(true);
+    expect(isIdentifierField("account_holder_name")).toBe(true);
+    expect(isIdentifierField("iban")).toBe(true);
+    expect(isIdentifierField("account_balance")).toBe(false);
+    expect(isIdentifierField("bank_balance")).toBe(false);
+    expect(isIdentifierField("monthly_income")).toBe(false);
   });
 });
 
