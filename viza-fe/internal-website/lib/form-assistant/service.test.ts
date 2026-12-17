@@ -7,6 +7,7 @@ import { sgacOptionLabelZh } from "../../../../viza-be/agent-backend/scripts/sga
 vi.mock("server-only", () => ({}));
 
 import {
+  choiceAnswerCarriesOtherAnswers,
   dateAnswerCarriesOtherAnswers,
   parseProposedTurn,
   buildAccommodationClarification,
@@ -2715,6 +2716,64 @@ describe("parseDirectCurrentFieldAnswer", () => {
       confidence: "high",
       modelSource: "deterministic",
     });
+  });
+
+  it("keeps the year the applicant gave instead of the current year", () => {
+    expect(parseDirectCurrentFieldAnswer("2027年1月20日入境", arrivalDateField, {
+      now: new Date("2026-12-17T00:00:00.000Z"),
+      timeZone: "Asia/Singapore",
+    })?.value).toBe("2027-01-20");
+  });
+
+  it("rolls a month and day that already passed to next year only for trip dates", () => {
+    const options = { now: new Date("2026-12-17T00:00:00.000Z"), timeZone: "Asia/Singapore" };
+    expect(parseDirectCurrentFieldAnswer("不对，是 3 月 5 日", arrivalDateField, options)?.value).toBe("2027-03-05");
+    expect(parseDirectCurrentFieldAnswer("12月20号", arrivalDateField, options)?.value).toBe("2026-12-20");
+    const birthDateField: VisaFormFieldRow = { ...field("date_of_birth", "Date of birth", "出生日期"), fieldType: "date" };
+    expect(parseDirectCurrentFieldAnswer("3月5日", birthDateField, options)).toBeNull();
+  });
+
+  describe("multi-select answers", () => {
+    const countriesField: VisaFormFieldRow = {
+      ...field("countries_visited", "Countries visited", "去过的国家"),
+      fieldType: "multi_select",
+      options: [
+        { value: "DE", text: "Germany", label_zh: "德国" },
+        { value: "JP", text: "Japan", label_zh: "日本" },
+        { value: "US", text: "United States", label_zh: "美国" },
+      ],
+    };
+
+    it("accepts a comma-separated list of official values", () => {
+      expect(validateProposal(countriesField, { fieldName: "countries_visited", value: "DE,US", confidence: "high" }, {})).toBe(true);
+      expect(validateProposal(countriesField, { fieldName: "countries_visited", value: "DE,FR", confidence: "high" }, {})).toBe(false);
+    });
+
+    it("does not keep only the one country an alias happened to match", () => {
+      expect(parseDirectCurrentFieldAnswer("Germany and the US", countriesField)).toBeNull();
+      expect(parseDirectCurrentFieldAnswer("日本", countriesField)?.value).toBe("JP");
+    });
+
+    it("keeps comma lists on single-choice fields invalid", () => {
+      const single: VisaFormFieldRow = { ...countriesField, fieldType: "select" };
+      expect(validateProposal(single, { fieldName: "countries_visited", value: "DE,US", confidence: "high" }, {})).toBe(false);
+    });
+  });
+
+  it("sends a choice answer that also answers other questions to the model", () => {
+    const marital: VisaFormFieldRow = {
+      ...field("marital_status", "Marital status", "婚姻状况"),
+      fieldType: "radio",
+      options: [{ value: "SINGLE", text: "Single", label_zh: "未婚" }, { value: "MARRIED", text: "Married", label_zh: "已婚" }],
+    };
+    const countries: VisaFormFieldRow = {
+      ...field("countries_visited", "Countries visited", "去过的国家"),
+      fieldType: "multi_select",
+      options: [{ value: "JP", text: "Japan", label_zh: "日本" }, { value: "FR", text: "France", label_zh: "法国" }],
+    };
+    expect(choiceAnswerCarriesOtherAnswers("已婚，最近去过日本和法国", marital, [marital, countries])).toBe(true);
+    expect(choiceAnswerCarriesOtherAnswers("已婚，结婚三年了", marital, [marital, countries])).toBe(false);
+    expect(choiceAnswerCarriesOtherAnswers("已婚", marital, [marital, countries])).toBe(false);
   });
 
   it("does not guess when relative dates conflict", () => {
