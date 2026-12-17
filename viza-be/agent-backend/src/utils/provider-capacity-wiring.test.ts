@@ -12,7 +12,7 @@ describe("provider capacity wiring", () => {
     const guidance = source("../routes/field-guidance.routes.ts");
     const knowledge = source("../services/visa-knowledge.service.ts");
 
-    expect(passport).toMatch(/runWithProviderCapacity\(\s*\(signal\) => requestExtraction\(provider, [^)]*, signal\),\s*requestSignal,/u);
+    expect(passport).toMatch(/runWithProviderCapacity\(\s*\(signal\) => readPassportImage\(provider, [^)]*, signal\),\s*requestSignal,/u);
     expect(passport.match(/\}, \{ signal \}\);/gu)).toHaveLength(2);
     expect(guidance.match(/runWithProviderCapacity\(/gu)).toHaveLength(2);
     expect(guidance.match(/\}, \{ signal \}\), requestSignal\)/gu)).toHaveLength(2);
