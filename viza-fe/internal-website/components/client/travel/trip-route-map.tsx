@@ -3272,7 +3272,7 @@ export function TripRouteMapSurface({
           id: sectionId,
           title: meta.title,
           icon: meta.icon,
-          body: sample.items.join("、"),
+          body: sample.items.join(isZh ? "、" : ", "),
           ...sample,
         };
       }

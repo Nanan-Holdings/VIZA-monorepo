@@ -3412,9 +3412,16 @@ function englishizeTravelText(value: string): string {
   }, withKnownText);
 }
 
+const CJK_TEXT = /[\u3400-\u9fff]/u;
+const LATIN_WORD = /\b[A-Za-z]{3,}\b/u;
+
 function localizeTravelText(value: string, locale: InterfaceLocale): string {
+  // Phrase swaps translate whole known phrases. When text in the other
+  // language only partly matches ("第3天晚餐再便宜一点"), keep it as written
+  // rather than show a half-translated mix.
   if (locale === "en") {
-    return stripTravelMarkdown(englishizeTravelText(value));
+    const englished = englishizeTravelText(value);
+    return stripTravelMarkdown(CJK_TEXT.test(englished) ? value : englished);
   }
 
   const localized = ENGLISH_TEXT_REPLACEMENTS.reduce(
@@ -3425,7 +3432,10 @@ function localizeTravelText(value: string, locale: InterfaceLocale): string {
     }, value)
   ).replace(/\b(\d+(?:-\d+)?)\s*days\b/gi, "$1 天");
 
-  return stripTravelMarkdown(localized);
+  const wasEnglish = !CJK_TEXT.test(value);
+  return stripTravelMarkdown(
+    wasEnglish && CJK_TEXT.test(localized) && LATIN_WORD.test(localized) ? value : localized
+  );
 }
 
 function getSyntheticPlaceName(value: string, locale: InterfaceLocale): string {
@@ -3980,6 +3990,9 @@ export function TravelChatClient({
     string | null
   >(null);
   const [status, setStatus] = useState<TravelChatStatus>("ready");
+  // Until saved chats are restored, a message could land in a chat that is
+  // about to be replaced, so nothing can be sent yet.
+  const canSendMessages = status === "ready" && archiveLoadedKey === archiveKey;
   const [travelHealth, setTravelHealth] = useState<TravelHealthResponse | null>(
     null
   );
@@ -7474,7 +7487,7 @@ export function TravelChatClient({
                                             {showDestinationAction ? (
                                               <Button
                                                 className="w-full bg-[#03346E] text-white hover:bg-[#022b5d]"
-                                                disabled={status !== "ready"}
+                                                disabled={!canSendMessages}
                                                 onClick={() =>
                                                   handleDestinationCardAction(
                                                     card
@@ -7513,7 +7526,7 @@ export function TravelChatClient({
                                         };
                                         return (
                                           <Button
-                                            disabled={status !== "ready"}
+                                            disabled={!canSendMessages}
                                             key={`${message.id}-${reply.label}`}
                                             onClick={() =>
                                               handleQuickReply(localizedReply)
@@ -7586,7 +7599,7 @@ export function TravelChatClient({
                           </p>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <Button
-                              disabled={status !== "ready"}
+                              disabled={!canSendMessages}
                               onClick={() =>
                                 sendFreeTextMessage(
                                   isZh
@@ -7600,7 +7613,7 @@ export function TravelChatClient({
                               {isZh ? "确认更改" : "Confirm"}
                             </Button>
                             <Button
-                              disabled={status !== "ready"}
+                              disabled={!canSendMessages}
                               onClick={() =>
                                 sendFreeTextMessage(
                                   isZh ? "取消这些更改" : "Cancel these changes"
@@ -7642,7 +7655,7 @@ export function TravelChatClient({
                   <ChatInput
                     buttonClassName="h-9 w-9"
                     className="mx-auto w-full max-w-[620px] gap-2 rounded-xl px-3 pb-2 pt-1 sm:rounded-2xl sm:px-4 sm:pb-3"
-                    disabled={status !== "ready"}
+                    disabled={!canSendMessages}
                     isConnecting={
                       status === "submitted" || status === "streaming"
                     }

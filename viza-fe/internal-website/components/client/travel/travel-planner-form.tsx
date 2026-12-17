@@ -2178,10 +2178,11 @@ export function TravelPlannerForm({
         <div className="space-y-2">
           <div className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
             {copy.selectedDestinations(
-              resolvedCityDisplayNames.length > 0
-                ? resolvedCityDisplayNames.join("、")
-                : travelState.cities.join("、"),
-              isZh ? "。如果还想加入别的国家或城市，可以继续选择国家和城市。" : " If you would like to add another country or city, continue below.",
+              (resolvedCityDisplayNames.length > 0
+                ? resolvedCityDisplayNames
+                : travelState.cities
+              ).join(isZh ? "、" : ", "),
+              isZh ? "。如果还想加入别的国家或城市，可以继续选择国家和城市。" : ". To add another country or city, continue below.",
             )}
           </div>
           {destinationAddStep === "idle" && (
@@ -2313,8 +2314,8 @@ export function TravelPlannerForm({
               {resolvedAdditionalCountryDisplayNames.length > 0 && (
                 <div className="text-[11px] text-muted-foreground">
                   {copy.adding(
-                    resolvedAdditionalCountryDisplayNames.join("、"),
-                    resolvedAdditionalCityDisplayNames.join("、"),
+                    resolvedAdditionalCountryDisplayNames.join(isZh ? "、" : ", "),
+                    resolvedAdditionalCityDisplayNames.join(isZh ? "、" : ", "),
                   )}
                 </div>
               )}
