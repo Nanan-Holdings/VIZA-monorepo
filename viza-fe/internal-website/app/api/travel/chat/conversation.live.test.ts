@@ -146,6 +146,8 @@ type Expectation = {
   departure?: string;
   origin_city?: string[];
   city_days?: Record<string, number>;
+  /** The travel order, city by city. */
+  order?: string[];
 };
 
 type Case = { id: string; locale: Locale; turns: string[]; expect: Expectation };
@@ -167,7 +169,7 @@ const cases: Case[] = [
   { id: "zh-13 origin city", locale: "zh", turns: ["从上海出发去迪拜玩5天"], expect: { cities: ["迪拜"], origin_city: ["上海"], travel_days: 5 } },
   { id: "zh-14 correction of travellers", locale: "zh", turns: ["我们两个人去巴厘岛", "不对，是三个人"], expect: { travelers: 3 } },
   { id: "zh-15 off-topic then trip", locale: "zh", turns: ["今天好累啊", "想去大阪散散心，3天"], expect: { cities: ["大阪"], travel_days: 3 } },
-  { id: "zh-16 two cities, every fact in one sentence", locale: "zh", turns: ["巴黎3天再去罗马2天，3月1日从新加坡出发，2个人，预算2万人民币"], expect: { cities: ["巴黎", "罗马"], citiesExactly: 2, travel_days: 5, travelers: 2, budget: 20000, city_days: { 巴黎: 3, 罗马: 2 } } },
+  { id: "zh-16 two cities, every fact in one sentence", locale: "zh", turns: ["巴黎3天再去罗马2天，3月1日从新加坡出发，2个人，预算2万人民币"], expect: { cities: ["巴黎", "罗马"], citiesExactly: 2, travel_days: 5, travelers: 2, budget: 20000, city_days: { 巴黎: 3, 罗马: 2 }, order: ["巴黎", "罗马"] } },
   // English
   { id: "en-01 destination only", locale: "en", turns: ["I want to visit Tokyo"], expect: { country: ["Japan"], cities: ["Tokyo"] } },
   { id: "en-02 couple with budget", locale: "en", turns: ["Two of us want to go to Japan in May with a budget of 15000 RMB"], expect: { country: ["Japan"], travelers: 2, budget: 15000, departure: "2027-05" } },
@@ -184,7 +186,7 @@ const cases: Case[] = [
   { id: "en-13 origin city", locale: "en", turns: ["Flying from Shanghai to Dubai for 5 days"], expect: { cities: ["Dubai"], origin_city: ["Shanghai"], travel_days: 5 } },
   { id: "en-14 correction of travellers", locale: "en", turns: ["Two of us going to Bali", "Sorry, three people"], expect: { travelers: 3 } },
   { id: "en-15 small talk then trip", locale: "en", turns: ["Long week...", "Osaka for 3 days to unwind"], expect: { cities: ["Osaka"], travel_days: 3 } },
-  { id: "en-16 two cities, every fact in one sentence", locale: "en", turns: ["Paris 3 days then Rome 2, leaving Singapore on March 1, 2 people, budget 20000 RMB"], expect: { cities: ["Paris", "Rome"], citiesExactly: 2, travel_days: 5, travelers: 2, budget: 20000, city_days: { Paris: 3, Rome: 2 } } },
+  { id: "en-16 two cities, every fact in one sentence", locale: "en", turns: ["Paris 3 days then Rome 2, leaving Singapore on March 1, 2 people, budget 20000 RMB"], expect: { cities: ["Paris", "Rome"], citiesExactly: 2, travel_days: 5, travelers: 2, budget: 20000, city_days: { Paris: 3, Rome: 2 }, order: ["Paris", "Rome"] } },
 ];
 
 const CJK = /[㐀-鿿]/u;
@@ -257,6 +259,13 @@ function problemsFor(testCase: Case, state: TravelState, replies: string[]): str
     if (!state.cities.some((item) => sameName(item, city))) {
       problems.push(`city ${city} missing from ${JSON.stringify(state.cities)}`);
     }
+  }
+  if (
+    wanted.order &&
+    (state.travel_order.length !== wanted.order.length ||
+      wanted.order.some((name, index) => !sameName(state.travel_order[index], name)))
+  ) {
+    problems.push(`travel order ${JSON.stringify(state.travel_order)}, expected ${JSON.stringify(wanted.order)}`);
   }
   if (wanted.citiesExactly !== undefined && state.cities.length !== wanted.citiesExactly) {
     problems.push(`expected ${wanted.citiesExactly} cities, got ${JSON.stringify(state.cities)}`);

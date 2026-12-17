@@ -2092,7 +2092,7 @@ function scheduledCityOperations(
 }
 
 // The state only spreads a total evenly across cities; when the traveller gave
-// every city its own days, keep exactly those days and their sum.
+// every city its own days, keep exactly those days, their sum and their order.
 function applyStatedCityDays(
   state: ReturnType<typeof coerceTravelState>,
   text: string,
@@ -2116,6 +2116,17 @@ function applyStatedCityDays(
   }
   state.city_days = cityDays;
   state.travel_days = total;
+  // The sentence also gives the order ("巴黎3天再去罗马2天" = Paris first).
+  const position = new Map(
+    stated.map((item, index) => [canonicalDestinationValue("cities", item.valueText), index])
+  );
+  const ordered = [...state.cities].sort(
+    (a, b) =>
+      (position.get(canonicalDestinationValue("cities", a)) ?? 0) -
+      (position.get(canonicalDestinationValue("cities", b)) ?? 0)
+  );
+  state.cities = ordered;
+  state.travel_order = ordered;
 }
 
 function stabilizeExplicitPlannerOperations(
