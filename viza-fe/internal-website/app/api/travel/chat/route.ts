@@ -2367,6 +2367,18 @@ function asksToChangePlanPart(text: string): boolean {
   );
 }
 
+// A proposal that would leave the trip as it is (the model repeating a value
+// the traveller already set) is not worth asking them to confirm.
+function changesTravelState(
+  state: ReturnType<typeof coerceTravelState>,
+  operation: TravelStateOperation
+): boolean {
+  const trial = applyTravelStateOperations(state, [
+    { ...operation, explicit: true, evidence: operation.evidence.trim() || "proposal" },
+  ]);
+  return trial.applied.length > 0 && JSON.stringify(trial.state) !== JSON.stringify(state);
+}
+
 function resolveExplicitItineraryIntent(
   text: string,
   modelIntent: TravelAgentIntent
@@ -2762,13 +2774,42 @@ export async function POST(request: Request) {
         resolved.filter((operation) => operation.explicit)
       )
     );
-    const mutation = applyTravelStateOperations(
-      session.state_json,
-      applyPerPersonBudget(input.text, explicitOperations, currentState.travelers)
-    );
     const effectiveIntent = resolveExplicitItineraryIntent(
       input.text,
       pendingDecisionIntent
+    );
+    // Confirming a proposal that adds cities, or asking for the itinerary once
+    // cities are chosen, settles the destinations: asking "any other city?"
+    // after that only stalls the traveller.
+    const hasCities =
+      currentState.cities.length > 0 ||
+      explicitOperations.some((operation) => operation.path === "cities" && operation.op === "add");
+    const settlesDestinations =
+      !currentState.destination_confirmed &&
+      hasCities &&
+      (effectiveIntent === "generate_itinerary" ||
+        (pendingDecisionIntent === "confirm_action" &&
+          pendingActions.some((operation) => operation.path === "cities" && operation.op === "add")));
+    const mutation = applyTravelStateOperations(
+      session.state_json,
+      applyPerPersonBudget(
+        input.text,
+        settlesDestinations
+          ? [
+              ...explicitOperations,
+              {
+                op: "set",
+                path: "destination_confirmed",
+                valueText: null,
+                valueNumber: null,
+                valueBoolean: true,
+                explicit: true,
+                evidence: input.text,
+              },
+            ]
+          : explicitOperations,
+        currentState.travelers
+      )
     );
     const nextField = nextMissingField(mutation.state);
     const uiAction = getUiAction(effectiveIntent, nextField);
@@ -2782,7 +2823,9 @@ export async function POST(request: Request) {
       pendingDecisionIntent === "confirm_action" ||
       (effectiveIntent === "generate_itinerary" && Boolean(nextField))
         ? []
-        : resolved.filter((operation) => !operation.explicit);
+        : resolved.filter(
+            (operation) => !operation.explicit && changesTravelState(mutation.state, operation)
+          );
     const explicitlyRequestedRecommendations =
       /(推荐|建议|还有|其他|别的|替代|换一个|recommend|suggest|alternative|other)/iu.test(
         input.text

@@ -1262,8 +1262,11 @@ export function TravelPlannerForm({
     setBudget(travelState.budget?.toString() ?? "");
     setOriginCountry(travelState.origin_country ?? "");
     setOriginCity(travelState.origin_city ?? "");
-    setReturnCountry(travelState.return_country ?? "");
-    setReturnCity(travelState.return_city ?? "");
+    // Most trips end where they began: suggest the departure city as the
+    // return city. It is only a draft until the traveller confirms the form.
+    const suggestReturn = !travelState.return_country && !travelState.return_city;
+    setReturnCountry((suggestReturn ? travelState.origin_country : travelState.return_country) ?? "");
+    setReturnCity((suggestReturn ? travelState.origin_city : travelState.return_city) ?? "");
     if (
       travelState.origin_country ||
       travelState.origin_city ||
