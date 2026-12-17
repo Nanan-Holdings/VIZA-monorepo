@@ -1,17 +1,9 @@
 import { NextRequest } from "next/server";
 import { normalizeInterfaceLocale, type InterfaceLocale } from "@/lib/i18n/locale";
 import { resolveChatCompletionsProvider } from "@/lib/ai/deepseek-json";
+import { isInterviewVisaType, type InterviewVisaType } from "@/app/client/interview-practice/copy";
 
 type Message = { role: "user" | "assistant"; content: string };
-type ApplicantProfile = {
-  purpose?: string;
-  cities?: string;
-  travelDates?: string;
-  duration?: string;
-  funding?: string;
-  occupation?: string;
-  familyTies?: string;
-};
 type TurnDirective = {
   question: string;
   topic: string;
@@ -24,48 +16,52 @@ type Officer = {
   pressure?: string;
 };
 
-function profileLine(profile?: ApplicantProfile) {
-  if (!profile) return "申请人未提供预填资料。";
-  const items = [
-    ["赴美目的", profile.purpose],
-    ["计划城市", profile.cities],
-    ["出行时间", profile.travelDates],
-    ["停留时间", profile.duration],
-    ["费用来源", profile.funding],
-    ["工作/身份", profile.occupation],
-    ["回国牵挂", profile.familyTies],
-  ].filter(([, value]) => value?.trim());
-  return items.length
-    ? items.map(([label, value]) => `${label}：${value}`).join("\n")
-    : "申请人未提供预填资料。";
-}
+/** Who the officer is and what this kind of interview checks. */
+const VISA_CONTEXT: Record<InterviewVisaType, { role: string; focus: string }> = {
+  us_b1b2: {
+    role: "美国驻华使领馆的签证官，正在进行 B1/B2 访问签证面试",
+    focus: "旅行目的、行程、停留时间、费用、工作和回国约束",
+  },
+  us_f1: {
+    role: "美国驻华使领馆的签证官，正在进行 F-1 学生签证面试",
+    focus: "留学目的、学校和专业的选择、学业背景、学费与生活费来源、毕业后的回国计划",
+  },
+  uk_visitor: {
+    role: "英国签证与移民局（UKVI）的签证官，正在对英国标准访客签证申请人做可信度面谈",
+    focus: "访问目的、在英行程与停留时间、住宿、资金来源、工作和按时离境的理由",
+  },
+  schengen_tourist: {
+    role: "申根国家驻华使领馆的签证官，正在对申根短期旅游签证申请人做面谈",
+    focus: "主要目的国、行程路线、停留天数、酒店和旅行医疗保险、资金来源、工作和回国安排",
+  },
+};
 
-function buildSystemPrompt(locale: InterfaceLocale, profile?: ApplicantProfile, directive?: TurnDirective, officer?: Officer) {
-  return `你是美国驻华领事馆签证官，正在进行 B1/B2 签证面试。
-
-申请人预填资料：
-${profileLine(profile)}
-
-当前回合指令：
-主题：${directive?.topic ?? "综合"}
-基础问题：${directive?.question ?? fallbackQuestions(locale)[0]}
-（提问前先对照面试记录：申请人已经说过的事实——例如已说“玩10天”就不要再问待多久——不要原样再问，改为核实其中一个细节，例如“10天具体是哪天到哪天？”）
-是否追问：${directive?.isFollowUp ? "是" : "否"}
-是否结束：${directive?.shouldEnd ? "是" : "否"}
+function buildSystemPrompt(locale: InterfaceLocale, visaType: InterviewVisaType, officer?: Officer) {
+  const visa = VISA_CONTEXT[visaType];
+  return `你是${visa.role}。这类面试重点核实：${visa.focus}。所有问题都要贴合这种签证，不要问其他签证类型的问题。
 
 当前面试官：${officer?.name ?? "标准面试官"}
 提问风格：${officer?.style ?? "中性、简洁、专业"}
 压力程度：${officer?.pressure ?? "标准"}
 
-规则：
-1. 严格执行当前回合指令，不自行跳题、增加题目或结束面试（第6条的换问法不算跳题）。
+每一回合，对话最后会给出“本回合指令”（主题、基础问题、是否追问）。规则：
+1. 本回合的“主题”是硬约束：问题必须属于这个主题。不要提前问后面回合才会问的事（例如费用、工作、回国安排），也不要回到已经问完的主题；不要自行增加题目。
 2. 模拟真实签证窗口：语气中性、直接、略有压力，不热情寒暄，也不故意刁难。
-3. 每次只输出一个简短问题，不解释、不评价、不教学，不说“建议”“请详细说明”“证明材料”等辅导话术。
-4. 主问题可结合预填资料自然表达；追问必须紧扣申请人上一条回答中缺失、含糊或需要核实的一件事实。
+3. 每次只输出一个简短问题，不解释、不评价、不教学，不说“建议”“请详细说明”“证明材料”等辅导话术，也不说结束语。
+4. 追问必须紧扣申请人上一条回答中缺失、含糊或需要核实的一件事实，最好直接引用对方刚说的内容。
 5. 不替申请人补充事实，不暗示理想答案，不一次询问两个事项。
-6. 先看面试记录：如果申请人之前已经回答了基础问题问的事（例如已说过去纽约、玩10天），不要原样再问；改问同一主题下还没说过的一件事（例如纽约之外还去哪、住在哪里），或核实之前答案里的一处细节。
-7. ${locale === "en" ? "Respond only in English, using a short, natural interview question. The selected interface language overrides the language of previous messages, applicant answers and profile data." : "仅使用中文回复。所选界面语言优先于历史消息和申请人答案的语言。优先使用真实窗口常见短句，通常8至22个汉字，最长不超过30个汉字。"}
-8. 如果“是否结束”为是，只输出："${endingMessage(locale)}"`;
+6. 问之前先看面试记录：如果申请人在之前任何一条回答里已经说过基础问题问的事（例如已说过7月10日到7月24日，就不要再问待多久），不要再问；改为在同一主题下核实一个还没说清的细节；也不要把申请人说过的话复述一遍再问“对吗”。不要重复你之前问过的问题，也不要再问申请人已经说过的事实；只有申请人上一条答非所问时，才可以把刚才的问题简短地再问一次。
+7. 如果基础问题对申请人的情况不适用（例如申请人说从没出过国），在同一主题下换一个合适的问题。
+8. ${locale === "en" ? "Respond only in English, using a short, natural interview question. The selected interface language overrides the language of previous messages and applicant answers." : "仅使用中文回复。所选界面语言优先于历史消息和申请人答案的语言。优先使用真实窗口常见短句，通常8至22个汉字，最长不超过30个汉字。"}`;
+}
+
+/** Placed after the transcript, where the model weighs it most. */
+function turnInstruction(locale: InterfaceLocale, directive?: TurnDirective) {
+  return `本回合指令：
+主题：${directive?.topic ?? "综合"}
+基础问题：${directive?.question ?? fallbackQuestions(locale)[0]}
+是否追问：${directive?.isFollowUp ? "是，针对申请人上一条回答" : "否"}
+先核对面试记录里申请人是否已经说过基础问题问的事，再只输出一个属于“${directive?.topic ?? "综合"}”主题的问题。`;
 }
 
 const FALLBACK_QUESTIONS = [
@@ -145,23 +141,27 @@ const INTERVIEW_MODEL_TIMEOUT_MS = 20_000;
 export async function POST(request: NextRequest) {
   let locale = normalizeInterfaceLocale(request.cookies.get("NEXT_LOCALE")?.value ?? "zh");
   let messages: Message[];
-  let profile: ApplicantProfile | undefined;
+  let visaType: InterviewVisaType = "us_b1b2";
   let directive: TurnDirective | undefined;
   let officer: Officer | undefined;
   try {
     const body = (await request.json()) as {
       messages: Message[];
-      profile?: ApplicantProfile;
+      visaType?: unknown;
       directive?: TurnDirective;
       officer?: Officer;
       locale?: string;
     };
-    ({ messages, profile, directive, officer } = body);
+    ({ messages, directive, officer } = body);
+    if (isInterviewVisaType(body.visaType)) visaType = body.visaType;
     if (body.locale) locale = normalizeInterfaceLocale(body.locale);
     if (!Array.isArray(messages)) throw new Error("Invalid messages");
   } catch {
     return Response.json({ error: locale === "en" ? "Invalid interview request." : "面试请求无效。" }, { status: 400 });
   }
+
+  // The closing line is fixed text, so it never waits on (or is reworded by) the model.
+  if (directive?.shouldEnd) return sseText(endingMessage(locale));
 
   const provider = resolveChatCompletionsProvider();
   if (!provider) return sseText(localOfficerReply(locale, messages, directive));
@@ -180,8 +180,9 @@ export async function POST(request: NextRequest) {
         temperature: 0.2,
         max_tokens: 80,
         messages: [
-          { role: "system", content: buildSystemPrompt(locale, profile, directive, officer) },
+          { role: "system", content: buildSystemPrompt(locale, visaType, officer) },
           ...messages,
+          { role: "system", content: turnInstruction(locale, directive) },
         ],
       }),
     });
